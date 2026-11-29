@@ -9,11 +9,10 @@ function Slider({
   max = 100,
   ...props
 }: SliderPrimitive.Root.Props) {
-  const _values = Array.isArray(value)
-    ? value
-    : Array.isArray(defaultValue)
-      ? defaultValue
-      : [min, max]
+  // A single number is one thumb; only a range with no value draws two.
+  const asList = (v: typeof value) =>
+    Array.isArray(v) ? v : typeof v === "number" ? [v] : undefined
+  const _values = asList(value) ?? asList(defaultValue) ?? [min, max]
 
   return (
     <SliderPrimitive.Root

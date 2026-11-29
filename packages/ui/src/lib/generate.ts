@@ -13,7 +13,7 @@ type Block = Map<string, string>
 type Kind = "light" | "dark" | "pins"
 
 function kindOf(selector: string): Kind {
-  if (selector.includes(":not(")) return "pins"
+  if (selector.includes(":not(.dark")) return "pins"
   return selector.includes(".dark") ? "dark" : "light"
 }
 
@@ -92,7 +92,7 @@ export function generateThemeCss(config: GlazeConfig, baseCss: string): string {
   set(dark, config.system?.dark)
 
   // Fonts: importing the base theme's file loads its fonts, resolved from
-  // inside Glaze (Nova's font comes with globals.css). Its rules are scoped
+  // inside Glaze (Nova's font comes with globals.css; base.css leaves it out). Its rules are scoped
   // to its own name, so they don't touch this theme.
   const imports = [
     ...(config.extends === "nova"
@@ -112,9 +112,12 @@ export function generateThemeCss(config: GlazeConfig, baseCss: string): string {
     `/* glaze-config ${JSON.stringify(config).replaceAll("*/", "*\\/")} */\n`,
     imports.map((i) => `@import "${i}";`).join("\n") +
       (imports.length ? "\n" : ""),
-    rule(t, light),
-    rule(`${t}.dark,\n.dark ${t},\n${t} .dark`, dark),
-    lightPins.size ? rule(`${t}:not(.dark, .dark *)`, lightPins) : "",
+    // `.light` forces light on a subtree of a dark page.
+    rule(`${t},\n${t} .light`, light),
+    rule(`${t}.dark,\n.dark ${t}:not(.light, .light *),\n${t} .dark`, dark),
+    lightPins.size
+      ? rule(`${t}:not(.dark, .dark *),\n${t} .light`, lightPins)
+      : "",
   ]
     .filter(Boolean)
     .join("\n")

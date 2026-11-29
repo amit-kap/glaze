@@ -1,0 +1,191 @@
+"use client"
+
+import { cn } from "@amit-kap/glaze/lib/utils"
+import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field"
+import { cva, type VariantProps } from "class-variance-authority"
+import * as React from "react"
+
+/*
+ * Number field: a number that is typed, stepped with the arrow keys (Shift for the large
+ * step, Alt for the small one) or scrubbed by dragging its label. Made for dense property
+ * panels: the label sits inside the field and is the scrub handle, and a unit can follow
+ * the number.
+ *
+ * A typed value is reported once, on Enter or when the field loses focus; Escape puts the
+ * old value back. Steps and scrubs are reported as they happen, and `onValueCommitted`
+ * says when the interaction is over, so a caller can treat a whole scrub as one change.
+ */
+
+const numberFieldVariants = cva(
+  "group/number-field flex w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) text-body transition-colors has-[input:disabled]:opacity-disabled has-[input:focus-visible]:border-ring",
+  {
+    variants: {
+      size: {
+        sm: "h-control-sm",
+        md: "h-control-md",
+      },
+    },
+    defaultVariants: { size: "sm" },
+  }
+)
+
+/** How a value came about: typed and entered, stepped by a key, or scrubbed with the pointer. */
+type NumberFieldChangeReason = "type" | "step" | "scrub"
+
+type NumberFieldProps = Omit<
+  React.ComponentProps<"div">,
+  "onChange" | "defaultValue"
+> &
+  VariantProps<typeof numberFieldVariants> & {
+    /** The number shown. Null shows the placeholder, for an empty or mixed value. */
+    value: number | null
+    onValueChange: (
+      value: number,
+      details: { reason: NumberFieldChangeReason }
+    ) => void
+    /** The interaction is over: the scrub was released, the key step made, the typed value entered. */
+    onValueCommitted?: (value: number | null) => void
+    /** Text or an icon at the start of the field. Dragging it scrubs the value. */
+    label?: React.ReactNode
+    /** Shown after the number, for example `%` or `°`. */
+    unit?: React.ReactNode
+    placeholder?: string
+    min?: number
+    max?: number
+    /** The arrow keys, and each pixel of a scrub, change the value by this much. Default 1. */
+    step?: number
+    /** With Shift. Default 10. */
+    largeStep?: number
+    /** With Alt. Default 0.1. */
+    smallStep?: number
+    /** How the number is written. Default: no grouping, at most two decimals. */
+    format?: Intl.NumberFormatOptions
+    disabled?: boolean
+    /** Names the field for assistive tech. The label is often a single letter or an icon. */
+    "aria-label": string
+  }
+
+const DEFAULT_FORMAT: Intl.NumberFormatOptions = {
+  useGrouping: false,
+  maximumFractionDigits: 2,
+}
+
+function NumberField({
+  className,
+  size,
+  value,
+  onValueChange,
+  onValueCommitted,
+  label,
+  unit,
+  placeholder,
+  min,
+  max,
+  step = 1,
+  largeStep = 10,
+  smallStep = 0.1,
+  format = DEFAULT_FORMAT,
+  disabled = false,
+  "aria-label": ariaLabel,
+  ...props
+}: NumberFieldProps) {
+  // The primitive keeps the text being typed to itself. Starting it afresh is how the
+  // shown value is put back after Escape, or after the field was emptied.
+  const [revision, setRevision] = React.useState(0)
+  const restore = () => setRevision((current) => current + 1)
+  const input = React.useRef<HTMLInputElement>(null)
+  const scrubbing = React.useRef(false)
+
+  return (
+    <NumberFieldPrimitive.Root
+      key={revision}
+      {...props}
+      data-slot="number-field"
+      className={cn("min-w-0", className)}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      largeStep={largeStep}
+      smallStep={smallStep}
+      format={format}
+      // CSS writes decimals with a point, whatever the system language.
+      locale="en-US"
+      disabled={disabled}
+      onValueChange={(next, details) => {
+        const { reason } = details
+        // Typing is not a value yet: it is one when it is entered, which arrives as a blur.
+        if (
+          reason === "input-change" ||
+          reason === "input-clear" ||
+          reason === "input-paste"
+        ) {
+          return
+        }
+        if (next === null) return
+        scrubbing.current = reason === "scrub"
+        onValueChange(next, {
+          reason:
+            reason === "input-blur"
+              ? "type"
+              : reason === "scrub" || reason === "wheel"
+                ? "scrub"
+                : "step",
+        })
+      }}
+      onValueCommitted={(next) => {
+        // An emptied field keeps its value: show it again.
+        if (next === null && value !== null) restore()
+        // A scrub leaves the field as it found it: not focused, so the next click selects the number.
+        if (scrubbing.current) input.current?.blur()
+        scrubbing.current = false
+        onValueCommitted?.(next)
+      }}
+    >
+      <NumberFieldPrimitive.Group
+        data-slot="number-field-group"
+        className={numberFieldVariants({ size })}
+      >
+        {label !== undefined && label !== null ? (
+          <NumberFieldPrimitive.ScrubArea
+            data-slot="number-field-label"
+            direction="horizontal"
+            // Every pixel counts: the default waits for two, which halves a slow drag.
+            pixelSensitivity={1}
+            className="flex h-full shrink-0 cursor-ew-resize items-center ps-1.5 text-caption text-muted-foreground select-none group-has-[input:disabled]/number-field:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5"
+          >
+            {label}
+          </NumberFieldPrimitive.ScrubArea>
+        ) : null}
+        <NumberFieldPrimitive.Input
+          ref={input}
+          data-slot="number-field-input"
+          aria-label={ariaLabel}
+          placeholder={placeholder}
+          className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground"
+          onFocus={(event) => event.currentTarget.select()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.currentTarget.blur()
+            } else if (event.key === "Escape") {
+              // Leave without entering what was typed.
+              event.preventDefault()
+              restore()
+            }
+          }}
+        />
+        {unit !== undefined && unit !== null ? (
+          <span
+            data-slot="number-field-unit"
+            className="shrink-0 pe-1.5 text-caption text-muted-foreground select-none"
+          >
+            {unit}
+          </span>
+        ) : null}
+      </NumberFieldPrimitive.Group>
+    </NumberFieldPrimitive.Root>
+  )
+}
+
+export type { NumberFieldChangeReason, NumberFieldProps }
+export { NumberField, numberFieldVariants }
