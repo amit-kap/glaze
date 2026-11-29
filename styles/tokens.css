@@ -4,7 +4,7 @@
  * Themes set inputs only. Everything here is derived from them, so it is
  * re-declared on every element that can change an input; a var() resolves
  * where it is declared, not where it is used. Colour, shape and motion
- * depend on theme and mode; space also depends on density.
+ * depend on theme and mode; control sizes also depend on density.
  *
  * Zero specificity (:where) throughout, so a theme's own values always win
  * regardless of the order stylesheets load in.
@@ -64,13 +64,33 @@
   }
 }
 
-:where(:root, [data-theme], .dark) {
+:where(:root, [data-theme], .dark, .light) {
   /* colour: shadcn's plain aliases. Nova writes the rest as values. */
   --popover: var(--card);
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --secondary-foreground: var(--foreground);
   --accent-foreground: var(--foreground);
+
+  /* colour: control states, shared by every field and choice control */
+  --control-hover-border: color-mix(
+    in oklab,
+    var(--input),
+    var(--foreground) 20%
+  );
+  --control-invalid-border: var(--destructive);
+  --control-invalid-ring: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
+
+  /* colour: a surface below the page, such as a canvas behind artboards */
+  --sunken: color-mix(in oklab, var(--background), black 4%);
+
+  /* colour: primary-tinted surface (bubble tinted variant) */
+  --tint: oklch(from var(--primary) 0.93 calc(c * 0.4) h);
+  --tint-hover: oklch(from var(--primary) 0.88 calc(c * 0.5) h);
 
   /* colour: lines and sidebar slices that always match their source */
   --input: var(--border);
@@ -141,11 +161,16 @@
   --navigation-menu-duration: calc(350ms * var(--motion-scale));
 }
 
-:where(:root, [data-theme], [data-density], .dark) {
-  /* space and size */
-  --space: calc(var(--space-base) * var(--density));
+:where(:root, [data-theme], [data-density], .dark, .light) {
+  /* space: density leaves it alone, so padding and gaps stay on the
+     theme's grid (4 px for Nova) in compact too */
+  --space: var(--space-base);
+  /* density scales control sizes only: --control-unit is one spacing step
+     at the current density */
+  --control-unit: calc(var(--space-base) * var(--density));
   /* control heights: --control-height (optional input) is the default size,
-     8 spacing steps unless a theme sets it; the others are a step apart */
+     8 spacing steps unless a theme sets it; the others are a step apart.
+     With Nova, compact gives 28/24/20/32 px instead of 32/28/24/36. */
   --control-md: calc(
     var(--control-height, calc(var(--space-base) * 8)) * var(--density)
   );
@@ -153,12 +178,68 @@
   --control-sm: calc(var(--control-md) - var(--space));
   --control-lg: calc(var(--control-md) + var(--space));
 
-  /* switch: a fixed-size control that tracks --space like the control
-     heights, so it scales with theme spacing and density */
-  --switch-width: calc(var(--space) * 8);
-  --switch-height: calc(var(--space) * 4.6);
-  --switch-width-sm: calc(var(--space) * 6);
-  --switch-height-sm: calc(var(--space) * 3.5);
-  --switch-thumb: calc(var(--space) * 4);
-  --switch-thumb-sm: calc(var(--space) * 3);
+  /* switch: a fixed-size control that scales with theme spacing and density
+     like the control heights */
+  --switch-width: calc(var(--control-unit) * 8);
+  --switch-height: calc(var(--control-unit) * 4.6);
+  --switch-width-sm: calc(var(--control-unit) * 6);
+  --switch-height-sm: calc(var(--control-unit) * 3.5);
+  --switch-thumb: calc(var(--control-unit) * 4);
+  --switch-thumb-sm: calc(var(--control-unit) * 3);
+
+  /* checkbox and radio box, slider handle, textarea floor: scale like the
+     switch, so they follow theme spacing and density */
+  --check-size: calc(var(--control-unit) * 4);
+  --slider-thumb-size: calc(var(--control-unit) * 3);
+  --textarea-min-height: calc(var(--control-md) * 2);
+}
+
+:where(.dark) {
+  --control-invalid-border: color-mix(
+    in oklab,
+    var(--destructive) 50%,
+    transparent
+  );
+  --control-invalid-ring: color-mix(
+    in oklab,
+    var(--destructive) 40%,
+    transparent
+  );
+  --sunken: color-mix(in oklab, var(--background), black 16%);
+  --tint: oklch(from var(--primary) 0.3 calc(c * 0.4) h);
+  --tint-hover: oklch(from var(--primary) 0.35 calc(c * 0.5) h);
+}
+
+/* structural constants: not theme inputs, so they stay out of the catalog */
+:where(:root) {
+  /* stacking layers, used as z-raised / z-sticky / z-fixed / z-overlay */
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-fixed: 30;
+  --z-overlay: 50;
+
+  --opacity-disabled: 0.5;
+  --tracking-shortcut: 0.1em;
+
+  --tab-indicator: calc(var(--space) * 0.5);
+  --chart-dashed-width: calc(var(--space) * 0.375);
+
+  /* colour picker thumb: white with a dark hairline reads on any colour, in
+     any theme; the hue ramp is the spectrum, not a theme decision */
+  --picker-thumb: white;
+  --picker-thumb-ring: 0 0 0 1px rgb(0 0 0 / 0.3);
+  --picker-hue-track: linear-gradient(
+    to right,
+    red,
+    #ff0,
+    #0f0,
+    #0ff,
+    #00f,
+    #f0f,
+    red
+  );
+}
+
+:where(:root) {
+  --tracking-heading: -0.025em;
 }

@@ -2,6 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { cn } from "../lib/utils.js";
+import { choiceState } from "../lib/control-styles.js";
 // A switch that toggles between two icons instead of on/off alone: both
 // icons stay visible in a pill track and a thumb slides behind the active
 // one. The cells are `relative` so icons paint above the sliding thumb
@@ -21,6 +22,6 @@ const sizes = {
 };
 function IconSwitch({ className, size = "default", icon, checkedIcon, ...props }) {
     const cell = cn("relative grid place-items-center", sizes[size].cell);
-    return (_jsxs(SwitchPrimitive.Root, { "data-slot": "icon-switch", className: cn("group/icon-switch relative inline-flex shrink-0 items-center rounded-pill border bg-secondary transition-colors outline-none focus-visible:border-ring data-disabled:cursor-not-allowed data-disabled:opacity-50", sizes[size].root, className), ...props, children: [_jsx(SwitchPrimitive.Thumb, { "data-slot": "icon-switch-thumb", className: cn("pointer-events-none absolute rounded-pill bg-primary transition-transform duration-(--duration-moderate) ease-spring", sizes[size].thumb) }), _jsx("span", { "data-slot": "icon-switch-off-icon", className: cn(cell, "text-muted-foreground transition-colors duration-(--duration-moderate) group-data-[unchecked]/icon-switch:text-primary-foreground"), children: icon }), _jsx("span", { "data-slot": "icon-switch-on-icon", className: cn(cell, "text-muted-foreground transition-colors duration-(--duration-moderate) group-data-[checked]/icon-switch:text-primary-foreground"), children: checkedIcon })] }));
+    return (_jsxs(SwitchPrimitive.Root, { "data-slot": "icon-switch", className: cn("group/icon-switch relative inline-flex shrink-0 items-center rounded-pill border bg-secondary transition-colors outline-none", choiceState, sizes[size].root, className), ...props, children: [_jsx(SwitchPrimitive.Thumb, { "data-slot": "icon-switch-thumb", className: cn("pointer-events-none absolute rounded-pill bg-primary transition-transform duration-(--duration-moderate) ease-spring", sizes[size].thumb) }), _jsx("span", { "data-slot": "icon-switch-off-icon", className: cn(cell, "text-muted-foreground transition-colors duration-(--duration-moderate) group-data-[unchecked]/icon-switch:text-primary-foreground"), children: icon }), _jsx("span", { "data-slot": "icon-switch-on-icon", className: cn(cell, "text-muted-foreground transition-colors duration-(--duration-moderate) group-data-[checked]/icon-switch:text-primary-foreground"), children: checkedIcon })] }));
 }
 export { IconSwitch };

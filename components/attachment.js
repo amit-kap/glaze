@@ -44,7 +44,7 @@ function AttachmentDescription({ className, ...props }) {
     return (_jsx("span", { "data-slot": "attachment-description", className: cn("mt-0.5 block min-w-0 truncate text-caption text-muted-foreground group-data-[state=error]/attachment:text-destructive/80", "max-w-full", className), ...props }));
 }
 function AttachmentActions({ className, ...props }) {
-    return (_jsx("div", { "data-slot": "attachment-actions", className: cn("relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:inset-e-3 group-data-[orientation=vertical]/attachment:gap-1", className), ...props }));
+    return (_jsx("div", { "data-slot": "attachment-actions", className: cn("relative z-sticky flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:inset-e-3 group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:gap-1", className), ...props }));
 }
 function AttachmentAction({ className, variant, size = "icon-xs", ...props }) {
     return (_jsx(Button, { "data-slot": "attachment-action", variant: variant ?? "ghost", size: size, className: cn(className), ...props }));
@@ -54,7 +54,7 @@ function AttachmentTrigger({ className, render, type, ...props }) {
         defaultTagName: "button",
         props: mergeProps({
             type: render ? type : (type ?? "button"),
-            className: cn("absolute inset-0 z-10 outline-none", className),
+            className: cn("absolute inset-0 z-raised outline-none", className),
         }, props),
         render,
         state: {

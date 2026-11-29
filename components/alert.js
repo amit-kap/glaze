@@ -22,6 +22,6 @@ function AlertDescription({ className, ...props }) {
     return (_jsx("div", { "data-slot": "alert-description", className: cn("text-body text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4", className), ...props }));
 }
 function AlertAction({ className, ...props }) {
-    return (_jsx("div", { "data-slot": "alert-action", className: cn("absolute top-2 inset-e-2", className), ...props }));
+    return (_jsx("div", { "data-slot": "alert-action", className: cn("absolute inset-e-2 top-2", className), ...props }));
 }
 export { Alert, AlertTitle, AlertDescription, AlertAction };

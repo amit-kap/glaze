@@ -22,7 +22,7 @@ function EmptyMedia({ className, variant = "default", ...props }) {
     return (_jsx("div", { "data-slot": "empty-icon", "data-variant": variant, className: cn(emptyMediaVariants({ variant, className })), ...props }));
 }
 function EmptyTitle({ className, ...props }) {
-    return (_jsx("div", { "data-slot": "empty-title", className: cn("font-heading text-body font-medium tracking-tight", className), ...props }));
+    return (_jsx("div", { "data-slot": "empty-title", className: cn("font-heading text-body font-medium tracking-heading", className), ...props }));
 }
 function EmptyDescription({ className, ...props }) {
     return (_jsx("div", { "data-slot": "empty-description", className: cn("text-body/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary", className), ...props }));

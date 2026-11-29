@@ -31,6 +31,7 @@ In your main CSS file:
 ```
 
 - `globals.css` includes Tailwind, the tokens and Nova. Use it in place of your own `@import "tailwindcss"`.
+- `base.css` is `globals.css` without Nova's Geist font, for a theme that sets its own typeface.
 - Tailwind finds the classes inside Glaze's components on its own.
 
 ### 2. Wrap the app
@@ -79,15 +80,28 @@ import { themeScript } from "@amit-kap/glaze/theme"
 ;<script dangerouslySetInnerHTML={{ __html: themeScript() }} />
 ```
 
+## Content Security Policy
+
+Under a strict CSP (no `'unsafe-inline'`):
+
+- Allow the no-flash script by its hash. `await themeScriptHash(options)` returns the `'sha256-…'` source for `script-src`; pass the same options as to `themeScript`.
+- Some Base UI parts (the select popup) add a `<style>` element. Wrap the app in `CSPProvider` with the page's nonce:
+
+```tsx
+import { CSPProvider } from "@amit-kap/glaze/components/csp-provider"
+
+;<CSPProvider nonce={nonce}>{app}</CSPProvider>
+```
+
 ## Switches
 
 Three attributes on `<html>`, freely combined:
 
-| Switch  | Set with       | Values                                                             |
-| ------- | -------------- | ------------------------------------------------------------------ |
-| Theme   | `data-theme`   | none or `nova` (default), or the name of a custom theme you import |
-| Mode    | `class="dark"` | none (light), `dark`                                               |
-| Density | `data-density` | none / `comfortable`, `compact`                                    |
+| Switch  | Set with       | Values                                                                         |
+| ------- | -------------- | ------------------------------------------------------------------------------ |
+| Theme   | `data-theme`   | none or `nova` (default), or the name of a custom theme you import             |
+| Mode    | `class="dark"` | none (light), `dark`; `class="light"` forces light on a subtree of a dark page |
+| Density | `data-density` | none / `comfortable`, `compact` (shorter controls; spacing stays on the grid)  |
 
 ```html
 <html data-theme="nova" class="dark" data-density="compact"></html>
@@ -105,7 +119,7 @@ Nova is the only built-in theme: a shadcn-based appearance with Geist, 32px cont
 
 ## Your own theme
 
-The quickest way is a config: start from Nova and change only what you need. Make one in the [showcase](https://amit-kap.github.io/glaze/)'s Customize panel (Config button), or write it:
+The quickest way is a config: start from Nova and change only what you need. Make one in [Glaze Studio](https://glaze.amitkap.com/studio) (Export, then Config), or write it:
 
 ```json
 {

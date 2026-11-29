@@ -119,7 +119,7 @@ export const settingGroups = [
         id: "spacing.density",
         section: "spacing",
         title: "Density",
-        note: "Comfortable is 1; Compact is 0.875. Type and corners stay unchanged.",
+        note: "Comfortable is 1; Compact is 0.875. Only control sizes change; spacing, type and corners stay.",
     },
     {
         id: "corners.base-radius",
@@ -541,7 +541,7 @@ export const settings = [
     {
         token: "--density",
         label: "Density",
-        note: "Multiplies spacing and control sizes; compare it in the preview.",
+        note: "Multiplies control sizes; spacing stays on the grid.",
         kind: "number",
         group: "spacing.density",
         source: "setting",
@@ -1056,6 +1056,15 @@ export const settings = [
         follows: ["--ring"],
     },
     {
+        token: "--sunken",
+        label: "sunken",
+        note: "A surface below the page, such as a canvas behind artboards.",
+        kind: "color",
+        group: null,
+        source: "derived",
+        follows: ["--background"],
+    },
+    {
         token: "--popover",
         label: "popover",
         note: "Floating panel fill.",
@@ -1363,7 +1372,16 @@ export const settings = [
     {
         token: "--space",
         label: "space",
-        note: "Base spacing multiplied by density.",
+        note: "Base spacing; density leaves it unchanged.",
+        kind: "length",
+        group: null,
+        source: "derived",
+        follows: ["--space-base"],
+    },
+    {
+        token: "--control-unit",
+        label: "control-unit",
+        note: "One spacing step at the current density; sizes switches and checkboxes.",
         kind: "length",
         group: null,
         source: "derived",

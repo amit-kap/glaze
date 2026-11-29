@@ -5,7 +5,7 @@ export declare const builtInThemes: readonly ["nova"];
  * Glaze release this config format and its generated CSS are written against.
  * Keep in step with `packages/ui/package.json`; `npm run check:catalog` does.
  */
-export declare const glazeBaseline = "0.4.0";
+export declare const glazeBaseline = "0.5.0";
 export declare const glazeConfigSchema: z.ZodObject<{
     $schema: z.ZodOptional<z.ZodString>;
     version: z.ZodLiteral<1>;

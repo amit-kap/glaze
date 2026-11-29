@@ -36,7 +36,7 @@ function Channels({ value, format = "oklch", }) {
     }
     // Hex is one value, not three: it gets the whole block, rules and all.
     if (format === "hex") {
-        return (_jsx("span", { "aria-hidden": "true", className: "w-[131px] shrink-0 text-center font-mono text-caption whitespace-nowrap text-muted-foreground", children: formatColor({ ...parsed, a: 1 }, "hex") }));
+        return (_jsx("span", { "aria-hidden": "true", className: "w-33 shrink-0 text-center font-mono text-caption whitespace-nowrap text-muted-foreground", children: formatColor({ ...parsed, a: 1 }, "hex") }));
     }
     const hsl = rgbaToHsl(parsed);
     const oklch = rgbaToOklch(parsed);
@@ -154,7 +154,7 @@ function EditableChannels({ label, value, format, onValueChange, }) {
                     // Same width as the readout it replaces, so opening it moves
                     // nothing: a channel cell is 36px, so its text is a size down.
                     format === "hex"
-                        ? "w-[131px]"
+                        ? "w-33"
                         : "w-9 data-[size=mini]:px-0 data-[size=mini]:text-micro md:data-[size=mini]:text-micro"), onFocus: (event) => event.currentTarget.select(), onChange: (event) => {
                         setCells(cells.map((cell, i) => i === index ? event.target.value : cell));
                         setInvalid(false);
