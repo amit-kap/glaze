@@ -30,7 +30,7 @@ function read(path) {
 
 const cssFiles = [
   join(styles, "tokens.css"),
-  join(styles, "globals.css"),
+  join(styles, "base.css"),
   ...readdirSync(join(styles, "themes"))
     .filter((name) => name.endsWith(".css"))
     .map((name) => join(styles, "themes", name)),
@@ -81,7 +81,7 @@ else if (baseline !== pkg.version)
   )
 
 // 4. Consumers: which component uses which setting.
-const globalsCss = read(join(styles, "globals.css"))
+const globalsCss = read(join(styles, "base.css"))
 const utilityOf = new Map() // token -> utility names
 
 function addUtility(token, names) {

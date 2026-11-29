@@ -31,7 +31,7 @@ for (const file of walk(dist).filter((f) => /\.(js|d\.ts)$/.test(f))) {
   if (out !== code) writeFileSync(file, out)
 }
 
-// 3. CSS. globals.css drops the monorepo's app sources and scans the built
+// 3. CSS. base.css (globals.css without the Geist font) drops the monorepo's app sources and scans the built
 //    components instead, so consumers need no @source for Glaze.
 mkdirSync(join(dist, "styles"), { recursive: true })
 // The source comment points at the local spec; drop it from the published copy.
@@ -41,12 +41,13 @@ writeFileSync(
 )
 cpSync(join(src, "styles/themes"), join(dist, "styles/themes"), { recursive: true })
 cpSync(join(src, "styles/shadcn.css"), join(dist, "styles/shadcn.css"))
-const globals = readFileSync(join(src, "styles/globals.css"), "utf8")
+cpSync(join(src, "styles/globals.css"), join(dist, "styles/globals.css"))
+const base = readFileSync(join(src, "styles/base.css"), "utf8")
   .split("\n")
   .filter((line) => !/^@source /.test(line))
   .join("\n")
   .replace(/(@custom-variant dark[^\n]*\n)/, `$1@source "../components";\n@source "../lib";\n`)
-writeFileSync(join(dist, "styles/globals.css"), globals)
+writeFileSync(join(dist, "styles/base.css"), base)
 
 // 4. package.json for consumers.
 const peers = ["react", "react-dom"]
@@ -64,6 +65,7 @@ const out = {
   bin: { glaze: "./bin/glaze.js" },
   exports: {
     "./globals.css": "./styles/globals.css",
+    "./base.css": "./styles/base.css",
     "./tokens.css": "./styles/tokens.css",
     "./themes/*": "./styles/themes/*",
     "./theme": { types: "./lib/theme.d.ts", default: "./lib/theme.js" },

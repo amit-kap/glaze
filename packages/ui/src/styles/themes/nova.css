@@ -2,12 +2,14 @@
  * Nova: shadcn's Nova style, neutral. The default theme: it applies with no
  * data-theme, and with data-theme="nova" (also on a subtree inside another
  * theme). Sets every input (required and optional); other themes inherit
- * the optional ones from here. :where(:root) has zero specificity so any
+ * the optional ones from here. `.light` forces light on a subtree of a dark
+ * page, as `.dark` forces dark on a subtree of a light one. :where(:root) has zero specificity so any
  * named theme overrides it regardless of load order.
  */
 
 :where(:root),
-[data-theme="nova"] {
+[data-theme="nova"],
+:where(.light) {
   /* colour: shadcn's Nova set, neutral */
   --background: oklch(1 0 0);
   --card: oklch(1 0 0);
@@ -126,7 +128,7 @@
 
 :where(.dark),
 [data-theme="nova"].dark,
-.dark [data-theme="nova"],
+.dark [data-theme="nova"]:not(.light, .light *),
 [data-theme="nova"] .dark {
   /* colour: shadcn's Nova set, neutral, dark */
   --background: oklch(0.145 0 0);

@@ -1,0 +1,75 @@
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import { useState } from "react"
+
+import { ColorField } from "@amit-kap/glaze/components/color-field"
+
+const meta = {
+  title: "Custom/ColorField",
+  component: ColorField,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "One colour in a property row: a swatch that opens `ColorPicker` in a popover, the hex code as text, and the opacity as a percentage. A typed code counts on Enter or blur; a pick is live and ends when the popover closes. A value that is not a fixed colour (a variable, `currentColor`) is shown as text.",
+      },
+    },
+  },
+  args: {
+    value: "#0C8CE9",
+    onValueChange: () => {},
+    "aria-label": "Fill colour",
+  },
+} satisfies Meta<typeof ColorField>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {
+  render: () => {
+    const [value, setValue] = useState("#0C8CE9")
+    return (
+      <div className="w-56">
+        <ColorField
+          aria-label="Fill colour"
+          value={value}
+          onValueChange={setValue}
+        />
+      </div>
+    )
+  },
+}
+
+export const Variants: Story = {
+  render: () => (
+    <div className="flex w-56 flex-col gap-2">
+      <ColorField
+        aria-label="Shadow colour"
+        value="rgba(0, 0, 0, 0.2)"
+        onValueChange={() => {}}
+      />
+      <ColorField
+        aria-label="Page background"
+        value="#FFFFFF"
+        hideOpacity
+        onValueChange={() => {}}
+      />
+      <ColorField
+        aria-label="Text colour"
+        value="var(--foreground)"
+        onValueChange={() => {}}
+      />
+      <ColorField
+        aria-label="Mixed colour"
+        value={null}
+        placeholder="Mixed"
+        onValueChange={() => {}}
+      />
+      <ColorField
+        aria-label="Disabled colour"
+        value="#F472B6"
+        disabled
+        onValueChange={() => {}}
+      />
+    </div>
+  ),
+}
