@@ -28,6 +28,11 @@ test.describe("Showcase", () => {
 
   test("the side panel lists every component", async ({ page }) => {
     await page.goto(showcase)
+    // Sections start closed; open each one.
+    const sections = page.getByTestId("nav-section")
+    for (let i = 0; i < (await sections.count()); i++) {
+      await sections.nth(i).click()
+    }
     const items = page
       .getByTestId("component-nav")
       .locator('[data-testid="nav-item"][data-component]')
@@ -42,6 +47,7 @@ test.describe("Showcase", () => {
     page,
   }) => {
     await page.goto(showcase)
+    await page.getByTestId("nav-section").filter({ hasText: "Actions" }).click()
     await page
       .locator('[data-testid="nav-item"][data-component="button"]')
       .click()
@@ -66,6 +72,10 @@ test.describe("Showcase", () => {
     await expect(page.getByTestId("variant-card").first()).toBeVisible()
     // Nothing opens by itself and covers the page.
     await expect(page.getByRole("alertdialog")).toHaveCount(0)
+    await page
+      .getByTestId("nav-section")
+      .filter({ hasText: "Feedback" })
+      .click()
     await page
       .locator('[data-testid="nav-item"][data-component="badge"]')
       .click()
