@@ -251,7 +251,7 @@ export function Flavours() {
         data-density={density === "compact" ? "compact" : undefined}
         style={{ "--radius": `${radius}rem` } as React.CSSProperties}
         className={cn(
-          "relative h-[42rem] overflow-hidden rounded-container border border-border bg-background font-sans text-foreground shadow-floating lg:col-start-2 lg:row-span-2 lg:row-start-1",
+          "relative isolate h-[42rem] overflow-hidden rounded-container border border-border bg-background font-sans text-foreground shadow-floating lg:col-start-2 lg:row-span-2 lg:row-start-1",
           mode === "dark" && "dark"
         )}
       >

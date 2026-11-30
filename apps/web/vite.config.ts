@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
@@ -12,10 +12,30 @@ const components = readdirSync(stories)
   .map((file) => file.replace(/\.stories\.tsx$/, ""))
   .sort()
 
+// The hero names the release the page describes.
+const { version } = JSON.parse(
+  readFileSync(
+    resolve(import.meta.dirname, "../../packages/ui/package.json"),
+    "utf8"
+  )
+) as { version: string }
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  define: { __COMPONENTS__: JSON.stringify(components) },
+  define: {
+    __COMPONENTS__: JSON.stringify(components),
+    __VERSION__: JSON.stringify(version),
+  },
+  build: {
+    rollupOptions: {
+      // v2: the home page being rebuilt, from the top bar down.
+      input: {
+        main: resolve(import.meta.dirname, "index.html"),
+        v2: resolve(import.meta.dirname, "v2.html"),
+      },
+    },
+  },
   resolve: {
     alias: {
       // The live preview renders the showcase's demos.

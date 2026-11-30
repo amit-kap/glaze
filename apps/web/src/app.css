@@ -24,6 +24,11 @@
   --text-wordmark--line-height: 0.8;
   --text-ribbon: clamp(1.75rem, 3.4vw, 2.75rem);
   --text-ribbon--line-height: 1;
+  /* v2's hero title. */
+  --text-hero: 3rem;
+  --text-hero--line-height: 1.1;
+  --text-hero-body: 1.125rem;
+  --text-hero-body--line-height: 1.5;
 }
 
 @utility font-brand {
@@ -192,67 +197,71 @@ body {
 /* ------------------------------------------------------------------ glaze */
 
 /*
- * The dripping edge. Plain blocks (a bar, long drips, low swells) run through
- * the #goo filter, which melts them into one poured shape. `color` sets the
- * glaze colour.
+ * The dripping edge (see Drips in glaze.tsx). `color` sets the glaze; the rim
+ * is the same glaze deepened toward the ink, as on the moodboard's mug.
  */
 .drips {
   position: absolute;
-  inset-inline: -2rem;
+  inset-inline: 0;
   top: 100%;
-  height: 15rem;
+  height: clamp(9rem, 16.667vw, 15rem);
   margin-top: -1px;
   pointer-events: none;
-  filter: url(#goo);
 }
 
-.drips::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: -3rem;
-  height: 3.75rem;
-  background: currentColor;
+.drips[data-size="sm"] {
+  height: clamp(2.5rem, 4.445vw, 4rem);
 }
 
-.drip,
-.swell {
+.drips svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The falling drop has its own layer, free to leave the edge's box. */
+.drips .drop-layer {
   position: absolute;
-  top: -0.5rem;
-  left: var(--x);
-  width: var(--w);
-  background: currentColor;
+  inset: 0;
+  overflow: visible;
+}
+
+.glaze {
+  transform-box: view-box;
   transform-origin: top;
   animation: drip-grow 1.6s var(--motion-ease-spring) both;
-  animation-delay: var(--d, 0ms);
 }
 
-.drip {
-  height: var(--h);
-  border-radius: 0 0 999px 999px;
+.glaze-rim {
+  fill: none;
+  stroke: var(--rim, color-mix(in oklab, currentColor 72%, #370277));
+  stroke-width: 14;
 }
 
-.swell {
-  height: var(--h);
-  border-radius: 50%;
-  top: -1.4rem;
+.drips[data-size="sm"] .glaze-rim {
+  stroke-width: 8;
+}
+
+.glaze-gloss {
+  fill: #ffffff;
+  opacity: 0.45;
+}
+
+/* Held until the edge scrolls into view. */
+.drips:not([data-poured]) :is(.glaze, .drop) {
+  animation-play-state: paused;
 }
 
 /* A drop that lets go of the longest drip, falls, and is replaced. */
 .drop {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: currentColor;
+  transform-box: fill-box;
+  transform-origin: top;
   animation: drop-fall 5.5s cubic-bezier(0.6, 0, 0.9, 0.5) 2.2s infinite both;
 }
 
 @keyframes drip-grow {
   from {
-    transform: scaleY(0.12);
+    transform: scaleY(0.3);
   }
 }
 
@@ -330,8 +339,7 @@ body {
 }
 
 /* The pour arrives already dripping. */
-.pour .drip,
-.pour .swell {
+.pour .glaze {
   animation: none;
 }
 
@@ -371,8 +379,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drip,
-  .swell,
+  .glaze,
   .drop,
   .donut,
   .sprinkle,
@@ -385,4 +392,16 @@ body {
   .pour {
     display: none;
   }
+}
+
+/* v2: the top bar's icing, drawn as metaballs by a shader (icing.tsx). */
+.icing {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  width: 100%;
+  /* Room for the longest drips the controls allow. */
+  height: 20rem;
+  margin-top: -1px;
+  pointer-events: none;
 }

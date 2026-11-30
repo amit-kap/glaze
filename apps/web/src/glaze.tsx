@@ -1,89 +1,198 @@
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@amit-kap/glaze/lib/utils"
 
 const vars = (values: Record<string, string>) => values as React.CSSProperties
 
-/**
- * The filter that melts the drip blocks into one poured shape: blur them,
- * then cut the blur back to a hard edge. Rendered once per page.
+/*
+ * The dripping edge, drawn the way the moodboard pours it (the Glaze Cocoa
+ * mug, the drip cake): one glaze body whose edge swells into soft lobes and
+ * runs into drips with round, glossy ends, and a deeper rim along the edge.
+ * Units are the SVG's: the edge is 1440 wide.
  */
-export function Goo() {
+const width = 1440
+
+/** [centre x, neck half-width, length, bulb radius] */
+type Drip = [number, number, number, number]
+
+type Edge = {
+  /** Where the glaze body ends and the lobes begin. */
+  base: number
+  /** How far each lobe between two drips swells, in order. */
+  lobes: number[]
+  drips: Drip[]
+  height: number
+}
+
+const edges: Record<"lg" | "sm", Edge> = {
+  lg: {
+    base: 28,
+    height: 240,
+    lobes: [26, 16, 30, 14, 22, 32, 16, 28, 18, 24],
+    drips: [
+      [70, 16, 70, 20],
+      [250, 22, 150, 27],
+      [420, 13, 52, 17],
+      [600, 18, 104, 23],
+      [770, 12, 44, 15],
+      [930, 24, 190, 30],
+      [1100, 15, 78, 19],
+      [1270, 20, 128, 25],
+      [1400, 13, 56, 16],
+    ],
+  },
+  // The top bar's edge: short enough to read the page under it.
+  sm: {
+    base: 8,
+    height: 64,
+    lobes: [8, 5, 9, 5, 8, 10, 5, 8, 6, 8],
+    drips: [
+      [60, 10, 26, 12],
+      [220, 13, 46, 15],
+      [400, 8, 18, 10],
+      [560, 11, 34, 13],
+      [760, 9, 22, 11],
+      [900, 13, 44, 15],
+      [1080, 9, 24, 11],
+      [1250, 12, 38, 14],
+      [1400, 9, 20, 10],
+    ],
+  },
+}
+
+const n = (value: number) => Math.round(value * 10) / 10
+
+/** A lobe: level at both ends, swelling down by `depth` in between. */
+function lobe(from: number, to: number, y: number, depth: number) {
+  const k = (to - from) / 4
+  const mid = (from + to) / 2
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute size-0">
-      <defs>
-        <filter id="goo" colorInterpolationFilters="sRGB">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="9" />
-          <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" />
-        </filter>
-      </defs>
-    </svg>
+    `C${n(from + k)} ${y} ${n(from + k)} ${y + depth} ${n(mid)} ${y + depth}` +
+    `C${n(to - k)} ${y + depth} ${n(to - k)} ${y} ${n(to)} ${y}`
   )
 }
 
-type Drip = { x: string; w: string; h: string; d?: string; wide?: boolean }
+/** A drip: flares from the edge, narrows, then swells into a round end. */
+function drip([cx, w, length, r]: Drip, y: number) {
+  const bulb = y + length - r
+  const shoulder = w * 1.4
+  return [
+    `C${n(cx - w * 0.9)} ${y} ${n(cx - w)} ${n(y + length * 0.25)} ${n(cx - w * 0.82)} ${n(y + length * 0.5)}`,
+    `C${n(cx - w * 0.7)} ${n(y + length * 0.72)} ${n(cx - r)} ${n(bulb - r * 0.6)} ${n(cx - r)} ${n(bulb)}`,
+    `A${r} ${r} 0 1 0 ${n(cx + r)} ${n(bulb)}`,
+    `C${n(cx + r)} ${n(bulb - r * 0.6)} ${n(cx + w * 0.7)} ${n(y + length * 0.72)} ${n(cx + w * 0.82)} ${n(y + length * 0.5)}`,
+    `C${n(cx + w)} ${n(y + length * 0.25)} ${n(cx + w * 0.9)} ${y} ${n(cx + w + shoulder)} ${y}`,
+  ].join("")
+}
 
-// Positions are percentages of the edge; `wide` drips only show from the
-// tablet width up, so a phone gets a few clear drips rather than a comb.
-const pour: Drip[] = [
-  { x: "3%", w: "2.4rem", h: "5.5rem", d: "120ms" },
-  { x: "9.5%", w: "1.5rem", h: "2.6rem", d: "420ms", wide: true },
-  { x: "17%", w: "3rem", h: "9.5rem", d: "0ms" },
-  { x: "25%", w: "1.7rem", h: "3.8rem", d: "560ms", wide: true },
-  { x: "38%", w: "2.2rem", h: "6.4rem", d: "260ms", wide: true },
-  { x: "49%", w: "1.4rem", h: "2.4rem", d: "700ms" },
-  { x: "58%", w: "2.8rem", h: "11.5rem", d: "80ms" },
-  { x: "66%", w: "1.6rem", h: "4.2rem", d: "480ms", wide: true },
-  { x: "77%", w: "2.3rem", h: "7.2rem", d: "200ms", wide: true },
-  { x: "86%", w: "1.5rem", h: "3rem", d: "620ms" },
-  { x: "93%", w: "2.6rem", h: "8.4rem", d: "340ms" },
-]
+function edgePath({ base, lobes, drips }: Edge) {
+  // The body runs past the top and the sides, so the rim only follows the
+  // poured edge.
+  let path = `M-40 -40L-40 ${base}L0 ${base}`
+  let x = 0
+  drips.forEach((item, index) => {
+    const [cx, w] = item
+    const left = cx - w - w * 1.4
+    path += lobe(x, left, base, lobes[index] ?? 12)
+    path += drip(item, base)
+    x = cx + w + w * 1.4
+  })
+  path += lobe(x, width, base, lobes[drips.length] ?? 12)
+  return `${path}L${width + 40} ${base}L${width + 40} -40Z`
+}
 
-const swells: Drip[] = [
-  { x: "-2%", w: "16%", h: "3.4rem" },
-  { x: "11%", w: "20%", h: "4.2rem" },
-  { x: "30%", w: "24%", h: "3rem" },
-  { x: "52%", w: "18%", h: "4.4rem" },
-  { x: "69%", w: "22%", h: "3.2rem" },
-  { x: "88%", w: "16%", h: "4rem" },
-]
+const paths = { lg: edgePath(edges.lg), sm: edgePath(edges.sm) }
 
 /**
  * The glaze running off the bottom edge of its parent, which must be
- * `relative`. `drop` adds the falling drop under the longest drip.
+ * `relative`. `color` is the glaze; `--rim` overrides the deeper edge.
+ * `drop` lets a drop fall from the longest drip. The glaze holds still until
+ * it scrolls into view, then pours.
  */
 export function Drips({
   className,
   drop = false,
+  size = "lg",
 }: {
   className?: string
   drop?: boolean
+  /** `sm` is the top bar's short edge. */
+  size?: "lg" | "sm"
 }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [poured, setPoured] = React.useState(false)
+  const clip = `glaze-${React.useId().replace(/[^a-z0-9]/gi, "")}`
+  const edge = edges[size]
+  const longest = edge.drips.reduce((a, b) => (b[2] > a[2] ? b : a))
+
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setPoured(true)
+        observer.disconnect()
+      },
+      { rootMargin: "0px 0px -15% 0px" }
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div aria-hidden="true" className={cn("drips", className)}>
-      {swells.map(({ x, w, h }) => (
-        <span
-          key={x}
-          className="swell"
-          style={vars({ "--x": x, "--w": w, "--h": h })}
-        />
-      ))}
-      {pour.map(({ x, w, h, d, wide }) => (
-        <span
-          key={x}
-          className={cn("drip", wide && "hidden sm:block")}
-          style={vars({ "--x": x, "--w": w, "--h": h, "--d": d ?? "0ms" })}
-        />
-      ))}
+    <div
+      ref={ref}
+      aria-hidden="true"
+      data-poured={poured ? "" : undefined}
+      data-size={size}
+      data-drop={drop ? "" : undefined}
+      className={cn("drips", className)}
+    >
+      <svg
+        viewBox={`0 0 ${width} ${edge.height}`}
+        preserveAspectRatio="xMidYMin slice"
+      >
+        <defs>
+          <clipPath id={clip}>
+            <path d={paths[size]} />
+          </clipPath>
+        </defs>
+        <g className="glaze">
+          <path d={paths[size]} fill="currentColor" />
+          <path
+            d={paths[size]}
+            className="glaze-rim"
+            clipPath={`url(#${clip})`}
+          />
+          {size === "lg" &&
+            edge.drips
+              .filter(([, , , r]) => r >= 17)
+              .map(([cx, , length, r]) => (
+                <ellipse
+                  key={cx}
+                  className="glaze-gloss"
+                  cx={n(cx - r * 0.38)}
+                  cy={n(edge.base + length - r * 1.15)}
+                  rx={n(r * 0.2)}
+                  ry={n(r * 0.36)}
+                  transform={`rotate(24 ${n(cx - r * 0.38)} ${n(edge.base + length - r * 1.15)})`}
+                />
+              ))}
+        </g>
+      </svg>
       {drop && (
-        <span
-          className="drop"
-          style={vars({
-            "--x": "calc(58% + 0.5rem)",
-            "--y": "10.5rem",
-            "--w": "1.8rem",
-          })}
-        />
+        <svg
+          className="drop-layer"
+          viewBox={`0 0 ${width} ${edge.height}`}
+          preserveAspectRatio="xMidYMin slice"
+        >
+          <path
+            className="drop"
+            fill="currentColor"
+            d={`M${longest[0]} ${edge.base + longest[2] - 6}c0 0 -15 22 -15 34a15 15 0 0 0 30 0c0 -12 -15 -34 -15 -34z`}
+          />
+        </svg>
       )}
     </div>
   )
