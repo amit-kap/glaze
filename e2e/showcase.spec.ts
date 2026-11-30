@@ -15,6 +15,9 @@ const components = readdirSync(
   .map((file) => file.replace(".stories.tsx", ""))
   .sort()
 
+// Utility wrappers the side panel leaves out (HIDDEN in the registry).
+const hidden = ["direction", "portal-container", "theme-boundary"]
+
 test.describe("Showcase", () => {
   test("opens on the overview grid", async ({ page }) => {
     const tracked = trackErrors(page)
@@ -26,7 +29,9 @@ test.describe("Showcase", () => {
     tracked.expectNone()
   })
 
-  test("the side panel lists every component", async ({ page }) => {
+  test("the side panel lists every component but the utilities", async ({
+    page,
+  }) => {
     await page.goto(showcase)
     // Sections start closed; open each one.
     const sections = page.getByTestId("nav-section")
@@ -36,11 +41,11 @@ test.describe("Showcase", () => {
     const items = page
       .getByTestId("component-nav")
       .locator('[data-testid="nav-item"][data-component]')
-    await expect(items).toHaveCount(components.length)
+    await expect(items).toHaveCount(components.length - hidden.length)
     const listed = await items.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute("data-component")).sort()
     )
-    expect(listed).toEqual(components)
+    expect(listed).toEqual(components.filter((c) => !hidden.includes(c)))
   })
 
   test("clicking a component shows each variant in its own card", async ({

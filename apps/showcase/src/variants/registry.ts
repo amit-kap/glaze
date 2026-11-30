@@ -120,7 +120,6 @@ const SECTIONS: { title: string; ids: string[] }[] = [
       "popover",
       "sheet",
       "tooltip",
-      "portal-container",
     ],
   },
   {
@@ -168,19 +167,21 @@ const SECTIONS: { title: string; ids: string[] }[] = [
     title: "Layout",
     ids: [
       "aspect-ratio",
-      "direction",
       "panel-section",
       "resizable",
       "scroll-area",
       "separator",
-      "theme-boundary",
     ],
   },
 ]
 
+// Utility wrappers with nothing to look at. Their pages still open by URL, so
+// the render tests cover them, but the side panel leaves them out.
+export const HIDDEN = ["direction", "portal-container", "theme-boundary"]
+
 export const componentSections: { title: string; items: ComponentEntry[] }[] =
   (() => {
-    const placed = new Set<string>()
+    const placed = new Set<string>(HIDDEN)
     const groups = SECTIONS.map(({ title, ids }) => {
       const items = components.filter((c) => ids.includes(c.id))
       items.forEach((c) => placed.add(c.id))
