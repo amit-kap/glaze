@@ -8,6 +8,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInput,
   SidebarInset,
@@ -21,7 +22,7 @@ import { Toaster } from "@amit-kap/glaze/components/toast"
 import { useTheme } from "@amit-kap/glaze/theme"
 import { DemoTile, tiles } from "./tiles"
 import { ComponentView } from "./variants/component-view"
-import { components } from "./variants/registry"
+import { components, componentSections } from "./variants/registry"
 
 // On the built site the apps are sibling folders; in development each runs on
 // its own dev server, on its default port.
@@ -63,9 +64,12 @@ function ModeToggle() {
 function AppSidebar({ activeId }: { activeId: string | null }) {
   const [query, setQuery] = React.useState("")
   const needle = query.trim().toLowerCase()
-  const visible = components.filter((c) =>
-    c.name.toLowerCase().includes(needle)
-  )
+  const sections = componentSections
+    .map(({ title, items }) => ({
+      title,
+      items: items.filter((c) => c.name.toLowerCase().includes(needle)),
+    }))
+    .filter((section) => section.items.length > 0)
 
   return (
     <Sidebar>
@@ -85,43 +89,54 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
         />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu data-testid="component-nav">
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  isActive={activeId === null}
-                  render={
-                    <a
-                      href="#/"
-                      aria-current={activeId === null ? "page" : undefined}
-                      data-testid="nav-overview"
-                    />
-                  }
-                >
-                  Overview
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              {visible.map(({ id, name }) => (
-                <SidebarMenuItem key={id}>
+        <div data-testid="component-nav">
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
                   <SidebarMenuButton
-                    isActive={activeId === id}
+                    isActive={activeId === null}
                     render={
                       <a
-                        href={`#/${id}`}
-                        aria-current={activeId === id ? "page" : undefined}
-                        data-testid="nav-item"
-                        data-component={id}
+                        href="#/"
+                        aria-current={activeId === null ? "page" : undefined}
+                        data-testid="nav-overview"
                       />
                     }
                   >
-                    {name}
+                    Overview
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          {sections.map(({ title, items }) => (
+            <SidebarGroup key={title}>
+              <SidebarGroupLabel>{title}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {items.map(({ id, name }) => (
+                    <SidebarMenuItem key={id}>
+                      <SidebarMenuButton
+                        isActive={activeId === id}
+                        render={
+                          <a
+                            href={`#/${id}`}
+                            aria-current={activeId === id ? "page" : undefined}
+                            data-testid="nav-item"
+                            data-component={id}
+                          />
+                        }
+                      >
+                        {name}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </div>
       </SidebarContent>
       <SidebarFooter className="flex-row items-center justify-between p-3">
         <Button
