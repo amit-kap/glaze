@@ -405,3 +405,70 @@ body {
   margin-top: -1px;
   pointer-events: none;
 }
+
+/* v2: the hero's conveyor drawing (conveyor.tsx), drawn like a CAD sheet. */
+.conveyor-solid,
+.conveyor-thin,
+.conveyor-hidden,
+.conveyor-construction,
+.conveyor-grid {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.conveyor-solid {
+  stroke-width: 1.5;
+}
+
+/* Solid shapes hide what's behind them, like an opaque part. */
+.conveyor-paper {
+  fill: var(--background);
+}
+
+.conveyor-thin {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.conveyor-hidden {
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.5;
+}
+
+.conveyor-construction {
+  stroke-width: 0.75;
+  stroke-dasharray: 12 4 2 4;
+  opacity: 0.45;
+}
+
+.conveyor-grid {
+  stroke-width: 0.5;
+  opacity: 0.12;
+}
+
+.conveyor-glaze {
+  fill: var(--brand);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.conveyor-stream {
+  stroke: var(--brand);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.conveyor-dot {
+  fill: currentColor;
+}
+
+.conveyor-label {
+  fill: currentColor;
+  font-family: var(--typeface-mono);
+  font-size: 12px;
+}

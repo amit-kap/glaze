@@ -2,7 +2,7 @@ import * as React from "react"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
 import { Button } from "@amit-kap/glaze/components/button"
-import { Logo } from "./logo"
+import { Conveyor } from "./conveyor"
 import { installCommand, links } from "./links"
 
 /*
@@ -72,7 +72,7 @@ export function Hero({ barHeight }: { barHeight: number }) {
           </div>
           <Install />
         </div>
-        <Logo className="size-64 justify-self-center lg:size-96 lg:justify-self-end" />
+        <Conveyor className="w-full text-muted-foreground" />
       </div>
     </section>
   )
