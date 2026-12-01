@@ -112,6 +112,13 @@ function Page() {
     radius: flavours[0].radius,
   })
 
+  // Glaze derives every corner token from --radius on <html>, so the Corners
+  // setting goes there too. A layout effect, so a flavour wipe's new
+  // snapshot already has it.
+  React.useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--radius", `${look.radius}rem`)
+  }, [look.radius])
+
   // The flavour is the page's theme; the top bar keeps the brand.
   function changeLook(next: FlavourState) {
     setLook(next)
@@ -119,10 +126,7 @@ function Page() {
   }
 
   return (
-    <div
-      className="min-h-svh bg-background text-foreground"
-      style={{ "--radius": `${look.radius}rem` } as React.CSSProperties}
-    >
+    <div className="min-h-svh bg-background text-foreground">
       <TopBar icing={icing} />
       <Hero barHeight={icing.barHeight} />
       <FlavourSection state={look} onChange={changeLook} />

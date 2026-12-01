@@ -23,6 +23,9 @@ const reducedMotion = () =>
 // corners take to morph once the curtain reaches it. All of it fits inside
 // the wipe.
 const WIPE = 1000
+
+/** The Corners slider's top value, in rem. */
+const CORNERS_MAX = 1.5
 const WIPE_CURVE = [0.65, 0, 0.35, 1] as const
 const MORPH = 300
 
@@ -203,17 +206,32 @@ export function FlavourSection({
                 {radius}rem
               </span>
             </div>
-            <Slider
-              id="flavour-radius"
-              aria-label="Corners"
-              min={0}
-              max={1.5}
-              step={0.125}
-              value={radius}
-              onValueChange={(value) =>
-                onChange({ flavour, radius: value as number })
-              }
-            />
+            <div className="relative">
+              <Slider
+                id="flavour-radius"
+                aria-label="Corners"
+                min={0}
+                max={CORNERS_MAX}
+                step={0.125}
+                value={radius}
+                onValueChange={(value) =>
+                  onChange({ flavour, radius: value as number })
+                }
+              />
+              {/* The flavour's own corner value: a dot on the track, like a
+                  stop. The thumb sits inside the track's ends, so the dot
+                  does too; it hides while the thumb is on it. */}
+              {radius !== flavour.radius && (
+                <span
+                  aria-hidden="true"
+                  data-testid="corners-default"
+                  className="pointer-events-none absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-pill border-2 border-background bg-foreground"
+                  style={{
+                    left: `calc(var(--slider-thumb-size) / 2 + (100% - var(--slider-thumb-size)) * ${flavour.radius / CORNERS_MAX})`,
+                  }}
+                />
+              )}
+            </div>
           </div>
 
           <ThemeCode flavour={flavour} radius={radius} />
