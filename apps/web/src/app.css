@@ -485,18 +485,23 @@ html.theme-transition::view-transition-old(root) {
   z-index: 0;
 }
 
-/* While the wipe runs, every element also eases its colours and corners
-   to the new theme, so the change reads as motion, not a cut. */
+html.theme-transition::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* As the curtain passes, each element fades its colours briefly (as on
+   ch.sh), so its edge stays crisp, and morphs its corners starting as the
+   curtain reaches it (--wipe-at, set per element by v2-flavours.tsx). */
 html.theme-transition *,
 html.theme-transition *::before,
 html.theme-transition *::after {
   transition-property:
     color, background-color, border-color, outline-color, fill, stroke,
-    box-shadow, border-radius, text-decoration-color;
-  transition-duration: calc(var(--duration-slow) * 2);
+    text-decoration-color, border-radius;
+  transition-duration:
+    var(--duration-base), var(--duration-base), var(--duration-base),
+    var(--duration-base), var(--duration-base), var(--duration-base),
+    var(--duration-base), var(--duration-slow);
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--wipe-at, 0s);
   transition-timing-function: var(--ease-standard);
-}
-
-html.theme-transition::view-transition-new(root) {
-  z-index: 1;
 }

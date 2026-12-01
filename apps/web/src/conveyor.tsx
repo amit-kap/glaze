@@ -284,16 +284,6 @@ export function Conveyor({ className }: { className?: string }) {
       willReadFrequently: true,
     })!
     swatch.canvas.width = swatch.canvas.height = 1
-    let fade: [THREE.Color, THREE.Color, THREE.Color][] = []
-    let fadeStart = -Infinity
-    const FADE = 600
-    const stepFade = (now: number) => {
-      const t = clamp((now - fadeStart) / FADE)
-      if (t >= 1 && fadeStart === -Infinity) return
-      const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
-      for (const [color, from, to] of fade) color.copy(from).lerp(to, e)
-      if (t >= 1) fadeStart = -Infinity
-    }
     const recolour = () => {
       const style = getComputedStyle(element)
       const get = (name: string) => {
@@ -310,26 +300,16 @@ export function Conveyor({ className }: { className?: string }) {
       }
       const ink = get("--foreground")
       const glaze = get("--brand")
-      const targets: [THREE.Color, THREE.Color][] = [
-        [m.paper.color, get("--background")],
-        [m.line.color, ink],
-        [m.hidden.color, ink],
-        [m.outline.color, ink],
-        [m.grid.color, ink],
-        [m.stream.color, glaze],
-        ...donuts.flatMap((d): [THREE.Color, THREE.Color][] => [
-          [d.icing.color, glaze],
-          [d.icingOutline.color, ink],
-        ]),
-      ]
-      // During a theme change the drawing eases to its new colours with the
-      // rest of the page; otherwise it takes them at once.
-      const easing =
-        document.documentElement.classList.contains("theme-transition") &&
-        !matchMedia(reducedMotion).matches
-      fade = targets.map(([color, to]) => [color, color.clone(), to])
-      fadeStart = easing ? performance.now() : -Infinity
-      if (!easing) for (const [color, to] of targets) color.copy(to)
+      m.paper.color = get("--background")
+      m.line.color = ink
+      m.hidden.color = ink
+      m.outline.color = ink
+      m.grid.color = ink
+      m.stream.color = glaze
+      for (const d of donuts) {
+        d.icing.color = glaze
+        d.icingOutline.color = ink
+      }
       const theme = labels.current[1]?.querySelector("text")
       if (theme)
         theme.textContent = `data-theme="${document.documentElement.dataset.theme}"`
@@ -418,7 +398,6 @@ export function Conveyor({ className }: { className?: string }) {
       stream.scale.y = reach * clamp(pour * 4)
       stream.position.y = nozzleY - reach * clamp((pour - 0.8) * 5)
 
-      stepFade(performance.now())
       renderer.render(scene, camera)
 
       const shown = clamp((phase - move) / 0.4) * clamp((cycle - phase) / 0.3)
