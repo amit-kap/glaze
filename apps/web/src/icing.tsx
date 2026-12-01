@@ -262,7 +262,11 @@ export function Icing({
 
   React.useEffect(() => {
     const canvas = ref.current
-    const gl = canvas?.getContext("webgl", { premultipliedAlpha: true })
+    const gl = canvas?.getContext("webgl", {
+      premultipliedAlpha: true,
+      // Keeps the frame for view-transition snapshots (the theme reveal).
+      preserveDrawingBuffer: true,
+    })
     if (!canvas || !gl) return
     const program = compile(gl)
     if (!program) return

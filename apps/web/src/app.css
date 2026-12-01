@@ -472,3 +472,31 @@ body {
   font-family: var(--typeface-mono);
   font-size: 12px;
 }
+
+/* v2: the flavour picker's theme wipe (v2-flavours.tsx). The script animates
+   the new snapshot in; this drops the default crossfade under it. */
+html.theme-transition::view-transition-old(root),
+html.theme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transition::view-transition-old(root) {
+  z-index: 0;
+}
+
+/* While the wipe runs, every element also eases its colours and corners
+   to the new theme, so the change reads as motion, not a cut. */
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property:
+    color, background-color, border-color, outline-color, fill, stroke,
+    box-shadow, border-radius, text-decoration-color;
+  transition-duration: calc(var(--duration-slow) * 2);
+  transition-timing-function: var(--ease-standard);
+}
+
+html.theme-transition::view-transition-new(root) {
+  z-index: 1;
+}

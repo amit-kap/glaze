@@ -1,4 +1,3 @@
-import * as React from "react"
 import { flushSync } from "react-dom"
 
 import { Label } from "@amit-kap/glaze/components/label"
@@ -21,35 +20,28 @@ const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /**
- * Runs a theme change as a view transition: the new theme grows as a circle
- * from the pointer, over the old one. Falls back to an instant change.
+ * Runs a theme change as a view transition: the new theme wipes down over the
+ * old one from the top, like a curtain. `.theme-transition` (app.css) turns
+ * off the default crossfade while it runs. Falls back to an instant change.
  */
-export function revealFrom(
-  event: React.MouseEvent<HTMLElement>,
-  change: () => void
-) {
+export function wipeTheme(change: () => void) {
   if (!document.startViewTransition || reducedMotion()) return change()
-  const { clientX: x, clientY: y } = event
-  const radius = Math.hypot(
-    Math.max(x, innerWidth - x),
-    Math.max(y, innerHeight - y)
-  )
+  const root = document.documentElement
+  root.classList.add("theme-transition")
   const transition = document.startViewTransition(() => flushSync(change))
-  transition.ready.then(() => {
-    document.documentElement.animate(
-      {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${radius}px at ${x}px ${y}px)`,
-        ],
-      },
-      {
-        duration: 700,
-        easing: "cubic-bezier(0.2, 0, 0, 1)",
-        pseudoElement: "::view-transition-new(root)",
-      }
-    )
-  })
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: ["inset(0 0 100% 0)", "inset(0)"] },
+        {
+          duration: 600,
+          easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      )
+    })
+    .catch(() => {})
+  transition.finished.finally(() => root.classList.remove("theme-transition"))
 }
 
 function FlavourButton({
@@ -59,7 +51,7 @@ function FlavourButton({
 }: {
   flavour: Flavour
   selected: boolean
-  onSelect: (event: React.MouseEvent<HTMLButtonElement>) => void
+  onSelect: () => void
 }) {
   return (
     <button
@@ -139,9 +131,9 @@ export function FlavourSection({
                 key={item.id}
                 flavour={item}
                 selected={item.id === flavour.id}
-                onSelect={(event) =>
+                onSelect={() =>
                   item.id !== flavour.id &&
-                  revealFrom(event, () =>
+                  wipeTheme(() =>
                     onChange({ flavour: item, radius: item.radius })
                   )
                 }
