@@ -1,9 +1,14 @@
+import * as React from "react"
 import { flushSync } from "react-dom"
 
 import { Label } from "@amit-kap/glaze/components/label"
 import { Slider } from "@amit-kap/glaze/components/slider"
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { Board, type Flavour, flavours } from "./flavours"
+import { ButtonDemo } from "@showcase/demos/actions"
+import { CalendarDemo, ChartDemo } from "@showcase/demos/data"
+import { FieldDemo, SwitchDemo } from "@showcase/demos/inputs"
+import { TabsDemo } from "@showcase/demos/navigation"
+import { type Flavour, flavours } from "./flavours"
 
 /*
  * v2's flavours section. Picking a flavour re-themes the whole page under the
@@ -28,6 +33,9 @@ const WIPE = 1000
 const CORNERS_MAX = 1.5
 const WIPE_CURVE = [0.65, 0, 0.35, 1] as const
 const MORPH = 300
+
+/** How long the picked card shows as selected before the wipe starts. */
+const SELECT_BEAT = 200
 
 /** When the curtain's edge reaches `progress` (0 top, 1 bottom), in ms. */
 function curtainAt(progress: number) {
@@ -119,7 +127,7 @@ function FlavourButton({
       onClick={onSelect}
       className={cn(
         "group/flavour flex items-center gap-3 rounded-container border bg-card p-3 text-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        selected ? "border-foreground" : "hover:bg-muted"
+        selected ? "border-foreground/25 bg-muted" : "hover:bg-muted"
       )}
     >
       <span
@@ -131,7 +139,15 @@ function FlavourButton({
         )}
       />
       <span className="flex min-w-0 flex-col">
-        <span className="text-title font-medium">{flavour.name}</span>
+        <span
+          className={cn(
+            "text-title font-medium transition-colors",
+            !selected &&
+              "text-muted-foreground group-hover/flavour:text-foreground"
+          )}
+        >
+          {flavour.name}
+        </span>
         <span className="truncate text-caption text-muted-foreground">
           {flavour.note}
         </span>
@@ -140,21 +156,100 @@ function FlavourButton({
   )
 }
 
-/** The theme's own lines of CSS, with the corner radius as set. */
+const colourValue = /^(#|oklch\(|rgb\(|hsl\()/
+
+/** One `--name: value;` line: name, value (with a swatch if it's a colour). */
+function Declaration({ line }: { line: string }) {
+  const [, name, value] = line.match(/^(--[\w-]+):\s*(.*?);?$/) ?? []
+  if (!name) return <span>{line}</span>
+  return (
+    <>
+      <span className="text-muted-foreground">{name}</span>
+      <span className="text-muted-foreground">: </span>
+      {colourValue.test(value) && (
+        <span
+          aria-hidden="true"
+          className="me-1.5 inline-block size-2.5 rounded-pill border align-baseline"
+          style={{ backgroundColor: value }}
+        />
+      )}
+      <span className="text-foreground">{value}</span>
+      <span className="text-muted-foreground">;</span>
+    </>
+  )
+}
+
+/**
+ * The theme's own lines of CSS, with the corner radius as set; long lines
+ * wrap under their own indent, as in an editor.
+ */
 function ThemeCode({ flavour, radius }: FlavourState) {
   const rem = radius.toFixed(3).replace(/0+$/, "").replace(/\.$/, "")
   const lines = flavour.css.map((line) =>
     line.startsWith("--radius:") ? `--radius: ${rem}rem;` : line
   )
+  const rows: React.ReactNode[] = [
+    <span className="text-foreground">{`[data-theme="${flavour.id}"] {`}</span>,
+    ...lines.map((line) => <Declaration line={line} />),
+    <span className="text-foreground">{"}"}</span>,
+  ]
   return (
-    <pre className="overflow-x-auto rounded-container bg-muted p-4 font-mono text-caption text-muted-foreground">
-      <code>
-        <span className="text-foreground">{`[data-theme="${flavour.id}"] {`}</span>
-        {"\n"}
-        {lines.map((line) => `  ${line}\n`).join("")}
-        <span className="text-foreground">{"}"}</span>
+    <pre className="rounded-container bg-muted p-4 font-mono text-caption whitespace-pre-wrap">
+      <code className="flex flex-col">
+        {rows.map((row, index) => (
+          <span
+            key={index}
+            className={cn(
+              "wrap-anywhere",
+              // Declarations sit one indent in; their wrapped lines hang
+              // one further, as an editor shows them.
+              index > 0 && index < rows.length - 1 && "ps-8 -indent-4"
+            )}
+          >
+            {row}
+          </span>
+        ))}
       </code>
     </pre>
+  )
+}
+
+function Tile({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-center rounded-container border bg-card p-5">
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Six main components, real ones from the library: four controls on top,
+ * the chart and calendar under them.
+ */
+function Board() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Tile>
+          <ButtonDemo icons={false} />
+        </Tile>
+        <Tile>
+          <SwitchDemo />
+        </Tile>
+        <Tile>
+          <FieldDemo />
+        </Tile>
+        <Tile>
+          <TabsDemo compact />
+        </Tile>
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto]">
+        <ChartDemo title="Bar chart" />
+        <Tile>
+          <CalendarDemo />
+        </Tile>
+      </div>
+    </div>
   )
 }
 
@@ -166,6 +261,20 @@ export function FlavourSection({
   onChange: (next: FlavourState) => void
 }) {
   const { flavour, radius } = state
+  // The picked card shows as selected first; the page wipes to it after.
+  const [picked, setPicked] = React.useState<Flavour["id"] | null>(null)
+
+  function pick(item: Flavour) {
+    if (picked || item.id === flavour.id) return
+    flushSync(() => setPicked(item.id))
+    window.setTimeout(() => {
+      wipeTheme(() => {
+        onChange({ flavour: item, radius: item.radius })
+        setPicked(null)
+      })
+    }, SELECT_BEAT)
+  }
+
   return (
     <section
       aria-label="Themes"
@@ -181,20 +290,16 @@ export function FlavourSection({
         </p>
       </div>
 
-      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <div className="flex flex-col gap-6">
+      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[24rem_minmax(0,1fr)]">
+        {/* The controls stay beside the preview while it scrolls past. */}
+        <div className="flex flex-col gap-6 self-start lg:sticky lg:top-32">
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
             {flavours.map((item) => (
               <FlavourButton
                 key={item.id}
                 flavour={item}
-                selected={item.id === flavour.id}
-                onSelect={() =>
-                  item.id !== flavour.id &&
-                  wipeTheme(() =>
-                    onChange({ flavour: item, radius: item.radius })
-                  )
-                }
+                selected={item.id === (picked ?? flavour.id)}
+                onSelect={() => pick(item)}
               />
             ))}
           </div>
@@ -239,7 +344,7 @@ export function FlavourSection({
 
         <div
           data-testid="flavour-preview"
-          className="relative isolate h-[42rem] overflow-hidden rounded-container border bg-background font-sans shadow-floating"
+          className="relative isolate overflow-hidden rounded-container border bg-background font-sans shadow-floating"
         >
           <div className="flex h-10 items-center gap-2 border-b px-4">
             <span className="size-2.5 rounded-pill bg-border" />
@@ -249,10 +354,9 @@ export function FlavourSection({
               {`<html data-theme="${flavour.id}">`}
             </code>
           </div>
-          <div className="h-full overflow-hidden p-4 sm:p-6">
+          <div className="p-4 sm:p-6">
             <Board />
           </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-background to-transparent" />
         </div>
       </div>
     </section>

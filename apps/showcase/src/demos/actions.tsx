@@ -35,7 +35,8 @@ import {
 import { Row } from "./layout"
 
 // Stories: Default…Link (variants), Size, Loading.
-export function ButtonDemo() {
+/** `icons: false` leaves out the row of icon buttons. */
+export function ButtonDemo({ icons = true }: { icons?: boolean } = {}) {
   return (
     <div className="flex flex-col items-center gap-6">
       <Row>
@@ -47,13 +48,20 @@ export function ButtonDemo() {
         <Button variant="ghost">Ghost</Button>
         <Button variant="destructive">Destructive</Button>
       </Row>
-      <Row>
-        {(["icon-xs", "icon-sm", "icon", "icon-lg"] as const).map((size) => (
-          <Button key={size} size={size} variant="outline" aria-label="Submit">
-            <ArrowUpRightIcon />
-          </Button>
-        ))}
-      </Row>
+      {icons && (
+        <Row>
+          {(["icon-xs", "icon-sm", "icon", "icon-lg"] as const).map((size) => (
+            <Button
+              key={size}
+              size={size}
+              variant="outline"
+              aria-label="Submit"
+            >
+              <ArrowUpRightIcon />
+            </Button>
+          ))}
+        </Row>
+      )}
     </div>
   )
 }

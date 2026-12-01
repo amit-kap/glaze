@@ -40,9 +40,9 @@ export const flavours: Flavour[] = [
     colour: "#fe6ccb",
     radius: 0.875,
     css: [
-      "--primary: #370277;",
-      "--brand: #fe6ccb;",
-      "--border: #eed6f0;",
+      "--primary: oklch(0.302 0.165 293);",
+      "--brand: oklch(0.739 0.205 343.4);",
+      "--border: oklch(0.903 0.043 323.6);",
       "--radius: 0.875rem;",
     ],
   },
