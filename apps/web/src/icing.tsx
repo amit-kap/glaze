@@ -223,13 +223,20 @@ void main() {
 }
 `
 
-/** A brand colour token as RGB in 0..1. */
+/**
+ * A colour token on <html> as RGB in 0..1. Themes write colours in any CSS
+ * syntax (oklch included), so a 1px canvas paints it and reads it back.
+ */
 function token(name: string) {
-  const hex = getComputedStyle(document.documentElement)
+  const value = getComputedStyle(document.documentElement)
     .getPropertyValue(name)
     .trim()
-    .replace("#", "")
-  return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const swatch = document.createElement("canvas").getContext("2d")
+  if (!swatch) return [0, 0, 0]
+  swatch.fillStyle = value || "#000"
+  swatch.fillRect(0, 0, 1, 1)
+  const [r, g, b] = swatch.getImageData(0, 0, 1, 1).data
+  return [r / 255, g / 255, b / 255]
 }
 
 function compile(gl: WebGLRenderingContext) {
@@ -254,8 +261,11 @@ function compile(gl: WebGLRenderingContext) {
 
 export function Icing({
   settings = defaultIcing,
+  colour = "--color-glaze-frosting",
 }: {
   settings?: IcingSettings
+  /** The colour token on <html> it's drawn in; it follows theme changes. */
+  colour?: string
 }) {
   const ref = React.useRef<HTMLCanvasElement>(null)
   const redraw = React.useRef<(settings: IcingSettings) => void>(null)
@@ -283,7 +293,8 @@ export function Icing({
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
 
     const uniform = (name: string) => gl.getUniformLocation(program, name)
-    gl.uniform3fv(uniform("glaze"), token("--color-glaze-frosting"))
+    const paint = () => gl.uniform3fv(uniform("glaze"), token(colour))
+    paint()
 
     let current = settings
     const draw = () => {
@@ -341,8 +352,18 @@ export function Icing({
     }
     const observer = new ResizeObserver(draw)
     observer.observe(canvas)
+    // A flavour change can change the colour: repaint with it.
+    const themeWatch = new MutationObserver(() => {
+      paint()
+      draw()
+    })
+    themeWatch.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme"],
+    })
     return () => {
       observer.disconnect()
+      themeWatch.disconnect()
       redraw.current = null
     }
     // The first settings draw on mount; later ones go through redraw.

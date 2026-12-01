@@ -135,7 +135,7 @@ function Page() {
       <FlavourSection state={look} onChange={changeLook} />
       <ComponentsSection />
       <StudioSection />
-      <Footer />
+      <Footer icing={icing} />
       <IcingControls settings={icing} onChange={setIcing} />
     </div>
   )
