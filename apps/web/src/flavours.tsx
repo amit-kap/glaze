@@ -20,7 +20,7 @@ import { AvatarDemo } from "@showcase/demos/people"
 
 import { Drips } from "./glaze"
 
-type Flavour = {
+export type Flavour = {
   id: "glaze" | "nova" | "folio" | "volt"
   name: string
   note: string
@@ -32,7 +32,7 @@ type Flavour = {
   css: string[]
 }
 
-const flavours: Flavour[] = [
+export const flavours: Flavour[] = [
   {
     id: "glaze",
     name: "Glaze",
@@ -114,7 +114,7 @@ function Cell({
 }
 
 /** The pieces of a product screen, all real components from the library. */
-function Board() {
+export function Board() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto]">

@@ -273,10 +273,26 @@ export function Conveyor({ className }: { className?: string }) {
     stream.position.y = nozzleY
     scene.add(stream)
 
+    // Themes write colours in any CSS syntax (oklch included), which three.js
+    // can't parse; a 1px canvas paints each one and reads back its sRGB.
+    const swatch = document.createElement("canvas").getContext("2d", {
+      willReadFrequently: true,
+    })!
+    swatch.canvas.width = swatch.canvas.height = 1
     const recolour = () => {
       const style = getComputedStyle(element)
-      const get = (name: string) =>
-        new THREE.Color(style.getPropertyValue(name).trim() || "#000")
+      const get = (name: string) => {
+        swatch.clearRect(0, 0, 1, 1)
+        swatch.fillStyle = style.getPropertyValue(name).trim() || "#000"
+        swatch.fillRect(0, 0, 1, 1)
+        const [r, g, b] = swatch.getImageData(0, 0, 1, 1).data
+        return new THREE.Color().setRGB(
+          r / 255,
+          g / 255,
+          b / 255,
+          THREE.SRGBColorSpace
+        )
+      }
       const ink = get("--foreground")
       const glaze = get("--brand")
       m.paper.color = get("--background")
@@ -289,6 +305,9 @@ export function Conveyor({ className }: { className?: string }) {
         d.icing.color = glaze
         d.icingOutline.color = ink
       }
+      const theme = labels.current[1]?.querySelector("text")
+      if (theme)
+        theme.textContent = `data-theme="${document.documentElement.dataset.theme}"`
       const value = labels.current[2]?.querySelector("text")
       if (value)
         value.textContent = `--brand: ${style.getPropertyValue("--brand").trim()}`

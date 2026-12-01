@@ -1,16 +1,23 @@
+import * as React from "react"
 import { StrictMode, useEffect, useState } from "react"
 import { StarIcon } from "lucide-react"
 import { createRoot } from "react-dom/client"
 
+import "@fontsource-variable/figtree"
+import "@fontsource-variable/inter"
+import "@fontsource-variable/jetbrains-mono"
+import "@fontsource-variable/playfair-display"
 import "./app.css"
 import { Button } from "@amit-kap/glaze/components/button"
 import { TooltipProvider } from "@amit-kap/glaze/components/tooltip"
-import { ThemeProvider } from "@amit-kap/glaze/theme"
+import { ThemeProvider, useTheme } from "@amit-kap/glaze/theme"
 import { Donut } from "./donut"
 import { Icing, type IcingSettings } from "./icing"
 import { IcingControls, useIcingSettings } from "./icing-controls"
 import { links } from "./links"
+import { flavours } from "./flavours"
 import { Hero } from "./v2-hero"
+import { FlavourSection, type FlavourState } from "./v2-flavours"
 
 /*
  * v2 of the home page, rebuilt from the top bar down. It has its own copy of
@@ -99,10 +106,26 @@ function TopBar({ icing }: { icing: IcingSettings }) {
 
 function Page() {
   const [icing, setIcing] = useIcingSettings()
+  const { setTheme } = useTheme()
+  const [look, setLook] = React.useState<FlavourState>({
+    flavour: flavours[0],
+    radius: flavours[0].radius,
+  })
+
+  // The flavour is the page's theme; the top bar keeps the brand.
+  function changeLook(next: FlavourState) {
+    setLook(next)
+    setTheme(next.flavour.id)
+  }
+
   return (
-    <div className="min-h-svh bg-background text-foreground">
+    <div
+      className="min-h-svh bg-background text-foreground"
+      style={{ "--radius": `${look.radius}rem` } as React.CSSProperties}
+    >
       <TopBar icing={icing} />
       <Hero barHeight={icing.barHeight} />
+      <FlavourSection state={look} onChange={changeLook} />
       <IcingControls settings={icing} onChange={setIcing} />
     </div>
   )
@@ -110,11 +133,7 @@ function Page() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider
-      defaultTheme="glaze"
-      defaultMode="system"
-      storageKey="glaze-site"
-    >
+    <ThemeProvider defaultTheme="glaze" defaultMode="system" storageKey={false}>
       <TooltipProvider>
         <Page />
       </TooltipProvider>
