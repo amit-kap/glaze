@@ -1,6 +1,8 @@
 // The component list and the story loader. Each Storybook story file is one
 // component; nothing is loaded until its page is opened.
 
+import { HIDDEN, SECTIONS } from "./sections"
+
 export type StoryObject = {
   name?: string
   args?: Record<string, unknown>
@@ -49,135 +51,6 @@ export const components: ComponentEntry[] = Object.keys(modules)
 
 // The side panel's sections, in order. A component not listed here lands in
 // "Other", so a new story is never hidden from the panel.
-const SECTIONS: { title: string; ids: string[] }[] = [
-  {
-    title: "Actions",
-    ids: [
-      "button",
-      "button-group",
-      "toggle",
-      "toggle-group",
-      "reveal-button",
-      "segmented-control",
-      "icon-switch",
-    ],
-  },
-  {
-    title: "Inputs",
-    ids: [
-      "input",
-      "textarea",
-      "input-group",
-      "input-otp",
-      "number-field",
-      "native-select",
-      "select",
-      "combobox",
-      "checkbox",
-      "radio-group",
-      "switch",
-      "slider",
-      "inset-slider",
-      "calendar",
-      "field",
-      "label",
-    ],
-  },
-  {
-    title: "Color & type",
-    ids: [
-      "color-field",
-      "color-picker",
-      "color-selector",
-      "color-swatch",
-      "contrast-badge",
-      "gradient-editor",
-      "font-picker",
-      "alignment-grid",
-    ],
-  },
-  {
-    title: "Navigation",
-    ids: [
-      "breadcrumb",
-      "menubar",
-      "navigation-menu",
-      "pagination",
-      "tabs",
-      "sidebar",
-      "command",
-    ],
-  },
-  {
-    title: "Overlays",
-    ids: [
-      "alert-dialog",
-      "context-menu",
-      "dialog",
-      "drawer",
-      "dropdown-menu",
-      "hover-card",
-      "popover",
-      "sheet",
-      "tooltip",
-    ],
-  },
-  {
-    title: "Feedback",
-    ids: [
-      "alert",
-      "toast",
-      "progress",
-      "skeleton",
-      "spinner",
-      "status-dot",
-      "badge",
-      "empty",
-    ],
-  },
-  {
-    title: "Data display",
-    ids: [
-      "avatar",
-      "card",
-      "chart",
-      "data-table",
-      "table",
-      "item",
-      "kbd",
-      "marker",
-      "property-row",
-      "code-block",
-      "accordion",
-      "collapsible",
-      "carousel",
-    ],
-  },
-  {
-    title: "Conversation",
-    ids: [
-      "attachment",
-      "bubble",
-      "message",
-      "message-scroller",
-      "questionnaire",
-    ],
-  },
-  {
-    title: "Layout",
-    ids: [
-      "aspect-ratio",
-      "panel-section",
-      "resizable",
-      "scroll-area",
-      "separator",
-    ],
-  },
-]
-
-// Utility wrappers with nothing to look at. Their pages still open by URL, so
-// the render tests cover them, but the side panel leaves them out.
-export const HIDDEN = ["direction", "portal-container", "theme-boundary"]
 
 export const componentSections: { title: string; items: ComponentEntry[] }[] =
   (() => {

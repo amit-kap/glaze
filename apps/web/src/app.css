@@ -1,6 +1,8 @@
 @import "@amit-kap/glaze/globals.css";
 /* The live preview renders the showcase demos, whose classes live there. */
 @source "../../showcase/src/demos";
+/* The components section previews stories live, with their own classes. */
+@source "../../storybook/src/stories";
 
 /*
  * The Glaze brand (Paper: glaze / brand / Brand board). Pink is the one hero

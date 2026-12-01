@@ -121,6 +121,19 @@ class StoryBoundary extends React.Component<
 const FRAME =
   "justify-start relative h-136 overflow-hidden transform-gpu [&>*]:w-full [&_[data-slot=sidebar-wrapper]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0 [&_[data-slot=sidebar-container]]:h-full"
 
+/** One story, rendered live with its own error boundary and no card. */
+export function StoryPreview(props: {
+  id: string
+  entry: VariantStory
+  loaded: LoadedComponent
+}) {
+  return (
+    <StoryBoundary>
+      <StoryBody {...props} />
+    </StoryBoundary>
+  )
+}
+
 export function StoryCard({
   id,
   entry,

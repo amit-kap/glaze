@@ -16,6 +16,7 @@ import { Icing, type IcingSettings } from "./icing"
 import { IcingControls, useIcingSettings } from "./icing-controls"
 import { links } from "./links"
 import { flavours } from "./flavours"
+import { ComponentsSection } from "./v2-components"
 import { Hero } from "./v2-hero"
 import { FlavourSection, type FlavourState } from "./v2-flavours"
 
@@ -130,6 +131,7 @@ function Page() {
       <TopBar icing={icing} />
       <Hero barHeight={icing.barHeight} />
       <FlavourSection state={look} onChange={changeLook} />
+      <ComponentsSection />
       <IcingControls settings={icing} onChange={setIcing} />
     </div>
   )
