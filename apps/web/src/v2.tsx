@@ -17,6 +17,8 @@ import { IcingControls, useIcingSettings } from "./icing-controls"
 import { links } from "./links"
 import { flavours } from "./flavours"
 import { ComponentsSection } from "./v2-components"
+import { Footer } from "./v2-footer"
+import { StudioSection } from "./v2-studio"
 import { Hero } from "./v2-hero"
 import { FlavourSection, type FlavourState } from "./v2-flavours"
 
@@ -132,6 +134,8 @@ function Page() {
       <Hero barHeight={icing.barHeight} />
       <FlavourSection state={look} onChange={changeLook} />
       <ComponentsSection />
+      <StudioSection />
+      <Footer />
       <IcingControls settings={icing} onChange={setIcing} />
     </div>
   )
