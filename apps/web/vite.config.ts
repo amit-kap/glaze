@@ -29,10 +29,10 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      // v2: the home page being rebuilt, from the top bar down.
+      // The home page is v2; v1 (the previous home page) stays for reference.
       input: {
         main: resolve(import.meta.dirname, "index.html"),
-        v2: resolve(import.meta.dirname, "v2.html"),
+        v1: resolve(import.meta.dirname, "v1.html"),
       },
     },
   },
