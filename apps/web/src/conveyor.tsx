@@ -11,23 +11,58 @@ import * as THREE from "three"
  * filled with the page's background, so it hides what is behind it; edges
  * are drawn twice, solid where visible and dashed where the depth test says
  * they are hidden. The icing is a real surface on the torus, toon-shaded in
- * `--brand`, and the pour reveals it with a clipping plane sliding down.
+ * `--brand`, and spreads out from where the stream lands.
  */
 
 // World units: x along the belt, y up, z across it.
 const half = 3
 const depth = 0.6
 const thick = 0.14
+const legs = 0.9
+const floorY = -thick - legs
 const spacing = 2
 const R = 0.36
 const r = 0.13
-const nozzleY = 1.55
+const nozzleY = 1.35
+// The filler sits over the far side of the ring, so the glaze lands on it.
+const pourZ = -R
+const hopper = { width: 0.52, height: 0.5, bottom: nozzleY + 0.5 }
+const hopperTop = hopper.bottom + hopper.height
 
-// One cycle: the belt moves one spacing, then holds while the glaze pours.
+/*
+ * One cycle, in scene seconds (the clock runs 25% faster than real time).
+ * The belt moves one spacing, then holds: the valve opens, the glaze falls
+ * and coats the donut while the hopper drains, and a new donut is drawn at
+ * the start of the line. The hopper refills while the belt moves.
+ */
+const speed = 1.25
 const cycle = 6.5
 const move = 2.2
-const pourFrom = 2.6
-const pourFor = 2.8
+const valveOpen = 2.5
+const valveClose = 4.6
+const drawFrom = 2.4
+const drawFor = 1.8
+const feedOpen = 4.9
+const feedClose = 8.3
+const low = 0.2
+
+// One gravity for the glaze and the falling donut, in scene units.
+const G = 15
+const fallTime = (height: number) => Math.sqrt((2 * height) / G)
+const reach = nozzleY - 2 * r
+const streamFall = fallTime(reach)
+
+// A donut leaves the belt end at the move's top speed (mid-move) and falls
+// into the box, landing flat on its floor.
+const leaveSpeed = (spacing * 3) / move
+const landY = floorY + 0.02
+const landTime = fallTime(-landY)
+const box = {
+  x: half + leaveSpeed * landTime,
+  width: 1.6,
+  depth: 1.3,
+  height: 0.45,
+}
 
 const ease = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
@@ -85,11 +120,69 @@ function circle(radius: number, y: number) {
   return new THREE.BufferGeometry().setFromPoints(points)
 }
 
+/*
+ * The floor: a grid of big tiles with no edge. It fades out with distance
+ * and towards the sides of the hero, so it runs under the titles too.
+ */
+function floorGrid() {
+  const material = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      color: { value: new THREE.Color() },
+      opacity: { value: 0.16 },
+      cell: { value: 1 },
+      resolution: { value: new THREE.Vector2(1, 1) },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorld;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorld = world.xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 color;
+      uniform float opacity;
+      uniform float cell;
+      uniform vec2 resolution;
+      varying vec3 vWorld;
+      void main() {
+        vec2 c = vWorld.xz / cell;
+        vec2 g = abs(fract(c - 0.5) - 0.5) / fwidth(c);
+        float line = 1.0 - min(min(g.x, g.y), 1.0);
+        // Fades out round the line, reaching just under the titles.
+        float far = 1.0 - smoothstep(2.0, 6.0, length(vWorld.xz - vec2(0.2, 0.4)));
+        vec2 uv = gl_FragCoord.xy / resolution;
+        float sides = smoothstep(0.0, 0.18, uv.x) * smoothstep(0.0, 0.18, 1.0 - uv.x)
+          * smoothstep(0.0, 0.25, uv.y) * smoothstep(0.0, 0.18, 1.0 - uv.y);
+        gl_FragColor = vec4(color, line * opacity * far * sides);
+        #include <colorspace_fragment>
+      }
+    `,
+  })
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2),
+    material
+  )
+  mesh.position.y = floorY
+  mesh.renderOrder = -1
+  return { mesh, material }
+}
+
 /** Materials shared by every part, recoloured when the theme changes. */
 function materials() {
   return {
     // Fills the parts with the page colour so they hide what's behind.
     paper: new THREE.MeshBasicMaterial({
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    }),
+    // The same, for thin sheets seen from both sides (the donut box).
+    sheet: new THREE.MeshBasicMaterial({
+      side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
@@ -105,23 +198,41 @@ function materials() {
     }),
     // The outline round curved parts: their back faces, slightly bigger.
     outline: new THREE.MeshBasicMaterial({ side: THREE.BackSide }),
-    grid: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.12 }),
     stream: new THREE.MeshBasicMaterial(),
+    // The glaze in the hopper. Drawn last, like the icing, so dashed lines
+    // behind it don't show through.
+    glaze: new THREE.MeshToonMaterial({
+      transparent: true,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    }),
   }
 }
 
 type Materials = ReturnType<typeof materials>
 
-/** A part: its fill, its visible edges and its hidden edges. */
-function part(geometry: THREE.BufferGeometry, m: Materials, angle = 25) {
+/** Edges only: solid where seen, dashed where hidden. */
+function edges(geometry: THREE.BufferGeometry, m: Materials, angle = 25) {
   const group = new THREE.Group()
-  group.add(new THREE.Mesh(geometry, m.paper))
-  const edges = new THREE.EdgesGeometry(geometry, angle)
-  group.add(new THREE.LineSegments(edges, m.line))
-  const hidden = new THREE.LineSegments(edges, m.hidden)
+  const outline = new THREE.EdgesGeometry(geometry, angle)
+  group.add(new THREE.LineSegments(outline, m.line))
+  const hidden = new THREE.LineSegments(outline, m.hidden)
   hidden.renderOrder = 1
   hidden.computeLineDistances()
   group.add(hidden)
+  return group
+}
+
+/** A part: its fill, its visible edges and its hidden edges. */
+function part(
+  geometry: THREE.BufferGeometry,
+  m: Materials,
+  angle = 25,
+  fill: THREE.Material = m.paper
+) {
+  const group = edges(geometry, m, angle)
+  group.add(new THREE.Mesh(geometry, fill))
   return group
 }
 
@@ -151,36 +262,145 @@ function inflate(geometry: THREE.BufferGeometry, by: number) {
   return shell
 }
 
+/** A copy of a material that keeps following the shared one's colour. */
+function follow<T extends THREE.MeshBasicMaterial | THREE.LineBasicMaterial>(
+  source: T
+) {
+  const copy = source.clone() as T
+  copy.color = source.color
+  return copy
+}
+
+/** Three tones, so the glaze reads as a glossy coat: shade, body, shine. */
+const toonRamp = (() => {
+  const ramp = new THREE.DataTexture(
+    new Uint8Array([90, 190, 255]),
+    3,
+    1,
+    THREE.RedFormat
+  )
+  ramp.minFilter = ramp.magFilter = THREE.NearestFilter
+  ramp.needsUpdate = true
+  return ramp
+})()
+
+/** The rows of the icing mesh along its inner edge and its dripping edge. */
+function icingEdges(shape: THREE.BufferGeometry) {
+  const ring = 96
+  const tube = 28
+  const position = shape.getAttribute("position")
+  const normal = shape.getAttribute("normal")
+  const row = (j: number) =>
+    new THREE.BufferGeometry().setFromPoints(
+      Array.from({ length: ring + 1 }, (_, i) => {
+        const k = i * (tube + 1) + j
+        // Lifted off the surface a touch, so the coat doesn't cover it.
+        return new THREE.Vector3(
+          position.getX(k) + normal.getX(k) * 0.006,
+          position.getY(k) + normal.getY(k) * 0.006,
+          position.getZ(k) + normal.getZ(k) * 0.006
+        )
+      })
+    )
+  return [row(0), row(tube)]
+}
+
+/*
+ * Shows a material only within a sphere (in the object's own space), so the
+ * glaze can spread out from where the stream lands. One sphere per donut.
+ */
+function spreading<T extends THREE.Material>(
+  material: T,
+  spread: { value: THREE.Vector4 }
+) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.spread = spread
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "varying vec3 vLocal;\nvoid main() {")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvLocal = transformed;"
+      )
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "void main() {",
+      "uniform vec4 spread;\nvarying vec3 vLocal;\nvoid main() {\n" +
+        "if (distance(vLocal, spread.xyz) > spread.w) discard;"
+    )
+  }
+  return material
+}
+
+// Where the stream lands on a donut: the top of the ring's far side.
+const impact = new THREE.Vector3(0, 2 * r, pourZ)
+
 function donut(m: Materials) {
   const group = new THREE.Group()
   const torus = new THREE.TorusGeometry(R, r, 32, 96)
     .rotateX(Math.PI / 2)
     .translate(0, r, 0)
-  group.add(new THREE.Mesh(torus, m.paper))
-  group.add(new THREE.Mesh(inflate(torus, 0.008), m.outline))
+  // Its own copies, so a new donut can fade in on its own.
+  const body = follow(m.paper)
+  const shell = follow(m.outline)
+  group.add(new THREE.Mesh(torus, body))
+  group.add(new THREE.Mesh(inflate(torus, 0.008), shell))
   // Construction circles: the crest and both equators.
-  group.add(lines(circle(R, 2 * r), m))
-  group.add(lines(circle(R + r, r), m))
-  group.add(lines(circle(R - r, r), m))
-  // The icing has its own materials, so each donut is revealed on its own.
-  const cut = new THREE.Plane(new THREE.Vector3(0, 1, 0), -10)
+  const circles = [circle(R, 2 * r), circle(R + r, r), circle(R - r, r)]
+  for (const c of circles) group.add(lines(c, m))
+  // The icing has its own materials, so each donut is glazed on its own.
+  const spread = { value: new THREE.Vector4(impact.x, impact.y, impact.z, -1) }
   // Drawn after the hidden lines (as "transparent", the last pass), so the
   // dashed lines behind the icing don't show through it.
-  const icing = new THREE.MeshToonMaterial({
-    clippingPlanes: [cut],
-    transparent: true,
-  })
-  const icingOutline = new THREE.MeshBasicMaterial({
-    side: THREE.BackSide,
-    clippingPlanes: [cut],
-    transparent: true,
-  })
+  const icing = spreading(
+    new THREE.MeshToonMaterial({ transparent: true, gradientMap: toonRamp }),
+    spread
+  )
+  const icingOutline = spreading(
+    new THREE.MeshBasicMaterial({ side: THREE.BackSide, transparent: true }),
+    spread
+  )
   const shape = icingGeometry()
   const coat = new THREE.Mesh(shape, icing)
   const rim = new THREE.Mesh(inflate(shape, 0.008), icingOutline)
   coat.renderOrder = rim.renderOrder = 2
   group.add(coat, rim)
-  return { group, cut, icing, icingOutline }
+  // The glaze's own edges in ink: where it starts inside the ring and its
+  // wavy, dripping hem. Drawn after the coat.
+  const hem = follow(m.line)
+  spreading(hem, spread)
+  hem.transparent = true
+  for (const edge of icingEdges(shape)) {
+    const line = new THREE.Line(edge, hem)
+    line.renderOrder = 3
+    group.add(line)
+  }
+
+  /*
+   * 0: not drawn yet, 1: fully drawn. The construction circles trace round
+   * first, then the solid fades in over them.
+   */
+  const draw = (progress: number) => {
+    const count = Math.ceil(clamp(progress / 0.55) * 97)
+    for (const c of circles) c.setDrawRange(0, count)
+    const solid = clamp((progress - 0.55) / 0.45)
+    const fading = solid < 1
+    for (const material of [body, shell]) {
+      if (material.transparent !== fading) {
+        material.transparent = fading
+        material.needsUpdate = true
+      }
+      material.opacity = solid
+    }
+    body.visible = shell.visible = solid > 0
+  }
+  /*
+   * 0: plain, 1: fully iced. The glaze spreads from where the stream lands,
+   * fast at first and slower as it thins out, reaching the drips last.
+   */
+  const glaze = (amount: number) => {
+    spread.value.w =
+      amount <= 0 ? -1 : amount >= 1 ? 1e3 : 0.05 + 1.0 * Math.sqrt(amount)
+  }
+  return { group, icing, icingOutline, draw, glaze }
 }
 
 function belt(m: Materials) {
@@ -195,31 +415,80 @@ function belt(m: Materials) {
   }
   for (const x of [-2.3, 2.3])
     for (const z of [-depth + 0.06, depth - 0.06]) {
-      const leg = new THREE.BoxGeometry(0.06, 0.7, 0.06)
-      leg.translate(x, -thick - 0.35, z)
+      const leg = new THREE.BoxGeometry(0.06, legs, 0.06)
+      leg.translate(x, -thick - legs / 2, z)
       group.add(part(leg, m))
     }
   return group
 }
 
+/** The filler: a glass hopper of glaze, a funnel and a feed pipe on top. */
 function nozzle(m: Materials) {
   const group = new THREE.Group()
-  const box = new THREE.BoxGeometry(0.52, 0.5, 0.52)
-  box.translate(0, nozzleY + 0.55, 0)
-  group.add(part(box, m))
-  const funnel = new THREE.CylinderGeometry(0.36, 0.07, 0.3, 4, 1)
-  funnel.rotateY(Math.PI / 4).translate(0, nozzleY + 0.15, 0)
+  // Glass: edges only, so the glaze inside shows.
+  const glass = new THREE.BoxGeometry(hopper.width, hopper.height, hopper.width)
+  glass.translate(0, hopper.bottom + hopper.height / 2, 0)
+  group.add(edges(glass, m))
+  const funnel = new THREE.CylinderGeometry(0.36, 0.06, 0.5, 4, 1)
+  funnel.rotateY(Math.PI / 4).translate(0, nozzleY + 0.25, 0)
   group.add(part(funnel, m))
+  const pipe = new THREE.CylinderGeometry(0.05, 0.05, 0.4, 20)
+  pipe.translate(0, hopperTop - 0.06 + 0.2, 0)
+  group.add(part(pipe, m, 40))
+
+  // The glaze, a block scaled to the hopper's level.
+  const inner = hopper.width - 0.04
+  const block = new THREE.BoxGeometry(inner, 1, inner).translate(0, 0.5, 0)
+  const level = new THREE.Group()
+  const fill = new THREE.Mesh(block, m.glaze)
+  fill.renderOrder = 2
+  level.add(
+    fill,
+    new THREE.LineSegments(new THREE.EdgesGeometry(block), m.line)
+  )
+  level.position.y = hopper.bottom + 0.01
+  group.add(level)
+  const full = hopper.height - 0.08
+  const setLevel = (amount: number) => {
+    level.scale.y = Math.max(0.001, amount * full)
+  }
+  const surface = (amount: number) => hopper.bottom + 0.01 + amount * full
+  return { group, setLevel, surface }
+}
+
+/** An open donut box at the end of the line, its lid hinged back. */
+function donutBox(m: Materials) {
+  const group = new THREE.Group()
+  const { width: w, depth: d, height: h } = box
+  const sheet = (
+    geometry: THREE.BufferGeometry,
+    at: [number, number, number]
+  ) => {
+    geometry.translate(...at)
+    group.add(part(geometry, m, 25, m.sheet))
+  }
+  sheet(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), [0, 0, 0])
+  sheet(new THREE.PlaneGeometry(d, h).rotateY(Math.PI / 2), [-w / 2, h / 2, 0])
+  sheet(new THREE.PlaneGeometry(d, h).rotateY(Math.PI / 2), [w / 2, h / 2, 0])
+  sheet(new THREE.PlaneGeometry(w, h), [0, h / 2, -d / 2])
+  sheet(new THREE.PlaneGeometry(w, h), [0, h / 2, d / 2])
+  // The lid, opened past upright and leaning back on its hinge.
+  const lid = new THREE.Group()
+  const flap = new THREE.PlaneGeometry(w, d)
+    .rotateX(-Math.PI / 2)
+    .translate(0, 0, d / 2)
+  lid.add(part(flap, m, 25, m.sheet))
+  lid.position.set(0, h, -d / 2)
+  lid.rotation.x = (-110 * Math.PI) / 180
+  group.add(lid)
+  group.position.set(box.x, floorY, 0)
   return group
 }
 
 const reducedMotion = "(prefers-reduced-motion: reduce)"
 
-const callouts = ["<Donut />", 'data-theme="glaze"', "--brand"]
-
 export function Conveyor({ className }: { className?: string }) {
   const host = React.useRef<HTMLDivElement>(null)
-  const labels = React.useRef<(SVGGElement | null)[]>([])
 
   React.useEffect(() => {
     const element = host.current
@@ -230,10 +499,14 @@ export function Conveyor({ className }: { className?: string }) {
       // Keeps the frame for view-transition snapshots (the theme reveal).
       preserveDrawingBuffer: true,
     })
-    renderer.localClippingEnabled = true
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-    renderer.domElement.className = "absolute inset-0 size-full"
-    element.prepend(renderer.domElement)
+    // The canvas covers the whole hero, behind its text, so the floor runs
+    // under the titles; the line itself is centred on this element's box.
+    const area = element.closest("section") ?? element
+    const canvas = renderer.domElement
+    canvas.className = "pointer-events-none absolute"
+    canvas.style.zIndex = "-1"
+    element.prepend(canvas)
 
     const scene = new THREE.Scene()
     const m = materials()
@@ -244,15 +517,17 @@ export function Conveyor({ className }: { className?: string }) {
 
     // Isometric: looking down the (1, 1, 1) diagonal.
     const camera = new THREE.OrthographicCamera()
-    camera.position.set(10, 10, 10)
-    camera.lookAt(0, 0.2, 0)
+    const target = new THREE.Vector3(1.5, -0.2, 0)
+    camera.position.copy(target).add(new THREE.Vector3(10, 10, 10))
+    camera.lookAt(target)
 
-    const grid = new THREE.GridHelper(14, 35)
-    grid.material = m.grid
-    grid.position.y = -thick - 0.7
-    scene.add(grid)
+    const floor = floorGrid()
+    scene.add(floor.mesh)
     scene.add(belt(m))
-    scene.add(nozzle(m))
+    const filler = nozzle(m)
+    filler.group.position.z = pourZ
+    scene.add(filler.group)
+    scene.add(donutBox(m))
 
     // The slats on the belt, moved as it travels.
     const slatGeometry = new THREE.BufferGeometry().setFromPoints([
@@ -265,18 +540,39 @@ export function Conveyor({ className }: { className?: string }) {
       return slat
     })
 
-    const donuts = [0, 1, 2].map(() => {
+    // Four donuts take turns along the line; a fifth sits in the box, so the
+    // one that falls in can vanish the moment it lands on the same spot.
+    const donuts = [0, 1, 2, 3].map(() => {
       const d = donut(m)
       scene.add(d.group)
       return d
     })
+    const boxed = donut(m)
+    boxed.group.position.set(box.x, landY, 0)
+    boxed.glaze(1)
+    scene.add(boxed.group)
+    const all = [...donuts, boxed]
 
-    const stream = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.05, 1, 16).translate(0, -0.5, 0),
-      m.stream
-    )
-    stream.position.y = nozzleY
-    scene.add(stream)
+    // A falling column of glaze, outlined in ink like every other part.
+    const column = (radius: number) => {
+      const group = new THREE.Group()
+      const shape = (by: number) =>
+        new THREE.CylinderGeometry(
+          radius + by,
+          radius + by,
+          1,
+          16,
+          1,
+          true
+        ).translate(0, -0.5, 0)
+      group.add(new THREE.Mesh(shape(0), m.stream))
+      group.add(new THREE.Mesh(shape(0.008), m.outline))
+      return group
+    }
+    const stream = column(0.05)
+    const feed = column(0.035)
+    stream.position.z = feed.position.z = pourZ
+    scene.add(stream, feed)
 
     // Themes write colours in any CSS syntax (oklch included), which three.js
     // can't parse; a 1px canvas paints each one and reads back its sRGB.
@@ -298,24 +594,20 @@ export function Conveyor({ className }: { className?: string }) {
           THREE.SRGBColorSpace
         )
       }
+      // Copied in place: the donuts' own materials share these colours.
       const ink = get("--foreground")
       const glaze = get("--brand")
-      m.paper.color = get("--background")
-      m.line.color = ink
-      m.hidden.color = ink
-      m.outline.color = ink
-      m.grid.color = ink
-      m.stream.color = glaze
-      for (const d of donuts) {
-        d.icing.color = glaze
-        d.icingOutline.color = ink
+      m.paper.color.copy(get("--background"))
+      m.sheet.color.copy(m.paper.color)
+      for (const material of [m.line, m.hidden, m.outline])
+        material.color.copy(ink)
+      floor.material.uniforms.color.value.copy(ink)
+      m.stream.color.copy(glaze)
+      m.glaze.color.copy(glaze)
+      for (const d of all) {
+        d.icing.color.copy(glaze)
+        d.icingOutline.color.copy(ink)
       }
-      const theme = labels.current[1]?.querySelector("text")
-      if (theme)
-        theme.textContent = `data-theme="${document.documentElement.dataset.theme}"`
-      const value = labels.current[2]?.querySelector("text")
-      if (value)
-        value.textContent = `--brand: ${style.getPropertyValue("--brand").trim()}`
     }
     recolour()
     const themeWatch = new MutationObserver(recolour)
@@ -324,58 +616,56 @@ export function Conveyor({ className }: { className?: string }) {
       attributeFilter: ["class", "data-theme", "style"],
     })
 
-    const view = { width: 1, height: 1 }
     const resize = () => {
-      const { width, height } = element.getBoundingClientRect()
-      view.width = width
-      view.height = height
-      renderer.setSize(width, height, false)
-      const span = 4.4
-      const aspect = width / height
-      camera.left = (-span * aspect) / 2
-      camera.right = (span * aspect) / 2
-      camera.top = span / 2
-      camera.bottom = -span / 2
+      const own = element.getBoundingClientRect()
+      const all = area.getBoundingClientRect()
+      // Where this element's box sits inside the hero, in CSS pixels.
+      const view = { left: own.left - all.left, top: own.top - all.top }
+      renderer.setSize(all.width, all.height, false)
+      Object.assign(canvas.style, {
+        left: `${-view.left}px`,
+        top: `${-view.top}px`,
+        width: `${all.width}px`,
+        height: `${all.height}px`,
+      })
+      renderer.getDrawingBufferSize(floor.material.uniforms.resolution.value)
+      // World units per pixel, with the line centred on this element's box;
+      // smaller where the line (about 3.6 units left of its centre and 3.4
+      // right, on screen) would run past the hero's edge or under the text.
+      const room = all.width - view.left - 16
+      const unit = Math.max(
+        4.32 / Math.max(own.height, 1),
+        8.64 / Math.max(room, 1)
+      )
+      const cx = Math.max(
+        view.left + 3.6 / unit,
+        Math.min(view.left + own.width / 2, all.width - 16 - 3.4 / unit)
+      )
+      const cy = view.top + own.height / 2
+      camera.left = -cx * unit
+      camera.right = (all.width - cx) * unit
+      camera.top = cy * unit
+      camera.bottom = -(all.height - cy) * unit
       camera.updateProjectionMatrix()
     }
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(element)
-
-    const place = (
-      index: number,
-      at: [number, number, number],
-      dx: number,
-      dy: number,
-      opacity: number
-    ) => {
-      const group = labels.current[index]
-      if (!group) return
-      const v = new THREE.Vector3(...at).project(camera)
-      const x = (v.x + 1) * 0.5 * view.width
-      const y = (1 - v.y) * 0.5 * view.height
-      const side = dx > 0 ? 1 : -1
-      const [dot, leader, text] = Array.from(group.children)
-      dot.setAttribute("cx", String(x))
-      dot.setAttribute("cy", String(y))
-      leader.setAttribute("d", `M${x} ${y}l${dx} ${dy}h${side * 12}`)
-      text.setAttribute("x", String(x + dx + side * 16))
-      text.setAttribute("y", String(y + dy + 4))
-      text.setAttribute("text-anchor", side > 0 ? "start" : "end")
-      group.setAttribute("opacity", String(opacity))
-    }
+    observer.observe(area)
 
     const still = matchMedia(reducedMotion).matches
-    const start = performance.now() - pourFrom * 1000
+    // Starts just before the valve opens, with a donut already drawn.
+    const stillAt = valveOpen + streamFall + (valveClose - valveOpen) * 0.6
+    const start = performance.now() - (drawFrom + drawFor) * (1000 / speed)
     let frame = 0
 
     const draw = (now: number) => {
-      const time = still ? pourFrom + pourFor * 0.6 : (now - start) / 1000
+      const time = still ? stillAt : ((now - start) / 1000) * speed
       const round = Math.floor(time / cycle)
       const phase = time - round * cycle
-      const travel = (round + ease(clamp(phase / move))) * spacing
-      const holding = phase > move
-      const pour = holding ? clamp((phase - pourFrom) / pourFor) : 0
+      const moved = ease(clamp(phase / move))
+      const travel = (round + moved) * spacing
+      const holding = phase >= move
 
       slats.forEach((slat, k) => {
         const x = (k - 10) * 0.3 + mod(travel, 0.3)
@@ -383,27 +673,76 @@ export function Conveyor({ className }: { className?: string }) {
         slat.visible = Math.abs(x) < half - 0.05
       })
 
+      // The glaze: the valve opens, the stream's head falls to the donut,
+      // and after the valve shuts its tail falls the same way.
+      const open = holding ? phase - valveOpen : -1
+      const shut = holding ? phase - valveClose : -1
+      const head = open < 0 ? 0 : Math.min(reach, 0.5 * G * open ** 2)
+      const tail = shut < 0 ? 0 : 0.5 * G * shut ** 2
+      stream.visible = head > tail
+      stream.position.y = nozzleY - tail
+      stream.scale.y = Math.max(0.001, head - Math.min(tail, reach))
+      // The donut is coated by what has reached it so far.
+      const coated = clamp(
+        (phase - valveOpen - streamFall) / (valveClose - valveOpen)
+      )
+
+      // The hopper drains while the valve is open and refills from the
+      // pipe above between pours.
+      const later = phase < valveOpen ? phase + cycle : phase
+      let level: number
+      if (later <= valveClose)
+        level =
+          1 - (1 - low) * clamp((later - valveOpen) / (valveClose - valveOpen))
+      else {
+        const feedFall = fallTime(hopperTop - 0.06 - filler.surface(low))
+        level =
+          low +
+          (1 - low) *
+            clamp((later - feedOpen - feedFall) / (feedClose - feedOpen))
+      }
+      filler.setLevel(level)
+      const outlet = hopperTop - 0.06
+      const feedHead = later < feedOpen ? 0 : 0.5 * G * (later - feedOpen) ** 2
+      const feedTail =
+        later < feedClose ? 0 : 0.5 * G * (later - feedClose) ** 2
+      const pool = outlet - filler.surface(level)
+      feed.visible = later >= feedOpen && feedTail < pool
+      feed.position.y = outlet - feedTail
+      feed.scale.y = Math.max(0.001, Math.min(feedHead, pool) - feedTail)
+
       donuts.forEach((d, j) => {
-        const x =
-          mod(travel + j * spacing + 1.5 * spacing, 3 * spacing) - 1.5 * spacing
-        d.group.position.x = x
-        d.group.visible = Math.abs(x) < half - 0.4
-        const glaze = x > 0.01 ? 1 : x < -0.01 ? 0 : pour
-        // Shows the icing above the cut, which slides down as it pours.
-        d.cut.constant = glaze === 0 ? -10 : -(2 * r + 0.05 - glaze * 0.6)
+        // Slot along the line: -1 is being drawn, 0 under the filler, 1 iced,
+        // past 1.5 it has left the belt, and from 2 it is in the box.
+        const q = mod(round + moved + j + 1, 4) - 1
+        const g = d.group
+        g.rotation.z = 0
+        if (q < 1.5) {
+          g.position.set(q * spacing, 0, 0)
+          g.visible = true
+        } else {
+          const fall = phase - move / 2
+          g.visible = q < 2 && fall < landTime
+          g.position.set(half + leaveSpeed * fall, -0.5 * G * fall ** 2, 0)
+          // Tips over the end, and comes down flat.
+          g.rotation.z = -0.5 * Math.sin(Math.PI * clamp(fall / landTime))
+        }
+        // Near a stop (q within a hair of -1 or 0), the half of the move
+        // says which cycle it is: early on, the donut that just left the
+        // stop is finished; late, the arriving one hasn't started yet.
+        const leaving = !holding && phase < move / 2
+        const at = (stop: number) => Math.abs(q - stop) < 1e-6
+        d.draw(
+          !at(-1) || leaving
+            ? 1
+            : holding
+              ? clamp((phase - drawFrom) / drawFor)
+              : 0
+        )
+        d.glaze(!at(0) ? (q > 0 ? 1 : 0) : leaving ? 1 : holding ? coated : 0)
       })
 
-      const reach = nozzleY - 2 * r
-      stream.visible = pour > 0 && pour < 1
-      stream.scale.y = reach * clamp(pour * 4)
-      stream.position.y = nozzleY - reach * clamp((pour - 0.8) * 5)
-
       renderer.render(scene, camera)
-
-      const shown = clamp((phase - move) / 0.4) * clamp((cycle - phase) / 0.3)
-      place(0, [-spacing, 2 * r, 0], -40, -70, still ? 1 : shown)
-      place(1, [-0.26, nozzleY + 0.8, -0.26], 50, -40, 1)
-      place(2, [spacing, 2 * r, 0], 50, -60, still ? 1 : shown)
 
       if (!still) frame = requestAnimationFrame(draw)
     }
@@ -414,7 +753,7 @@ export function Conveyor({ className }: { className?: string }) {
       observer.disconnect()
       themeWatch.disconnect()
       renderer.dispose()
-      renderer.domElement.remove()
+      canvas.remove()
     }
   }, [])
 
@@ -426,21 +765,6 @@ export function Conveyor({ className }: { className?: string }) {
       className={`relative ${className ?? ""}`}
       style={{ aspectRatio: "740 / 490" }}
     >
-      <svg className="pointer-events-none absolute inset-0 size-full overflow-visible">
-        {callouts.map((label, index) => (
-          <g
-            key={label}
-            ref={(node) => {
-              labels.current[index] = node
-            }}
-            opacity="0"
-          >
-            <circle r="2" className="conveyor-dot" />
-            <path className="conveyor-thin" />
-            <text className="conveyor-label">{label}</text>
-          </g>
-        ))}
-      </svg>
       {/* The title block, as on a drawing sheet. */}
       <div className="conveyor-label absolute inset-s-0 bottom-0 grid grid-cols-2 border">
         <span className="border-e border-b px-2 py-1">GLAZE · DONUT LINE</span>

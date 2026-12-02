@@ -143,7 +143,7 @@ function Page() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider defaultTheme="glaze" defaultMode="system" storageKey={false}>
+    <ThemeProvider defaultTheme="glaze" defaultMode="dark" storageKey={false}>
       <TooltipProvider>
         <Page />
       </TooltipProvider>
