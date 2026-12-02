@@ -37,6 +37,11 @@ const MORPH = 300
 /** How long the picked card shows as selected before the wipe starts. */
 const SELECT_BEAT = 200
 
+/** A corner value in rem, to three places with no trailing zeros. */
+function formatRem(value: number) {
+  return value.toFixed(3).replace(/0+$/, "").replace(/\.$/, "")
+}
+
 /** When the curtain's edge reaches `progress` (0 top, 1 bottom), in ms. */
 function curtainAt(progress: number) {
   const [x1, y1, x2, y2] = WIPE_CURVE
@@ -184,7 +189,7 @@ function Declaration({ line }: { line: string }) {
  * wrap under their own indent, as in an editor.
  */
 function ThemeCode({ flavour, radius }: FlavourState) {
-  const rem = radius.toFixed(3).replace(/0+$/, "").replace(/\.$/, "")
+  const rem = formatRem(radius)
   const lines = flavour.css.map((line) =>
     line.startsWith("--radius:") ? `--radius: ${rem}rem;` : line
   )
@@ -253,6 +258,41 @@ function Board() {
   )
 }
 
+/**
+ * The Corners value as shown: it follows `radius` straight away while the
+ * slider is dragged, and glides to the new default over the wipe when the
+ * flavour (`key`) changes.
+ */
+function useGlide(radius: number, key: string) {
+  const [shown, setShown] = React.useState(radius)
+  const shownRef = React.useRef(radius)
+  const keyRef = React.useRef(key)
+  React.useEffect(() => {
+    const show = (value: number) => {
+      shownRef.current = value
+      setShown(value)
+    }
+    const changed = key !== keyRef.current
+    keyRef.current = key
+    const from = shownRef.current
+    if (!changed || reducedMotion() || from === radius) {
+      show(radius)
+      return
+    }
+    const start = performance.now()
+    let frame = 0
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / WIPE)
+      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
+      show(from + (radius - from) * eased)
+      if (t < 1) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [radius, key])
+  return shown
+}
+
 export function FlavourSection({
   state,
   onChange,
@@ -261,6 +301,7 @@ export function FlavourSection({
   onChange: (next: FlavourState) => void
 }) {
   const { flavour, radius } = state
+  const shown = useGlide(radius, flavour.id)
   // The picked card shows as selected first; the page wipes to it after.
   const [picked, setPicked] = React.useState<Flavour["id"] | null>(null)
 
@@ -284,9 +325,15 @@ export function FlavourSection({
         <h2 className="text-hero font-medium text-balance">
           One library. Pick a flavour.
         </h2>
-        <p className="text-hero-body text-muted-foreground">
-          Pick one and this whole page changes with it, the drawing above
-          included. A theme is a short block of CSS on one attribute.
+        {/* One sentence a line, so a wrap never lands mid-thought. */}
+        <p className="text-hero-body text-balance text-muted-foreground">
+          <span className="block">
+            Pick one and this whole page changes with it, the drawing above
+            included.
+          </span>
+          <span className="block">
+            A theme is a short block of CSS on one attribute.
+          </span>
         </p>
       </div>
 
@@ -308,7 +355,7 @@ export function FlavourSection({
             <div className="flex items-center justify-between">
               <Label htmlFor="flavour-radius">Corners</Label>
               <span className="font-mono text-caption text-muted-foreground">
-                {radius}rem
+                {formatRem(shown)}rem
               </span>
             </div>
             <div className="relative">
@@ -317,8 +364,8 @@ export function FlavourSection({
                 aria-label="Corners"
                 min={0}
                 max={CORNERS_MAX}
-                step={0.125}
-                value={radius}
+                step={0.01}
+                value={shown}
                 onValueChange={(value) =>
                   onChange({ flavour, radius: value as number })
                 }
@@ -339,7 +386,7 @@ export function FlavourSection({
             </div>
           </div>
 
-          <ThemeCode flavour={flavour} radius={radius} />
+          <ThemeCode flavour={flavour} radius={shown} />
         </div>
 
         <div
