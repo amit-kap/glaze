@@ -26,9 +26,12 @@ export function StudioSection() {
           <h2 className="text-hero font-medium text-balance">
             Mix your own in Studio.
           </h2>
-          <p className="text-hero-body text-muted-foreground">
-            Studio is the theme editor for Glaze. It runs in the browser and
-            keeps your themes there.
+          {/* One sentence a line, so a wrap never lands mid-thought. */}
+          <p className="text-hero-body text-balance text-muted-foreground">
+            <span className="block">Studio is the theme editor for Glaze.</span>
+            <span className="block">
+              It runs in the browser and keeps your themes there.
+            </span>
           </p>
         </div>
         <ol className="flex w-full flex-col">

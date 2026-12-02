@@ -518,3 +518,14 @@ html.theme-transition *::after {
   transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--wipe-at, 0s);
   transition-timing-function: var(--ease-standard);
 }
+
+/* v2: the components section's Reveal Button preview opens as if hovered
+   (v2-previews.tsx); the window can't be hovered through. */
+.preview-reveal [data-slot="reveal-button-label"] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+.preview-reveal [data-slot="reveal-button-label"] > span {
+  translate: 0;
+}

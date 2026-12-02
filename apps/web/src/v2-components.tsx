@@ -8,33 +8,81 @@ import { loadComponent } from "@showcase/variants/registry"
 import { HIDDEN } from "@showcase/variants/sections"
 import { StoryPreview } from "@showcase/variants/story-card"
 import { links } from "./links"
+import { previews } from "./v2-previews"
 
 /*
- * v2's components section: two rows of picked components. Hovering one opens
+ * v2's components section: picked components in columns by section. Hovering one opens
  * a small live preview above it; moving to another keeps it open, glides it
  * there and slides the new component in. "Browse all" leads to
  * the showcase.
  */
 
+type Picked = { id: string; name: string; story?: string }
+
+// The most styled components, in columns by the showcase's own sections,
+// three each.
 // `story` picks one of the component's stories; the first one otherwise.
-const picked: { id: string; name: string; story?: string }[] = [
-  { id: "button", name: "Button" },
-  { id: "segmented-control", name: "Segmented Control" },
-  { id: "switch", name: "Switch" },
-  { id: "slider", name: "Slider" },
-  { id: "input-otp", name: "Input OTP" },
-  { id: "checkbox", name: "Checkbox" },
-  { id: "badge", name: "Badge" },
-  { id: "avatar", name: "Avatar", story: "Basic" },
-  { id: "toggle-group", name: "Toggle Group" },
-  { id: "radio-group", name: "Radio Group" },
-  { id: "select", name: "Select" },
-  { id: "progress", name: "Progress" },
-  { id: "bubble", name: "Bubble" },
-  { id: "message", name: "Message" },
-  { id: "icon-switch", name: "Icon Switch" },
-  { id: "reveal-button", name: "Reveal Button", story: "Variants" },
+const groups: { title: string; items: Picked[] }[] = [
+  {
+    title: "Actions",
+    items: [
+      { id: "segmented-control", name: "Segmented Control" },
+      { id: "reveal-button", name: "Reveal Button" },
+      { id: "icon-switch", name: "Icon Switch" },
+    ],
+  },
+  {
+    title: "Inputs",
+    items: [
+      { id: "switch", name: "Switch" },
+      { id: "inset-slider", name: "Inset Slider" },
+      { id: "number-field", name: "Number Field" },
+    ],
+  },
+  {
+    title: "Color & type",
+    items: [
+      { id: "color-picker", name: "Color Picker" },
+      { id: "gradient-editor", name: "Gradient Editor" },
+      { id: "alignment-grid", name: "Alignment Grid" },
+    ],
+  },
+  {
+    title: "Feedback",
+    items: [
+      { id: "progress", name: "Progress" },
+      { id: "alert", name: "Alert" },
+      { id: "badge", name: "Badge" },
+    ],
+  },
+  {
+    title: "Data display",
+    items: [
+      { id: "chart", name: "Chart", story: "Donut" },
+      { id: "marker", name: "Marker" },
+      { id: "avatar", name: "Avatar" },
+    ],
+  },
+  {
+    title: "Conversation",
+    items: [
+      { id: "bubble", name: "Bubble" },
+      { id: "attachment", name: "Attachment" },
+      { id: "message", name: "Message" },
+    ],
+  },
 ]
+
+/** Every picked component in reading order; the preview counts in it. */
+const picked = groups.flatMap((group) => group.items)
+
+/** Where each column's first item sits in `picked`. */
+const starts = groups.map((_, index) =>
+  groups.slice(0, index).reduce((sum, group) => sum + group.items.length, 0)
+)
+
+/** Room kept clear around a scaled story, in px: the window's padding. */
+const FIT_INSET = 32
 
 const total = __COMPONENTS__.filter((id) => !HIDDEN.includes(id)).length
 
@@ -60,7 +108,9 @@ export function ComponentsSection() {
   // Starts loading every picked component's stories as the pointer arrives,
   // so the preview rarely waits.
   const prefetch = () =>
-    picked.forEach(({ id }) => loadComponent(id).catch(() => {}))
+    picked.forEach(({ id }) => {
+      if (!previews[id]) loadComponent(id).catch(() => {})
+    })
 
   function show(index: number) {
     window.clearTimeout(closing.current)
@@ -96,9 +146,13 @@ export function ComponentsSection() {
         <h2 className="text-hero font-medium text-balance">
           {total} components, all of them themed.
         </h2>
-        <p className="text-hero-body text-muted-foreground">
-          Buttons and inputs, charts and calendars, chat bubbles and command
-          menus. Each one has a page with every variant.
+        {/* One sentence a line, so a wrap never lands mid-thought. */}
+        <p className="text-hero-body text-balance text-muted-foreground">
+          <span className="block">
+            Buttons and inputs, charts and calendars, chat bubbles and command
+            menus.
+          </span>
+          <span className="block">Each one has a page with every variant.</span>
         </p>
       </div>
 
@@ -111,26 +165,38 @@ export function ComponentsSection() {
           if (!event.currentTarget.contains(event.relatedTarget)) hide()
         }}
       >
-        <ul className="-mx-4 flex flex-wrap gap-y-2">
-          {picked.map(({ id, name }, index) => (
-            <li key={id}>
-              <a
-                ref={(node) => {
-                  items.current[index] = node
-                }}
-                href={`${links.showcase}#/${id}`}
-                onPointerEnter={() => show(index)}
-                onFocus={() => show(index)}
-                className={cn(
-                  "block rounded-item px-4 py-1 text-title whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                  shown?.index === index && "text-foreground"
-                )}
-              >
-                {name}
-              </a>
-            </li>
+        <div className="-mx-2 grid grid-cols-2 gap-x-2 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+          {groups.map((group, column) => (
+            <div key={group.title} className="flex flex-col gap-2">
+              <h3 className="px-2 font-mono text-caption text-muted-foreground/60">
+                {group.title}
+              </h3>
+              <ul className="flex flex-col">
+                {group.items.map(({ id, name }, row) => {
+                  const index = starts[column] + row
+                  return (
+                    <li key={id}>
+                      <a
+                        ref={(node) => {
+                          items.current[index] = node
+                        }}
+                        href={`${links.showcase}#/${id}`}
+                        onPointerEnter={() => show(index)}
+                        onFocus={() => show(index)}
+                        className={cn(
+                          "block w-fit rounded-item px-2 py-1 text-title whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                          shown?.index === index && "text-foreground"
+                        )}
+                      >
+                        {name}
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
 
         {shown && (
           <div
@@ -199,6 +265,31 @@ function Layer({
   className?: string
   onAnimationEnd?: () => void
 }) {
+  const content = React.useRef<HTMLDivElement>(null)
+  const [scale, setScale] = React.useState(1)
+
+  // Scales the story down until it fits the window, never up. Measured with
+  // offset sizes, which a transform (this one, or the popover's zoom-in)
+  // doesn't change, and again whenever the story resizes: after it loads,
+  // after a chart measures, after fonts arrive.
+  React.useLayoutEffect(() => {
+    const element = content.current
+    const frame = element?.parentElement
+    if (!element || !frame) return
+    const fit = () =>
+      setScale(
+        Math.min(
+          1,
+          (frame.clientWidth - FIT_INSET) / element.offsetWidth,
+          (frame.clientHeight - FIT_INSET) / element.offsetHeight
+        )
+      )
+    const observer = new ResizeObserver(fit)
+    observer.observe(element)
+    fit()
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div
       // Its own slide only, not an animation inside the story.
@@ -206,16 +297,24 @@ function Layer({
         if (event.target === event.currentTarget) onAnimationEnd?.()
       }}
       className={cn(
-        "absolute inset-0 flex items-center justify-center p-4 duration-(--duration-moderate) ease-standard [&>*]:max-w-full",
+        "absolute inset-0 duration-(--duration-moderate) ease-standard",
         className
       )}
     >
-      {/* Full width, so stories that fill their parent (a slider, a select)
-          get room up to their own limit, centred. */}
-      <div className="grid w-full justify-items-center">
-        <React.Suspense fallback={<Spinner />}>
-          <Story id={id} story={story} />
-        </React.Suspense>
+      {/* As wide as the story wants, and at least the window's inner width,
+          so stories that fill their parent (a slider) still get room. */}
+      <div
+        ref={content}
+        className="absolute top-1/2 left-1/2 grid w-max min-w-60 justify-items-center"
+        style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
+      >
+        {previews[id] ? (
+          React.createElement(previews[id])
+        ) : (
+          <React.Suspense fallback={<Spinner />}>
+            <Story id={id} story={story} />
+          </React.Suspense>
+        )}
       </div>
     </div>
   )
