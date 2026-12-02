@@ -46,7 +46,7 @@ const feedClose = 8.3
 const low = 0.2
 // The sprinkle shaker, over the next stop: sprinkles leave it one by one.
 // The shaker hangs a little higher than the filler (about 20px on screen).
-const shakerLift = 0.32
+const shakerLift = 0.35
 const shakerY = nozzleY + shakerLift
 const sprinkleFrom = 2.7
 const sprinkleSpan = 1.4
@@ -139,6 +139,11 @@ function floorGrid() {
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    // Pushed back in depth past the parts' own offset, so anything lying on
+    // the floor (the box) hides it.
+    polygonOffset: true,
+    polygonOffsetFactor: 4,
+    polygonOffsetUnits: 4,
     uniforms: {
       color: { value: new THREE.Color() },
       opacity: { value: 0.16 },
@@ -163,8 +168,10 @@ function floorGrid() {
         vec2 c = vWorld.xz / cell;
         vec2 g = abs(fract(c - 0.5) - 0.5) / fwidth(c);
         float line = 1.0 - min(min(g.x, g.y), 1.0);
-        // Fades out round the line, reaching just under the titles.
-        float far = 1.0 - smoothstep(2.0, 6.0, length(vWorld.xz - vec2(0.2, 0.4)));
+        // Fades out round the line, reaching just under the titles; it
+        // reaches further across the belt (z) than along it.
+        vec2 off = vWorld.xz - vec2(0.2, 0.4);
+        float far = 1.0 - smoothstep(2.0, 6.0, length(vec2(off.x, off.y / 1.6)));
         vec2 uv = gl_FragCoord.xy / resolution;
         float sides = smoothstep(0.0, 0.18, uv.x) * smoothstep(0.0, 0.18, 1.0 - uv.x)
           * smoothstep(0.0, 0.25, uv.y) * smoothstep(0.0, 0.18, 1.0 - uv.y);
@@ -565,7 +572,8 @@ function donutBox(m: Materials) {
     geometry.translate(...at)
     group.add(part(geometry, m, 25, m.sheet))
   }
-  sheet(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), [0, 0, 0])
+  // The floor sits a touch above the grid, so it covers it.
+  sheet(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), [0, 0.02, 0])
   sheet(new THREE.PlaneGeometry(d, h).rotateY(Math.PI / 2), [-w / 2, h / 2, 0])
   sheet(new THREE.PlaneGeometry(d, h).rotateY(Math.PI / 2), [w / 2, h / 2, 0])
   sheet(new THREE.PlaneGeometry(w, h), [0, h / 2, -d / 2])
@@ -738,8 +746,8 @@ export function Conveyor({ className }: { className?: string }) {
       // right, on screen) would run past the hero's edge or under the text.
       const room = all.width - view.left - 16
       const unit = Math.max(
-        4.32 / Math.max(own.height, 1),
-        8.64 / Math.max(room, 1)
+        4.75 / Math.max(own.height, 1),
+        9.5 / Math.max(room, 1)
       )
       const cx = Math.max(
         view.left + 3.6 / unit,
