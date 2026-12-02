@@ -3,15 +3,14 @@ import * as THREE from "three"
 
 /*
  * v2's hero drawing: a donut line drawn like a CAD sheet, in real 3D. Plain
- * donuts ride a conveyor belt, stop under a nozzle, get glazed in the theme's
- * brand colour, and roll on: a plain component in, Glaze on, a finished one
- * out.
+ * donuts are drawn onto a conveyor belt, glazed in the theme's brand colour,
+ * sprinkled, and tipped into a box: a plain component in, Glaze on, a
+ * finished one out.
  *
  * Three.js with an isometric orthographic camera. Every part is a real mesh
- * filled with the page's background, so it hides what is behind it; edges
- * are drawn twice, solid where visible and dashed where the depth test says
- * they are hidden. The icing is a real surface on the torus, toon-shaded in
- * `--brand`, and spreads out from where the stream lands.
+ * filled with the page's background, so it hides what is behind it, with its
+ * edges drawn in ink. The icing is a real surface on the torus, toon-shaded
+ * in `--brand`, and spreads out from where the stream lands.
  */
 
 // World units: x along the belt, y up, z across it.
@@ -45,6 +44,18 @@ const drawFor = 1.8
 const feedOpen = 4.9
 const feedClose = 8.3
 const low = 0.2
+// The sprinkle shaker, over the next stop: sprinkles leave it one by one.
+// The shaker hangs a little higher than the filler (about 20px on screen).
+const shakerLift = 0.32
+const shakerY = nozzleY + shakerLift
+const sprinkleFrom = 2.7
+const sprinkleSpan = 1.4
+const shakeFrom = 2.6
+const shakeTo = sprinkleFrom + sprinkleSpan
+// The box lid shuts on each donut that lands, and opens again empty.
+const lidOpen = (-110 * Math.PI) / 180
+const lidShut = [1.7, 2.3] as const
+const lidReopen = [3.1, 3.9] as const
 
 // One gravity for the glaze and the falling donut, in scene units.
 const G = 15
@@ -171,6 +182,19 @@ function floorGrid() {
   return { mesh, material }
 }
 
+/** Three tones, so the glaze reads as a glossy coat: shade, body, shine. */
+const toonRamp = (() => {
+  const ramp = new THREE.DataTexture(
+    new Uint8Array([90, 190, 255]),
+    3,
+    1,
+    THREE.RedFormat
+  )
+  ramp.minFilter = ramp.magFilter = THREE.NearestFilter
+  ramp.needsUpdate = true
+  return ramp
+})()
+
 /** Materials shared by every part, recoloured when the theme changes. */
 function materials() {
   return {
@@ -188,19 +212,15 @@ function materials() {
       polygonOffsetUnits: 1,
     }),
     line: new THREE.LineBasicMaterial(),
-    hidden: new THREE.LineDashedMaterial({
-      dashSize: 0.05,
-      gapSize: 0.05,
-      transparent: true,
-      opacity: 0.35,
-      depthFunc: THREE.GreaterDepth,
-      depthWrite: false,
-    }),
     // The outline round curved parts: their back faces, slightly bigger.
     outline: new THREE.MeshBasicMaterial({ side: THREE.BackSide }),
     stream: new THREE.MeshBasicMaterial(),
-    // The glaze in the hopper. Drawn last, like the icing, so dashed lines
-    // behind it don't show through.
+    // Sprinkles, in the theme's chart colours.
+    sprinkles: [0, 1, 2, 3].map(
+      () => new THREE.MeshToonMaterial({ gradientMap: toonRamp })
+    ),
+    // The glaze in the hopper. Drawn last, like the icing, so it covers the
+    // glass's back edges.
     glaze: new THREE.MeshToonMaterial({
       transparent: true,
       polygonOffset: true,
@@ -212,19 +232,15 @@ function materials() {
 
 type Materials = ReturnType<typeof materials>
 
-/** Edges only: solid where seen, dashed where hidden. */
+/** A part's edges, as lines. */
 function edges(geometry: THREE.BufferGeometry, m: Materials, angle = 25) {
   const group = new THREE.Group()
   const outline = new THREE.EdgesGeometry(geometry, angle)
   group.add(new THREE.LineSegments(outline, m.line))
-  const hidden = new THREE.LineSegments(outline, m.hidden)
-  hidden.renderOrder = 1
-  hidden.computeLineDistances()
-  group.add(hidden)
   return group
 }
 
-/** A part: its fill, its visible edges and its hidden edges. */
+/** A part: its fill and its edges. */
 function part(
   geometry: THREE.BufferGeometry,
   m: Materials,
@@ -236,14 +252,10 @@ function part(
   return group
 }
 
-/** A line drawn solid where seen and dashed where hidden. */
+/** A line, in a group like the parts. */
 function lines(geometry: THREE.BufferGeometry, m: Materials) {
   const group = new THREE.Group()
   group.add(new THREE.Line(geometry, m.line))
-  const hidden = new THREE.Line(geometry, m.hidden)
-  hidden.renderOrder = 1
-  hidden.computeLineDistances()
-  group.add(hidden)
   return group
 }
 
@@ -270,19 +282,6 @@ function follow<T extends THREE.MeshBasicMaterial | THREE.LineBasicMaterial>(
   copy.color = source.color
   return copy
 }
-
-/** Three tones, so the glaze reads as a glossy coat: shade, body, shine. */
-const toonRamp = (() => {
-  const ramp = new THREE.DataTexture(
-    new Uint8Array([90, 190, 255]),
-    3,
-    1,
-    THREE.RedFormat
-  )
-  ramp.minFilter = ramp.magFilter = THREE.NearestFilter
-  ramp.needsUpdate = true
-  return ramp
-})()
 
 /** The rows of the icing mesh along its inner edge and its dripping edge. */
 function icingEdges(shape: THREE.BufferGeometry) {
@@ -333,7 +332,71 @@ function spreading<T extends THREE.Material>(
 // Where the stream lands on a donut: the top of the ring's far side.
 const impact = new THREE.Vector3(0, 2 * r, pourZ)
 
-function donut(m: Materials) {
+/** A small seeded random generator, so every donut's sprinkles stay put. */
+function random(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// How far out, as a share of its spot, a sprinkle starts: within the bell.
+const spray = (hopper.width / 2 - 0.04) / (R + r)
+
+const sprinkleShape = new THREE.CapsuleGeometry(0.011, 0.05, 2, 6)
+
+/** Sprinkles scattered over the top of the icing, each with its spot. */
+function sprinkles(shape: THREE.BufferGeometry, m: Materials, seed: number) {
+  const next = random(seed)
+  const position = shape.getAttribute("position")
+  const normal = shape.getAttribute("normal")
+  // Only where the icing faces up: the top of the ring.
+  const tops: number[] = []
+  for (let k = 0; k < position.count; k++)
+    if (normal.getY(k) > 0.8) tops.push(k)
+  const group = new THREE.Group()
+  const items = Array.from({ length: 26 }, (_, n) => {
+    const k = tops[Math.floor(next() * tops.length)]
+    const up = new THREE.Vector3(normal.getX(k), normal.getY(k), normal.getZ(k))
+    const spot = new THREE.Vector3(
+      position.getX(k),
+      position.getY(k),
+      position.getZ(k)
+    ).addScaledVector(up, 0.008)
+    // Lying flat on the icing, pointing any way.
+    const along = new THREE.Vector3(
+      Math.cos(next() * 6.3),
+      0,
+      Math.sin(next() * 6.3)
+    )
+      .projectOnPlane(up)
+      .normalize()
+    const mesh = new THREE.Mesh(sprinkleShape, m.sprinkles[n % 4])
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), along)
+    mesh.position.copy(spot)
+    group.add(mesh)
+    // When it leaves the shaker, in seconds after the first one.
+    return { mesh, spot, release: next() * sprinkleSpan }
+  })
+  /** Seconds since the shaker started; below 0, none yet. */
+  const set = (since: number) => {
+    for (const { mesh, spot, release } of items) {
+      const t = since - release
+      mesh.visible = t >= 0
+      if (t < 0) continue
+      // Leaves the bell nearer the middle and spreads out as it falls.
+      const drop = shakerY - spot.y
+      const left = Math.max(0, drop - 0.5 * G * t * t)
+      const out = spray + (1 - spray) * (1 - left / drop)
+      mesh.position.set(spot.x * out, spot.y + left, spot.z * out)
+    }
+  }
+  return { group, set }
+}
+
+function donut(m: Materials, seed: number) {
   const group = new THREE.Group()
   const torus = new THREE.TorusGeometry(R, r, 32, 96)
     .rotateX(Math.PI / 2)
@@ -348,8 +411,7 @@ function donut(m: Materials) {
   for (const c of circles) group.add(lines(c, m))
   // The icing has its own materials, so each donut is glazed on its own.
   const spread = { value: new THREE.Vector4(impact.x, impact.y, impact.z, -1) }
-  // Drawn after the hidden lines (as "transparent", the last pass), so the
-  // dashed lines behind the icing don't show through it.
+  // Drawn in the last ("transparent") pass, over the lines behind it.
   const icing = spreading(
     new THREE.MeshToonMaterial({ transparent: true, gradientMap: toonRamp }),
     spread
@@ -373,6 +435,9 @@ function donut(m: Materials) {
     line.renderOrder = 3
     group.add(line)
   }
+
+  const topping = sprinkles(shape, m, seed)
+  group.add(topping.group)
 
   /*
    * 0: not drawn yet, 1: fully drawn. The construction circles trace round
@@ -400,7 +465,7 @@ function donut(m: Materials) {
     spread.value.w =
       amount <= 0 ? -1 : amount >= 1 ? 1e3 : 0.05 + 1.0 * Math.sqrt(amount)
   }
-  return { group, icing, icingOutline, draw, glaze }
+  return { group, icing, icingOutline, draw, glaze, sprinkle: topping.set }
 }
 
 function belt(m: Materials) {
@@ -456,6 +521,39 @@ function nozzle(m: Materials) {
   return { group, setLevel, surface }
 }
 
+/*
+ * The sprinkle shaker, the filler's size and hung a little higher than it
+ * (`shakerLift`): a narrow hopper over a bell that flares out to the
+ * filler's width, with the same pipe on top. Sprinkles leave the bell and
+ * spray outwards as they fall.
+ */
+const bellWidth = hopper.width
+// The hopper keeps its proportion to the bell: about half as wide.
+const binWidth = bellWidth * 0.52
+
+function shaker(m: Materials) {
+  const group = new THREE.Group()
+  const bin = new THREE.BoxGeometry(binWidth, hopper.height, binWidth)
+  bin.translate(0, hopper.bottom + hopper.height / 2, 0)
+  group.add(part(bin, m))
+  // Square in section, rotated so its sides line up with the hopper's.
+  const corner = Math.SQRT2
+  const bell = new THREE.CylinderGeometry(
+    (binWidth / 2) * corner,
+    (bellWidth / 2) * corner,
+    hopper.bottom - nozzleY,
+    4,
+    1
+  )
+  bell.rotateY(Math.PI / 4).translate(0, (nozzleY + hopper.bottom) / 2, 0)
+  group.add(part(bell, m))
+  const pipe = new THREE.CylinderGeometry(0.05, 0.05, 0.4, 20)
+  pipe.translate(0, hopperTop - 0.06 + 0.2, 0)
+  group.add(part(pipe, m, 40))
+  group.position.set(spacing, shakerLift, 0)
+  return group
+}
+
 /** An open donut box at the end of the line, its lid hinged back. */
 function donutBox(m: Materials) {
   const group = new THREE.Group()
@@ -479,10 +577,10 @@ function donutBox(m: Materials) {
     .translate(0, 0, d / 2)
   lid.add(part(flap, m, 25, m.sheet))
   lid.position.set(0, h, -d / 2)
-  lid.rotation.x = (-110 * Math.PI) / 180
+  lid.rotation.x = lidOpen
   group.add(lid)
   group.position.set(box.x, floorY, 0)
-  return group
+  return { group, lid }
 }
 
 const reducedMotion = "(prefers-reduced-motion: reduce)"
@@ -527,7 +625,10 @@ export function Conveyor({ className }: { className?: string }) {
     const filler = nozzle(m)
     filler.group.position.z = pourZ
     scene.add(filler.group)
-    scene.add(donutBox(m))
+    const carton = donutBox(m)
+    scene.add(carton.group)
+    const sieve = shaker(m)
+    scene.add(sieve)
 
     // The slats on the belt, moved as it travels.
     const slatGeometry = new THREE.BufferGeometry().setFromPoints([
@@ -542,14 +643,15 @@ export function Conveyor({ className }: { className?: string }) {
 
     // Four donuts take turns along the line; a fifth sits in the box, so the
     // one that falls in can vanish the moment it lands on the same spot.
-    const donuts = [0, 1, 2, 3].map(() => {
-      const d = donut(m)
+    const donuts = [0, 1, 2, 3].map((n) => {
+      const d = donut(m, n + 1)
       scene.add(d.group)
       return d
     })
-    const boxed = donut(m)
+    const boxed = donut(m, 5)
     boxed.group.position.set(box.x, landY, 0)
     boxed.glaze(1)
+    boxed.sprinkle(1e3)
     scene.add(boxed.group)
     const all = [...donuts, boxed]
 
@@ -599,11 +701,13 @@ export function Conveyor({ className }: { className?: string }) {
       const glaze = get("--brand")
       m.paper.color.copy(get("--background"))
       m.sheet.color.copy(m.paper.color)
-      for (const material of [m.line, m.hidden, m.outline])
-        material.color.copy(ink)
+      for (const material of [m.line, m.outline]) material.color.copy(ink)
       floor.material.uniforms.color.value.copy(ink)
       m.stream.color.copy(glaze)
       m.glaze.color.copy(glaze)
+      m.sprinkles.forEach((material, n) =>
+        material.color.copy(get(`--chart-${n + 2}`))
+      )
       for (const d of all) {
         d.icing.color.copy(glaze)
         d.icingOutline.color.copy(ink)
@@ -740,7 +844,31 @@ export function Conveyor({ className }: { className?: string }) {
               : 0
         )
         d.glaze(!at(0) ? (q > 0 ? 1 : 0) : leaving ? 1 : holding ? coated : 0)
+        d.sprinkle(
+          !at(1)
+            ? q > 1
+              ? 1e3
+              : -1
+            : leaving
+              ? 1e3
+              : holding
+                ? phase - sprinkleFrom
+                : -1
+        )
       })
+
+      // The shaker jiggles while it lets sprinkles go.
+      const shake = clamp((phase - shakeFrom) / (shakeTo - shakeFrom))
+      sieve.position.x =
+        spacing +
+        0.015 * Math.sin((phase - shakeFrom) * 45) * Math.sin(Math.PI * shake)
+
+      // The lid shuts on the donut that just landed; it opens again empty.
+      const closed =
+        ease(clamp((phase - lidShut[0]) / (lidShut[1] - lidShut[0]))) -
+        ease(clamp((phase - lidReopen[0]) / (lidReopen[1] - lidReopen[0])))
+      carton.lid.rotation.x = lidOpen * (1 - closed)
+      boxed.group.visible = phase >= move / 2 + landTime && phase < lidShut[1]
 
       renderer.render(scene, camera)
 
