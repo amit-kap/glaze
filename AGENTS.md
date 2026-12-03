@@ -28,21 +28,21 @@ then `docs/architecture.md` before changing components, tokens or themes.
 
 ## Develop flow
 
-Glaze follows the Projects develop flow (`~/Personal/Projects/_process/develop.md`) as a product in the iterate phase. `prd.md` says what Glaze is and how it must behave, and is kept current; `plan.md` is the build record, frozen at 0.5.0. `PRODUCT.md` is the impeccable skill's overview and stays beside them. Its version is the npm version in `packages/ui/package.json`; there is no separate build number.
+Glaze follows the Projects develop flow (`~/Personal/Projects/_process/develop.md`) as a product in the iterate phase. `prd.md` says what Glaze is and how it must behave, and is kept current; `plan.md` is the build record, frozen at 0.5.0. Its version is the npm version in `packages/ui/package.json`; there is no separate build number.
 
 **Start of every session**
 
-1. Read this file, the header of `concept.md`, and `BACKLOG.md`.
+1. Read this file, the header of `concept.md`, and `backlog.md`.
 2. If the **Inbox** has new lines, tidy them into open items (ID, type, group) and show Amit before other work. A line from another project starts with `(from <Project>)`; the item keeps that tag.
-3. Never read `CHANGELOG.md`, `DECISIONS.md` or `docs/requests/` whole. Search them for the ID you need.
+3. Never read `changelog.md`, `decisions.md` or `docs/requests/` whole. Search them for the ID you need.
 
 **Finishing an item**
 
 1. One item per branch and PR, squash-merged into `main`.
-2. Remove it from `BACKLOG.md` and add one line under **Unreleased** in `CHANGELOG.md`, with the PR number and, for a request, the project it came from.
-3. A change in behaviour updates `prd.md` in the same PR. A choice `prd.md` and `docs/architecture.md` do not settle goes in `DECISIONS.md`.
+2. Remove it from `backlog.md` and add one line under **Unreleased** in `changelog.md`, with the PR number and, for a request, the project it came from.
+3. A change in behaviour updates `prd.md` in the same PR. A choice `prd.md` and `docs/architecture.md` do not settle goes in `decisions.md`.
 
-**At a release:** the **Unreleased** heading in `CHANGELOG.md` becomes the version and date. For every released item that came from another project, add one line to that project's `BACKLOG.md` Inbox: `(from Glaze) <version> has <ID> <name>: swap your copy for it.`
+**At a release:** the **Unreleased** heading in `changelog.md` becomes the version and date. For every released item that came from another project, add one line to that project's `backlog.md` Inbox: `(from Glaze) <version> has <ID> <name>: swap your copy for it.`
 
 **End of every session:** update the header of `concept.md`: `next`, `open` (open backlog items), `version`, `updated`.
 

@@ -1,6 +1,6 @@
 # Glaze: product brief
 
-What Glaze is and how it must behave. Kept current: a change in behaviour updates this file in the same PR. `PRODUCT.md` is the impeccable skill's overview and stays beside it.
+What Glaze is and how it must behave. Kept current: a change in behaviour updates this file in the same PR.
 
 ## User and problem
 
@@ -48,8 +48,8 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 
 ## Later
 
-- The open items in `BACKLOG.md`: N1-N4 new components, F1-F8 component fixes and gaps, T1-T6 tokens and theme settings.
-- `BACKLOG.md` lists no milestones yet.
+- The open items in `backlog.md`: N1-N4 new components, F1-F8 component fixes and gaps, T1-T6 tokens and theme settings.
+- `backlog.md` lists no milestones yet.
 
 ## Acceptance criteria
 
@@ -80,4 +80,4 @@ No users, adoption numbers or case studies exist yet, so none are claimed.
 
 1. OPEN: what has to be true to call Glaze 1.0?
 2. OPEN: is Studio's unused Advanced panel part of 1.0, or dropped?
-3. OPEN: which items from `BACKLOG.md` should become its first milestone (`M1`)?
+3. OPEN: which items from `backlog.md` should become its first milestone (`M1`)?

@@ -1,6 +1,6 @@
 # Glaze: backlog
 
-What is left to do. Finished items go to `CHANGELOG.md`. The rules are in `AGENTS.md`.
+What is left to do. Finished items go to `changelog.md`. The rules are in `AGENTS.md`.
 
 Items from a project that uses Glaze are tagged *from <Project>*; their full detail (what, where, why, suggested API) is in `docs/requests/<project>.md` under the same ID.
 
