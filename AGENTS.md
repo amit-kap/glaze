@@ -26,6 +26,28 @@ then `docs/architecture.md` before changing components, tokens or themes.
   anything that is not in the latest release.
 - Before opening a pull request: `npx turbo lint typecheck build`.
 
+## Develop flow
+
+Glaze follows the Projects develop flow (`~/Personal/Projects/_process/develop.md`) as a product in the iterate phase. `PRODUCT.md` is its prd. Its version is the npm version in `packages/ui/package.json`; there is no separate build number.
+
+**Start of every session**
+
+1. Read this file, the header of `concept.md`, and `BACKLOG.md`.
+2. If the **Inbox** has new lines, tidy them into open items (ID, type, group) and show Amit before other work. A line from another project starts with `(from <Project>)`; the item keeps that tag.
+3. Never read `CHANGELOG.md`, `DECISIONS.md` or `docs/requests/` whole. Search them for the ID you need.
+
+**Finishing an item**
+
+1. One item per branch and PR, squash-merged into `main`.
+2. Remove it from `BACKLOG.md` and add one line under **Unreleased** in `CHANGELOG.md`, with the PR number and, for a request, the project it came from.
+3. A choice `PRODUCT.md` and `docs/architecture.md` do not settle goes in `DECISIONS.md`.
+
+**At a release:** the **Unreleased** heading in `CHANGELOG.md` becomes the version and date. For every released item that came from another project, add one line to that project's `BACKLOG.md` Inbox: `(from Glaze) <version> has <ID> <name>: swap your copy for it.`
+
+**End of every session:** update the header of `concept.md`: `next`, `open` (open backlog items), `version`, `updated`.
+
+**Requests from other projects:** a project that uses Glaze (Duet, the personal website) adds a gap, bug or missing token as one line in the **Inbox**, starting with `(from <Project>)`. Longer detail goes in `docs/requests/<project>.md` under the item's ID once it is triaged.
+
 <!-- BEGIN:turborepo-agent-rules -->
 
 # This is NOT the Turborepo you know

@@ -1,0 +1,42 @@
+# Glaze: changelog
+
+Finished work, newest first, one line per item. Agents add to it and search it; they never read it whole.
+
+New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
+
+## Unreleased
+
+- Showcase: the side panel grouped into sections. #41
+
+## 0.5.0 (2026-11-29)
+
+- Duet catch-up: 10 components, 14 fixes, compact spacing back on the 4px grid, and `--sunken`. #39 *From Duet* (catch-up entries below)
+  - Components: theme boundary (1.1), panel section (1.2), number field (1.3), alignment grid (1.4), font pickers (1.5), colour field (1.6), property row (1.7), gradient editor (1.8), code block (2.10), status dot (2.11).
+  - Fixes: `.light` forces light on a subtree (2.1), `base.css` without Geist (2.2), `themeScriptHash` (2.3), `usePanelRef` from `resizable` (2.4), bare `data-selected` (2.5), disabled submenu triggers (2.6), `CSPProvider` re-exported (2.7), one-thumb `Slider` for a number (2.8), no "▼" in the select trigger's text (2.9), `returnMenuFocus` (2.12), toggle group item focus ring (2.13), vertical toggle group arrow keys (2.14).
+  - Tokens: compact keeps the 4px grid (3.1), `--sunken` (3.3).
+- Home page, Studio files page, showcase side panel, one-site deploy. #38
+- Studio: brand-following charts, Surfaces/Borders tint, chart stories. #37
+
+## 0.4.0 (2026-11-05)
+
+- Export `theme/catalog` and `theme/consumers`. #28
+- Glaze Studio: Simple panel, theme library, export, Components tab. #27
+- Studio builds against the published package, shows its version, and redeploys on Cloudflare after each release. #30 #31
+- Repo clean-up: one architecture doc, new README and docs, dead code dropped. #32 #33
+- InsetSlider and the glaze-component skill. #26
+- Glaze v4: the Nova theme, Glaze Studio and kit updates. #24
+- Dependency updates. #17 #29
+
+## 0.3.0 (2026-10-15)
+
+- Showcase: a curated component grid; token and component polish. #20
+
+## 0.2.0 – 0.2.2 (2026-10-11 – 2026-10-12)
+
+- Customizable sidebar, ColorPicker, opaque dark borders. #16
+- CI: token check, lint, typecheck and build on PRs and `main`. #3
+- Apps refactored for readability. #18 #19
+
+## 0.1.0 – 0.1.1 (2026-10-07)
+
+- First releases.

@@ -1,0 +1,169 @@
+# Requests from Duet
+
+Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/duet`). The backlog line holds the summary; this file holds what, where in Duet, why, and the suggested API or fix. Search it by ID; don't read it whole.
+
+"Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
+
+## N1 Grouped font family picker
+
+*Duet catch-up 1.9, moved here 2026-12-03.*
+
+- **What:** a font family picker for long lists in titled groups (Duet: "On this Mac", about 190 families, then "Google Fonts", about 1,960). The list is virtualized, so it opens at once and draws only the rows in view, each in its own typeface with the interface font behind it. On opening, the current family is marked (check), highlighted and scrolled to the middle; with a null value nothing is highlighted and the list starts at the top. ArrowDown and ArrowUp move one family at a time across the groups and stop at the ends; the first family of a group, reached going up, brings its label into view. Typing filters every group (case-insensitive substring) and drops empty groups; "No fonts found" when nothing is left. Only Enter or a click chooses.
+- **Where:** `src/renderer/ui/glaze-candidates/grouped-font-family-picker.tsx`, used by the Text section (`src/renderer/editor/properties/sections/TextSection.tsx`). Demo: `#/dev/font-picker`. Tests: `tests/e2e/font-picker.spec.ts`, `tests/unit/candidates/grouped-font-family-picker.test.ts`.
+- **Why:** BACKLOG T1 (SPEC 8.7 item 11): every system font plus Google Fonts. Glaze's `FontFamilyPicker` (0.5.0) takes one flat `families` list: it has no groups, renders every option (2,000 rows, each in its own face), and scrolls the current family to the edge of the list rather than the middle. Its search, "No fonts found", check mark, highlight of the current family and arrow keys are kept as they are, from Glaze's `combobox`.
+- **Suggested API:** fold into `FontFamilyPicker`: a `groups?: { label, families }[]` prop beside `families`, an `onOpenChange`, and virtualization when the list is long, with `filterFontGroups(groups, query)` exported. The candidate uses `react-virtuoso` (Duet's pick, SPEC 3.1) inside Glaze's `ComboboxList` as the scroll parent, with Base UI's `virtualized`, `filteredItems` and item `index`; Glaze would either take that dependency or use `@tanstack/react-virtual` as Base UI's own virtualized example does. Group labels are plain rows (`role="presentation"`) because a virtualized list cannot wrap its rows in `Combobox.Group`; Glaze may want a `ComboboxLabel` that works outside a group. The popup opens without Glaze's 95% zoom (`data-open:zoom-in-[1]`): Virtuoso measures its rows' place in the list with `getBoundingClientRect`, which the zoom shrinks, so the rows drawn were off by 5% of the scroll position (DECISIONS 231). A Glaze version could instead skip the zoom when the list is virtualized.
+
+## N2 Icon picker
+
+*Duet catch-up 1.10, moved here 2026-12-03.*
+
+- **What:** an icon picker for a long list of icons, such as a whole icon set (Duet: Lucide, 2,123 icons). A popover that opens above its button: a search field (focused on opening) over a grid of square icon cells, eight to a row, a fixed size so it does not jump while filtering. The grid is virtualized, so it opens at once and draws only the rows in view. The search field keeps the focus; ArrowLeft, ArrowRight, ArrowUp and ArrowDown move a highlight across the grid and stop at the ends, the grid scrolls to keep the highlight in view, Enter chooses the highlighted icon and a click chooses any. The highlighted icon's name is shown on one line under the grid. Search ignores case and separators (`chevron down`, `chevrondown` and `ChevronDown` find `chevron-down`) and ranks names that start with the text, then names that hold it, then keywords (so `home` finds `house`); "No icons found" when nothing matches. A `loading` prop shows Glaze's spinner in place of the grid.
+- **Where:** `src/renderer/ui/glaze-candidates/icon-picker.tsx`, used by the toolbar's Insert icon button (`src/renderer/editor/panels/InsertIcon.tsx`). Demo: `#/dev/icon-picker`. Tests: `tests/e2e/insert-icon.spec.ts`, `tests/unit/candidates/icon-picker.test.ts`.
+- **Why:** BACKLOG A1 (SPEC 7.7 item 7). Glaze has no icon picker, and its `combobox` and `command` are lists of rows, not a grid, with no way to arrow across and down in one.
+- **Suggested API:** `components/icon-picker` exporting `IconPicker` (`icons: { name, icon, keywords? }[]`, `onSelect(name)`, `open`, `onOpenChange`, `loading`, `placeholder`, `emptyText`, `children` as the trigger) and the pure `searchIcons(icons, query)` and `moveHighlight(index, key, count)`. Built on Glaze's `popover`, `input-group` and `spinner`, with `react-virtuoso` (Duet's pick, SPEC 3.1) for the rows of the grid; Glaze would take that dependency or use `@tanstack/react-virtual`. The search field keeps the focus and the grid is not a Base UI composite: the cells are buttons outside the tab order, named by the icon, and the field points at the highlighted one with `aria-activedescendant`. A tooltip per cell was left out: a virtualized grid has few cells at a time and a tooltip would not follow the keyboard, so one line under the grid shows the highlighted name.
+
+## N3 Row separator
+
+*Duet catch-up 1.11, moved here 2026-12-03.*
+
+- **What:** a horizontal 1px line between two stacked areas that is dragged up and down to set the height of the area above it. It looks like Glaze's `ResizableHandle` at rest (the `bg-border` line, the `bg-ring` focus colour) with an 8px hit area centred on the line and a `row-resize` cursor over it. It is a `role="separator"` with `aria-orientation="horizontal"` and `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, focusable; ArrowUp and ArrowDown move it by `step`, Home and End go to the limits, a double-click calls `onReset`, and `disabled` keeps the line but takes away the drag, the focus and the cursor. The owner holds the height, so the upper area can be content-sized until the first drag.
+- **Where:** `src/renderer/ui/glaze-candidates/row-separator.tsx`, used between Pages and Layers (`src/renderer/editor/panels/PagesLayersSplit.tsx`). Demo: `#/dev/row-separator`. Tests: `tests/e2e/pages-layers-separator.spec.ts`, `tests/unit/candidates/row-separator.test.ts`.
+- **Why:** BACKLOG U13 (SPEC 8.4 item 8). `ResizableHandle` works only inside a `ResizablePanelGroup`, whose panels always share the whole group, so one that is as tall as its content until dragged, clamped to measured limits, cannot be told apart from a fixed split.
+- **Suggested API:** `components/row-separator` exporting `RowSeparator` (`value`, `min`, `max`, `step`, `label`, `onChange(value)`, `onReset`, `disabled`) and the pure `clampSize(value, min, max)` and `sizeAfterKey(key, value, { min, max, step })`. Or, in `resizable`, a vertical handle that works without a group.
+
+## N4 Fill field
+
+*Duet catch-up 1.12, moved here 2026-12-03.*
+
+- **What:** one fill in a property row: a swatch and the fill's value in a bordered group that looks like `ColorField` (the hex code and an opacity field for a solid colour, the kind's name for a gradient, the file name for an image). The swatch opens a popover whose first line is a segmented control that chooses the kind of fill (Solid, Gradient, Image), with that kind's editor below it: `ColorPicker`, `GradientEditor`, or a size select and a Replace image button. The popover stays open while the kind changes. The owner keeps the value: a kind that is chosen is reported as `onTypeChange`, and the owner passes the converted value back.
+- **Where:** `src/renderer/ui/glaze-candidates/fill-field.tsx`, used by the Fill section (`src/renderer/editor/properties/sections/FillSection.tsx`). Demo: `#/dev/fill-field`. Tests: `tests/e2e/properties-fill.spec.ts`, `tests/e2e/glaze-controls.spec.ts`, `tests/unit/candidates/fill-field.test.ts`.
+- **Why:** BACKLOG U16 (SPEC 8.7 item 5). `ColorPicker` and `ColorField` know only a solid colour, and `ColorField`'s popover takes no content from its caller, so the kind of fill could only sit in the row, outside the picker.
+- **Suggested API:** `components/fill-field` exporting `FillField` (`value: { type: 'solid', color } | { type: 'gradient', gradient } | { type: 'image', name, src, size }`, `onValueChange(value, { reason, color? })`, `onValueCommitted`, `onTypeChange(type)`, `onImageReplace`, `imageSizes`, `disabled`) and the pure `fillText(value)`, `readHexCode(text, alpha)` and `hexDigits(color)`. Or, smaller: a slot above the picker in `ColorField`'s popover, and a `ColorField` that takes its own swatch and read-only text.
+
+## F1 The code block copies only through `navigator.clipboard`
+
+*Duet catch-up 2.15, moved here 2026-12-03.*
+
+- **What:** `CodeBlock`'s copy button calls `navigator.clipboard.writeText` and, when it is refused, does nothing: no copy, no `onCopy`, no error. There is no way to give it another way to copy.
+- **Where:** `src/renderer/mcp/ConnectDialog.tsx` (`Snippet`) uses `CodeBlock` with `copyable={false}` and keeps its own copy button beside it, which copies through main (`clipboard:write`) and shows the "Copied" toast.
+- **Why:** an Electron app that denies every permission request (Duet's session, `src/main/security/harden.ts`) refuses the clipboard write: "Write permission denied".
+- **Suggested API:** a `copy?: (text: string) => Promise<void> | void` prop that replaces the clipboard write, with `onCopy` called after it; or call an `onCopyError` when the write is refused.
+
+## F2 The highlight layer keeps a list scrollable to where it last was
+
+*Duet catch-up 2.16, moved here 2026-12-03.*
+
+- **What:** `useHighlightLayer` keeps the `::after` layer at the last row's offset (`--highlight-y`) when no row is lit, so it can fade out there. The layer is absolutely placed inside the scrolling list, so it still counts toward the list's scroll height. When a search then leaves only a few rows and none is highlighted, the list stays scrollable down to the old row (seen: two rows, 56 px tall, with a scroll height of 1,924 px), and a list scrolled there shows nothing.
+- **Where:** the grouped font family picker (1.9) scrolls its list to the top on every new search, as Base UI does for the lists it scrolls itself.
+- **Why:** found in T1 (DECISIONS 231).
+- **Suggested fix:** clip the layer to the rows (for example `contain: paint` on a wrapper of the layer), or move it to the first row when it fades out.
+
+## F3 No size for a whole panel's controls, and no spacing props on the section and the row
+
+*Duet catch-up 2.17, moved here 2026-12-03.*
+
+- **What:** `NumberField`, `Button`, `SelectTrigger` and `Input` take a size, but `ColorField`, `FontPicker`, `GradientEditor` and the stop row inside it are fixed at `control-sm` (24px), so there is no size prop that makes every control of a panel 28px (`control-md`). `PanelSection` has a fixed header (`h-control-lg`, `ps-1 pe-2`, a `control-sm` trigger) and `PropertyRow` fixed 4px gaps, with no props or tokens for either. `GradientEditor`'s own rows keep a 4px gap (`flex gap-1`).
+- **Where:** `src/renderer/editor/properties/PropertySection.tsx` (a `PropertySection` and a `PropertyRow` that set the header padding and the 8px gaps with child selectors on `data-slot`), and `PANEL_CONTROLS` in `src/renderer/editor/panels/RightPanel.tsx` (`[--control-sm:var(--control-md)]` on the sections' container, so every `control-sm` inside is 28px). BACKLOG U14, DECISIONS 272.
+- **Why:** U14 (SPEC 10.2 rule 3): 28px rows and 12px panel padding in the right panel, as the left panel has since U11, with Glaze tokens only.
+- **Suggested fix:** a `size` (or a `density` scope) that a container sets for all controls inside it, and `PanelSection` and `PropertyRow` reading their padding and gap from tokens (`--panel-padding`, `--row-gap`).
+
+## F4 The alignment grid has one size, and a toggle group has no full-width mode
+
+*Duet catch-up 2.18, moved here 2026-12-03.*
+
+- **What:** `AlignmentGrid` is always 72px (24px cells in a `w-fit` grid) with no size or fill prop, so it cannot fill a column of a form grid. `ToggleGroup` has no option for filling its container with equal items; Duet passes `w-full` to the group and `flex-1` to each item through `className`.
+- **Where:** `src/renderer/editor/properties/sections/LayoutSection.tsx` (the alignment grid in column 1 of the Layout grid, and the Row / Column control across both columns). BACKLOG U15, DECISIONS 273.
+- **Why:** U15: the Layout section's rows sit on two equal columns; the grid leaves part of its column empty.
+- **Suggested fix:** a `fill` (or `size`) prop on `AlignmentGrid` that lets the cells share the width, and a `fullWidth` prop on `ToggleGroup` that makes the items equal.
+
+## F5 No dense list row for a nav list, a page list or a tree
+
+*Duet catch-up 2.19, moved here 2026-12-03.*
+
+- **What:** `Item` is a bordered card row (media, title, description) and `Sidebar` brings a whole layout of its own; Glaze has no plain 28px row with an icon slot and a label for dense lists, and no tree. Duet's three left-panel lists each spelled their own row and drifted apart in height, gap, radius and icon box.
+- **Where:** `src/renderer/ui/panel-row.tsx` (the shared row), used by `src/renderer/home/HomeSidebar.tsx`, `src/renderer/editor/pages/PagesList.tsx` and `src/renderer/ui/tree-view/tree-view.tsx`. BACKLOG U17, DECISIONS 288.
+- **Why:** U17: every row of the left side panels has the same size, structure and layout.
+- **Suggested fix:** a `ListRow` (row, icon slot, label, trailing actions; sizes from `--control-md` and the item radius) that `Command`, a nav list and a tree view can share.
+
+## F6 The resizable handle has no hover or drag look
+
+*Duet catch-up 2.20, moved here 2026-12-03.*
+
+- **What:** `ResizableHandle` changes colour only on keyboard focus (`focus-visible:bg-ring`). It has no look while the pointer is over it or while it is dragged, and no transition, though `react-resizable-panels` marks both states on the element (`data-separator="hover"` and `"active"`).
+- **Where:** `HANDLE_STATES` in `src/renderer/editor/Editor.tsx`, passed through `className` to both side handles; the candidate `src/renderer/ui/glaze-candidates/row-separator.tsx` carries the same states. BACKLOG U21, DECISIONS 292.
+- **Why:** U21: a handle that shows nothing on hover does not say it can be dragged.
+- **Suggested fix:** `transition data-[separator=hover]:bg-ring data-[separator=active]:bg-ring` in the handle's own classes.
+
+## F7 A toggle group item has no square icon size
+
+*Duet catch-up 2.21, moved here 2026-12-03.*
+
+- **What:** `ToggleGroupItem` is 36 by 28 at its default size; there is no size for an item that holds one icon (32 by 28, or 28 square), as `Button` has with `icon`.
+- **Where:** the rail's Design and Theme buttons, `src/renderer/editor/panels/Rail.tsx`, which narrow the item with `px-2` through `className`. BACKLOG U24, DECISIONS 270.
+- **Why:** U12: the rail is 40px wide and its buttons sit 4px from each side, on the 4px grid.
+- **Suggested fix:** an `icon` size on `ToggleGroupItem` (and on `Toggle`), like `Button`'s. When it exists, the `px-2` in the rail goes.
+
+## F8 The popover takes none of the positioner's own settings
+
+*Duet catch-up 2.22, moved here 2026-12-03.*
+
+- **What:** `PopoverContent` passes `side`, `align`, `sideOffset` and `alignOffset` to Base UI's positioner and nothing else: not `sticky`, `anchor`, `collisionPadding` or `collisionAvoidance`. Without `sticky` Base UI keeps a popup touching its trigger, so a popover cannot be held at a place of its own.
+- **Where:** the fill picker, `src/renderer/ui/glaze-candidates/fill-field.tsx`. BACKLOG U25, DECISIONS 309.
+- **Why:** U25: near the bottom of the window the popover is moved up to fit the tall colour picker and drops back when the short gradient editor shows, so the Solid / Gradient / Image switch leaves the pointer. Holding its top needs a popup that may sit clear of the trigger.
+- **Suggested fix:** let `PopoverContent` (and the other popups built on the positioner) forward `sticky`, `anchor`, `collisionPadding` and `collisionAvoidance`.
+
+## T1 No 22 px row height
+
+*Duet catch-up 3.2, moved here 2026-12-03.*
+
+- **What:** control heights step by one spacing unit: 28, 24, 20 px. SPEC 10.4 also asks for 22 px dense rows.
+- **Where:** not defined yet. It will be a token in `glaze-candidates/tokens.css` when the layers tree and property rows need it (Phases 3 and 5).
+- **Why:** dense panel rows.
+- **Suggested fix:** a `row` size family (`--row-md`, `--row-sm`) separate from control heights.
+
+## T2 Compact switch, checkbox and slider sizes leave whole pixels
+
+*Duet catch-up 3.4, moved here 2026-12-03.*
+
+- **What:** since 0.5.0 compact sizes switches, checkboxes and slider thumbs from `--control-unit`, one spacing step times the density: 4 px × 0.875 = 3.5 px. A small switch is then 21 × 12.25 px with a 10.5 px thumb, and a slider thumb 10.5 px. The checkbox is a whole 14 px.
+- **Where:** the MCP switch (properties panel and Settings), the radius slider, the "Absolute position" and "Clip content" checkboxes. Seen in the G1 screenshot diffs: nothing clips or misaligns, the parts are drawn a little smaller and on half pixels.
+- **Why:** SPEC 10.4 keeps Duet on whole pixels; a half-pixel edge is drawn soft at 1x.
+- **Suggested fix:** round `--control-unit` to whole pixels (`round(…, 1px)`), or size these parts from the control heights, which are whole.
+
+## T3 No token for the gap between list rows
+
+*Duet catch-up 3.5, moved here 2026-12-03.*
+
+- **What:** Glaze has no token or utility for the spacing between the rows of a dense list (a tree, a page list, a nav list). Menus have none either: their items touch.
+- **Where:** `src/renderer/ui/tree-view/tree-view.tsx` (`pb-0.5` on each item), `src/renderer/editor/pages/PagesList.tsx` and `src/renderer/home/HomeSidebar.tsx` (`gap-0.5`). BACKLOG U5, DECISIONS 204.
+- **Why:** SPEC 10.2 rule 3: every size is a Glaze token. `0.5` is a multiple of `--space-base` (2px at base 4px), so it follows the theme, but the choice is Duet's.
+- **Suggested fix:** a `--list-gap` theme input, default 0, used by `Command`, `Menu` and a list or tree component.
+
+## T4 No duration for a continuous loop, and no calm loop animation
+
+*Duet catch-up 3.6, moved here 2026-12-03.*
+
+- **What:** Glaze's motion durations (`--motion-fast` to `--motion-slow`, 100 to 300 ms) are for one transition. Nothing gives the period of something that keeps moving, such as a working or live indicator, and the only loop at hand is Tailwind's `animate-pulse` (2 s, opacity to 0.5), which `StatusDot` uses with a fixed duration.
+- **Where:** `src/renderer/ui/glaze-candidates/tokens.css` defines `--motion-ambient` (1600 ms) and `--animate-breathe`, the `animate-breathe` utility (opacity 1 to 0.3, `--motion-ease-standard`, infinite, alternate), used by the working outline in `src/renderer/editor/canvas/WorkingMarks.tsx`. BACKLOG C11, DECISIONS 221.
+- **Why:** SPEC 10.2 rule 3: every motion value is a Glaze token.
+- **Suggested fix:** a `--motion-ambient` duration input (scaled to zero by `--motion-scale` like the others) and a `breathe` animation built on it, which `StatusDot`'s busy state could use too.
+
+## T5 The default mono stack changes with the machine
+
+*Duet catch-up 3.7, moved here 2026-12-03.*
+
+- **What:** Nova's `--typeface-mono` is `ui-monospace, SFMono-Regular, Menlo, Monaco, …`. Chromium does not resolve `ui-monospace` (alone it falls to Times), so the first name that counts is `SFMono-Regular`, which a Mac has only where Apple's SF Mono was installed by hand. The same build shows mono text in SF Mono on one Mac and in Menlo on the next, about 3 px wider per 16 characters at caption size.
+- **Where:** `"typeface-mono": "Menlo, Monaco, monospace"` in `glaze.config.json`. BACKLOG Q12, DECISIONS 286.
+- **Why:** four screenshot baselines failed the hour SF Mono was installed on the Mac that runs the tests.
+- **Suggested fix:** a default stack that starts with a face every target system has, or a bundled mono face beside the bundled sans, and no `ui-monospace` until Chromium resolves it.
+
+Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--animate-breathe` (3.6).
+
+## T6 No delay before a loading mark shows, and the spinner's name is fixed
+
+*Duet catch-up 3.8, moved here 2026-12-03.*
+
+- **What:** Glaze's motion tokens are durations; there is none for "wait this long before showing a loading mark", so a quick action does not flash one. `Spinner` also sets `aria-label="Loading"` itself, so a caller that wants a specific name has to override the attribute.
+- **Where:** `PLACING_SHOW_DELAY_MS` (150) in `src/renderer/editor/store/pending-placements.ts` and `src/renderer/editor/canvas/PlacingMarks.tsx`. BACKLOG C26, DECISIONS 304.
+- **Why:** C26: a spinner on the canvas while an image is being placed, only when placing takes more than a moment.
+- **Suggested fix:** a `--delay-loading` token (about 150 ms), and a `label` prop on `Spinner`.
