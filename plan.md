@@ -1,6 +1,6 @@
 # Glaze: build plan
 
-The record of how Glaze was built, up to 0.5.0 (2026-11-29). Frozen: work after 0.5.0 is in `BACKLOG.md` and `CHANGELOG.md`.
+The record of how Glaze was built, up to 0.5.0 (2026-11-29). Frozen: work after 0.5.0 is in `backlog.md` and `changelog.md`.
 
 ## Approach
 
@@ -47,6 +47,6 @@ Dependabot opens weekly update PRs, and CI runs on each.
 
 Shipped by 0.5.0: the library with the Nova theme, Glaze Studio, the showcase, Storybook, the `init` CLI and the one-site deploy on Cloudflare.
 
-Actual use: Duet and the personal website use it. Duet's needs came back as the 0.5.0 catch-up and the open items in `BACKLOG.md`.
+Actual use: Duet and the personal website use it. Duet's needs came back as the 0.5.0 catch-up and the open items in `backlog.md`.
 
 Decision: continue. Glaze stays in iterate below 1.0 until Amit decides what 1.0 means (prd Open).
