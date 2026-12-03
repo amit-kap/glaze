@@ -28,7 +28,7 @@ then `docs/architecture.md` before changing components, tokens or themes.
 
 ## Develop flow
 
-Glaze follows the Projects develop flow (`~/Personal/Projects/_process/develop.md`) as a product in the iterate phase. `PRODUCT.md` is its prd. Its version is the npm version in `packages/ui/package.json`; there is no separate build number.
+Glaze follows the Projects develop flow (`~/Personal/Projects/_process/develop.md`) as a product in the iterate phase. `prd.md` says what Glaze is and how it must behave, and is kept current; `plan.md` is the build record, frozen at 0.5.0. `PRODUCT.md` is the impeccable skill's overview and stays beside them. Its version is the npm version in `packages/ui/package.json`; there is no separate build number.
 
 **Start of every session**
 
@@ -40,7 +40,7 @@ Glaze follows the Projects develop flow (`~/Personal/Projects/_process/develop.m
 
 1. One item per branch and PR, squash-merged into `main`.
 2. Remove it from `BACKLOG.md` and add one line under **Unreleased** in `CHANGELOG.md`, with the PR number and, for a request, the project it came from.
-3. A choice `PRODUCT.md` and `docs/architecture.md` do not settle goes in `DECISIONS.md`.
+3. A change in behaviour updates `prd.md` in the same PR. A choice `prd.md` and `docs/architecture.md` do not settle goes in `DECISIONS.md`.
 
 **At a release:** the **Unreleased** heading in `CHANGELOG.md` becomes the version and date. For every released item that came from another project, add one line to that project's `BACKLOG.md` Inbox: `(from Glaze) <version> has <ID> <name>: swap your copy for it.`
 

@@ -1,0 +1,83 @@
+# Glaze: product brief
+
+What Glaze is and how it must behave. Kept current: a change in behaviour updates this file in the same PR. `PRODUCT.md` is the impeccable skill's overview and stays beside it.
+
+## User and problem
+
+Designers and developers who build React products together, on shadcn/ui and Tailwind CSS 4 stacks.
+
+Designers shape a theme in Glaze Studio. Developers install the library and ship that theme.
+
+Glaze is a React component library built on shadcn/ui and Base UI, themed entirely through CSS custom properties. One set of shared settings applies to every component, so restyling happens in one place.
+
+## First-version outcome
+
+Glaze 1.0 means a team restyles every component from one place and ships the result.
+
+## Main flow
+
+1. The designer opens Glaze Studio at https://glaze.amitkap.com/studio and starts a theme from Nova.
+2. They edit settings and see the changes on the real components, in light or dark.
+3. They choose Export and download the CSS, `glaze.config.json` or a theme file.
+4. The developer runs `npx @amit-kap/glaze init` (or `npm install @amit-kap/glaze`) in a project with React 19 and Tailwind CSS 4.
+5. They apply the theme with `npx @amit-kap/glaze init --config glaze.config.json`.
+6. They import components, for example `@amit-kap/glaze/components/button`, and every component follows the theme.
+
+## Included
+
+- The Glaze library in `packages/ui`: components on Base UI, following shadcn/ui conventions.
+- Components that exist only in Glaze, such as `InsetSlider`.
+- A theming model of shared settings plus named adjustments for exceptions.
+- Light and dark modes, and comfortable and compact density, combined freely.
+- Scoped theming: a custom theme can apply to one section of a page.
+- Nova, the one built-in theme.
+- Glaze Studio: files page, templates (Nova, Folio, Volt), Archive, side panel, preview screens, theme library, Reset all and Export.
+- A settings catalog in `packages/ui/src/theme/catalog.ts` that Studio, Storybook and the CSS export all read.
+- A showcase with one tile per component, and Storybook with a story for every component.
+- The CLI: `npx @amit-kap/glaze init`, with `--mode`, `--density`, `--config`, `--css` and `--entry`.
+- A home page for the whole site at https://glaze.amitkap.com.
+
+## Excluded
+
+- No sync across machines, hosted theme libraries or accounts until a backend exists.
+- Studio sign-in is a mock: it stores a name and email in the browser only.
+- No switching between several themes inside a running app.
+- No import of arbitrary CSS into Studio.
+- No named themes beyond Nova; a saved theme that named another one opens against Nova.
+- Studio's Advanced panel is kept but nothing opens it yet.
+
+## Later
+
+- The open items in `BACKLOG.md`: N1-N4 new components, F1-F8 component fixes and gaps, T1-T6 tokens and theme settings.
+- `BACKLOG.md` lists no milestones yet.
+
+## Acceptance criteria
+
+These hold for every change.
+
+1. Every colour, radius, size, type, shadow and motion value is a token, and `npm run check:tokens` passes.
+2. Every duration and easing comes from a motion token; no literal timings and no `transition-all`.
+3. Every editable setting is in `packages/ui/src/theme/catalog.ts`, and `npm run check:catalog` passes.
+4. A new public import path is listed in `scripts/glaze-build.mjs`.
+5. Every new component has a `<component>.stories.tsx` and a tile in `apps/showcase/src/tiles.tsx`.
+6. Studio uses only what is in the latest published release.
+7. `npx turbo lint typecheck build` passes before a PR.
+8. Every component works in light and dark and in both densities.
+9. Under reduced motion, fades keep running and movement stops.
+10. Exported CSS reproduces the Studio preview and needs no runtime code, provider or attribute.
+11. Action colours read `--primary`; only brand-identity surfaces read `--brand`.
+12. Exported CSS starts with a comment naming the theme format and the Glaze baseline.
+13. A theme can be saved, exported as a file and reopened in Studio with the same result.
+14. Merges to `main` are squash merges.
+
+## Success test
+
+Personal track: do I actually use it? Duet and the personal website both depend on it.
+
+No users, adoption numbers or case studies exist yet, so none are claimed.
+
+## Open
+
+1. OPEN: what has to be true to call Glaze 1.0?
+2. OPEN: is Studio's unused Advanced panel part of 1.0, or dropped?
+3. OPEN: which items from `BACKLOG.md` should become its first milestone (`M1`)?
