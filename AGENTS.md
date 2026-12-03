@@ -1,5 +1,7 @@
 # Glaze
 
+Verify: `npm run check:tokens && npm run check:catalog && npx turbo lint typecheck build`
+
 Glaze is a React component library (shadcn/ui on Base UI, themed through CSS
 custom properties) and Glaze Studio, its theme editor. Read `README.md` first,
 then `docs/architecture.md` before changing components, tokens or themes.
