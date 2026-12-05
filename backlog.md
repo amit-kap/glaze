@@ -8,6 +8,12 @@ Items from a project that uses Glaze are tagged *from <Project>*; their full det
 
 Raw notes, one line each. A note from another project starts with `(from <Project>)`.
 
+- (from Baton) No status hue tokens for board states (inbox, open, in progress, done, needs input) with light and dark values, and no tinted-surface utility; Baton defines `--status-*`, `[data-status]` and `status-surface` in its own `src/styles.css`. Mix tints in oklab: oklch mixing with the background turned every hue pink.
+- (from Baton) No "working now" indicators beyond Spinner and StatusDot; Baton built a dot-matrix glyph, shimmer text, an orbiting ring and a striped progress segment locally (`live-*` utilities, `LiveGlyph`).
+- (from Baton) No small ring meter (value plus a threshold mark) for a percentage; Baton has a local `Donut`.
+- (from Baton) `resizable` re-exports `usePanelRef` but not `useGroupRef` or the group handle type, so calling `setLayout` (equal widths) needs the type pulled out of the group's props.
+- (from Baton) The toast viewport cannot be lifted above a bottom status bar by a prop; Baton overrides `--safe-bottom` on `[data-slot="toast-viewport"]`.
+
 ## Open items
 
 ### New components
