@@ -6,12 +6,12 @@ phase: iterate
 version: 0.5.0
 open: 18
 track: personal
-platform: web
+platform: npm
 interest: My own component library, shared by Duet and my website, with a Studio to restyle it
 next: Pick the 0.6.0 scope from the 18 open items (all from Duet so far)
-repo: https://github.com/amit-kap/glaze
+repo: "https://github.com/amit-kap/glaze"
 source:
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Glaze

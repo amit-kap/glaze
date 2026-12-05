@@ -8,6 +8,7 @@ Items from a project that uses Glaze are tagged *from <Project>*; their full det
 
 Raw notes, one line each. A note from another project starts with `(from <Project>)`.
 
+- (from Duet) GradientEditor's stop handles overhang the track ends by about 5px on each side, so they reach past a panel's padding; keep them inside the editor's box. Detail: `docs/requests/duet.md` (Duet catch-up 2.23, Duet U22).
 - (from Baton) Badge has no quiet small variant for card metadata (type labels, status); even outline/secondary are h-5 pills with an off-grid py-0.5.
 - (from Baton) No warning/success colour tokens; Baton borrows severity-medium for "in progress" amber.
 
