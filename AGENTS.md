@@ -48,7 +48,7 @@ Glaze follows the Projects develop flow (`~/Personal/Projects/_process/develop.m
 
 **End of every session:** update the header of `concept.md`: `next`, `open` (open backlog items), `version`, `updated`.
 
-**Requests from other projects:** a project that uses Glaze (Duet, the personal website) adds a gap, bug or missing token as one line in the **Inbox**, starting with `(from <Project>)`. Longer detail goes in `docs/requests/<project>.md` under the item's ID once it is triaged.
+**Requests from other projects:** a project that uses Glaze (Duet, the personal website) adds a gap, bug or missing token as one line in the **Inbox**, starting with `(from <Project>)`. Longer detail goes in `docs/requests/<project>.md` under the item's ID once it is triaged. The requesting project commits and pushes both straight to `main` (`_process/develop.md` section 11), so a request never waits uncommitted.
 
 <!-- BEGIN:turborepo-agent-rules -->
 
