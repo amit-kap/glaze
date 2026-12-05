@@ -7,6 +7,7 @@ Items from a project that uses Glaze are tagged *from <Project>*; their full det
 ## Inbox
 
 Raw notes, one line each. A note from another project starts with `(from <Project>)`.
+- (from Duet) GradientEditor's stop handles overhang the track ends by about 5px on each side, so they reach past a panel's padding; keep them inside the editor's box. Detail: `docs/requests/duet.md`
 
 - (from Baton) No status hue tokens for board states (inbox, open, in progress, done, needs input) with light and dark values, and no tinted-surface utility; Baton defines `--status-*`, `[data-status]` and `status-surface` in its own `src/styles.css`. Mix tints in oklab: oklch mixing with the background turned every hue pink.
 - (from Baton) No "working now" indicators beyond Spinner and StatusDot; Baton built a dot-matrix glyph, shimmer text, an orbiting ring and a striped progress segment locally (`live-*` utilities, `LiveGlyph`).

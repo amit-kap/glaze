@@ -167,3 +167,12 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 - **Where:** `PLACING_SHOW_DELAY_MS` (150) in `src/renderer/editor/store/pending-placements.ts` and `src/renderer/editor/canvas/PlacingMarks.tsx`. BACKLOG C26, DECISIONS 304.
 - **Why:** C26: a spinner on the canvas while an image is being placed, only when placing takes more than a moment.
 - **Suggested fix:** a `--delay-loading` token (about 150 ms), and a `label` prop on `Spinner`.
+
+## (untriaged) The gradient editor's stop handles reach past its edges
+
+*Duet catch-up 2.23, filed 2026-12-04. In Glaze's Inbox, no ID yet.*
+
+- **What:** `GradientEditor` centres each stop handle on its stop's place on the track, so a stop at 0% or 100% puts half its handle (about 5px) outside the editor's own box, on both sides.
+- **Where:** the gradient editor in the fill picker's popover, `src/renderer/ui/glaze-candidates/fill-field.tsx`, inside the properties panel. BACKLOG U22 (found in U14, DECISIONS 272).
+- **Why:** U14 sets 12px section edges on the properties panel; the handles break that edge, which Duet can only fix by reaching into the editor's internals.
+- **Suggested fix:** inset the track by half a handle's width (or clamp the handles), so the handles at 0% and 100% sit flush with the editor's edges.
