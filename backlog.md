@@ -10,9 +10,11 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 
 - (from Baton) No status hue tokens for board states (inbox, open, in progress, done, needs input) with light and dark values, and no tinted-surface utility; Baton defines `--status-*`, `[data-status]` and `status-surface` in its own `src/styles.css`. Mix tints in oklab: oklch mixing with the background turned every hue pink.
 - (from Baton) No "working now" indicators beyond Spinner and StatusDot; Baton built a dot-matrix glyph, shimmer text, an orbiting ring and a striped progress segment locally (`live-*` utilities, `LiveGlyph`).
-- (from Baton) No small ring meter (value plus a threshold mark) for a percentage; Baton has a local `Donut`.
+- (from Baton) No small meter with a threshold mark for a percentage; Baton restyles `Progress` by class (neutral fill, 4 px track) and overlays a tick at the hold level. Replaces the ring meter request: Baton no longer has a `Donut`.
 - (from Baton) `resizable` re-exports `usePanelRef` but not `useGroupRef` or the group handle type, so calling `setLayout` (equal widths) needs the type pulled out of the group's props.
 - (from Baton) The toast viewport cannot be lifted above a bottom status bar by a prop; Baton overrides `--safe-bottom` on `[data-slot="toast-viewport"]`.
+- (from Baton) Ghost button hover is almost invisible: in dark, `hover:bg-accent/50` is a lightness step of 0.03 on `sidebar` and `card` (0.205 to 0.237) and 0.06 on `background`; in light, `accent` 0.97 on `sidebar` 0.985 is 0.015. Needs a hover that reads on every surface.
+- (from Baton) `NativeSelect`, `Select` and `Input` have no quiet variant (no border or fill until hovered) for a value shown beside its label; Baton restyles `NativeSelect` and `Input` by class in its item dialog.
 
 ## Open items
 
