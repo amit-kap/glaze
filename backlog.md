@@ -1,6 +1,6 @@
 # Glaze: backlog
 
-What is left to do. Finished items go to `changelog.md`. The rules are in `AGENTS.md`.
+What is left to do. The format and the rules are in `~/Personal/Projects/_process/develop.md`; what is specific to Glaze is in `AGENTS.md`.
 
 Items from a project that uses Glaze are tagged *from <Project>*; their full detail (what, where, why, suggested API) is in `docs/requests/<project>.md` under the same ID.
 
@@ -67,6 +67,10 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   The default mono stack resolves to different faces on different Macs. *From Duet* (catch-up 3.7 · Duet Q12) · detail: `docs/requests/duet.md` T5
 - [ ] **T6** `feat` Loading delay token and Spinner label
   A `--delay-loading` token, and a `label` prop on `Spinner`. *From Duet* (catch-up 3.8 · Duet C26) · detail: `docs/requests/duet.md` T6
+
+## In progress
+
+## Needs input
 
 ## Parked
 

@@ -1,6 +1,6 @@
 # Glaze: product brief
 
-What Glaze is and how it must behave. Kept current: a change in behaviour updates this file in the same PR.
+What Glaze is and how it must behave. Kept current: a change in behaviour updates this file in the same change.
 
 ## User and problem
 
@@ -61,7 +61,7 @@ These hold for every change.
 4. A new public import path is listed in `scripts/glaze-build.mjs`.
 5. Every new component has a `<component>.stories.tsx` and a tile in `apps/showcase/src/tiles.tsx`.
 6. Studio uses only what is in the latest published release.
-7. `npx turbo lint typecheck build` passes before a PR.
+7. `npx turbo lint typecheck build` passes before a change lands on `main`.
 8. Every component works in light and dark and in both densities.
 9. Under reduced motion, fades keep running and movement stops.
 10. Exported CSS reproduces the Studio preview and needs no runtime code, provider or attribute.

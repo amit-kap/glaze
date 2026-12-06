@@ -6,6 +6,8 @@ New lines go under **Unreleased**. At a release, that heading becomes the versio
 
 ## Unreleased
 
+- Home page v2: a conveyor hero, flavours that re-theme the whole page, components with live previews, a Studio section and the footer. The old page stays at `v1.html`. 3e45b09
+- Showcase: collapsible side-panel sections, a curated overview, and utility wrappers hidden from the side panel. 3e45b09
 - Showcase: the side panel grouped into sections. #41
 
 ## 0.5.0 (2026-11-29)
