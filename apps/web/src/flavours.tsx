@@ -20,7 +20,7 @@ import { AvatarDemo } from "@showcase/demos/people"
 
 import { Drips } from "./glaze"
 
-type Flavour = {
+export type Flavour = {
   id: "glaze" | "nova" | "folio" | "volt"
   name: string
   note: string
@@ -32,7 +32,7 @@ type Flavour = {
   css: string[]
 }
 
-const flavours: Flavour[] = [
+export const flavours: Flavour[] = [
   {
     id: "glaze",
     name: "Glaze",
@@ -40,9 +40,10 @@ const flavours: Flavour[] = [
     colour: "#fe6ccb",
     radius: 0.875,
     css: [
-      "--primary: #370277;",
-      "--brand: #fe6ccb;",
-      "--border: #eed6f0;",
+      "--primary: oklch(0.302 0.165 293);",
+      "--background: oklch(1 0 0);",
+      "--border: oklch(0.903 0.043 323.6);",
+      "--brand: oklch(0.739 0.205 343.4);",
       "--radius: 0.875rem;",
     ],
   },
@@ -54,35 +55,38 @@ const flavours: Flavour[] = [
     radius: 0.625,
     css: [
       "--primary: oklch(0.205 0 0);",
+      "--background: oklch(1 0 0);",
       "--border: oklch(0.922 0 0);",
+      "--brand: oklch(0.205 0 0);",
       "--radius: 0.625rem;",
-      '--typeface-sans: "Geist Variable";',
     ],
   },
   {
     id: "folio",
     name: "Folio",
-    note: "Serif headings on warm paper",
+    note: "Warm paper, rust ink",
     colour: "#b3522f",
     radius: 0.375,
     css: [
       "--primary: oklch(0.56 0.15 38);",
       "--background: oklch(0.985 0.011 80);",
+      "--border: oklch(0.89 0.025 70);",
+      "--brand: oklch(0.56 0.15 38);",
       "--radius: 0.375rem;",
-      '--typeface-heading: "Playfair Display";',
     ],
   },
   {
     id: "volt",
     name: "Volt",
-    note: "Sharp corners, mono headings",
+    note: "Sharp corners, electric blue",
     colour: "#2f5bea",
     radius: 0.25,
     css: [
       "--primary: oklch(0.55 0.22 258);",
+      "--background: oklch(0.99 0.004 255);",
+      "--border: oklch(0.9 0.015 255);",
+      "--brand: oklch(0.55 0.22 258);",
       "--radius: 0.25rem;",
-      '--typeface-sans: "Inter Variable";',
-      '--typeface-heading: "JetBrains Mono";',
     ],
   },
 ]
@@ -114,7 +118,7 @@ function Cell({
 }
 
 /** The pieces of a product screen, all real components from the library. */
-function Board() {
+export function Board() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto]">
@@ -251,7 +255,7 @@ export function Flavours() {
         data-density={density === "compact" ? "compact" : undefined}
         style={{ "--radius": `${radius}rem` } as React.CSSProperties}
         className={cn(
-          "relative h-[42rem] overflow-hidden rounded-container border border-border bg-background font-sans text-foreground shadow-floating lg:col-start-2 lg:row-span-2 lg:row-start-1",
+          "relative isolate h-[42rem] overflow-hidden rounded-container border border-border bg-background font-sans text-foreground shadow-floating lg:col-start-2 lg:row-span-2 lg:row-start-1",
           mode === "dark" && "dark"
         )}
       >

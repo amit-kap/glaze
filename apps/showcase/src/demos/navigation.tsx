@@ -77,18 +77,22 @@ const panels = [
 ]
 
 // Stories: Default, Line.
-export function TabsDemo() {
+/** `compact` shows three tabs only: no Settings tab, no line-style tabs. */
+export function TabsDemo({ compact = false }: { compact?: boolean } = {}) {
+  const shown = compact
+    ? panels.filter((panel) => panel.value !== "settings")
+    : panels
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <Tabs defaultValue="overview">
         <TabsList>
-          {panels.map((panel) => (
+          {shown.map((panel) => (
             <TabsTrigger key={panel.value} value={panel.value}>
               {panel.title}
             </TabsTrigger>
           ))}
         </TabsList>
-        {panels.map((panel) => (
+        {shown.map((panel) => (
           <TabsContent key={panel.value} value={panel.value}>
             <Card>
               <CardHeader>
@@ -102,13 +106,15 @@ export function TabsDemo() {
           </TabsContent>
         ))}
       </Tabs>
-      <Tabs defaultValue="overview">
-        <TabsList variant="line">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="reports">Reports</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      {!compact && (
+        <Tabs defaultValue="overview">
+          <TabsList variant="line">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsTrigger value="reports">Reports</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
     </div>
   )
 }

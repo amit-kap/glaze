@@ -1,6 +1,8 @@
 @import "@amit-kap/glaze/globals.css";
 /* The live preview renders the showcase demos, whose classes live there. */
 @source "../../showcase/src/demos";
+/* The components section previews stories live, with their own classes. */
+@source "../../storybook/src/stories";
 
 /*
  * The Glaze brand (Paper: glaze / brand / Brand board). Pink is the one hero
@@ -24,6 +26,11 @@
   --text-wordmark--line-height: 0.8;
   --text-ribbon: clamp(1.75rem, 3.4vw, 2.75rem);
   --text-ribbon--line-height: 1;
+  /* v2's hero title. */
+  --text-hero: 3rem;
+  --text-hero--line-height: 1.1;
+  --text-hero-body: 1.125rem;
+  --text-hero-body--line-height: 1.5;
 }
 
 @utility font-brand {
@@ -40,43 +47,43 @@ body {
 
 /* Glaze: the brand as a Glaze theme. The page wears it. */
 [data-theme="glaze"] {
-  --background: #ffffff;
-  --card: #ffffff;
-  --foreground: #370277;
-  --primary: #370277;
-  --primary-foreground: #ffffff;
-  --secondary: #fbe9fa;
-  --muted: #fcf1fb;
-  --muted-foreground: #6d4a9c;
-  --accent: #fbe4f8;
-  --border: #eed6f0;
-  --brand: #fe6ccb;
-  --brand-ink: #370277;
-  --chart-1: #fe6ccb;
-  --chart-2: #c44bb2;
-  --chart-3: #370277;
-  --chart-4: #ec9f49;
-  --chart-5: #f7de70;
-  --sidebar: #fcf1fb;
-  --sidebar-accent: #fbe4f8;
+  --background: oklch(1 0 0);
+  --card: oklch(1 0 0);
+  --foreground: oklch(0.302 0.165 293);
+  --primary: oklch(0.302 0.165 293);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.953 0.03 327.5);
+  --muted: oklch(0.97 0.018 328.5);
+  --muted-foreground: oklch(0.486 0.13 301.4);
+  --accent: oklch(0.943 0.036 330);
+  --border: oklch(0.903 0.043 323.6);
+  --brand: oklch(0.739 0.205 343.4);
+  --brand-ink: oklch(0.302 0.165 293);
+  --chart-1: oklch(0.739 0.205 343.4);
+  --chart-2: oklch(0.61 0.194 334);
+  --chart-3: oklch(0.302 0.165 293);
+  --chart-4: oklch(0.763 0.136 66);
+  --chart-5: oklch(0.9 0.133 96.7);
+  --sidebar: oklch(0.97 0.018 328.5);
+  --sidebar-accent: oklch(0.943 0.036 330);
   --radius: 0.875rem;
 }
 
 [data-theme="glaze"].dark {
-  --background: #1a0638;
-  --card: #250a50;
-  --foreground: #fdeefc;
-  --primary: #fe6ccb;
-  --primary-foreground: #370277;
-  --secondary: #32106a;
-  --muted: #2b0d5c;
-  --muted-foreground: #c8aae7;
-  --accent: #3a1479;
-  --border: rgb(254 167 244 / 0.16);
-  --brand: #fe6ccb;
-  --brand-ink: #370277;
-  --sidebar: #250a50;
-  --sidebar-accent: #3a1479;
+  --background: oklch(0.196 0.09 295.2);
+  --card: oklch(0.242 0.116 293.1);
+  --foreground: oklch(0.965 0.024 327.8);
+  --primary: oklch(0.739 0.205 343.4);
+  --primary-foreground: oklch(0.302 0.165 293);
+  --secondary: oklch(0.293 0.141 292.4);
+  --muted: oklch(0.266 0.127 292.6);
+  --muted-foreground: oklch(0.785 0.091 306.8);
+  --accent: oklch(0.322 0.155 292.3);
+  --border: oklch(0.838 0.14 330.9 / 0.16);
+  --brand: oklch(0.739 0.205 343.4);
+  --brand-ink: oklch(0.302 0.165 293);
+  --sidebar: oklch(0.242 0.116 293.1);
+  --sidebar-accent: oklch(0.322 0.155 292.3);
 }
 
 /* Folio: editorial and warm. Studio's template of the same name. */
@@ -99,8 +106,6 @@ body {
   --chart-4: oklch(0.78 0.09 80);
   --chart-5: oklch(0.35 0.05 40);
   --radius: 0.375rem;
-  --typeface-sans: "Figtree Variable", sans-serif;
-  --typeface-heading: "Playfair Display Variable", serif;
 }
 
 [data-theme="folio"].dark {
@@ -138,9 +143,6 @@ body {
   --chart-4: oklch(0.82 0.1 220);
   --chart-5: oklch(0.3 0.08 262);
   --radius: 0.25rem;
-  --typeface-sans: "Inter Variable", sans-serif;
-  --typeface-heading: "JetBrains Mono Variable", monospace;
-  --typeface-mono: "JetBrains Mono Variable", monospace;
 }
 
 [data-theme="volt"].dark {
@@ -164,95 +166,99 @@ body {
  * and dark: frosting and ink do not change with the mode.
  */
 [data-theme="glaze"].poster {
-  --background: #fea7f4;
-  --card: #ffffff;
-  --foreground: #370277;
-  --primary: #370277;
-  --primary-foreground: #ffffff;
-  --secondary: #ffffff;
-  --muted: rgb(255 255 255 / 0.55);
-  --muted-foreground: #5b2c97;
-  --accent: rgb(55 2 119 / 0.1);
-  --border: rgb(55 2 119 / 0.2);
+  --background: oklch(0.838 0.14 330.9);
+  --card: oklch(1 0 0);
+  --foreground: oklch(0.302 0.165 293);
+  --primary: oklch(0.302 0.165 293);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(1 0 0);
+  --muted: oklch(1 0 0 / 0.55);
+  --muted-foreground: oklch(0.416 0.165 299.1);
+  --accent: oklch(0.302 0.165 293 / 0.1);
+  --border: oklch(0.302 0.165 293 / 0.2);
 }
 
 [data-theme="glaze"].poster-ink {
-  --background: #370277;
-  --card: #45108a;
-  --foreground: #fdeefc;
-  --primary: #fe6ccb;
-  --primary-foreground: #370277;
-  --secondary: #4a1492;
-  --muted: #45108a;
-  --muted-foreground: #d3b6ee;
-  --accent: rgb(254 167 244 / 0.14);
-  --border: rgb(254 167 244 / 0.22);
+  --background: oklch(0.302 0.165 293);
+  --card: oklch(0.349 0.177 294.4);
+  --foreground: oklch(0.965 0.024 327.8);
+  --primary: oklch(0.739 0.205 343.4);
+  --primary-foreground: oklch(0.302 0.165 293);
+  --secondary: oklch(0.366 0.183 294.5);
+  --muted: oklch(0.349 0.177 294.4);
+  --muted-foreground: oklch(0.82 0.083 308.1);
+  --accent: oklch(0.838 0.14 330.9 / 0.14);
+  --border: oklch(0.838 0.14 330.9 / 0.22);
 }
 
 /* ------------------------------------------------------------------ glaze */
 
 /*
- * The dripping edge. Plain blocks (a bar, long drips, low swells) run through
- * the #goo filter, which melts them into one poured shape. `color` sets the
- * glaze colour.
+ * The dripping edge (see Drips in glaze.tsx). `color` sets the glaze; the rim
+ * is the same glaze deepened toward the ink, as on the moodboard's mug.
  */
 .drips {
   position: absolute;
-  inset-inline: -2rem;
+  inset-inline: 0;
   top: 100%;
-  height: 15rem;
+  height: clamp(9rem, 16.667vw, 15rem);
   margin-top: -1px;
   pointer-events: none;
-  filter: url(#goo);
 }
 
-.drips::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: -3rem;
-  height: 3.75rem;
-  background: currentColor;
+.drips[data-size="sm"] {
+  height: clamp(2.5rem, 4.445vw, 4rem);
 }
 
-.drip,
-.swell {
+.drips svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The falling drop has its own layer, free to leave the edge's box. */
+.drips .drop-layer {
   position: absolute;
-  top: -0.5rem;
-  left: var(--x);
-  width: var(--w);
-  background: currentColor;
+  inset: 0;
+  overflow: visible;
+}
+
+.glaze {
+  transform-box: view-box;
   transform-origin: top;
   animation: drip-grow 1.6s var(--motion-ease-spring) both;
-  animation-delay: var(--d, 0ms);
 }
 
-.drip {
-  height: var(--h);
-  border-radius: 0 0 999px 999px;
+.glaze-rim {
+  fill: none;
+  stroke: var(--rim, color-mix(in oklab, currentColor 72%, #370277));
+  stroke-width: 14;
 }
 
-.swell {
-  height: var(--h);
-  border-radius: 50%;
-  top: -1.4rem;
+.drips[data-size="sm"] .glaze-rim {
+  stroke-width: 8;
+}
+
+.glaze-gloss {
+  fill: #ffffff;
+  opacity: 0.45;
+}
+
+/* Held until the edge scrolls into view. */
+.drips:not([data-poured]) :is(.glaze, .drop) {
+  animation-play-state: paused;
 }
 
 /* A drop that lets go of the longest drip, falls, and is replaced. */
 .drop {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: currentColor;
+  transform-box: fill-box;
+  transform-origin: top;
   animation: drop-fall 5.5s cubic-bezier(0.6, 0, 0.9, 0.5) 2.2s infinite both;
 }
 
 @keyframes drip-grow {
   from {
-    transform: scaleY(0.12);
+    transform: scaleY(0.3);
   }
 }
 
@@ -330,8 +336,7 @@ body {
 }
 
 /* The pour arrives already dripping. */
-.pour .drip,
-.pour .swell {
+.pour .glaze {
   animation: none;
 }
 
@@ -371,8 +376,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drip,
-  .swell,
+  .glaze,
   .drop,
   .donut,
   .sprinkle,
@@ -385,4 +389,143 @@ body {
   .pour {
     display: none;
   }
+}
+
+/* v2: the top bar's icing, drawn as metaballs by a shader (icing.tsx). */
+.icing {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  width: 100%;
+  /* Room for the longest drips the controls allow. */
+  height: 20rem;
+  margin-top: -1px;
+  pointer-events: none;
+}
+
+/* v2: the hero's conveyor drawing (conveyor.tsx), drawn like a CAD sheet. */
+.conveyor-solid,
+.conveyor-thin,
+.conveyor-hidden,
+.conveyor-construction,
+.conveyor-grid {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.conveyor-solid {
+  stroke-width: 1.5;
+}
+
+/* Solid shapes hide what's behind them, like an opaque part. */
+.conveyor-paper {
+  fill: var(--background);
+}
+
+.conveyor-thin {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.conveyor-hidden {
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.5;
+}
+
+.conveyor-construction {
+  stroke-width: 0.75;
+  stroke-dasharray: 12 4 2 4;
+  opacity: 0.45;
+}
+
+.conveyor-grid {
+  stroke-width: 0.5;
+  opacity: 0.12;
+}
+
+.conveyor-glaze {
+  fill: var(--brand);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.conveyor-stream {
+  stroke: var(--brand);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.conveyor-dot {
+  fill: currentColor;
+}
+
+.conveyor-label {
+  fill: currentColor;
+  font-family: var(--typeface-mono);
+  font-size: 12px;
+}
+
+/* v2: the Corners slider eases every corner to its new size. Registering
+   --radius as a length lets it transition on <html>, and every corner token
+   derived from it follows. Off during a theme wipe, which morphs corners
+   itself. The initial value must be in px: a rem one is invalid here. */
+@property --radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.theme-transition) {
+    transition: --radius var(--duration-base) var(--ease-standard);
+  }
+}
+
+/* v2: the flavour picker's theme wipe (v2-flavours.tsx). The script animates
+   the new snapshot in; this drops the default crossfade under it. */
+html.theme-transition::view-transition-old(root),
+html.theme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transition::view-transition-old(root) {
+  z-index: 0;
+}
+
+html.theme-transition::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* As the curtain passes, each element fades its colours briefly (as on
+   ch.sh), so its edge stays crisp, and morphs its corners starting as the
+   curtain reaches it (--wipe-at, set per element by v2-flavours.tsx). */
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property:
+    color, background-color, border-color, outline-color, fill, stroke,
+    text-decoration-color, border-radius;
+  transition-duration:
+    var(--duration-base), var(--duration-base), var(--duration-base),
+    var(--duration-base), var(--duration-base), var(--duration-base),
+    var(--duration-base), var(--duration-slow);
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--wipe-at, 0s);
+  transition-timing-function: var(--ease-standard);
+}
+
+/* v2: the components section's Reveal Button preview opens as if hovered
+   (v2-previews.tsx); the window can't be hovered through. */
+.preview-reveal [data-slot="reveal-button-label"] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+.preview-reveal [data-slot="reveal-button-label"] > span {
+  translate: 0;
 }

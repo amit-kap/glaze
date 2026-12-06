@@ -1,7 +1,17 @@
 import * as React from "react"
-import { ArrowUpRightIcon, MoonIcon, SunIcon } from "lucide-react"
+import {
+  ArrowUpRightIcon,
+  ChevronRightIcon,
+  MoonIcon,
+  SunIcon,
+} from "lucide-react"
 
 import { Button } from "@amit-kap/glaze/components/button"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@amit-kap/glaze/components/collapsible"
 import {
   Sidebar,
   SidebarContent,
@@ -71,6 +81,28 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
     }))
     .filter((section) => section.items.length > 0)
 
+  // Sections start closed. The one holding the open page opens, so the
+  // current component is always visible in the panel.
+  const activeSection = componentSections.find((section) =>
+    section.items.some((c) => c.id === activeId)
+  )?.title
+  const [opened, setOpened] = React.useState<Set<string>>(
+    () => new Set(activeSection ? [activeSection] : [])
+  )
+  const toggle = (title: string, open: boolean) =>
+    setOpened((prev) => {
+      const next = new Set(prev)
+      if (open) next.add(title)
+      else next.delete(title)
+      return next
+    })
+  // Adjusted during render when the page changes, not in an effect.
+  const [shownSection, setShownSection] = React.useState(activeSection)
+  if (activeSection !== shownSection) {
+    setShownSection(activeSection)
+    if (activeSection) toggle(activeSection, true)
+  }
+
   return (
     <Sidebar>
       <SidebarHeader className="gap-3 p-3">
@@ -96,6 +128,7 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={activeId === null}
+                    className="h-control-lg font-medium"
                     render={
                       <a
                         href="#/"
@@ -111,30 +144,51 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
             </SidebarGroupContent>
           </SidebarGroup>
           {sections.map(({ title, items }) => (
-            <SidebarGroup key={title}>
-              <SidebarGroupLabel>{title}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {items.map(({ id, name }) => (
-                    <SidebarMenuItem key={id}>
-                      <SidebarMenuButton
-                        isActive={activeId === id}
-                        render={
-                          <a
-                            href={`#/${id}`}
-                            aria-current={activeId === id ? "page" : undefined}
-                            data-testid="nav-item"
-                            data-component={id}
-                          />
-                        }
-                      >
-                        {name}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+            <Collapsible
+              key={title}
+              // A filter opens every matching section; otherwise each one
+              // keeps its own state, starting closed.
+              open={needle ? true : opened.has(title)}
+              onOpenChange={(open) => toggle(title, open)}
+              className="group/section"
+              render={
+                <SidebarGroup className="py-0 after:absolute after:inset-x-2 after:bottom-0 after:h-px after:bg-sidebar-border last:after:hidden" />
+              }
+            >
+              <SidebarGroupLabel
+                render={<CollapsibleTrigger data-testid="nav-section" />}
+                className="h-control-lg w-full cursor-pointer text-body font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              >
+                {title}
+                <ChevronRightIcon className="ms-auto transition-transform duration-(--duration-moderate) group-data-open/section:rotate-90" />
+              </SidebarGroupLabel>
+              <CollapsibleContent>
+                <SidebarGroupContent className="pb-2">
+                  <SidebarMenu>
+                    {items.map(({ id, name }) => (
+                      <SidebarMenuItem key={id}>
+                        <SidebarMenuButton
+                          isActive={activeId === id}
+                          className="text-muted-foreground"
+                          render={
+                            <a
+                              href={`#/${id}`}
+                              aria-current={
+                                activeId === id ? "page" : undefined
+                              }
+                              data-testid="nav-item"
+                              data-component={id}
+                            />
+                          }
+                        >
+                          {name}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </CollapsibleContent>
+            </Collapsible>
           ))}
         </div>
       </SidebarContent>
@@ -154,6 +208,28 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
   )
 }
 
+// The overview shows a hand-picked few; the side panel lists everything.
+// Studio's Components tab still shows every tile.
+const FEATURED = [
+  "Button",
+  "Input",
+  "Select",
+  "Switch",
+  "Slider",
+  "Tabs",
+  "Chart",
+  "Card",
+  "Dialog",
+  "Badge",
+  "Avatar",
+  "Color Picker",
+  "Properties Panel",
+  "Message",
+]
+const featuredTiles = FEATURED.flatMap((name) =>
+  tiles.filter((tile) => tile.name === name)
+)
+
 function Overview() {
   return (
     <>
@@ -162,7 +238,7 @@ function Overview() {
         data-testid="overview-grid"
         className="grid grid-flow-dense grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
       >
-        {tiles.map(({ name, demo: Demo, wide }) => (
+        {featuredTiles.map(({ name, demo: Demo, wide }) => (
           <DemoTile key={name} name={name} wide={wide}>
             <Demo />
           </DemoTile>

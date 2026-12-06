@@ -48,3 +48,6 @@ _site/
 # Playwright
 test-results/
 playwright-report/
+
+# Blender auto-backups
+*.blend1

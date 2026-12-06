@@ -1,5 +1,11 @@
 import * as React from "react"
-import { CheckIcon, CopyIcon, MoonIcon, SunIcon } from "lucide-react"
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  CopyIcon,
+  MoonIcon,
+  SunIcon,
+} from "lucide-react"
 
 import { Badge } from "@amit-kap/glaze/components/badge"
 import { Button } from "@amit-kap/glaze/components/button"
@@ -18,7 +24,7 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 import { useTheme } from "@amit-kap/glaze/theme"
 
 import studioShot from "./assets/studio.jpg"
-import { Drips, Goo, Sprinkles } from "./glaze"
+import { Drips, Sprinkles } from "./glaze"
 import { installCommand, links } from "./links"
 import { Logo } from "./logo"
 
@@ -51,47 +57,105 @@ function ModeToggle() {
   )
 }
 
-function Header() {
+/**
+ * The top bar is a strip of the hero's frosting, fixed to the window. Over the
+ * hero it is invisible; once the hero scrolls away it starts to drip over the
+ * page, the same way each poster section drips onto the next.
+ */
+function Header({ dripping }: { dripping: boolean }) {
   return (
-    <header className={`${container} flex h-16 items-center gap-2`}>
-      <a
-        href="./"
-        className="font-brand me-auto flex items-center gap-2 rounded-control text-heading"
-      >
-        <Logo className="size-9" />
-        glaze
-      </a>
-      <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
-        {navigation.map(({ label, href }) => (
-          <Button
-            key={label}
-            variant="ghost"
-            size="sm"
-            nativeButton={false}
-            render={<a href={href} />}
-          >
-            {label}
-          </Button>
-        ))}
-      </nav>
-      <ModeToggle />
-    </header>
+    <div
+      data-theme="glaze"
+      data-testid="top-bar"
+      data-dripping={dripping ? "" : undefined}
+      className="poster fixed inset-x-0 top-0 z-fixed bg-background text-foreground"
+    >
+      {dripping && (
+        <Drips
+          size="sm"
+          className="text-glaze-frosting [--rim:var(--color-glaze-pink)]"
+        />
+      )}
+      <header className={`${container} relative flex h-16 items-center gap-2`}>
+        <a
+          href="./"
+          className="font-brand me-auto flex items-center gap-2 rounded-control text-heading"
+        >
+          <Logo className="size-9" />
+          glaze
+        </a>
+        <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
+          {navigation.map(({ label, href }) => (
+            <Button
+              key={label}
+              variant="ghost"
+              size="sm"
+              nativeButton={false}
+              render={<a href={href} />}
+            >
+              {label}
+            </Button>
+          ))}
+        </nav>
+        <ModeToggle />
+      </header>
+    </div>
   )
 }
 
-function InstallCommand() {
+/** True once the element has scrolled up under the top bar. */
+function useScrolledPast(ref: React.RefObject<HTMLElement | null>) {
+  const [past, setPast] = React.useState(false)
+
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        setPast(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      // The top bar's height: the hero counts as gone once it is behind it.
+      { rootMargin: "-64px 0px 0px 0px" }
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref])
+
+  return past
+}
+
+function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = React.useState(false)
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(installCommand)
+      await navigator.clipboard.writeText(text)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1600)
     } catch {
-      // Clipboard blocked: the command stays selectable on the page.
+      // Clipboard blocked: the text stays selectable on the page.
     }
   }
 
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={label}
+            onClick={copy}
+          />
+        }
+      >
+        {copied ? <CheckIcon /> : <CopyIcon />}
+      </TooltipTrigger>
+      <TooltipContent>{copied ? "Copied" : "Copy"}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+function InstallCommand() {
   return (
     <div className="flex h-control-lg w-fit max-w-full items-center gap-2 rounded-control bg-card ps-3 pe-1">
       <span
@@ -106,21 +170,7 @@ function InstallCommand() {
       >
         {installCommand}
       </code>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Copy install command"
-              onClick={copy}
-            />
-          }
-        >
-          {copied ? <CheckIcon /> : <CopyIcon />}
-        </TooltipTrigger>
-        <TooltipContent>{copied ? "Copied" : "Copy"}</TooltipContent>
-      </Tooltip>
+      <CopyButton text={installCommand} label="Copy install command" />
     </div>
   )
 }
@@ -138,19 +188,30 @@ const heroSprinkles: [number, number, number][] = [
   [22, 96, -30],
 ]
 
-function Hero() {
+function Hero({ ref }: { ref: React.Ref<HTMLElement> }) {
   return (
     <section
+      ref={ref}
       data-theme="glaze"
-      className="poster relative z-raised bg-background text-foreground"
+      className="poster relative z-raised bg-background pt-16 text-foreground"
     >
-      <Header />
       <Sprinkles points={heroSprinkles} className="hidden md:block" />
       <div
         data-testid="home-hero"
         className={`${container} relative grid items-center gap-x-10 gap-y-6 pt-8 pb-16 sm:pt-12 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_auto]`}
       >
         <div className="flex flex-col items-start gap-7">
+          <a
+            href={links.npm}
+            data-testid="release"
+            className="group/release -mb-2 flex items-center gap-2 rounded-pill bg-card py-1 ps-1 pe-3 text-body font-medium shadow-raised outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="bg-glaze-pink text-glaze-ink rounded-pill px-2.5 py-0.5 font-mono text-caption">
+              v{__VERSION__}
+            </span>
+            {__COMPONENTS__.length} components on npm
+            <ArrowUpRightIcon className="size-4 transition-transform ease-spring group-hover/release:translate-x-0.5 group-hover/release:-translate-y-0.5" />
+          </a>
           <h1 className="flex flex-col gap-3">
             <span className="font-brand text-wordmark pb-[0.17em]">glaze</span>
             <span className="max-w-xl font-heading text-display font-medium text-balance sm:text-[length:calc(var(--type-display)*1.5)] sm:leading-tight">
@@ -186,7 +247,10 @@ function Hero() {
         </div>
         <Logo className="donut size-[clamp(13rem,36vw,31rem)] justify-self-center lg:justify-self-end" />
       </div>
-      <Drips drop className="text-glaze-frosting" />
+      <Drips
+        drop
+        className="text-glaze-frosting [--rim:var(--color-glaze-pink)]"
+      />
     </section>
   )
 }
@@ -330,7 +394,7 @@ function Studio() {
     <section
       data-theme="glaze"
       aria-label="Glaze Studio"
-      className="poster-ink relative overflow-hidden bg-background text-foreground"
+      className="poster-ink relative z-raised bg-background text-foreground"
     >
       <div
         className={`${container} grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]`}
@@ -374,6 +438,7 @@ function Studio() {
           <Logo className="absolute -inset-e-4 -top-10 size-28 -rotate-12 sm:-inset-e-8 sm:size-36" />
         </a>
       </div>
+      <Drips className="text-glaze-ink [--rim:var(--color-glaze-berry)]" />
     </section>
   )
 }
@@ -440,12 +505,59 @@ function Feature({
   )
 }
 
+const keys = [
+  { key: "Tab", label: "Tab" },
+  { key: " ", label: "Space" },
+  { key: "Enter", label: "Enter" },
+  { key: "Escape", label: "Esc" },
+]
+
+// The key caps light up as the visitor presses them inside the card.
+function usePressedKey() {
+  const [pressed, setPressed] = React.useState<string | null>(null)
+  const timer = React.useRef<number>(undefined)
+
+  React.useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  function press(key: string) {
+    if (!keys.some((item) => item.key === key)) return
+    setPressed(key)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setPressed(null), 320)
+  }
+
+  return { pressed, press }
+}
+
+function DensitySample({ density }: { density: "comfortable" | "compact" }) {
+  const label = density === "compact" ? "Compact" : "Comfortable"
+  return (
+    <Sample data-density={density}>
+      <span className="text-caption font-medium text-muted-foreground">
+        {label}
+      </span>
+      <Input aria-label={`${label} name`} defaultValue="Half dozen" />
+      <div className="flex gap-2">
+        <Button className="flex-1">Order</Button>
+        <Button variant="outline" className="flex-1">
+          Later
+        </Button>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={`density-${density}`}>Sprinkles</Label>
+        <Switch id={`density-${density}`} defaultChecked />
+      </div>
+    </Sample>
+  )
+}
+
 function Inside() {
   const [notify, setNotify] = React.useState(true)
+  const { pressed, press } = usePressedKey()
   return (
     <section
       aria-label="What is inside"
-      className={`${container} flex flex-col gap-12 py-24 sm:py-32`}
+      className={`${container} flex flex-col gap-12 pt-56 pb-24 sm:pt-64 sm:pb-32`}
     >
       <SectionHeading title="Sweet on the outside, precise underneath.">
         Glaze is built on shadcn/ui and Base UI. The parts you would otherwise
@@ -471,7 +583,10 @@ function Inside() {
           title="Keyboard first"
           description="Focus, roles and keys come from Base UI. Press Tab and try these."
         >
-          <div className="flex flex-col gap-4">
+          <div
+            className="flex flex-col gap-4"
+            onKeyDown={(event) => press(event.key)}
+          >
             <div className="flex flex-wrap items-center gap-4">
               <Button size="sm">Save</Button>
               <div className="flex items-center gap-2">
@@ -487,11 +602,16 @@ function Inside() {
                 <Label htmlFor="inside-terms">Gift wrap</Label>
               </div>
             </div>
-            <KbdGroup>
-              <Kbd>Tab</Kbd>
-              <Kbd>Space</Kbd>
-              <Kbd>Enter</Kbd>
-              <Kbd>Esc</Kbd>
+            <KbdGroup className="gap-2">
+              {keys.map(({ key, label }) => (
+                <Kbd
+                  key={key}
+                  data-pressed={pressed === key ? "" : undefined}
+                  className="h-8 min-w-8 bg-background px-2.5 text-body text-foreground shadow-raised transition ease-spring data-pressed:translate-y-0.5 data-pressed:scale-95 data-pressed:bg-primary data-pressed:text-primary-foreground data-pressed:shadow-none"
+                >
+                  {label}
+                </Kbd>
+              ))}
             </KbdGroup>
           </div>
         </Feature>
@@ -500,18 +620,9 @@ function Inside() {
           title="Two densities"
           description="Comfortable by default, compact for a busy table or a side panel."
         >
-          <div className="flex flex-col gap-3">
-            <Sample className="flex-row items-center">
-              <Input
-                aria-label="Comfortable example"
-                placeholder="Comfortable"
-              />
-              <Button>Add</Button>
-            </Sample>
-            <Sample data-density="compact" className="flex-row items-center">
-              <Input aria-label="Compact example" placeholder="Compact" />
-              <Button>Add</Button>
-            </Sample>
+          <div className="grid items-start gap-3 sm:grid-cols-2">
+            <DensitySample density="comfortable" />
+            <DensitySample density="compact" />
           </div>
         </Feature>
         <Feature
@@ -557,26 +668,34 @@ function Start() {
   return (
     <section
       aria-label="Get started"
-      className={`${container} grid gap-12 pb-24 sm:pb-32 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]`}
+      className="relative z-raised pb-24 sm:pb-32"
     >
-      <SectionHeading title="Three steps to a glazed app.">
-        Glaze installs into a React project that uses Tailwind CSS 4.
-      </SectionHeading>
-      <ol className="flex flex-col gap-6">
-        {steps.map(({ title, code }, index) => (
-          <li key={title} className="flex gap-5">
-            <span className="bg-glaze-frosting font-brand text-glaze-ink flex size-10 shrink-0 items-center justify-center rounded-pill text-title">
-              {index + 1}
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1.5">
-              <h3 className="text-lede font-medium">{title}</h3>
-              <pre className="overflow-x-auto rounded-control bg-muted px-4 py-3 font-mono text-body">
-                <code>{code}</code>
-              </pre>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div
+        className={`${container} grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]`}
+      >
+        <SectionHeading title="Three steps to a glazed app.">
+          Glaze installs into a React project that uses Tailwind CSS 4.
+        </SectionHeading>
+        <ol className="flex min-w-0 flex-col gap-6">
+          {steps.map(({ title, code }, index) => (
+            <li key={title} className="flex gap-5">
+              <span className="bg-glaze-frosting font-brand text-glaze-ink flex size-10 shrink-0 items-center justify-center rounded-pill text-title">
+                {index + 1}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1.5">
+                <h3 className="text-lede font-medium">{title}</h3>
+                <div className="flex items-center gap-2 rounded-control bg-muted py-1 ps-4 pe-1">
+                  <pre className="min-w-0 flex-1 overflow-x-auto py-2 font-mono text-body">
+                    <code>{code}</code>
+                  </pre>
+                  <CopyButton text={code} label={`Copy: ${title}`} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <Drips className="text-background" />
     </section>
   )
 }
@@ -595,7 +714,7 @@ function Footer() {
       className="poster overflow-hidden bg-background text-foreground"
     >
       <div
-        className={`${container} flex flex-wrap items-center gap-x-6 gap-y-3 pt-12 text-title`}
+        className={`${container} flex flex-wrap items-center gap-x-6 gap-y-3 pt-56 text-title sm:pt-64`}
       >
         <span className="me-auto text-muted-foreground">MIT License</span>
         {items.map(({ label, href }) => (
@@ -619,10 +738,12 @@ function Footer() {
 }
 
 export function App() {
+  const hero = React.useRef<HTMLElement>(null)
+  const pastHero = useScrolledPast(hero)
   return (
     <div className="min-h-svh overflow-x-clip bg-background text-foreground">
-      <Goo />
-      <Hero />
+      <Header dripping={pastHero} />
+      <Hero ref={hero} />
       <main>
         <FlavourSection />
         <Wall />
