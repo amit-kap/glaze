@@ -101,7 +101,7 @@ export function SignInButton({
             className="poster relative flex h-36 items-center justify-center overflow-hidden bg-background"
           >
             <Sprinkles points={sprinkles} />
-            <Logo className="donut relative size-24" />
+            <Logo tone="ink" className="donut relative size-24" />
           </div>
           <form onSubmit={submit} className="flex flex-col gap-6 p-6">
             <DialogHeader className="items-center gap-2 text-center">
