@@ -107,10 +107,9 @@ Workers project named `glaze-studio`, built from `main` and described by
 | Root directory | the repository root   |
 
 `build:site` (`scripts/site-build.mjs`) builds every app with relative paths
-into `_site/`; Studio's part is the same `build:deploy` as above. The old
-address, `glaze-studio.amitkap.com`, stays attached to the project: themes are
-stored per address, so the ones saved there are exported from
-`glaze-studio.amitkap.com/studio` and imported at the new one.
+into `_site/`; Studio's part is the same `build:deploy` as above.
+glaze.amitkap.com is the only address; the old `glaze-studio.amitkap.com` is
+gone, along with any themes saved in a browser there.
 
 A push to `main` rebuilds it. A package release rebuilds it too: the release
 workflow waits for npm to list the new version, then calls the project's deploy

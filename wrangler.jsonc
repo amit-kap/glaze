@@ -9,9 +9,6 @@
   "compatibility_date": "2026-11-05",
   "assets": { "directory": "./_site" },
   "routes": [
-    { "pattern": "glaze.amitkap.com", "custom_domain": true },
-    // The old Studio address stays attached, so themes saved in a browser
-    // there can still be exported from glaze-studio.amitkap.com/studio.
-    { "pattern": "glaze-studio.amitkap.com", "custom_domain": true }
+    { "pattern": "glaze.amitkap.com", "custom_domain": true }
   ]
 }
