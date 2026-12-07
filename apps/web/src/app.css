@@ -27,10 +27,16 @@
   --text-ribbon: clamp(1.75rem, 3.4vw, 2.75rem);
   --text-ribbon--line-height: 1;
   /* v2's hero title. */
+  --text-display: clamp(3rem, 2rem + 3vw, 4.5rem);
+  --text-display--line-height: 1.05;
   --text-hero: 3rem;
   --text-hero--line-height: 1.1;
   --text-hero-body: 1.125rem;
   --text-hero-body--line-height: 1.5;
+}
+
+@utility font-wordmark {
+  font-weight: 700;
 }
 
 @utility font-brand {

@@ -44,7 +44,7 @@ export function Hero({ barHeight }: { barHeight: number }) {
     <section className="relative isolate" style={{ paddingTop: barHeight }}>
       <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pt-40 pb-24 sm:px-8 lg:grid-cols-2">
         <div className="flex flex-col items-start gap-6">
-          <h1 className="text-hero max-w-3xl font-medium text-balance">
+          <h1 className="text-display max-w-3xl font-medium text-balance">
             The style layer for your components.
           </h1>
           <p className="text-hero-body max-w-xl text-muted-foreground">

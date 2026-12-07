@@ -9,6 +9,9 @@ import * as React from "react"
  *
  * Flat: one fill in the bar's colour. Only the drips' round tips carry a
  * small, crisp highlight. Drawn once per size by a fragment shader.
+ *
+ * Everything is placed in px from the right edge, so it looks the same at
+ * every width: a narrower screen just shows less of the bar's left end.
  */
 
 const vertex = `
@@ -56,10 +59,8 @@ export type IcingSettings = {
   lumps: number
   /** How far the lumps sit below the bar. */
   lumpDepth: number
-  /** Drip size on desktop. */
+  /** Drip size. */
   scale: number
-  /** The smallest drip size on phones, as a share of desktop. */
-  phoneScale: number
   /** Highlight strength on the tips; 0 removes it. */
   shine: number
   shineSize: number
@@ -96,30 +97,29 @@ const drip = (
 })
 
 export const defaultIcing: IcingSettings = {
-  barHeight: 64,
-  depth: 12,
-  wave: 4,
-  waveLength: 1,
-  wavePhase: 0,
-  ripple: 0.6,
-  softness: 2.5,
-  threshold: 0.5,
-  lumps: 1,
-  lumpDepth: 0,
-  scale: 1,
-  phoneScale: 0.6,
-  shine: 0.85,
+  barHeight: 74,
+  depth: 0,
+  wave: 0,
+  waveLength: 0.1,
+  wavePhase: -6.3,
+  ripple: 0.4,
+  softness: 14.5,
+  threshold: 0.95,
+  lumps: 3,
+  lumpDepth: -22.5,
+  scale: 0.65,
+  shine: 0.69,
   shineSize: 1,
   shineAngle: 37,
   shineX: -0.32,
   shineY: -0.28,
   shineStretch: 1.9,
   drips: [
-    drip(true, 92, 58, 34, 15, 20, -4),
-    drip(true, 196, 104, 40, 15, 22, 5),
-    drip(true, 282, 36, 32, 17, 20, 0),
+    drip(true, 125, 77, 38, 8, 9, 0),
+    drip(true, 203, 104, 40, 15, 22, 5),
+    { ...drip(true, 297, 147, 14, 26.5, 23.5, 0), start: 60, taper: 0.97 },
     drip(false, 400, 70, 30, 13, 18, -6),
-    drip(false, 30, 44, 26, 12, 16, 3),
+    { ...drip(true, 1400, 142, 62, 7, 16, 3), start: -20, taper: 0.66 },
   ],
 }
 
@@ -129,7 +129,7 @@ uniform vec2 size;    // CSS px
 uniform float ratio;  // device px per CSS px
 uniform vec3 glaze;
 uniform vec4 edgeShape;  // depth, wave, wave length, softness
-uniform vec4 edgeMore;   // phase, ripple, threshold, phone scale
+uniform vec3 edgeMore;   // phase, ripple, threshold
 uniform vec4 look;       // lumps, scale, shine, shine size
 uniform float lumpDepth;
 uniform vec4 shineShape; // angle (rad), x, y, stretch
@@ -160,23 +160,22 @@ float edge(float x) {
     + edgeMore.y * sin(x * 0.0173 * k + 2.0 + edgeMore.x * 2.4));
 }
 
-// Phones get smaller drips, scaled from the desktop size.
 float unit() {
-  return look.y * clamp(size.x / 1100.0, edgeMore.w, 1.0);
+  return look.y;
 }
 
 float field(vec2 p) {
   float s = unit();
   float u = size.x;
-  float f = 1.0 / (1.0 + exp((p.y - edge(p.x)) / max(edgeShape.w, 0.1))) * 2.0 * edgeMore.z;
+  float f = 1.0 / (1.0 + exp((p.y - edge(size.x - p.x)) / max(edgeShape.w, 0.1))) * 2.0 * edgeMore.z;
 
   // Lumps along the edge, like paint pushing over a rim.
   float l = look.x;
   f += ball(p, vec2(u - 470.0 * s, 4.0 + lumpDepth), 40.0 * s * l);
   f += ball(p, vec2(u - 340.0 * s, 6.0 + lumpDepth), 36.0 * s * l);
   f += ball(p, vec2(u - 20.0 * s, 2.0 + lumpDepth), 34.0 * s * l);
-  f += ball(p, vec2(size.x * 0.42, -6.0 + lumpDepth), 42.0 * l);
-  f += ball(p, vec2(size.x * 0.16, -8.0 + lumpDepth), 38.0 * l);
+  f += ball(p, vec2(u - 1002.2, -6.0 + lumpDepth), 42.0 * l);
+  f += ball(p, vec2(u - 1451.5, -8.0 + lumpDepth), 38.0 * l);
 
   for (int i = 0; i < ${maxDrips}; i++) {
     vec4 a = dripShape[i] * s;
@@ -307,13 +306,7 @@ export function Icing({
         c.waveLength,
         c.softness
       )
-      gl.uniform4f(
-        uniform("edgeMore"),
-        c.wavePhase,
-        c.ripple,
-        c.threshold,
-        c.phoneScale
-      )
+      gl.uniform3f(uniform("edgeMore"), c.wavePhase, c.ripple, c.threshold)
       gl.uniform4f(uniform("look"), c.lumps, c.scale, c.shine, c.shineSize)
       gl.uniform1f(uniform("lumpDepth"), c.lumpDepth)
       gl.uniform4f(

@@ -155,13 +155,6 @@ const sections: { title: string; controls: (Range & { key: Key })[] }[] = [
     title: "All drips",
     controls: [
       { key: "scale", label: "Scale", min: 0.2, max: 3, step: 0.05 },
-      {
-        key: "phoneScale",
-        label: "Smallest on phones",
-        min: 0.2,
-        max: 1,
-        step: 0.05,
-      },
     ],
   },
   {
