@@ -9,7 +9,7 @@ import { Button } from "@amit-kap/glaze/components/button"
 import { TooltipProvider } from "@amit-kap/glaze/components/tooltip"
 import { ThemeProvider, useTheme } from "@amit-kap/glaze/theme"
 import { Donut } from "./donut"
-import { Icing, type IcingSettings } from "./icing"
+import { defaultIcing, Icing, type IcingSettings } from "./icing"
 import { IcingControls, useIcingSettings } from "./icing-controls"
 import { links } from "./links"
 import { flavours } from "./flavours"
@@ -104,8 +104,13 @@ function TopBar({ icing }: { icing: IcingSettings }) {
   )
 }
 
+// The icing panel is for tuning only: add ?icing to the URL to open it.
+// Without it the page draws the defaults, whatever this browser saved.
+const tuning = new URLSearchParams(location.search).has("icing")
+
 function Page() {
-  const [icing, setIcing] = useIcingSettings()
+  const [saved, setIcing] = useIcingSettings()
+  const icing = tuning ? saved : defaultIcing
   const { setTheme } = useTheme()
   const [look, setLook] = React.useState<FlavourState>({
     flavour: flavours[0],
@@ -133,7 +138,7 @@ function Page() {
       <ComponentsSection />
       <StudioSection />
       <Footer icing={icing} />
-      <IcingControls settings={icing} onChange={setIcing} />
+      {tuning && <IcingControls settings={icing} onChange={setIcing} />}
     </div>
   )
 }
