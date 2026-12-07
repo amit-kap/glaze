@@ -6,6 +6,7 @@ New lines go under **Unreleased**. At a release, that heading becomes the versio
 
 ## Unreleased
 
+- Site: glaze.amitkap.com is the only address; the old `glaze-studio.amitkap.com` is detached.
 - Home page: "Glaze" capitalised in 700 in the top bar; the icing keeps one shape at every width (pinned to the right edge) and its tuning panel opens only with `?icing`; a bigger hero title (up to 72px); a plainer footer in the page's flavour, with no icing, links in two columns and the version beside the licence.
 - Studio: the round-drop mark replaces the illustrated donut in the brand lockup, the sign-in poster and the sign-in dialog (pink in the lockup, ink on the frosting posters).
 - New app icon: a round donut whose hole is a teardrop, the drop that cut through its top, with a small highlight; Glaze pink on the home page's dark indigo, under a gloss layer. Studio and the home page serve it as favicon and touch icon, and the home page's top bar and footer use the mark; source and render scripts in `scripts/app-icon`.
