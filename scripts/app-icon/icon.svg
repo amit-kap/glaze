@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!--
+    Glaze's app icon: the mark in Glaze pink on the home page's dark indigo
+    (#1A0638), under a gloss layer. The mark is a round donut whose hole is
+    a teardrop: a drop fell through the top, cut the ring, and its highlight
+    is the small comma inside.
+    Mark viewBox 0 0 32 32, scaled 21 and centred.
+  -->
+  <defs>
+    <!-- the mark: lighter at the top, as if lit from above -->
+    <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF9BDD" />
+      <stop offset="0.55" stop-color="#FE6CCB" />
+      <stop offset="1" stop-color="#E24FB0" />
+    </linearGradient>
+    <!-- the gloss: a white sheen over the top of the tile, fading out -->
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.08" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#2E0D5E" />
+      <stop offset="1" stop-color="#1A0638" />
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#glow)" />
+  <g transform="translate(176 176) scale(21)" fill="url(#pink)">
+    <path d="M21.26 10.64 A14.00 14.00 0 0 1 16.91 2.72 A0.70 0.70 0 0 1 18.01 2.03 A2.00 2.00 0 0 0 18.79 2.38 A14.30 14.30 0 1 1 13.21 2.38 A2.00 2.00 0 0 0 13.99 2.03 A0.70 0.70 0 0 1 15.09 2.72 A14.00 14.00 0 0 1 10.74 10.64 A7.80 7.80 0 1 0 21.26 10.64Z" />
+    <path d="M10.89 18.90 A5.30 5.30 0 0 1 12.79 12.71 A0.70 0.70 0 0 1 13.72 13.73 A3.10 3.10 0 0 0 13.52 17.52 A1.50 1.50 0 1 1 10.89 18.90Z" />
+  </g>
+  <!-- gloss layer: the top of the tile, cut by a wide shallow curve -->
+  <path d="M0 0H1024V430C800 520 224 520 0 430Z" fill="url(#gloss)" />
+</svg>

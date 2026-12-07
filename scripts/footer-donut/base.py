@@ -1,6 +1,6 @@
 """
 The footer donut, built in steps against the icon
-(apps/studio/public/glaze-icon-512.png):
+(scripts/footer-donut/donut-illustration.png, the old Studio icon):
   1. the dough base in the icon's pose (fitted to its outline and hole);
   2. the glaze over it, its edge traced from the icon on the seen side,
      with drips; the long one runs on down to the floor and pools there,
@@ -28,7 +28,7 @@ RENDER_FRAMES = int(argv[1]) if len(argv) > 1 else 1
 SIZE = int(argv[2]) if len(argv) > 2 else 512
 STEP = int(argv[3]) if len(argv) > 3 else 1
 BLEND = Path(__file__).resolve().parent / "base.blend"
-ICON = Path(__file__).resolve().parents[2] / "apps/studio/public/glaze-icon-512.png"
+ICON = Path(__file__).resolve().parent / "donut-illustration.png"
 ORTHO = 5.3  # view width at the donut, world units
 CAM_DIST = 7.15  # perspective camera distance: the near side reads bigger, as drawn
 SHIFT = (-0.02, -0.57)  # lens shift (world units at the donut) to frame it like the icon

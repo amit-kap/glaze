@@ -1,5 +1,5 @@
 """
-The Glaze icon donut (apps/studio/public/glaze-icon-512.png) as a real 3D
+The Glaze icon donut (scripts/footer-donut/donut-illustration.png, the old Studio icon) as a real 3D
 model: a chunky dough torus, a glaze mesh over the whole top with pours and
 drips, sprinkles, a falling drop, toon shading from a light and an ink
 outline that follows the shape from any angle.
@@ -25,7 +25,7 @@ RENDER_FRAMES = int(argv[1]) if len(argv) > 1 else 1
 SIZE = int(argv[2]) if len(argv) > 2 else 512
 STEP = int(argv[3]) if len(argv) > 3 else 1
 BLEND = Path(__file__).resolve().parent / "donut.blend"
-ICON = Path(__file__).resolve().parents[2] / "apps/studio/public/glaze-icon-512.png"
+ICON = Path(__file__).resolve().parent / "donut-illustration.png"
 ORTHO = 5.3  # camera's view width, world units
 CAM_Z = -0.36  # camera height (it looks straight along +Y)
 
