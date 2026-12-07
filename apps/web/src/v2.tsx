@@ -11,7 +11,7 @@ import { ThemeProvider, useTheme } from "@amit-kap/glaze/theme"
 import { Donut } from "./donut"
 import { defaultIcing, Icing, type IcingSettings } from "./icing"
 import { IcingControls, useIcingSettings } from "./icing-controls"
-import { links } from "./links"
+import { links, newTab, siteLinks } from "./links"
 import { flavours } from "./flavours"
 import { ComponentsSection } from "./v2-components"
 import { Footer } from "./v2-footer"
@@ -24,11 +24,6 @@ import { FlavourSection, type FlavourState } from "./v2-flavours"
  * the top bar so it can change without touching the live page.
  */
 
-const navigation = [
-  { label: "Components", href: links.showcase },
-  { label: "Studio", href: links.studio },
-  { label: "Storybook", href: links.storybook },
-]
 
 /** The repo's star count from GitHub's public API; null until it loads. */
 function useStars() {
@@ -52,7 +47,7 @@ function Stars() {
     <Button
       variant="outline"
       nativeButton={false}
-      render={<a href={links.github} />}
+      render={<a href={links.github} {...newTab} />}
       className="font-normal"
     >
       <StarIcon />
@@ -86,13 +81,13 @@ function TopBar({ icing }: { icing: IcingSettings }) {
           Glaze
         </a>
         <nav aria-label="Main" className="hidden items-center gap-4 sm:flex">
-          {navigation.map(({ label, href }) => (
+          {siteLinks.map(({ label, href }) => (
             <Button
               key={label}
               variant="ghost"
               className="font-normal"
               nativeButton={false}
-              render={<a href={href} />}
+              render={<a href={href} {...newTab} />}
             >
               {label}
             </Button>

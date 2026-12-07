@@ -18,3 +18,12 @@ export const links = {
 }
 
 export const installCommand = "npx @amit-kap/glaze init"
+
+/** The site's own pages, as the top bar and the footer list them. */
+export const siteLinks = [
+  { label: "Showcase", href: links.showcase },
+  { label: "Studio", href: links.studio },
+]
+
+/** Every link out of the home page opens in a new tab. */
+export const newTab = { target: "_blank", rel: "noopener noreferrer" } as const
