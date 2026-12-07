@@ -80,10 +80,10 @@ function TopBar({ icing }: { icing: IcingSettings }) {
       >
         <a
           href="./"
-          className="me-auto flex h-control-md items-center gap-2 rounded-control font-medium"
+          className="me-auto flex h-control-md items-center gap-2 rounded-control font-wordmark"
         >
           <Donut className="size-8" />
-          glaze
+          Glaze
         </a>
         <nav aria-label="Main" className="hidden items-center gap-4 sm:flex">
           {navigation.map(({ label, href }) => (

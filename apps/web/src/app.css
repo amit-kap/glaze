@@ -33,6 +33,10 @@
   --text-hero-body--line-height: 1.5;
 }
 
+@utility font-wordmark {
+  font-weight: 700;
+}
+
 @utility font-brand {
   font-family: "Figtree Variable", var(--typeface-sans);
   font-weight: 900;
