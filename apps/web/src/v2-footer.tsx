@@ -1,5 +1,5 @@
 import { Donut } from "./donut"
-import { links } from "./links"
+import { links, newTab, siteLinks } from "./links"
 
 /*
  * v2's footer: the mark on one side, the links in two columns on the other
@@ -10,11 +10,7 @@ import { links } from "./links"
 const columns = [
   {
     label: "Glaze",
-    items: [
-      { label: "Components", href: links.showcase },
-      { label: "Studio", href: links.studio },
-      { label: "Storybook", href: links.storybook },
-    ],
+    items: siteLinks,
   },
   {
     label: "Elsewhere",
@@ -48,6 +44,7 @@ export function Footer() {
                   <li key={item.label}>
                     <a
                       href={item.href}
+                      {...newTab}
                       className="rounded-item text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {item.label}
