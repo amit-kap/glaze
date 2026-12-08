@@ -1,0 +1,37 @@
+# Glaze
+
+> Glaze is a React component library built on shadcn/ui and Base UI, themed entirely through CSS custom properties. One set of shared settings applies across every component; a component only diverges through a named adjustment. Package: `@amit-kap/glaze` on npm. Needs React 19 and Tailwind CSS 4.
+
+## Install
+
+- Run `npx @amit-kap/glaze init` in the project folder. It installs the package, imports Glaze's styles into the main CSS file (the one with `@import "tailwindcss"`) and wraps the app in `ThemeProvider`.
+- Options: `--mode light|dark|system`, `--density comfortable|compact`, `--config glaze.config.json` (a theme exported from Glaze Studio), `--css` and `--entry` to point at the files yourself.
+- Import components one path each: `import { Button } from "@amit-kap/glaze/components/button"`.
+- `ThemeProvider` and `useTheme` come from `@amit-kap/glaze/theme`. `useTheme()` returns `mode`, `setMode`, `resolvedMode`, `density` and `setDensity`.
+
+## Theming
+
+- Theme: `data-theme` attribute. `nova` is the built-in default; a custom theme uses its own name.
+- Mode: `class="dark"` for dark; `class="light"` forces light on a subtree of a dark page.
+- Density: `data-density="compact"`.
+- Any of these can apply to one section of a page, e.g. `<section data-theme="my-theme">`.
+- Components carry no visual values. Every colour, radius, size, type, shadow and motion value is a CSS token.
+
+## Components
+
+accordion, alert, alert-dialog, alignment-grid, aspect-ratio, attachment, avatar, badge, breadcrumb, bubble, button, button-group, calendar, card, carousel, chart, checkbox, code-block, collapsible, color-field, color-picker, color-selector, color-swatch, combobox, command, context-menu, contrast-badge, csp-provider, data-table, dialog, direction, drawer, dropdown-menu, empty, field, font-picker, gradient-editor, hover-card, icon-switch, input, input-group, input-otp, inset-slider, item, kbd, label, marker, menubar, message, message-scroller, native-select, navigation-menu, number-field, pagination, panel-section, popover, portal-container, progress, property-row, questionnaire, radio-group, resizable, reveal-button, scroll-area, segmented-control, select, separator, sheet, sidebar, skeleton, slider, spinner, status-dot, switch, table, tabs, textarea, theme-boundary, toast, toggle, toggle-group, tooltip.
+
+Each is imported from `@amit-kap/glaze/components/<name>` and shown live at `https://glaze.amitkap.com/showcase/#/<name>`.
+
+## Links
+
+- [Showcase](https://glaze.amitkap.com/showcase/): one live tile per component
+- [Glaze Studio](https://glaze.amitkap.com/studio/): theme editor; previews a theme on the real components and exports `glaze.config.json`
+- [Storybook](https://glaze.amitkap.com/storybook/): a story for every component
+- [Package README](https://github.com/amit-kap/glaze/blob/main/packages/ui/PACKAGE_README.md): manual setup, runtime mode switching, avoiding a flash on load, writing a theme
+- [GitHub](https://github.com/amit-kap/glaze)
+- [npm](https://www.npmjs.com/package/@amit-kap/glaze)
+
+## About
+
+Made by [Amit Kaplinsky](https://amitkap.com), a product designer.
