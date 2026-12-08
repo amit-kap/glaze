@@ -16,7 +16,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
-function SingleToaster() {
+function SingleToaster({ bottomOffset }: { bottomOffset?: number | string }) {
   const [id] = React.useState(() => Symbol("toaster"))
   const owner = React.useSyncExternalStore(
     subscribe,
@@ -33,7 +33,7 @@ function SingleToaster() {
     }
   }, [id])
 
-  return owner === id ? <Toaster /> : null
+  return owner === id ? <Toaster bottomOffset={bottomOffset} /> : null
 }
 
 const meta = {
@@ -43,15 +43,15 @@ const meta = {
     docs: {
       description: {
         component:
-          "A succinct message that is displayed temporarily. Render `<Toaster />` once, then call `toast.add()` from anywhere. Built on the Base UI Toast.",
+          "A succinct message that is displayed temporarily. Render `<Toaster />` once, then call `toast.add()` from anywhere. Built on the Base UI Toast. `bottomOffset` lifts the toasts above a bottom bar.",
       },
     },
   },
   decorators: [
-    (Story) => (
+    (Story, { args }) => (
       <>
         <Story />
-        <SingleToaster />
+        <SingleToaster bottomOffset={args.bottomOffset} />
       </>
     ),
   ],
@@ -167,6 +167,28 @@ export const WithPromise: Story = {
       <Button variant="outline" onClick={showToast}>
         Create Event
       </Button>
+    )
+  },
+}
+
+// `bottomOffset` (pixels, or any CSS length) lifts the toasts above a bottom
+// bar such as a status bar, without overriding `--safe-bottom`.
+export const BottomOffset: Story = {
+  args: { bottomOffset: 40 },
+  render: () => {
+    function showToast() {
+      toast.add({ title: "Saved", description: "Clear of the status bar." })
+    }
+
+    return (
+      <>
+        <Button variant="outline" onClick={showToast}>
+          Show Toast
+        </Button>
+        <div className="fixed inset-x-0 bottom-0 flex h-10 items-center border-t bg-muted px-4 text-caption text-muted-foreground">
+          Status bar
+        </div>
+      </>
     )
   },
 }

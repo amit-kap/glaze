@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **F13** `feat` Bottom offset prop for toast viewport: `Toaster` and `ToastViewport` take a `bottomOffset` (pixels or a CSS length) that lifts the toasts above a bottom bar. *From Duet*
 - **F12** `bug` Export useGroupRef from resizable: `resizable` also exports `useGroupRef` and the `ResizableGroupHandle` type. *From Duet*
 - **F8** `feat` Forward positioner options in PopoverContent: PopoverContent forwards the positioner's `sticky`, `anchor`, `collisionPadding` and `collisionAvoidance`. *From Duet*
 - **F2** `bug` Keep filtered list scrolled to highlight: The highlight layer parks at the top of the list once it has faded, so a filtered list is no longer scrollable to the old row. *From Duet*

@@ -32,12 +32,37 @@ function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
   )
 }
 
-function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
+type ViewportStyle = ToastPrimitive.Viewport.Props["style"]
+
+function withOffset(
+  style: ViewportStyle,
+  offset: number | string | undefined
+): ViewportStyle {
+  if (offset === undefined) return style
+  const lift = {
+    "--toast-bottom-offset":
+      typeof offset === "number" ? `${offset}px` : offset,
+  } as React.CSSProperties
+  return typeof style === "function"
+    ? (state) => ({ ...style(state), ...lift })
+    : { ...style, ...lift }
+}
+
+function ToastViewport({
+  className,
+  style,
+  bottomOffset,
+  ...props
+}: ToastPrimitive.Viewport.Props & {
+  /** Lifts the viewport above a bottom bar. A number is pixels; a string is any CSS length. */
+  bottomOffset?: number | string
+}) {
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
+      style={withOffset(style, bottomOffset)}
       className={cn(
-        "pointer-events-none fixed inset-x-[calc(--spacing(4)+var(--safe-inline))] bottom-[calc(--spacing(4)+var(--safe-bottom))] z-overlay mx-auto w-auto max-w-sm outline-none sm:inset-s-auto sm:inset-e-[calc(--spacing(4)+var(--safe-inline))] sm:mx-0 sm:w-full",
+        "pointer-events-none fixed inset-x-[calc(--spacing(4)+var(--safe-inline))] bottom-[calc(--spacing(4)+var(--safe-bottom)+var(--toast-bottom-offset,0px))] z-overlay mx-auto w-auto max-w-sm outline-none sm:inset-s-auto sm:inset-e-[calc(--spacing(4)+var(--safe-inline))] sm:mx-0 sm:w-full",
         className
       )}
       {...props}
@@ -203,13 +228,17 @@ function ToastList() {
 function Toaster({
   children,
   toastManager = toast,
+  bottomOffset,
   ...props
-}: ToastPrimitive.Provider.Props) {
+}: ToastPrimitive.Provider.Props & {
+  /** Lifts the toasts above a bottom bar. A number is pixels; a string is any CSS length. */
+  bottomOffset?: number | string
+}) {
   return (
     <ToastProvider toastManager={toastManager} {...props}>
       {children}
       <ToastPortal>
-        <ToastViewport>
+        <ToastViewport bottomOffset={bottomOffset}>
           <ToastList />
         </ToastViewport>
       </ToastPortal>

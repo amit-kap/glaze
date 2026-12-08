@@ -28,8 +28,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   `GradientEditor`'s handles at 0% and 100% reach about 5px past the editor's box; inset the track or clamp them. *From Duet* (catch-up 2.23 · Duet U22) · detail: `docs/requests/duet.md` F10
 - [ ] **F11** `feat` Quiet small Badge variant
   A quiet, small `Badge` for card metadata (type labels, status); every variant is an h-5 pill with an off-grid `py-0.5`. *From Baton* · detail: `docs/requests/baton.md` F11
-- [ ] **F13** `feat` Bottom offset prop for toast viewport
-  A prop to lift the toast viewport above a bottom status bar, instead of overriding `--safe-bottom`. *From Baton* · detail: `docs/requests/baton.md` F13
 - [ ] **F14** `ux` Ghost button hover visible everywhere
   Ghost button hover (`bg-accent/50`) is almost invisible on `sidebar`, `card` and `background`, light and dark. *From Baton* · detail: `docs/requests/baton.md` F14
 - [ ] **F15** `feat` Quiet variant for Select and Input
