@@ -51,7 +51,12 @@ function subscribe(callback: () => void) {
 }
 
 function useRoute() {
-  const hash = React.useSyncExternalStore(subscribe, () => window.location.hash)
+  const hash = React.useSyncExternalStore(
+    subscribe,
+    () => window.location.hash,
+    // The build pre-renders the overview (scripts/prerender.mjs).
+    () => ""
+  )
   const id = hash.replace(/^#\/?/, "").split("/")[0]
   return components.find((c) => c.id === id) ?? null
 }

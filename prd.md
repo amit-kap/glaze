@@ -36,6 +36,7 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 - A showcase with one tile per component, and Storybook with a story for every component.
 - The CLI: `npx @amit-kap/glaze init`, with `--mode`, `--density`, `--config`, `--css` and `--entry`.
 - A home page for the whole site at https://glaze.amitkap.com.
+- The home page and the Showcase overview are pre-rendered HTML, readable without JavaScript, and the site serves `llms.txt` and `llms-full.txt` (every component: import, variants, parts and a short example) for agents.
 
 ## Excluded
 

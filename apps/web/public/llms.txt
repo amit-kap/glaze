@@ -25,6 +25,7 @@ Each is imported from `@amit-kap/glaze/components/<name>` and shown live at `htt
 
 ## Links
 
+- [Full component reference](https://glaze.amitkap.com/llms-full.txt): every component's import, variants, parts and a short example, in one file
 - [Showcase](https://glaze.amitkap.com/showcase/): one live tile per component
 - [Glaze Studio](https://glaze.amitkap.com/studio/): theme editor; previews a theme on the real components and exports `glaze.config.json`
 - [Storybook](https://glaze.amitkap.com/storybook/): a story for every component

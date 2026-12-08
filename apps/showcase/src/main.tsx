@@ -1,21 +1,9 @@
-import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
-import "./app.css"
-import { ThemeProvider } from "@amit-kap/glaze/theme"
-import { TooltipProvider } from "@amit-kap/glaze/components/tooltip"
-import { App } from "./app"
+import { Root } from "./root"
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <ThemeProvider
-      defaultTheme="nova"
-      defaultMode="system"
-      storageKey="glaze-showcase"
-    >
-      <TooltipProvider>
-        <App />
-      </TooltipProvider>
-    </ThemeProvider>
-  </StrictMode>
-)
+// The build pre-renders the overview into #root for crawlers and agents
+// (scripts/prerender.mjs). The client renders afresh over it rather than
+// hydrating: the route comes from the hash and the theme from this
+// browser's saved settings, so the pre-rendered markup may not match.
+createRoot(document.getElementById("root")!).render(<Root />)

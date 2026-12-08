@@ -34,6 +34,8 @@ npx turbo lint typecheck build
 
 CI (`.github/workflows/ci.yml`) runs the two checks, lint, typecheck and build.
 
+The home page and the showcase build twice: `build` for the browser, then their `postbuild` builds again with `--ssr`, which `scripts/prerender.mjs` uses to write the page's HTML into `dist/index.html` (decisions 1–2). A component that reads `window` or `document` while rendering breaks this build; read them in an effect. The home page's build also writes `dist/llms-full.txt` (`scripts/glaze-llms.mjs --full`).
+
 ## Architecture
 
 Layers, the theme model, the settings and the component rules are in

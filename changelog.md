@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **S1** `feat` Agent and search readiness: the home page and the Showcase overview are pre-rendered to HTML at build time (the home page hydrates it), and the site serves `llms-full.txt`, every component's import, variants, parts and a short example, linked from `llms.txt`. (`scripts/prerender.mjs`, `scripts/glaze-llms.mjs --full`, decisions 1–3)
 - Home page e2e tests follow the v2 page: the hero, install command and hero links carry test ids again, the flavour test checks the whole page re-themes, and the component link test uses a component v2 lists.
 - **T2** `bug` Round control unit in compact density: The switch, checkbox, radio and slider thumb sizes are rounded to whole pixels, so compact density no longer draws half-pixel edges. *From Duet*
 - **F4** `feat` Resizable AlignmentGrid and full-width ToggleGroup: `AlignmentGrid` takes `fill` and `ToggleGroup` takes `fullWidth`, so each can fill its container with equal cells or items. *From Duet*

@@ -44,11 +44,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 - [ ] **T7** `feat` Status and feedback colour tokens
   Warning and success tokens, status hues for board states (light and dark), and a tinted-surface utility mixed in oklab. *From Baton* · detail: `docs/requests/baton.md` T7
 
-### Site
-
-- [ ] **S1** `feat` Agent and search readiness
-  The home page and Showcase are client-rendered, so crawlers and agents see about 7 words. Pre-render them to static HTML that hydrates, and build an `llms-full.txt` from the catalog and stories (one section per component: props and a short example), linked from `llms.txt`. Later: a shadcn-style registry or MCP endpoint. Needs a `decisions.md` entry. (From the 2026-12-08 domain review.)
-
 ## In progress
 
 ## Needs input

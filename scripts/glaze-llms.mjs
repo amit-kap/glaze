@@ -2,15 +2,20 @@
 // Storybook build: what each component is for (the story's docs description),
 // how to import it, its exports, cva variants and data-slot parts.
 // Usage: node scripts/glaze-llms.mjs [outDir]   (default apps/storybook/.llms)
+//        node scripts/glaze-llms.mjs --full <file>
+// --full writes one file instead, for the site's /llms-full.txt: every
+// component in one section, with its import, variants, parts and a short
+// example taken from its stories.
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import ts from "typescript"
 
 const root = new URL("..", import.meta.url).pathname
 const componentsDir = join(root, "packages/ui/src/components")
 const storiesDir = join(root, "apps/storybook/src/stories")
-const outDir = process.argv[2] ?? join(root, "apps/storybook/.llms")
+const full = process.argv[2] === "--full" ? process.argv[3] : undefined
+const outDir = full ? undefined : (process.argv[2] ?? join(root, "apps/storybook/.llms"))
 const pkg = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8")).name
 
 const parse = (file) =>
@@ -33,6 +38,14 @@ function text(expr) {
   if (ts.isBinaryExpression(expr) && expr.operatorToken.kind === ts.SyntaxKind.PlusToken) {
     return (text(expr.left) ?? "") + (text(expr.right) ?? "")
   }
+}
+
+// A JSX expression's later lines carry the indent of where it started.
+function dedent(code, column) {
+  return code
+    .split("\n")
+    .map((line, i) => (i === 0 ? line : line.replace(new RegExp(`^ {0,${column}}`), "")))
+    .join("\n")
 }
 
 function readComponent(file) {
@@ -70,6 +83,7 @@ function readStory(file) {
   const sf = parse(file)
   let title, description, upstream
   const stories = []
+  const examples = []
   walk(sf, (n) => {
     if (ts.isVariableDeclaration(n) && n.name.getText() === "meta") {
       const obj = ts.isSatisfiesExpression(n.initializer) || ts.isAsExpression(n.initializer)
@@ -80,10 +94,21 @@ function readStory(file) {
     }
     if (ts.isVariableStatement(n) && n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
       stories.push(...n.declarationList.declarations.map((d) => d.name.getText()))
+      for (const d of n.declarationList.declarations) {
+        const obj = d.initializer && ts.isSatisfiesExpression(d.initializer) ? d.initializer.expression : d.initializer
+        const render = prop(obj, "render")
+        if (render && ts.isArrowFunction(render) && !ts.isBlock(render.body)) {
+          let body = render.body
+          while (ts.isParenthesizedExpression(body)) body = body.expression
+          if (ts.isJsxElement(body) || ts.isJsxSelfClosingElement(body) || ts.isJsxFragment(body)) {
+            examples.push(dedent(body.getText(), body.getStart() - sf.text.lastIndexOf("\n", body.getStart()) - 1))
+          }
+        }
+      }
     }
   })
   upstream = sf.text.match(/https:\/\/ui\.shadcn\.com\/docs\/components\/[\w/-]+/)?.[0]
-  return { title, description, upstream, stories }
+  return { title, description, upstream, stories, examples }
 }
 
 const storyId = (title, name = "docs") =>
@@ -98,6 +123,48 @@ const entries = readdirSync(componentsDir)
     const story = storyFiles.has(`${slug}.stories.tsx`) ? readStory(join(storiesDir, `${slug}.stories.tsx`)) : {}
     return { slug, ...readComponent(join(componentsDir, f)), ...story }
   })
+
+const site = "https://glaze.amitkap.com"
+
+// The example for a component: its shortest story that renders it directly.
+function example(c) {
+  const uses = (code) => c.exports.some((name) => code.includes(`<${name}`))
+  return c.examples
+    ?.filter((code) => uses(code) && code.split("\n").length <= 40)
+    .sort((a, b) => a.length - b.length)[0]
+}
+
+if (full) {
+  const lines = [
+    `# Glaze (${pkg}): full component reference`,
+    "",
+    "> Every Glaze component: what it is for, how to import it, its variants, its parts and a short example. The short index is " + site + "/llms.txt.",
+    "",
+    "Install with `npx @amit-kap/glaze init`. Components carry no visual values: every colour, radius, size, type, shadow and motion value is a CSS token, set by the theme on `data-theme`.",
+    "",
+  ]
+  for (const c of entries) {
+    const name = c.title?.split("/").pop() ?? c.slug
+    lines.push(`## ${name}`, "")
+    if (c.description) lines.push(c.description, "")
+    lines.push("```tsx", `import { ${c.exports.join(", ")} } from "${pkg}/components/${c.slug}"`, "```", "")
+    for (const [fn, groups] of Object.entries(c.variants)) {
+      lines.push(`Variants (\`${fn}\`):`, "")
+      for (const g of groups) {
+        lines.push(`- \`${g.name}\`: ${g.options.map((o) => `\`${o}\``).join(", ")}${g.default ? ` (default \`${g.default}\`)` : ""}`)
+      }
+      lines.push("")
+    }
+    if (c.slots.length) lines.push("Parts, by `data-slot`: " + c.slots.map((s) => `\`${s}\``).join(", ") + ".", "")
+    const code = example(c)
+    if (code) lines.push("Example:", "", "```tsx", code, "```", "")
+    lines.push(`Live: ${site}/showcase/#/${c.slug}`, "")
+  }
+  mkdirSync(dirname(full), { recursive: true })
+  writeFileSync(full, lines.join("\n"))
+  console.log(`Wrote ${full}: ${entries.length} components`)
+  process.exit(0)
+}
 
 rmSync(outDir, { recursive: true, force: true })
 mkdirSync(join(outDir, "llms"), { recursive: true })

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "postbuild": "vite build --ssr src/v2-server.tsx --outDir dist-ssr && node ../../scripts/prerender.mjs dist-ssr/v2-server.js dist/index.html && node ../../scripts/glaze-llms.mjs --full dist/llms-full.txt",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc -b",

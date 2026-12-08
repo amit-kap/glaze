@@ -21,21 +21,25 @@ const { version } = JSON.parse(
 ) as { version: string }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), tailwindcss()],
   define: {
     __COMPONENTS__: JSON.stringify(components),
     __VERSION__: JSON.stringify(version),
   },
-  build: {
-    rollupOptions: {
-      // The home page is v2; v1 (the previous home page) stays for reference.
-      input: {
-        main: resolve(import.meta.dirname, "index.html"),
-        v1: resolve(import.meta.dirname, "v1.html"),
+  build: isSsrBuild
+    ? // The pre-render bundle (scripts/prerender.mjs) takes its entry from
+      // --ssr and is thrown away after use.
+      {}
+    : {
+        rollupOptions: {
+          // The home page is v2; v1 (the previous home page) stays for reference.
+          input: {
+            main: resolve(import.meta.dirname, "index.html"),
+            v1: resolve(import.meta.dirname, "v1.html"),
+          },
+        },
       },
-    },
-  },
   resolve: {
     alias: {
       // The live preview renders the showcase's demos.
@@ -43,4 +47,4 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "./src"),
     },
   },
-})
+}))
