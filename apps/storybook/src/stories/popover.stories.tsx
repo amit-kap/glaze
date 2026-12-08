@@ -147,6 +147,21 @@ export const Align: Story = {
   ),
 }
 
+// `sticky` lets the popup stay where collision moved it instead of following
+// the trigger; `collisionPadding` keeps it clear of the edges.
+export const Sticky: Story = {
+  render: () => (
+    <Popover>
+      <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+        Sticky
+      </PopoverTrigger>
+      <PopoverContent sticky collisionPadding={16} className="w-40">
+        Holds its place
+      </PopoverContent>
+    </Popover>
+  ),
+}
+
 // --- Compositions ---------------------------------------------------------
 
 export const WithForm: Story = {
