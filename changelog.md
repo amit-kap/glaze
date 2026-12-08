@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **F2** `bug` Keep filtered list scrolled to highlight: The highlight layer parks at the top of the list once it has faded, so a filtered list is no longer scrollable to the old row. *From Duet*
 - **F1** `bug` Custom copy for CodeBlock: CodeBlock takes a `copy` prop that replaces the clipboard write and an `onCopyError` callback for a refused copy. *From Duet*
 - **Site llms.txt** `chore` glaze.amitkap.com/llms.txt tells agents how to install Glaze, theme it and import each component, with links to the Showcase, Studio, Storybook and package README. (`apps/web/public/llms.txt`)
 - **Home page canonical and share tags** `chore` The home page declares `https://glaze.amitkap.com/` as its canonical URL (Google had picked the retired glaze-studio.amitkap.com) and has Open Graph and Twitter tags with the Glaze icon. (`apps/web/index.html`)
