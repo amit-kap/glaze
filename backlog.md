@@ -19,8 +19,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 
 ### Tokens and theme settings
 
-- [ ] **T1** `feat` 22px row height tokens
-  A 22px row height (`--row-md`, `--row-sm`) separate from control heights. Not needed by Duet yet. *From Duet* (catch-up 3.2) · detail: `docs/requests/duet.md` T1
 - [ ] **T7** `feat` Status and feedback colour tokens
   Warning and success tokens, status hues for board states (light and dark), and a tinted-surface utility mixed in oklab. *From Baton* · detail: `docs/requests/baton.md` T7
 

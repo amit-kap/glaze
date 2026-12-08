@@ -173,3 +173,24 @@ export const ListGap: Story = {
     </ul>
   ),
 }
+
+// `--row-md` (22px) and `--row-sm` (20px) are dense heights below the control
+// heights; they scale with density. Use them with `h-row-md` and `h-row-sm`.
+export const DenseRows: Story = {
+  render: () => (
+    <div className="flex flex-col gap-2 rounded-container bg-sidebar p-2">
+      <ListRow className="h-row-md">
+        <ListRowIcon>
+          <FileIcon />
+        </ListRowIcon>
+        <ListRowLabel>Row md</ListRowLabel>
+      </ListRow>
+      <ListRow className="h-row-sm">
+        <ListRowIcon>
+          <FileIcon />
+        </ListRowIcon>
+        <ListRowLabel>Row sm</ListRowLabel>
+      </ListRow>
+    </div>
+  ),
+}

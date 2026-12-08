@@ -200,6 +200,13 @@
   --check-size: round(calc(var(--control-unit) * 4), 1px);
   --slider-thumb-size: round(calc(var(--control-unit) * 3), 1px);
   --textarea-min-height: calc(var(--control-md) * 2);
+
+  /* dense rows (property and layer lists): shorter than the smallest
+     control and separate from the control heights. 5.5 and 5 spacing steps
+     give 22 and 20 px at 4 px; density scales them like controls, in whole
+     pixels (19 and 18 px compact). */
+  --row-md: round(calc(var(--control-unit) * 5.5), 1px);
+  --row-sm: round(calc(var(--control-unit) * 5), 1px);
 }
 
 :where(.dark) {

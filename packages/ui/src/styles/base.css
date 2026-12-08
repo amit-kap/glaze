@@ -73,6 +73,8 @@
   --spacing-control-sm: var(--control-sm);
   --spacing-control-md: var(--control-md);
   --spacing-control-lg: var(--control-lg);
+  --spacing-row-md: var(--row-md);
+  --spacing-row-sm: var(--row-sm);
 
   /* type */
   --font-sans: var(--typeface-sans);
