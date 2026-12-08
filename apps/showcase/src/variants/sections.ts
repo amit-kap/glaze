@@ -96,6 +96,7 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
       "data-table",
       "table",
       "item",
+      "list-row",
       "kbd",
       "marker",
       "property-row",

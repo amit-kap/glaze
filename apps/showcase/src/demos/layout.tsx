@@ -3,7 +3,9 @@ import {
   ArrowUpRightIcon,
   BadgeCheckIcon,
   ChevronRightIcon,
+  FileIcon,
   FolderCodeIcon,
+  MoreHorizontalIcon,
 } from "lucide-react"
 
 import { Button } from "@amit-kap/glaze/components/button"
@@ -42,6 +44,12 @@ import {
   ItemTitle,
 } from "@amit-kap/glaze/components/item"
 import { Label } from "@amit-kap/glaze/components/label"
+import {
+  ListRow,
+  ListRowActions,
+  ListRowIcon,
+  ListRowLabel,
+} from "@amit-kap/glaze/components/list-row"
 
 // Shared demo containers: a centered column of controls, or a wrapping row.
 export const Stack = ({
@@ -191,6 +199,33 @@ export function EmptyDemo() {
 }
 
 // Story: Variants.
+export function ListRowDemo() {
+  const pages = ["Cover", "Pricing", "Contact"]
+  return (
+    <ul className="flex w-full max-w-56 flex-col gap-0.5">
+      {pages.map((name, index) => (
+        <li key={name}>
+          <ListRow selected={index === 1}>
+            <ListRowIcon>
+              <FileIcon />
+            </ListRowIcon>
+            <ListRowLabel>{name}</ListRowLabel>
+            <ListRowActions reveal>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`More for ${name}`}
+              >
+                <MoreHorizontalIcon />
+              </Button>
+            </ListRowActions>
+          </ListRow>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function ItemDemo() {
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
