@@ -1,7 +1,7 @@
 ---
 name: Glaze
 status: develop
-version: 0.5.0
+version: 0.6.0
 open: 18
 track: personal
 platform: npm

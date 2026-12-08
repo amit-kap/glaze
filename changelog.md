@@ -5,6 +5,8 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+
+## 0.6.0 (2026-12-08)
 - Studio's deploy build hides components the published package does not have yet: the Components screen shares the showcase tiles, so a new tile (List Row) broke the build against 0.5.0. Each such component resolves to an empty stand-in and its tile is left out.
 - **F3** `feat` Panel-wide control density and spacing: `data-control-size="md"` or `"lg"` on a container sizes every small control inside it up a step, and `PanelSection`, `PropertyRow` and `GradientEditor` take their padding and gaps from `--panel-padding` and `--property-row-gap`. *From Duet*
 - **T7** `feat` Status and feedback colour tokens: `--success` and `--warning`, work-state hues (`--status-neutral`, `-info`, `-progress`, `-done`, `-attention`, `-error`) picked by `data-status` into `--status`, a `status-surface` utility mixed in oklab, and `success`, `warning` and `status` Badge variants. *From Baton*
@@ -25,8 +27,8 @@ New lines go under **Unreleased**. At a release, that heading becomes the versio
 - **T2** `bug` Round control unit in compact density: The switch, checkbox, radio and slider thumb sizes are rounded to whole pixels, so compact density no longer draws half-pixel edges. *From Duet*
 - **F4** `feat` Resizable AlignmentGrid and full-width ToggleGroup: `AlignmentGrid` takes `fill` and `ToggleGroup` takes `fullWidth`, so each can fill its container with equal cells or items. *From Duet*
 - **F7** `feat` Icon size for ToggleGroupItem and Toggle: `Toggle` and `ToggleGroupItem` get square `icon`, `icon-sm` and `icon-lg` sizes, like `Button`'s. *From Duet*
-- **F13** `feat` Bottom offset prop for toast viewport: `Toaster` and `ToastViewport` take a `bottomOffset` (pixels or a CSS length) that lifts the toasts above a bottom bar. *From Duet*
-- **F12** `bug` Export useGroupRef from resizable: `resizable` also exports `useGroupRef` and the `ResizableGroupHandle` type. *From Duet*
+- **F13** `feat` Bottom offset prop for toast viewport: `Toaster` and `ToastViewport` take a `bottomOffset` (pixels or a CSS length) that lifts the toasts above a bottom bar. *From Baton*
+- **F12** `bug` Export useGroupRef from resizable: `resizable` also exports `useGroupRef` and the `ResizableGroupHandle` type. *From Baton*
 - **F8** `feat` Forward positioner options in PopoverContent: PopoverContent forwards the positioner's `sticky`, `anchor`, `collisionPadding` and `collisionAvoidance`. *From Duet*
 - **F2** `bug` Keep filtered list scrolled to highlight: The highlight layer parks at the top of the list once it has faded, so a filtered list is no longer scrollable to the old row. *From Duet*
 - **F1** `bug` Custom copy for CodeBlock: CodeBlock takes a `copy` prop that replaces the clipboard write and an `onCopyError` callback for a refused copy. *From Duet*
