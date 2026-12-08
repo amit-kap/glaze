@@ -89,6 +89,8 @@
   --motion-base: 150ms;
   --motion-moderate: 200ms;
   --motion-slow: 300ms;
+  /* one cycle of a calm loop: working and live indicators */
+  --motion-ambient: 1600ms;
   --motion-ease-linear: linear;
   --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-ease-emphasized: cubic-bezier(0.34, 1.56, 0.64, 1);

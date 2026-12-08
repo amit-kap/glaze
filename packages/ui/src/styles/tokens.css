@@ -118,6 +118,8 @@
   --duration-base: calc(var(--motion-base) * var(--motion-scale));
   --duration-moderate: calc(var(--motion-moderate) * var(--motion-scale));
   --duration-slow: calc(var(--motion-slow) * var(--motion-scale));
+  /* loops: a continuous cycle, so reduced motion stops it */
+  --duration-ambient: calc(var(--motion-ambient) * var(--motion-scale));
   /* fades: opacity-only motion, which reduced motion keeps */
   --duration-fade-fast: calc(var(--motion-fast) * var(--fade-scale));
   --duration-fade-base: calc(var(--motion-base) * var(--fade-scale));

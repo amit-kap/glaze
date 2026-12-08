@@ -20,3 +20,4 @@ Agents search this file for a number; they never read it whole.
 ## Tokens
 
 8. `--list-gap` is an optional input with a fallback of 0 in the `list-stack` utility, not a value set by Nova, and `list-stack` spaces rows with `margin-block-start` on every row after the first rather than a flex `gap`. Reason: rows touch by default so nothing changes until a theme sets it; margins work on cmdk's wrapper elements and on menu popups without changing their layout mode.
+9. `--motion-ambient` is a theme input scaled by `--motion-scale` (not `--fade-scale`), and `animate-breathe` is always used as `motion-safe:animate-breathe`. Reason: a loop is movement that never ends, so reduced motion should stop it, not keep it like a fade; `motion-safe:` also leaves the element at full opacity rather than frozen mid-fade at a zero duration.

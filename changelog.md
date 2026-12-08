@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **T4** `feat` Ambient motion duration and breathe animation: new `--motion-ambient` theme input (1600ms), derived `--duration-ambient` (scaled to zero by `--motion-scale`) and an `animate-breathe` utility (opacity 1 to 0.3, standard easing, infinite, alternate); `StatusDot` busy now uses it instead of `animate-pulse`. *From Duet*
 - **T3** `feat` Add list gap theme token: new optional `--list-gap` input (default 0, so rows touch) and a `list-stack` utility that spaces stacked rows by it; Command lists and groups, dropdown and context menus (and menubar) and their groups use it, and `ListRow` lists can. (`styles/base.css`) *From Duet*
 - **F5** `feat` Dense 28px list row: new `ListRow` with `ListRowIcon`, `ListRowLabel` and `ListRowActions` is a plain one-control-height row (28px in compact density) for nav lists, page lists and trees; it can be a div, button or link, can be `selected`, and its actions can `reveal` on hover. (`components/list-row`) *From Duet*
 - **F15** `feat` Quiet variant for Select and Input: `Input`, `NativeSelect` and `SelectTrigger` take `variant="quiet"`: no border or fill until hovered (the ghost `--hover-fill`), the ring border on focus. *From Baton*

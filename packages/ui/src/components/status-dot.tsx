@@ -6,7 +6,7 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 
 const states = {
   active: "bg-primary",
-  busy: "bg-primary motion-safe:animate-pulse",
+  busy: "bg-primary motion-safe:animate-breathe",
   // Paused and waiting are not active: they never pulse and are not solid, so
   // they read without the hue. Paused is half filled, waiting is hollow.
   paused:

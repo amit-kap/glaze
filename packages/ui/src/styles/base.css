@@ -132,6 +132,26 @@
 }
 
 /*
+ * breathe: a calm, continuous opacity loop for a working or live indicator,
+ * one cycle per --duration-ambient. Under reduced motion the duration is 0
+ * and the animation stops; pair it with `motion-safe:` so the element then
+ * rests at full opacity.
+ */
+@theme inline {
+  --animate-breathe: breathe var(--duration-ambient) var(--motion-ease-standard)
+    infinite alternate;
+
+  @keyframes breathe {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.3;
+    }
+  }
+}
+
+/*
  * Stacked rows: --list-gap (default 0, so rows touch) between each row and
  * the next, as margin so the container keeps its own layout. Put it on the
  * element that holds the rows.

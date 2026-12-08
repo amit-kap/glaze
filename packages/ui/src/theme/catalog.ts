@@ -738,6 +738,14 @@ export const settings: Setting[] = [
     source: "input",
   },
   {
+    token: "--motion-ambient",
+    label: "Ambient",
+    note: "One cycle of a calm loop, such as a working indicator; stops under reduced motion.",
+    kind: "duration",
+    group: "motion.duration",
+    source: "input",
+  },
+  {
     token: "--motion-ease-linear",
     label: "Linear",
     note: "Constant speed.",
@@ -1669,6 +1677,15 @@ export const settings: Setting[] = [
     group: null,
     source: "derived",
     follows: ["--motion-scale", "--motion-slow"],
+  },
+  {
+    token: "--duration-ambient",
+    label: "duration-ambient",
+    note: "Loop timing after motion scaling; zero under reduced motion.",
+    kind: "duration",
+    group: null,
+    source: "derived",
+    follows: ["--motion-ambient", "--motion-scale"],
   },
   {
     token: "--ease-linear",

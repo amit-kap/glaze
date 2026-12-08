@@ -21,8 +21,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 
 - [ ] **T1** `feat` 22px row height tokens
   A 22px row height (`--row-md`, `--row-sm`) separate from control heights. Not needed by Duet yet. *From Duet* (catch-up 3.2) · detail: `docs/requests/duet.md` T1
-- [ ] **T4** `feat` Ambient motion duration and breathe animation
-  A `--motion-ambient` duration and a calm `breathe` loop animation. *From Duet* (catch-up 3.6 · Duet C11) · detail: `docs/requests/duet.md` T4
 - [ ] **T5** `bug` Make default mono stack consistent
   The default mono stack resolves to different faces on different Macs. *From Duet* (catch-up 3.7 · Duet Q12) · detail: `docs/requests/duet.md` T5
 - [ ] **T6** `feat` Loading delay token and Spinner label

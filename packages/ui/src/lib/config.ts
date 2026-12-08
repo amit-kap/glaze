@@ -108,6 +108,7 @@ const motionInputs = [
   "motion-base",
   "motion-moderate",
   "motion-slow",
+  "motion-ambient",
   "motion-ease-standard",
   "motion-ease-emphasized",
   "motion-ease-exit",
