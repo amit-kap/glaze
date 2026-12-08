@@ -8,18 +8,6 @@ Items from a project that uses Glaze are tagged *from <Project>*; their full det
 
 Raw notes, one line each. A note from another project starts with `(from <Project>)`.
 
-- Agent and search readiness for glaze.amitkap.com (from the 2026-12-08 domain review): the home page and Showcase are client-rendered, so AI crawlers and agents see about 7 words. Pre-render them to static HTML that hydrates, and generate an `llms-full.txt` at build time from the catalog and stories (one section per component: props and a short example), linked from `llms.txt`. Later: a shadcn-style registry or MCP endpoint so agents can install components. Needs a `decisions.md` entry.
-- (from Duet) GradientEditor's stop handles overhang the track ends by about 5px on each side, so they reach past a panel's padding; keep them inside the editor's box. Detail: `docs/requests/duet.md` (Duet catch-up 2.23, Duet U22).
-- (from Baton) Badge has no quiet small variant for card metadata (type labels, status); even outline/secondary are h-5 pills with an off-grid py-0.5.
-- (from Baton) No warning/success colour tokens; Baton borrows severity-medium for "in progress" amber.
-- (from Baton) No status hue tokens for board states (inbox, open, in progress, done, needs input) with light and dark values, and no tinted-surface utility; Baton defines `--status-*`, `[data-status]` and `status-surface` in its own `src/styles.css`. Mix tints in oklab: oklch mixing with the background turned every hue pink.
-- (from Baton) No "working now" indicators beyond Spinner and StatusDot; Baton built a dot-matrix glyph, shimmer text, an orbiting ring and a striped progress segment locally (`live-*` utilities, `LiveGlyph`).
-- (from Baton) No small meter with a threshold mark for a percentage; Baton restyles `Progress` by class (neutral fill, 4 px track) and overlays a tick at the hold level. Replaces the ring meter request: Baton no longer has a `Donut`.
-- (from Baton) `resizable` re-exports `usePanelRef` but not `useGroupRef` or the group handle type, so calling `setLayout` (equal widths) needs the type pulled out of the group's props.
-- (from Baton) The toast viewport cannot be lifted above a bottom status bar by a prop; Baton overrides `--safe-bottom` on `[data-slot="toast-viewport"]`.
-- (from Baton) Ghost button hover is almost invisible: in dark, `hover:bg-accent/50` is a lightness step of 0.03 on `sidebar` and `card` (0.205 to 0.237) and 0.06 on `background`; in light, `accent` 0.97 on `sidebar` 0.985 is 0.015. Needs a hover that reads on every surface.
-- (from Baton) `NativeSelect`, `Select` and `Input` have no quiet variant (no border or fill until hovered) for a value shown beside its label; Baton restyles `NativeSelect` and `Input` by class in its item dialog.
-
 ## Open items
 
 ### New components
@@ -32,6 +20,10 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   Row separator: a draggable horizontal line that sets the height of the area above it, without a panel group. *From Duet* (catch-up 1.11 · Duet U13) · detail: `docs/requests/duet.md` N3
 - [ ] **N4** `feat` Fill field for solid, gradient, image
   Fill field: one fill (solid, gradient or image) in a property row, with the kind chosen inside the popover. *From Duet* (catch-up 1.12 · Duet U16) · detail: `docs/requests/duet.md` N4
+- [ ] **N5** `feat` "Working now" live indicators
+  Live indicators beyond Spinner and StatusDot: a dot-matrix glyph, shimmer text, an orbiting ring and a striped progress segment. *From Baton* · detail: `docs/requests/baton.md` N5
+- [ ] **N6** `feat` Small meter with threshold mark
+  A small percentage meter (thin track, neutral fill) with a tick at a threshold. Replaces Baton's ring meter request. *From Baton* · detail: `docs/requests/baton.md` N6
 
 ### Fixes and gaps in existing components
 
@@ -53,6 +45,18 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   `PopoverContent` should forward the positioner's `sticky`, `anchor`, `collisionPadding` and `collisionAvoidance`. *From Duet* (catch-up 2.22 · Duet U25) · detail: `docs/requests/duet.md` F8
 - [ ] **F9** `bug` Paused and waiting states for StatusDot
   StatusDot has no paused/waiting state, so paused, holding and waiting all show as active. *From Baton*
+- [ ] **F10** `bug` Keep GradientEditor stop handles inside
+  `GradientEditor`'s handles at 0% and 100% reach about 5px past the editor's box; inset the track or clamp them. *From Duet* (catch-up 2.23 · Duet U22) · detail: `docs/requests/duet.md` F10
+- [ ] **F11** `feat` Quiet small Badge variant
+  A quiet, small `Badge` for card metadata (type labels, status); every variant is an h-5 pill with an off-grid `py-0.5`. *From Baton* · detail: `docs/requests/baton.md` F11
+- [ ] **F12** `bug` Export useGroupRef from resizable
+  `resizable` exports `usePanelRef` but not `useGroupRef` or the group handle type, which `setLayout` needs. *From Baton* · detail: `docs/requests/baton.md` F12
+- [ ] **F13** `feat` Bottom offset prop for toast viewport
+  A prop to lift the toast viewport above a bottom status bar, instead of overriding `--safe-bottom`. *From Baton* · detail: `docs/requests/baton.md` F13
+- [ ] **F14** `ux` Ghost button hover visible everywhere
+  Ghost button hover (`bg-accent/50`) is almost invisible on `sidebar`, `card` and `background`, light and dark. *From Baton* · detail: `docs/requests/baton.md` F14
+- [ ] **F15** `feat` Quiet variant for Select and Input
+  A quiet variant (no border or fill until hovered) for `NativeSelect`, `Select` and `Input` beside a label. *From Baton* · detail: `docs/requests/baton.md` F15
 
 ### Tokens and theme settings
 
@@ -68,6 +72,13 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   The default mono stack resolves to different faces on different Macs. *From Duet* (catch-up 3.7 · Duet Q12) · detail: `docs/requests/duet.md` T5
 - [ ] **T6** `feat` Loading delay token and Spinner label
   A `--delay-loading` token, and a `label` prop on `Spinner`. *From Duet* (catch-up 3.8 · Duet C26) · detail: `docs/requests/duet.md` T6
+- [ ] **T7** `feat` Status and feedback colour tokens
+  Warning and success tokens, status hues for board states (light and dark), and a tinted-surface utility mixed in oklab. *From Baton* · detail: `docs/requests/baton.md` T7
+
+### Site
+
+- [ ] **S1** `feat` Agent and search readiness
+  The home page and Showcase are client-rendered, so crawlers and agents see about 7 words. Pre-render them to static HTML that hydrates, and build an `llms-full.txt` from the catalog and stories (one section per component: props and a short example), linked from `llms.txt`. Later: a shadcn-style registry or MCP endpoint. Needs a `decisions.md` entry. (From the 2026-12-08 domain review.)
 
 ## In progress
 
