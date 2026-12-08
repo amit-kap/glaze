@@ -56,9 +56,11 @@
   /* type */
   --typeface-sans: "Geist Variable", sans-serif;
   --typeface-heading: var(--typeface-sans);
+  /* one face per system (Menlo on macOS, Consolas on Windows, DejaVu Sans Mono
+     on Linux), so mono text has the same width on every machine of a system;
+     no ui-monospace or SFMono-Regular, which resolve only on some Macs */
   --typeface-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace;
+    Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   /* one step below caption: keycaps, tick labels */
   --type-micro: 0.625rem;
   --type-micro-leading: 1.2;
