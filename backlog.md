@@ -8,6 +8,7 @@ Items from a project that uses Glaze are tagged *from <Project>*; their full det
 
 Raw notes, one line each. A note from another project starts with `(from <Project>)`.
 
+- Agent and search readiness for glaze.amitkap.com (from the 2026-12-08 domain review): the home page and Showcase are client-rendered, so AI crawlers and agents see about 7 words. Pre-render them to static HTML that hydrates, and generate an `llms-full.txt` at build time from the catalog and stories (one section per component: props and a short example), linked from `llms.txt`. Later: a shadcn-style registry or MCP endpoint so agents can install components. Needs a `decisions.md` entry.
 - (from Duet) GradientEditor's stop handles overhang the track ends by about 5px on each side, so they reach past a panel's padding; keep them inside the editor's box. Detail: `docs/requests/duet.md` (Duet catch-up 2.23, Duet U22).
 - (from Baton) Badge has no quiet small variant for card metadata (type labels, status); even outline/secondary are h-5 pills with an off-grid py-0.5.
 - (from Baton) No warning/success colour tokens; Baton borrows severity-medium for "in progress" amber.
