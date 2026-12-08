@@ -46,7 +46,10 @@ function ResizableHandle({
   )
 }
 
-export type { PanelImperativeHandle as ResizablePanelHandle } from "react-resizable-panels"
-export { usePanelRef } from "react-resizable-panels"
+export type {
+  GroupImperativeHandle as ResizableGroupHandle,
+  PanelImperativeHandle as ResizablePanelHandle,
+} from "react-resizable-panels"
+export { useGroupRef, usePanelRef } from "react-resizable-panels"
 
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup }
