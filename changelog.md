@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **Site robots.txt and sitemap** `chore` glaze.amitkap.com serves its own `robots.txt` (with the sitemap) and a `sitemap.xml` of the home page, Showcase, Studio and Storybook. (`apps/web/public/`)
 
 - Site: Umami analytics on the home page, Showcase and Studio, counted only on glaze.amitkap.com, with `glaze-` events on the home page's main links.
 - Home page: top bar and footer links open in a new tab; "Components" is now "Showcase" and Storybook is gone from both.
