@@ -8,6 +8,8 @@ Items from a project that uses Glaze are tagged *from <Project>*; their full det
 
 Raw notes, one line each. A note from another project starts with `(from <Project>)`.
 
+- (from Duet) `ListRow`'s hover is translucent (`--hover-fill`), but Duet's panel rows need an opaque hover; blocks Duet's swap to `ListRow` (F5). Detail in `docs/requests/duet.md`.
+- (from Duet) `Spinner delayed` keeps the element mounted at opacity 0; Duet needs the mark absent from the DOM until the delay passes (T6). Detail in `docs/requests/duet.md`.
 - `cn` in `lib/utils.ts` knows the text sizes caption, body, title, heading and display but not `micro`, so `text-micro` is dropped when merged with a `text-<colour>` class (the key hint in `questionnaire.tsx` is affected). Found during F11.
 
 ## Open items

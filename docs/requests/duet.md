@@ -176,3 +176,21 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 - **Where:** the gradient editor in the fill picker's popover, `src/renderer/ui/glaze-candidates/fill-field.tsx`, inside the properties panel. BACKLOG U22 (found in U14, DECISIONS 272).
 - **Why:** U14 sets 12px section edges on the properties panel; the handles break that edge, which Duet can only fix by reaching into the editor's internals.
 - **Suggested fix:** inset the track by half a handle's width (or clamp the handles), so the handles at 0% and 100% sit flush with the editor's edges.
+
+## ListRow hovers with a translucent fill
+
+*Duet, filed 2026-12-08 (G2, the swap to 0.6.0).*
+
+- **What:** `ListRow` hovers with `--hover-fill`, 8% of the text colour over transparent. Duet's panel rows (Home sidebar, Pages list, Layers tree) hover with an opaque fill (`bg-sidebar-accent` / `bg-accent`), so the row reads the same over any surface and under a drop ring.
+- **Where:** `src/renderer/editor/panel-row.tsx` and its users in Duet; `tests/e2e/hover-contrast.spec.ts` checks the hovered row's background is opaque. Duet's catch-up entry 2.19 (F5) and 3.5 (T3) stay open on it.
+- **Why:** Duet cannot swap its own row for `ListRow` without changing how every left-panel row looks.
+- **Suggested API:** a `hover="solid"` (or `variant`) on `ListRow` that hovers with an opaque accent token, or a theme input for the list row's hover fill. Also worth a look: a tree story (indent, `role="treeitem"`, a drop ring) so a tree can use `ListRow`.
+
+## Spinner `delayed` keeps the element mounted
+
+*Duet, filed 2026-12-08 (G2, the swap to 0.6.0).*
+
+- **What:** `Spinner delayed` renders at once with opacity 0 and fades in after `--delay-loading`. Duet's placing mark must not be in the DOM at all for a fast action (nothing to announce, nothing to hit-test).
+- **Where:** `src/renderer/editor/store/pending-placements.ts` (`PLACING_SHOW_DELAY_MS`) and `PlacingMarks.tsx`; `tests/e2e/place-image.spec.ts` "a fast drop never shows the spinner" watches the DOM. Catch-up entry 3.8 (T6) stays open on it.
+- **Why:** with `delayed`, a screen reader can meet the label before the mark is shown, and a fast action still mounts and unmounts it.
+- **Suggested API:** a `useDelayedVisible(active, delay = var(--delay-loading))` hook (or a `<Delayed>` wrapper) that mounts its child only after the delay, read from the same token.
