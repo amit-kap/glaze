@@ -31,6 +31,7 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 - Light and dark modes, and comfortable and compact density, combined freely. Density never draws a half-pixel edge: the sizes of switches, checkboxes, radios and slider thumbs are rounded to whole pixels.
 - A `--list-gap` theme input (default 0, rows touch) for the gap between rows of Command lists, menus and lists of `ListRow`; the `list-stack` utility applies it.
 - A `--motion-ambient` duration (1600ms, one loop cycle) and an `animate-breathe` utility (opacity 1 to 0.3, alternating) for working and live indicators; `StatusDot` busy uses it. Reduced motion stops the loop, since `--duration-ambient` scales to zero with `--motion-scale`.
+- A `--delay-loading` theme input (150ms) and a `loading-delay` utility that keeps a loading mark invisible for that long, then fades it in; `Spinner` takes `delayed` to opt in (off by default) and `label` for its accessible name (default "Loading").
 - Scoped theming: a custom theme can apply to one section of a page.
 - Nova, the one built-in theme.
 - Glaze Studio: files page, templates (Nova, Folio, Volt), Archive, side panel, preview screens, theme library, Reset all and Export.

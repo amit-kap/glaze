@@ -1,4 +1,4 @@
-import type * as React from "react"
+import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { ArrowUpIcon, LoaderIcon } from "lucide-react"
 import { Badge } from "@amit-kap/glaze/components/badge"
@@ -78,6 +78,30 @@ export const Size: Story = {
       <Spinner className="size-8" />
     </div>
   ),
+}
+
+// --- Label and delay ------------------------------------------------------
+
+// `label` names the spinner for assistive tech; it defaults to "Loading".
+export const Label: Story = {
+  render: () => <Spinner label="Placing image" />,
+}
+
+// `delayed` waits `--delay-loading` (150ms) before the spinner fades in, so a
+// quick action never flashes one. The same utility, `loading-delay`, works on
+// any loading mark. Press the button to mount a fresh spinner.
+export const Delayed: Story = {
+  render: () => {
+    const [run, setRun] = React.useState(0)
+    return (
+      <div className="flex items-center gap-4">
+        <Button size="sm" variant="outline" onClick={() => setRun(run + 1)}>
+          Show again
+        </Button>
+        <Spinner key={run} delayed label="Saving" />
+      </div>
+    )
+  },
 }
 
 // --- Variants -------------------------------------------------------------

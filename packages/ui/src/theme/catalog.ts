@@ -215,6 +215,12 @@ export const settingGroups: SettingGroup[] = [
     note: "Inputs set the pace; derived timings account for reduced motion.",
   },
   {
+    id: "motion.delay",
+    section: "motion",
+    title: "Delay",
+    note: "How long to wait before showing something that is only needed when a wait is long.",
+  },
+  {
     id: "motion.easing",
     section: "motion",
     title: "Easing",
@@ -743,6 +749,14 @@ export const settings: Setting[] = [
     note: "One cycle of a calm loop, such as a working indicator; stops under reduced motion.",
     kind: "duration",
     group: "motion.duration",
+    source: "input",
+  },
+  {
+    token: "--delay-loading",
+    label: "Loading delay",
+    note: "Wait before a loading mark shows, so quick actions do not flash one.",
+    kind: "duration",
+    group: "motion.delay",
     source: "input",
   },
   {

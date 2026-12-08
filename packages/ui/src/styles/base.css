@@ -152,6 +152,24 @@
 }
 
 /*
+ * loading-delay: stays invisible for --delay-loading, then fades in, so a
+ * loading mark only shows when the wait is long. Done as a transition from
+ * @starting-style, so it leaves the element's own animation (a spin) alone;
+ * a browser without @starting-style shows the mark at once. It is not
+ * movement, so reduced motion does not remove the delay.
+ */
+@utility loading-delay {
+  transition-property: opacity;
+  transition-duration: var(--duration-fade-fast);
+  transition-timing-function: var(--motion-ease-standard);
+  transition-delay: var(--delay-loading);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/*
  * Stacked rows: --list-gap (default 0, so rows touch) between each row and
  * the next, as margin so the container keeps its own layout. Put it on the
  * element that holds the rows.

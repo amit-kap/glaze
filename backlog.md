@@ -23,8 +23,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   A 22px row height (`--row-md`, `--row-sm`) separate from control heights. Not needed by Duet yet. *From Duet* (catch-up 3.2) · detail: `docs/requests/duet.md` T1
 - [ ] **T5** `bug` Make default mono stack consistent
   The default mono stack resolves to different faces on different Macs. *From Duet* (catch-up 3.7 · Duet Q12) · detail: `docs/requests/duet.md` T5
-- [ ] **T6** `feat` Loading delay token and Spinner label
-  A `--delay-loading` token, and a `label` prop on `Spinner`. *From Duet* (catch-up 3.8 · Duet C26) · detail: `docs/requests/duet.md` T6
 - [ ] **T7** `feat` Status and feedback colour tokens
   Warning and success tokens, status hues for board states (light and dark), and a tinted-surface utility mixed in oklab. *From Baton* · detail: `docs/requests/baton.md` T7
 
