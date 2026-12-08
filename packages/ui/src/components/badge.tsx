@@ -5,9 +5,14 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 import { trimText } from "@amit-kap/glaze/lib/label"
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center-safe gap-1 overflow-clip rounded-(--badge-radius) border border-transparent px-2 py-0.5 text-caption font-medium whitespace-nowrap transition focus-visible:border-ring has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-(--control-invalid-border) aria-invalid:ring-(--control-invalid-ring) [&>svg]:pointer-events-none [&>svg]:size-(--icon-size)!",
+  "group/badge inline-flex w-fit shrink-0 items-center justify-center-safe gap-1 overflow-clip rounded-(--badge-radius) border border-transparent font-medium whitespace-nowrap transition focus-visible:border-ring aria-invalid:border-(--control-invalid-border) aria-invalid:ring-(--control-invalid-ring) [&>svg]:pointer-events-none",
   {
     variants: {
+      size: {
+        default:
+          "h-5 px-2 text-caption has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>svg]:size-(--icon-size)!",
+        sm: "h-4 px-1.5 text-caption has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&>svg]:size-3!",
+      },
       variant: {
         default:
           "bg-(--badge-fill) text-(--badge-ink) [a]:hover:bg-(--badge-fill)/80",
@@ -20,6 +25,8 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // No fill or border: for metadata that should not compete with the content beside it.
+        quiet: "text-muted-foreground [a]:hover:text-foreground",
         critical:
           "bg-severity-critical/10 text-severity-critical dark:bg-severity-critical/20",
         high: "bg-severity-high/10 text-severity-high dark:bg-severity-high/20",
@@ -30,6 +37,7 @@ const badgeVariants = cva(
     },
     defaultVariants: {
       variant: "default",
+      size: "default",
     },
   }
 )
@@ -37,6 +45,7 @@ const badgeVariants = cva(
 function Badge({
   className,
   variant = "default",
+  size = "default",
   render,
   children,
   ...props
@@ -45,7 +54,7 @@ function Badge({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
-        className: cn(badgeVariants({ variant }), className),
+        className: cn(badgeVariants({ variant, size }), className),
         children: trimText(children),
       },
       props
@@ -54,6 +63,7 @@ function Badge({
     state: {
       slot: "badge",
       variant,
+      size,
     },
   })
 }

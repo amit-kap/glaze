@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Displays a badge or a component that looks like a badge. Mark icons with `data-icon=\"inline-start\"` or `data-icon=\"inline-end\"` so the padding adjusts. Use the `render` prop to render it as a link.",
+          'Displays a badge or a component that looks like a badge. Mark icons with `data-icon="inline-start"` or `data-icon="inline-end"` so the padding adjusts. Use the `render` prop to render it as a link.',
       },
     },
   },
@@ -27,12 +27,14 @@ const meta = {
         "outline",
         "ghost",
         "link",
+        "quiet",
         "critical",
         "high",
         "medium",
         "low",
       ],
     },
+    size: { control: "inline-radio", options: ["default", "sm"] },
   },
 } satisfies Meta<typeof Badge>
 
@@ -57,6 +59,52 @@ export const Variants: Story = {
   ),
 }
 
+// Glaze-only: `variant="quiet"` and `size="sm"`.
+export const Quiet: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'For card metadata such as type labels and status. `variant="quiet"` has no fill or border, `size="sm"` is 16px tall (`default` is 20px); use them together beside a title.',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-col gap-3 text-body">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="quiet">Quiet</Badge>
+        <Badge variant="quiet" size="sm">
+          Quiet small
+        </Badge>
+        <Badge variant="quiet" size="sm">
+          <BookmarkIcon data-icon="inline-start" />
+          With icon
+        </Badge>
+        <Badge variant="quiet" size="sm" render={<a href="#link" />}>
+          As link
+        </Badge>
+        <Badge variant="secondary" size="sm">
+          Secondary small
+        </Badge>
+        <Badge variant="outline" size="sm">
+          Outline small
+        </Badge>
+      </div>
+      <div className="flex w-64 flex-col gap-1 rounded-container border bg-card p-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-strong">Fix login redirect</span>
+          <Badge variant="quiet" size="sm">
+            Bug
+          </Badge>
+        </div>
+        <span className="text-caption text-muted-foreground">
+          Updated 2 hours ago
+        </span>
+      </div>
+    </div>
+  ),
+}
+
 // Glaze-only: replaces upstream's "Custom Colors", which hard-codes Tailwind
 // palette classes instead of theme tokens.
 export const Severity: Story = {
@@ -64,7 +112,7 @@ export const Severity: Story = {
     docs: {
       description: {
         story:
-          "Severity scale from red to green: `variant=\"critical\" | \"high\" | \"medium\" | \"low\"`, using the severity tokens.",
+          'Severity scale from red to green: `variant="critical" | "high" | "medium" | "low"`, using the severity tokens.',
       },
     },
   },
