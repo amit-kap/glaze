@@ -23,7 +23,10 @@ function Install() {
     }
   }
   return (
-    <div className="flex h-control-lg w-fit max-w-full items-center gap-2 rounded-control border ps-3 pe-1">
+    <div
+      data-testid="install-command"
+      className="flex h-control-lg w-fit max-w-full items-center gap-2 rounded-control border ps-3 pe-1"
+    >
       <code className="min-w-0 truncate font-mono select-all">
         {installCommand}
       </code>
@@ -41,10 +44,14 @@ function Install() {
 
 export function Hero({ barHeight }: { barHeight: number }) {
   return (
-    <section className="relative isolate" style={{ paddingTop: barHeight }}>
+    <section
+      data-testid="home-hero"
+      className="relative isolate"
+      style={{ paddingTop: barHeight }}
+    >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pt-40 pb-24 sm:px-8 lg:grid-cols-2">
         <div className="flex flex-col items-start gap-6">
-          <h1 className="text-display max-w-3xl font-medium text-balance">
+          <h1 className="max-w-3xl text-display font-medium text-balance">
             The style layer for your components.
           </h1>
           <p className="text-hero-body max-w-xl text-muted-foreground">
@@ -56,7 +63,13 @@ export function Hero({ barHeight }: { barHeight: number }) {
               size="lg"
               className="h-12 px-6 text-title"
               nativeButton={false}
-              render={<a href={links.showcase} data-umami-event="glaze-hero-showcase" />}
+              render={
+                <a
+                  href={links.showcase}
+                  data-testid="link-showcase"
+                  data-umami-event="glaze-hero-showcase"
+                />
+              }
             >
               Browse components
             </Button>
@@ -65,7 +78,13 @@ export function Hero({ barHeight }: { barHeight: number }) {
               className="h-12 px-6 text-title"
               variant="secondary"
               nativeButton={false}
-              render={<a href={links.studio} data-umami-event="glaze-hero-studio" />}
+              render={
+                <a
+                  href={links.studio}
+                  data-testid="link-studio"
+                  data-umami-event="glaze-hero-studio"
+                />
+              }
             >
               Open Studio
             </Button>

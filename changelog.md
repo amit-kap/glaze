@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- Home page e2e tests follow the v2 page: the hero, install command and hero links carry test ids again, the flavour test checks the whole page re-themes, and the component link test uses a component v2 lists.
 - **T2** `bug` Round control unit in compact density: The switch, checkbox, radio and slider thumb sizes are rounded to whole pixels, so compact density no longer draws half-pixel edges. *From Duet*
 - **F4** `feat` Resizable AlignmentGrid and full-width ToggleGroup: `AlignmentGrid` takes `fill` and `ToggleGroup` takes `fullWidth`, so each can fill its container with equal cells or items. *From Duet*
 - **F7** `feat` Icon size for ToggleGroupItem and Toggle: `Toggle` and `ToggleGroupItem` get square `icon`, `icon-sm` and `icon-lg` sizes, like `Button`'s. *From Duet*
