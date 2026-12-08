@@ -108,6 +108,8 @@ Workers project named `glaze-studio`, built from `main` and described by
 
 `build:site` (`scripts/site-build.mjs`) builds every app with relative paths
 into `_site/`; Studio's part is the same `build:deploy` as above.
+Components Glaze has not released yet show no tile on the deployed
+Components screen (decisions 17), so the build works between releases.
 glaze.amitkap.com is the only address; the old `glaze-studio.amitkap.com` is
 gone, along with any themes saved in a browser there.
 

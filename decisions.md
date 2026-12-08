@@ -34,3 +34,7 @@ Agents search this file for a number; they never read it whole.
 
 15. A panel's controls change size through `data-control-size` on a container, which resets `--control-sm` (the height panel fields use) to `--control-md` or `--control-lg`, not through a `size` prop on each panel component. Reason: Duet's working fix already set `--control-sm` on its panel; one attribute reaches every field, picker and icon button, including ones the caller composes. Not chosen: a `size` prop threaded through `ColorField`, `FontPicker`, `GradientEditor` and the rows.
 16. `PanelSection` keeps its content unpadded; `--panel-padding` sets its header and is there for content to use (`px-(--panel-padding)`). Reason: padding the content would shift every existing panel.
+
+## Studio
+
+17. When Studio is built against the published package, a component that exists in `packages/ui` but not in the package resolves to an empty stand-in, and its showcase tile is left out of the Components screen (`apps/studio/vite.config.ts`). Reason: the Components screen shares the showcase's tiles, which show new components before they are released; the deploy must show only what is on npm, and it must still build.

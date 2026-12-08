@@ -1,7 +1,8 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
 
 // https://vite.dev/config/
 // The deployed site is built against the published package (see
@@ -29,11 +30,65 @@ const publishedAliases = published
     ]
   : []
 
+// Components in packages/ui that the published package does not have yet.
+// The Components screen shares the showcase's tiles, which may already show
+// them; against the published package each resolves to an empty stand-in and
+// its tile is hidden, so the deployed Studio shows only released components.
+const source = resolve(import.meta.dirname, "../../packages/ui/src/components")
+const unreleased = published
+  ? readdirSync(source)
+      .filter((file) => file.endsWith(".tsx"))
+      .map((file) => file.replace(/\.tsx$/, ""))
+      .filter((name) => !existsSync(`${published}/components/${name}.js`))
+  : []
+
+function unreleasedComponents(): Plugin {
+  const prefix = "\0glaze-unreleased:"
+  return {
+    name: "glaze-unreleased-components",
+    resolveId(id) {
+      const name = id.match(/\/components\/([\w-]+?)(?:\.js)?$/)?.[1]
+      if (
+        published &&
+        id.startsWith(published) &&
+        name &&
+        unreleased.includes(name)
+      )
+        return prefix + name
+    },
+    load(id) {
+      if (!id.startsWith(prefix)) return
+      const file = `${source}/${id.slice(prefix.length)}.tsx`
+      const code = readFileSync(file, "utf8")
+      // The names the component file exports, types left out.
+      const names = new Set<string>()
+      for (const [, list] of code.matchAll(/^export \{([^}]*)\}/gm))
+        for (const part of list.split(","))
+          if (part.trim())
+            names.add(
+              part
+                .trim()
+                .split(/\s+as\s+/)
+                .pop()!
+            )
+      for (const [, name] of code.matchAll(
+        /^export (?:function|const) (\w+)/gm
+      ))
+        names.add(name)
+      return [
+        "const Unreleased = () => null",
+        ...[...names].map((name) => `export { Unreleased as ${name} }`),
+      ].join("\n")
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), unreleasedComponents()],
   // The version shown in the top bar; null in local development.
   define: {
     __GLAZE_VERSION__: JSON.stringify(process.env.GLAZE_VERSION ?? null),
+    __GLAZE_UNRELEASED__: JSON.stringify(unreleased),
   },
   resolve: {
     alias: [
