@@ -16,8 +16,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   A size or density scope for all controls in a panel, and token-based spacing for `PanelSection` and `PropertyRow`. *From Duet* (catch-up 2.17 · Duet U14) · detail: `docs/requests/duet.md` F3
 - [ ] **F5** `feat` Dense 28px list row
   A dense 28px list row (icon, label, actions) for nav lists, page lists and trees. *From Duet* (catch-up 2.19 · Duet U17) · detail: `docs/requests/duet.md` F5
-- [ ] **F15** `feat` Quiet variant for Select and Input
-  A quiet variant (no border or fill until hovered) for `NativeSelect`, `Select` and `Input` beside a label. *From Baton* · detail: `docs/requests/baton.md` F15
 
 ### Tokens and theme settings
 

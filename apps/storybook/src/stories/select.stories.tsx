@@ -43,6 +43,7 @@ const meta = {
   },
   argTypes: {
     size: { control: "select", options: ["default", "sm", "mini"] },
+    variant: { control: "inline-radio", options: ["default", "quiet"] },
   },
   decorators: [
     (Story) => (
@@ -112,6 +113,33 @@ export const Small: Story = {
 export const Mini: Story = {
   args: { size: "mini" },
   render: Default.render,
+}
+
+// --- Variants -------------------------------------------------------------
+
+// Glaze-only: `variant="quiet"` shows no border or fill until hovered.
+export const Quiet: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "For a value shown beside its label. No border or fill until hovered; the ring border shows on focus.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex items-center gap-2 text-body">
+      <span className="w-16 shrink-0 font-medium">Fruit</span>
+      <Select items={fruits} defaultValue="apple">
+        <SelectTrigger {...args} variant="quiet" aria-label="Fruit">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <OptionGroup label="Fruits" items={fruits} />
+        </SelectContent>
+      </Select>
+    </div>
+  ),
 }
 
 // --- Behavior -------------------------------------------------------------

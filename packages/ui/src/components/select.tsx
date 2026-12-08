@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { fieldState } from "@amit-kap/glaze/lib/control-styles"
+import { fieldState, fieldStateQuiet } from "@amit-kap/glaze/lib/control-styles"
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
@@ -33,18 +33,22 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 function SelectTrigger({
   className,
   size = "default",
+  variant = "default",
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: "mini" | "sm" | "default"
+  /** `quiet`: no border or fill until hovered, for a value beside its label. */
+  variant?: "default" | "quiet"
 }) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
+      data-variant={variant}
       className={cn(
         "flex w-fit items-center justify-between gap-1.5 rounded-control border border-input bg-(--input-fill) py-2 ps-2.5 pe-2 text-body whitespace-nowrap transition-colors outline-none select-none data-placeholder:text-muted-foreground data-[size=default]:h-control-md data-[size=mini]:h-control-xs data-[size=mini]:gap-1 data-[size=mini]:rounded-(--button-radius-xs) data-[size=mini]:py-0 data-[size=mini]:ps-2 data-[size=mini]:pe-1.5 data-[size=mini]:text-caption data-[size=sm]:h-control-sm data-[size=sm]:rounded-(--button-radius-xs) *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
-        fieldState,
+        variant === "quiet" ? fieldStateQuiet : fieldState,
         className
       )}
       {...props}

@@ -22,6 +22,7 @@ const meta = {
   args: { "aria-label": "Status" },
   argTypes: {
     size: { control: "inline-radio", options: ["default", "sm"] },
+    variant: { control: "inline-radio", options: ["default", "quiet"] },
     disabled: { control: "boolean" },
   },
   render: (args) => (
@@ -41,6 +42,32 @@ type Story = StoryObj<typeof meta>
 // --- Basic ----------------------------------------------------------------
 
 export const Default: Story = {}
+
+// --- Variants -------------------------------------------------------------
+
+// Glaze-only: `variant="quiet"` shows no border or fill until hovered.
+export const Quiet: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "For a value shown beside its label. No border or fill until hovered; the ring border shows on focus.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex items-center gap-2 text-body">
+      <label htmlFor="quiet-status" className="w-16 shrink-0 font-medium">
+        Status
+      </label>
+      <NativeSelect {...args} id="quiet-status" variant="quiet">
+        <NativeSelectOption value="todo">Todo</NativeSelectOption>
+        <NativeSelectOption value="doing">In progress</NativeSelectOption>
+        <NativeSelectOption value="done">Done</NativeSelectOption>
+      </NativeSelect>
+    </div>
+  ),
+}
 
 // --- Sizes ----------------------------------------------------------------
 

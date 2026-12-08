@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **F15** `feat` Quiet variant for Select and Input: `Input`, `NativeSelect` and `SelectTrigger` take `variant="quiet"`: no border or fill until hovered (the ghost `--hover-fill`), the ring border on focus. *From Baton*
 - **F11** `feat` Quiet small Badge variant: `Badge` gets `variant="quiet"` (no fill or border) and `size="sm"` (16px tall); every size is now a fixed height on the 4px grid, without the off-grid `py-0.5`. *From Baton*
 - **F14** `ux` Ghost button hover visible everywhere: the ghost button hover and expanded fill is the new derived `--hover-fill` token (8% of the text colour over transparent), so it reads on background, card, sidebar, popover and muted in light and dark. *From Baton*
 - **F10** `bug` Keep GradientEditor stop handles inside: the track is inset by half a handle on each side, so stops at 0% and 100% no longer reach past the editor's box. *From Duet*

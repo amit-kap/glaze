@@ -40,6 +40,7 @@ const meta = {
   args: { placeholder: "Enter text" },
   argTypes: {
     size: { control: "select", options: ["default", "sm", "mini"] },
+    variant: { control: "inline-radio", options: ["default", "quiet"] },
   },
   decorators: [
     (Story) => (
@@ -56,6 +57,33 @@ type Story = StoryObj<typeof meta>
 // --- Basic ----------------------------------------------------------------
 
 export const Default: Story = {}
+
+// --- Variants -------------------------------------------------------------
+
+// Glaze-only: `variant="quiet"` shows no border or fill until hovered.
+export const Quiet: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "For a value shown beside its label. No border or fill until hovered; the ring border shows on focus.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex items-center gap-2">
+      <FieldLabel htmlFor="quiet-title" className="w-16 shrink-0">
+        Title
+      </FieldLabel>
+      <Input
+        {...args}
+        id="quiet-title"
+        variant="quiet"
+        defaultValue="Fix login"
+      />
+    </div>
+  ),
+}
 
 // --- Sizes ----------------------------------------------------------------
 
