@@ -16,8 +16,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   A size or density scope for all controls in a panel, and token-based spacing for `PanelSection` and `PropertyRow`. *From Duet* (catch-up 2.17 · Duet U14) · detail: `docs/requests/duet.md` F3
 - [ ] **F5** `feat` Dense 28px list row
   A dense 28px list row (icon, label, actions) for nav lists, page lists and trees. *From Duet* (catch-up 2.19 · Duet U17) · detail: `docs/requests/duet.md` F5
-- [ ] **F10** `bug` Keep GradientEditor stop handles inside
-  `GradientEditor`'s handles at 0% and 100% reach about 5px past the editor's box; inset the track or clamp them. *From Duet* (catch-up 2.23 · Duet U22) · detail: `docs/requests/duet.md` F10
 - [ ] **F11** `feat` Quiet small Badge variant
   A quiet, small `Badge` for card metadata (type labels, status); every variant is an h-5 pill with an off-grid `py-0.5`. *From Baton* · detail: `docs/requests/baton.md` F11
 - [ ] **F14** `ux` Ghost button hover visible everywhere

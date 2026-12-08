@@ -225,7 +225,10 @@ function GradientEditor({
       <div
         ref={trackRef}
         data-slot="gradient-editor-track"
-        className="relative h-control-sm w-full rounded-control border"
+        // Inset by half a handle (size-3), so the handles at 0% and 100% sit
+        // inside the editor's edges (within the track's 1px border) instead of
+        // overhanging them.
+        className="relative mx-1.5 h-control-sm rounded-control border"
         style={{ background: `linear-gradient(90deg, ${stopList(stops)})` }}
         onClick={(event) => {
           if (disabled || event.target !== event.currentTarget) return
