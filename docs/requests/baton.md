@@ -65,3 +65,11 @@ Full detail of Glaze backlog items that came from Baton (`~/Personal/Projects/ba
 - **What:** no warning or success colour tokens, no status hue tokens for board states (inbox, open, in progress, done, needs input) with light and dark values, and no tinted-surface utility.
 - **Where:** Baton borrows `severity-medium` for "in progress" amber, and defines `--status-*`, `[data-status]` and `status-surface` in its own `src/styles.css`.
 - **Suggested fix:** semantic warning and success tokens, status hue tokens in the catalog, and a tinted-surface utility. Mix tints in oklab: oklch mixing with the background turned every hue pink.
+
+## Light success and warning are too pale for text on their pill
+
+*Filed 2026-12-08.*
+
+- **What:** in light Nova, `--success` (oklch 0.527 0.154 150) and `--warning` (oklch 0.554 0.135 66) measure about 4.3:1 as text on a 15% tint of themselves over white, under 4.5:1. They pass on plain white (about 4.9:1).
+- **Where:** Baton's board uses them for Done and Needs input, as text on `status-surface` columns and on `status` Badges. `src/styles.css` overrides light `--status-done` to oklch(0.48 0.12 156) and `--status-attention` to oklch(0.5 0.12 62).
+- **Suggested fix:** darker light values for `--success` and `--warning`, or for `--status-done` and `--status-attention` only, so status text passes 4.5:1 on its own tint.
