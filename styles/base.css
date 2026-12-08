@@ -12,6 +12,7 @@
 @theme inline {
   /* colour: shadcn's variables */
   --color-sunken: var(--sunken);
+  --color-hover-fill: var(--hover-fill);
   --color-tint: var(--tint);
   --color-tint-hover: var(--tint-hover);
   --color-background: var(--background);
@@ -46,6 +47,15 @@
   --color-severity-high: var(--severity-high);
   --color-severity-medium: var(--severity-medium);
   --color-severity-low: var(--severity-low);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-status: var(--status);
+  --color-status-neutral: var(--status-neutral);
+  --color-status-info: var(--status-info);
+  --color-status-progress: var(--status-progress);
+  --color-status-done: var(--status-done);
+  --color-status-attention: var(--status-attention);
+  --color-status-error: var(--status-error);
 
   /* colour: sidebar */
   --color-sidebar: var(--sidebar);
@@ -71,6 +81,8 @@
   --spacing-control-sm: var(--control-sm);
   --spacing-control-md: var(--control-md);
   --spacing-control-lg: var(--control-lg);
+  --spacing-row-md: var(--row-md);
+  --spacing-row-sm: var(--row-sm);
 
   /* type */
   --font-sans: var(--typeface-sans);
@@ -107,6 +119,16 @@
 }
 
 /* structural utilities: layers and the disabled look */
+/* a surface washed with its state's hue (a board column, a counter tile);
+   mixed in oklab, since oklch mixing toward a neutral bends hues to pink */
+@utility status-surface {
+  background-color: color-mix(
+    in oklab,
+    var(--status) var(--status-tint),
+    var(--background)
+  );
+}
+
 @utility z-raised {
   z-index: var(--z-raised);
 }
@@ -127,6 +149,55 @@
 }
 @utility tracking-heading {
   letter-spacing: var(--tracking-heading);
+}
+
+/*
+ * breathe: a calm, continuous opacity loop for a working or live indicator,
+ * one cycle per --duration-ambient. Under reduced motion the duration is 0
+ * and the animation stops; pair it with `motion-safe:` so the element then
+ * rests at full opacity.
+ */
+@theme inline {
+  --animate-breathe: breathe var(--duration-ambient) var(--motion-ease-standard)
+    infinite alternate;
+
+  @keyframes breathe {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.3;
+    }
+  }
+}
+
+/*
+ * loading-delay: stays invisible for --delay-loading, then fades in, so a
+ * loading mark only shows when the wait is long. Done as a transition from
+ * @starting-style, so it leaves the element's own animation (a spin) alone;
+ * a browser without @starting-style shows the mark at once. It is not
+ * movement, so reduced motion does not remove the delay.
+ */
+@utility loading-delay {
+  transition-property: opacity;
+  transition-duration: var(--duration-fade-fast);
+  transition-timing-function: var(--motion-ease-standard);
+  transition-delay: var(--delay-loading);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/*
+ * Stacked rows: --list-gap (default 0, so rows touch) between each row and
+ * the next, as margin so the container keeps its own layout. Put it on the
+ * element that holds the rows.
+ */
+@utility list-stack {
+  & > * + * {
+    margin-block-start: var(--list-gap, 0px);
+  }
 }
 
 /*
@@ -205,7 +276,9 @@
     background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
   }
 
-  &:is(.dark *):not(.light, .light *):has([data-highlighted][data-variant="destructive"])::after {
+  &:is(.dark *):not(.light, .light *):has(
+      [data-highlighted][data-variant="destructive"]
+    )::after {
     background-color: color-mix(in oklab, var(--destructive) 20%, transparent);
   }
 

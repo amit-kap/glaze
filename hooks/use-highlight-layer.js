@@ -18,11 +18,27 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
         if (!scope)
             return;
         let current = null;
+        const park = () => {
+            if (scope.hasAttribute("data-highlight"))
+                return;
+            scope.style.setProperty("--highlight-y", "0px");
+        };
+        const faded = (event) => {
+            if (event.pseudoElement === "::after" &&
+                event.propertyName === "opacity")
+                park();
+        };
+        scope.addEventListener("transitionend", faded);
         const place = (row) => {
             current = row;
             if (!row) {
                 // Keep the last position so the layer fades out where it was.
                 scope.removeAttribute("data-highlight");
+                // The layer still counts toward the list's scroll height, so once
+                // it has faded, park it at the top (no fade: nothing to see).
+                const fade = getComputedStyle(scope, "::after").transitionDuration;
+                if (parseFloat(fade) === 0)
+                    park();
                 return;
             }
             const entering = !scope.hasAttribute("data-highlight");
@@ -57,6 +73,7 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
             });
             sync();
             return () => {
+                scope.removeEventListener("transitionend", faded);
                 mutations.disconnect();
                 resize.disconnect();
                 setRef(forwardedRef, null);
@@ -74,6 +91,7 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
         return () => {
             scope.removeEventListener("pointerover", over);
             scope.removeEventListener("pointerleave", leave);
+            scope.removeEventListener("transitionend", faded);
             resize.disconnect();
             setRef(forwardedRef, null);
         };

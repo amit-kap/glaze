@@ -5,7 +5,7 @@ export declare const builtInThemes: readonly ["nova"];
  * Glaze release this config format and its generated CSS are written against.
  * Keep in step with `packages/ui/package.json`; `npm run check:catalog` does.
  */
-export declare const glazeBaseline = "0.5.0";
+export declare const glazeBaseline = "0.6.0";
 export declare const glazeConfigSchema: z.ZodObject<{
     $schema: z.ZodOptional<z.ZodString>;
     version: z.ZodLiteral<1>;
@@ -117,6 +117,7 @@ export declare const glazeConfigSchema: z.ZodObject<{
     space: z.ZodOptional<z.ZodObject<{
         "space-base": z.ZodOptional<z.ZodString>;
         "control-height": z.ZodOptional<z.ZodString>;
+        "list-gap": z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     type: z.ZodOptional<z.ZodObject<{
         "typeface-sans": z.ZodOptional<z.ZodString>;
@@ -146,6 +147,8 @@ export declare const glazeConfigSchema: z.ZodObject<{
         "motion-base": z.ZodOptional<z.ZodString>;
         "motion-moderate": z.ZodOptional<z.ZodString>;
         "motion-slow": z.ZodOptional<z.ZodString>;
+        "motion-ambient": z.ZodOptional<z.ZodString>;
+        "delay-loading": z.ZodOptional<z.ZodString>;
         "motion-ease-standard": z.ZodOptional<z.ZodString>;
         "motion-ease-emphasized": z.ZodOptional<z.ZodString>;
         "motion-ease-exit": z.ZodOptional<z.ZodString>;
@@ -266,6 +269,7 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
     space?: {
         "space-base"?: string | undefined;
         "control-height"?: string | undefined;
+        "list-gap"?: string | undefined;
     } | undefined;
     type?: {
         "typeface-sans"?: string | undefined;
@@ -295,6 +299,8 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
         "motion-base"?: string | undefined;
         "motion-moderate"?: string | undefined;
         "motion-slow"?: string | undefined;
+        "motion-ambient"?: string | undefined;
+        "delay-loading"?: string | undefined;
         "motion-ease-standard"?: string | undefined;
         "motion-ease-emphasized"?: string | undefined;
         "motion-ease-exit"?: string | undefined;

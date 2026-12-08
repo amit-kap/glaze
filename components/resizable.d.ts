@@ -4,6 +4,6 @@ declare function ResizablePanel({ ...props }: ResizablePrimitive.PanelProps): im
 declare function ResizableHandle({ withHandle, className, ...props }: ResizablePrimitive.SeparatorProps & {
     withHandle?: boolean;
 }): import("react").JSX.Element;
-export type { PanelImperativeHandle as ResizablePanelHandle } from "react-resizable-panels";
-export { usePanelRef } from "react-resizable-panels";
+export type { GroupImperativeHandle as ResizableGroupHandle, PanelImperativeHandle as ResizablePanelHandle, } from "react-resizable-panels";
+export { useGroupRef, usePanelRef } from "react-resizable-panels";
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup };

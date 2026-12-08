@@ -4,7 +4,7 @@ declare function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props): Rea
 declare function ContextMenuPortal({ ...props }: ContextMenuPrimitive.Portal.Props): React.JSX.Element;
 declare function ContextMenuTrigger({ className, ...props }: ContextMenuPrimitive.Trigger.Props): React.JSX.Element;
 declare function ContextMenuContent({ className, align, alignOffset, anchor, side, sideOffset, ...props }: ContextMenuPrimitive.Popup.Props & Pick<ContextMenuPrimitive.Positioner.Props, "align" | "alignOffset" | "anchor" | "side" | "sideOffset">): React.JSX.Element;
-declare function ContextMenuGroup({ ...props }: ContextMenuPrimitive.Group.Props): React.JSX.Element;
+declare function ContextMenuGroup({ className, ...props }: ContextMenuPrimitive.Group.Props): React.JSX.Element;
 declare function ContextMenuLabel({ className, inset, ...props }: ContextMenuPrimitive.GroupLabel.Props & {
     inset?: boolean;
 }): React.JSX.Element;

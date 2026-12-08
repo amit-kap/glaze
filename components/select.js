@@ -2,7 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "../lib/utils.js";
-import { fieldState } from "../lib/control-styles.js";
+import { fieldState, fieldStateQuiet } from "../lib/control-styles.js";
 import { useHighlightLayer } from "../hooks/use-highlight-layer.js";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 import { usePortalContainer } from "./portal-container.js";
@@ -13,8 +13,8 @@ function SelectGroup({ className, ...props }) {
 function SelectValue({ className, ...props }) {
     return (_jsx(SelectPrimitive.Value, { "data-slot": "select-value", className: cn("flex flex-1 text-start", className), ...props }));
 }
-function SelectTrigger({ className, size = "default", children, ...props }) {
-    return (_jsxs(SelectPrimitive.Trigger, { "data-slot": "select-trigger", "data-size": size, className: cn("flex w-fit items-center justify-between gap-1.5 rounded-control border border-input bg-(--input-fill) py-2 ps-2.5 pe-2 text-body whitespace-nowrap transition-colors outline-none select-none data-placeholder:text-muted-foreground data-[size=default]:h-control-md data-[size=mini]:h-control-xs data-[size=mini]:gap-1 data-[size=mini]:rounded-(--button-radius-xs) data-[size=mini]:py-0 data-[size=mini]:ps-2 data-[size=mini]:pe-1.5 data-[size=mini]:text-caption data-[size=sm]:h-control-sm data-[size=sm]:rounded-(--button-radius-xs) *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)", fieldState, className), ...props, children: [children, _jsx(SelectPrimitive.Icon, { className: "pointer-events-none flex text-muted-foreground", children: _jsx(ChevronDownIcon, { className: "size-4 in-data-[size=mini]:size-3.5" }) })] }));
+function SelectTrigger({ className, size = "default", variant = "default", children, ...props }) {
+    return (_jsxs(SelectPrimitive.Trigger, { "data-slot": "select-trigger", "data-size": size, "data-variant": variant, className: cn("flex w-fit items-center justify-between gap-1.5 rounded-control border border-input bg-(--input-fill) py-2 ps-2.5 pe-2 text-body whitespace-nowrap transition-colors outline-none select-none data-placeholder:text-muted-foreground data-[size=default]:h-control-md data-[size=mini]:h-control-xs data-[size=mini]:gap-1 data-[size=mini]:rounded-(--button-radius-xs) data-[size=mini]:py-0 data-[size=mini]:ps-2 data-[size=mini]:pe-1.5 data-[size=mini]:text-caption data-[size=sm]:h-control-sm data-[size=sm]:rounded-(--button-radius-xs) *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)", variant === "quiet" ? fieldStateQuiet : fieldState, className), ...props, children: [children, _jsx(SelectPrimitive.Icon, { className: "pointer-events-none flex text-muted-foreground", children: _jsx(ChevronDownIcon, { className: "size-4 in-data-[size=mini]:size-3.5" }) })] }));
 }
 function SelectContent({ className, children, side = "bottom", sideOffset = 4, align = "center", alignOffset = 0, alignItemWithTrigger = true, ...props }) {
     const layerRef = useHighlightLayer(props.ref);

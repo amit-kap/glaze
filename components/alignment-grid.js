@@ -25,7 +25,7 @@ function Glyph({ direction, x, y, }) {
     const isRow = direction === "row";
     return (_jsx("span", { "aria-hidden": "true", "data-slot": "alignment-grid-glyph", className: cn("flex size-4 gap-0.5", isRow ? "flex-row" : "flex-col", isRow ? ITEMS_CLASS[y] : ITEMS_CLASS[x], "justify-center"), children: (isRow ? BAR_LENGTHS_ROW : BAR_LENGTHS_COLUMN).map((length) => (_jsx("span", { className: cn("shrink-0 rounded-pill bg-primary", isRow ? "w-0.5" : "h-0.5", length) }, length))) }));
 }
-function AlignmentGrid({ className, value, onValueChange, direction = "row", disabled = false, onKeyDown, ...props }) {
+function AlignmentGrid({ className, value, onValueChange, direction = "row", disabled = false, fill = false, onKeyDown, ...props }) {
     const cellRefs = React.useRef([]);
     // One tab stop: the chosen cell, or the first when nothing is chosen.
     const focusX = value?.x ?? "start";
@@ -49,12 +49,12 @@ function AlignmentGrid({ className, value, onValueChange, direction = "row", dis
         if (next.x !== value?.x || next.y !== value?.y)
             onValueChange(next);
     }
-    return (_jsx("div", { role: "radiogroup", "aria-disabled": disabled || undefined, ...props, "data-slot": "alignment-grid", onKeyDown: handleKeyDown, className: cn("inline-grid w-fit grid-cols-3 grid-rows-3 rounded-control bg-muted", className), children: AXIS.flatMap((y, row) => AXIS.map((x, col) => {
+    return (_jsx("div", { role: "radiogroup", "aria-disabled": disabled || undefined, ...props, "data-slot": "alignment-grid", "data-fill": fill ? "true" : undefined, onKeyDown: handleKeyDown, className: cn("grid-cols-3 grid-rows-3 rounded-control bg-muted", fill ? "grid w-full" : "inline-grid w-fit", className), children: AXIS.flatMap((y, row) => AXIS.map((x, col) => {
             const selected = value?.x === x && value?.y === y;
             const label = `${Y_LABEL[y]} ${X_LABEL[x]}`;
             return (_jsx("button", { ref: (node) => {
                     cellRefs.current[row * 3 + col] = node;
-                }, type: "button", role: "radio", "aria-checked": selected, "aria-label": label, tabIndex: x === focusX && y === focusY ? 0 : -1, disabled: disabled, "data-slot": "alignment-grid-cell", "data-x": x, "data-y": y, "data-selected": selected ? "true" : undefined, onClick: () => onValueChange({ x, y }), className: "group/cell flex size-6 cursor-default items-center justify-center rounded-item-sm outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled", children: selected ? (_jsx(Glyph, { direction: direction, x: x, y: y })) : (_jsx("span", { "aria-hidden": "true", className: "size-1 rounded-pill bg-muted-foreground/50 group-hover/cell:bg-muted-foreground" })) }, `${x}-${y}`));
+                }, type: "button", role: "radio", "aria-checked": selected, "aria-label": label, tabIndex: x === focusX && y === focusY ? 0 : -1, disabled: disabled, "data-slot": "alignment-grid-cell", "data-x": x, "data-y": y, "data-selected": selected ? "true" : undefined, onClick: () => onValueChange({ x, y }), className: cn("group/cell flex h-6 cursor-default items-center justify-center rounded-item-sm outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled", fill ? "w-full" : "w-6"), children: selected ? (_jsx(Glyph, { direction: direction, x: x, y: y })) : (_jsx("span", { "aria-hidden": "true", className: "size-1 rounded-pill bg-muted-foreground/50 group-hover/cell:bg-muted-foreground" })) }, `${x}-${y}`));
         })) }));
 }
 export { AlignmentGrid };

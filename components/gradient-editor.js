@@ -117,7 +117,11 @@ function GradientEditor({ className, value, onValueChange, onValueCommitted, dis
         dragIndex.current = null;
         onValueCommitted?.();
     };
-    return (_jsxs("div", { ...props, "data-slot": "gradient-editor", role: "group", "aria-label": ariaLabel, className: cn("flex min-w-0 flex-col gap-2", disabled && "opacity-disabled", className), children: [_jsx("div", { ref: trackRef, "data-slot": "gradient-editor-track", className: "relative h-control-sm w-full rounded-control border", style: { background: `linear-gradient(90deg, ${stopList(stops)})` }, onClick: (event) => {
+    return (_jsxs("div", { ...props, "data-slot": "gradient-editor", role: "group", "aria-label": ariaLabel, className: cn("flex min-w-0 flex-col gap-2", disabled && "opacity-disabled", className), children: [_jsx("div", { ref: trackRef, "data-slot": "gradient-editor-track", 
+                // Inset by half a handle (size-3), so the handles at 0% and 100% sit
+                // inside the editor's edges (within the track's 1px border) instead of
+                // overhanging them.
+                className: "relative mx-1.5 h-control-sm rounded-control border", style: { background: `linear-gradient(90deg, ${stopList(stops)})` }, onClick: (event) => {
                     if (disabled || event.target !== event.currentTarget)
                         return;
                     addStop(positionAt(event.clientX));
@@ -155,11 +159,11 @@ function GradientEditor({ className, value, onValueChange, onValueCommitted, dis
                                 removeStop(index);
                             }
                         } }, index));
-                }) }), _jsxs("div", { className: "flex gap-1", children: [_jsxs(Select, { items: KINDS, value: value.kind, disabled: disabled, onValueChange: (next) => {
+                }) }), _jsxs("div", { className: "flex gap-(--property-row-gap)", children: [_jsxs(Select, { items: KINDS, value: value.kind, disabled: disabled, onValueChange: (next) => {
                             if (next === null || next === value.kind)
                                 return;
                             emit({ ...value, kind: next }, "type");
                             onValueCommitted?.();
-                        }, children: [_jsx(SelectTrigger, { "data-slot": "gradient-editor-kind", size: "sm", "aria-label": "Gradient type", className: "w-full min-w-0 flex-1", children: _jsx(SelectValue, {}) }), _jsx(SelectContent, { alignItemWithTrigger: false, children: KINDS.map((kind) => (_jsx(SelectItem, { value: kind.value, children: kind.label }, kind.value))) })] }), value.kind === "radial" ? null : (_jsx(NumberField, { "data-slot": "gradient-editor-angle", "aria-label": "Angle", className: "w-20 shrink-0", unit: "\u00B0", disabled: disabled, value: value.angle, onValueChange: (angle, { reason }) => emit({ ...value, angle }, reason), onValueCommitted: () => onValueCommitted?.() }))] }), stop ? (_jsxs("div", { className: "flex gap-1", children: [_jsx(NumberField, { "data-slot": "gradient-editor-position", "aria-label": "Stop position", className: "w-20 shrink-0", unit: "%", min: 0, max: 100, disabled: disabled, value: stop.position, onValueChange: (position, { reason }) => updateSelected({ position }, reason), onValueCommitted: () => onValueCommitted?.() }), _jsx(ColorField, { "aria-label": "Stop colour", className: "flex-1", disabled: disabled, value: stop.color, onValueChange: (color, _rgba, { reason }) => updateSelected({ color }, reason), onValueCommitted: () => onValueCommitted?.() })] })) : null] }));
+                        }, children: [_jsx(SelectTrigger, { "data-slot": "gradient-editor-kind", size: "sm", "aria-label": "Gradient type", className: "w-full min-w-0 flex-1", children: _jsx(SelectValue, {}) }), _jsx(SelectContent, { alignItemWithTrigger: false, children: KINDS.map((kind) => (_jsx(SelectItem, { value: kind.value, children: kind.label }, kind.value))) })] }), value.kind === "radial" ? null : (_jsx(NumberField, { "data-slot": "gradient-editor-angle", "aria-label": "Angle", className: "w-20 shrink-0", unit: "\u00B0", disabled: disabled, value: value.angle, onValueChange: (angle, { reason }) => emit({ ...value, angle }, reason), onValueCommitted: () => onValueCommitted?.() }))] }), stop ? (_jsxs("div", { className: "flex gap-(--property-row-gap)", children: [_jsx(NumberField, { "data-slot": "gradient-editor-position", "aria-label": "Stop position", className: "w-20 shrink-0", unit: "%", min: 0, max: 100, disabled: disabled, value: stop.position, onValueChange: (position, { reason }) => updateSelected({ position }, reason), onValueCommitted: () => onValueCommitted?.() }), _jsx(ColorField, { "aria-label": "Stop colour", className: "flex-1", disabled: disabled, value: stop.color, onValueChange: (color, _rgba, { reason }) => updateSelected({ color }, reason), onValueCommitted: () => onValueCommitted?.() })] })) : null] }));
 }
 export { GradientEditor, gradientCss };

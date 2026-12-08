@@ -11,8 +11,10 @@ interface AlignmentGridProps extends Omit<React.ComponentProps<"div">, "onChange
     /** Which way content flows. It only changes how the chosen cell is drawn: bars stacked for 'column', side by side for 'row'. Default 'row'. */
     direction?: "row" | "column";
     disabled?: boolean;
+    /** Fills the width of its container, the cells sharing it equally. Default: 72px square. */
+    fill?: boolean;
     "aria-label": string;
 }
-declare function AlignmentGrid({ className, value, onValueChange, direction, disabled, onKeyDown, ...props }: AlignmentGridProps): React.JSX.Element;
+declare function AlignmentGrid({ className, value, onValueChange, direction, disabled, fill, onKeyDown, ...props }: AlignmentGridProps): React.JSX.Element;
 export type { AlignmentAxisValue, AlignmentGridProps, AlignmentGridValue };
 export { AlignmentGrid };

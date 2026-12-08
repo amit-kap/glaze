@@ -9,15 +9,18 @@ import { cn } from "../lib/utils.js";
  * sideways inside its own box (it never widens its container), with a copy
  * button.
  */
-function CodeBlock({ className, children, copyable = true, copyLabel = "Copy", wrap = false, onCopy, ...props }) {
+function CodeBlock({ className, children, copyable = true, copyLabel = "Copy", wrap = false, copy: copyText, onCopy, onCopyError, ...props }) {
     const [copied, setCopied] = React.useState(false);
     const timer = React.useRef(undefined);
     React.useEffect(() => () => clearTimeout(timer.current), []);
     async function copy() {
         try {
-            await navigator.clipboard.writeText(children);
+            await (copyText
+                ? copyText(children)
+                : navigator.clipboard.writeText(children));
         }
-        catch {
+        catch (error) {
+            onCopyError?.(error);
             return;
         }
         onCopy?.();
