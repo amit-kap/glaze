@@ -90,6 +90,14 @@
      whatever surface the control sits on, so it reads on all of them */
   --hover-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
 
+  /* colour: work states (a board column, a run, a review). Done, attention
+     and error follow the feedback colours; --status-tint is how much of a
+     state's hue a status-surface takes. */
+  --status-done: var(--success);
+  --status-attention: var(--warning);
+  --status-error: var(--destructive);
+  --status-tint: 5%;
+
   /* colour: a surface below the page, such as a canvas behind artboards */
   --sunken: color-mix(in oklab, var(--background), black 4%);
 
@@ -221,8 +229,33 @@
     transparent
   );
   --sunken: color-mix(in oklab, var(--background), black 16%);
+  --status-tint: 4%;
   --tint: oklch(from var(--primary) 0.3 calc(c * 0.4) h);
   --tint-hover: oklch(from var(--primary) 0.35 calc(c * 0.5) h);
+}
+
+/* the state an element and its children show: [data-status] picks one, and
+   text-status, bg-status and status-surface read it */
+:where(:root) {
+  --status: var(--status-neutral);
+}
+[data-status="neutral"] {
+  --status: var(--status-neutral);
+}
+[data-status="info"] {
+  --status: var(--status-info);
+}
+[data-status="progress"] {
+  --status: var(--status-progress);
+}
+[data-status="done"] {
+  --status: var(--status-done);
+}
+[data-status="attention"] {
+  --status: var(--status-attention);
+}
+[data-status="error"] {
+  --status: var(--status-error);
 }
 
 /* structural constants: not theme inputs, so they stay out of the catalog */

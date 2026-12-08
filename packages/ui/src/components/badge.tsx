@@ -33,6 +33,9 @@ const badgeVariants = cva(
         medium:
           "bg-severity-medium/10 text-severity-medium dark:bg-severity-medium/20",
         low: "bg-severity-low/10 text-severity-low dark:bg-severity-low/20",
+        success: "bg-success/10 text-success dark:bg-success/20",
+        warning: "bg-warning/10 text-warning dark:bg-warning/20",
+        status: "bg-status/10 text-status dark:bg-status/20",
       },
     },
     defaultVariants: {

@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **T7** `feat` Status and feedback colour tokens: `--success` and `--warning`, work-state hues (`--status-neutral`, `-info`, `-progress`, `-done`, `-attention`, `-error`) picked by `data-status` into `--status`, a `status-surface` utility mixed in oklab, and `success`, `warning` and `status` Badge variants. *From Baton*
 - **T1** `feat` 22px row height tokens: new derived `--row-md` (5.5 spacing units: 22px at 4px) and `--row-sm` (5 units: 20px), scaled by density in whole pixels (19 and 18px compact), with `h-row-md` and `h-row-sm` utilities; `ListRow` is unchanged. *From Duet*
 - **T5** `bug` Make default mono stack consistent: Nova's `--typeface-mono` is now `Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace` (macOS, Windows, Linux), with no `ui-monospace` or `SFMono-Regular`, so mono text is the same face and width on every machine of a system. *From Duet*
 - **T6** `feat` Loading delay token and Spinner label: new `--delay-loading` theme input (150ms) and a `loading-delay` utility that holds a loading mark back for it then fades it in; `Spinner` gets a `label` prop (default "Loading") and an opt-in `delayed` prop, and behaves as before without them. *From Duet*

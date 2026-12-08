@@ -48,6 +48,15 @@
   --color-severity-high: var(--severity-high);
   --color-severity-medium: var(--severity-medium);
   --color-severity-low: var(--severity-low);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-status: var(--status);
+  --color-status-neutral: var(--status-neutral);
+  --color-status-info: var(--status-info);
+  --color-status-progress: var(--status-progress);
+  --color-status-done: var(--status-done);
+  --color-status-attention: var(--status-attention);
+  --color-status-error: var(--status-error);
 
   /* colour: sidebar */
   --color-sidebar: var(--sidebar);
@@ -111,6 +120,16 @@
 }
 
 /* structural utilities: layers and the disabled look */
+/* a surface washed with its state's hue (a board column, a counter tile);
+   mixed in oklab, since oklch mixing toward a neutral bends hues to pink */
+@utility status-surface {
+  background-color: color-mix(
+    in oklab,
+    var(--status) var(--status-tint),
+    var(--background)
+  );
+}
+
 @utility z-raised {
   z-index: var(--z-raised);
 }

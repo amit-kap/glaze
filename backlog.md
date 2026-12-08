@@ -19,8 +19,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 
 ### Tokens and theme settings
 
-- [ ] **T7** `feat` Status and feedback colour tokens
-  Warning and success tokens, status hues for board states (light and dark), and a tinted-surface utility mixed in oklab. *From Baton* · detail: `docs/requests/baton.md` T7
 
 ## In progress
 

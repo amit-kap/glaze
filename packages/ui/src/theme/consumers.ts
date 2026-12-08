@@ -447,6 +447,8 @@ export const settingConsumers: Record<string, string[]> = {
   "--sidebar-border": ["sidebar"],
   "--sidebar-foreground": ["sidebar"],
   "--sidebar-ring": ["sidebar"],
+  "--status": ["badge"],
+  "--success": ["badge"],
   "--tint": ["bubble"],
   "--tint-hover": ["bubble"],
   "--type-body": [
@@ -553,4 +555,5 @@ export const settingConsumers: Record<string, string[]> = {
     "questionnaire",
   ],
   "--typeface-sans": ["kbd"],
+  "--warning": ["badge"],
 }

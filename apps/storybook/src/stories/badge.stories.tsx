@@ -32,6 +32,9 @@ const meta = {
         "high",
         "medium",
         "low",
+        "success",
+        "warning",
+        "status",
       ],
     },
     size: { control: "inline-radio", options: ["default", "sm"] },
@@ -127,6 +130,60 @@ export const Severity: Story = {
 }
 
 // --- Compositions ---------------------------------------------------------
+
+export const Feedback: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A result: `variant="success" | "warning"`, with `destructive` for an error. Uses the `--success` and `--warning` tokens.',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      <Badge variant="success">Saved</Badge>
+      <Badge variant="warning">Unsaved changes</Badge>
+      <Badge variant="destructive">Failed</Badge>
+    </div>
+  ),
+}
+
+export const WorkStates: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`variant="status"` takes its hue from the nearest `data-status`: `neutral`, `info`, `progress`, `done`, `attention` or `error`. The `status-surface` utility washes a container in the same hue (mixed in oklab), as for a board column.',
+      },
+    },
+  },
+  render: () => (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {(
+        [
+          ["neutral", "Inbox"],
+          ["info", "Open"],
+          ["progress", "In progress"],
+          ["done", "Done"],
+          ["attention", "Needs input"],
+          ["error", "Failed"],
+        ] as const
+      ).map(([status, label]) => (
+        <div
+          key={status}
+          data-status={status}
+          className="flex flex-col items-start gap-2 rounded-container border status-surface p-3"
+        >
+          <Badge variant="status">{label}</Badge>
+          <span className="text-caption text-muted-foreground">
+            data-status="{status}"
+          </span>
+        </div>
+      ))}
+    </div>
+  ),
+}
 
 export const WithIcon: Story = {
   render: () => (
