@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **F9** `bug` Paused and waiting states for StatusDot: `StatusDot` has `paused` (half filled) and `waiting` (hollow) states that never pulse and differ from `active` by shape, not only hue. *From Baton*
 - **F6** `ux` Hover and drag look for ResizableHandle: `ResizableHandle` turns to the ring colour while the pointer is over it or it is dragged, and eases between states. *From Duet*
 - **S1** `feat` Agent and search readiness: the home page and the Showcase overview are pre-rendered to HTML at build time (the home page hydrates it), and the site serves `llms-full.txt`, every component's import, variants, parts and a short example, linked from `llms.txt`. (`scripts/prerender.mjs`, `scripts/glaze-llms.mjs --full`, decisions 1–3)
 - Home page e2e tests follow the v2 page: the hero, install command and hero links carry test ids again, the flavour test checks the whole page re-themes, and the component link test uses a component v2 lists.

@@ -7,6 +7,11 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 const states = {
   active: "bg-primary",
   busy: "bg-primary motion-safe:animate-pulse",
+  // Paused and waiting are not active: they never pulse and are not solid, so
+  // they read without the hue. Paused is half filled, waiting is hollow.
+  paused:
+    "bg-linear-to-r from-primary from-50% to-transparent to-50% inset-ring-1 inset-ring-primary rtl:bg-linear-to-l",
+  waiting: "inset-ring-1 inset-ring-primary",
   off: "bg-muted-foreground/50",
   error: "bg-destructive",
 } as const
@@ -21,7 +26,7 @@ type StatusDotProps = Omit<React.ComponentProps<"span">, "children"> & {
 
 /**
  * A small state indicator to put beside a line of text: running, working,
- * off or failed. Decorative unless given a `label`.
+ * paused, waiting, off or failed. Decorative unless given a `label`.
  */
 function StatusDot({ className, state, label, ...props }: StatusDotProps) {
   return (

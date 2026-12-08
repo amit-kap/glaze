@@ -9,14 +9,14 @@ const meta = {
     docs: {
       description: {
         component:
-          "A small state indicator beside a line of text: `active`, `busy` (pulses), `off` or `error`, each mapped to a colour token. Decorative unless given a `label`; leave the label out when the text beside it already names the state.",
+          "A small state indicator beside a line of text: `active` (solid), `busy` (solid, pulses), `paused` (half filled), `waiting` (hollow), `off` or `error`. Paused and waiting are never solid and never pulse, so they differ from active by shape as well as hue. Decorative unless given a `label`; leave the label out when the text beside it already names the state.",
       },
     },
   },
   argTypes: {
     state: {
       control: "inline-radio",
-      options: ["active", "busy", "off", "error"],
+      options: ["active", "busy", "paused", "waiting", "off", "error"],
     },
   },
   args: { state: "active" },
@@ -34,6 +34,8 @@ export const States: Story = {
         [
           ["active", "Server running"],
           ["busy", "Agent working"],
+          ["paused", "Run paused"],
+          ["waiting", "Waiting for review"],
           ["off", "Server off"],
           ["error", "Port in use"],
         ] as const
