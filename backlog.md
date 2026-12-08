@@ -10,21 +10,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 
 ## Open items
 
-### New components
-
-- [ ] **N1** `feat` Grouped font family picker
-  Grouped font family picker: titled groups, a virtualized list, the current family centred on opening. *From Duet* (catch-up 1.9 · Duet T1) · detail: `docs/requests/duet.md` N1
-- [ ] **N2** `feat` Searchable icon picker grid
-  Icon picker: a searchable, virtualized grid of icons with arrow-key movement in two directions. *From Duet* (catch-up 1.10 · Duet A1) · detail: `docs/requests/duet.md` N2
-- [ ] **N3** `feat` Draggable row separator
-  Row separator: a draggable horizontal line that sets the height of the area above it, without a panel group. *From Duet* (catch-up 1.11 · Duet U13) · detail: `docs/requests/duet.md` N3
-- [ ] **N4** `feat` Fill field for solid, gradient, image
-  Fill field: one fill (solid, gradient or image) in a property row, with the kind chosen inside the popover. *From Duet* (catch-up 1.12 · Duet U16) · detail: `docs/requests/duet.md` N4
-- [ ] **N5** `feat` "Working now" live indicators
-  Live indicators beyond Spinner and StatusDot: a dot-matrix glyph, shimmer text, an orbiting ring and a striped progress segment. *From Baton* · detail: `docs/requests/baton.md` N5
-- [ ] **N6** `feat` Small meter with threshold mark
-  A small percentage meter (thin track, neutral fill) with a tick at a threshold. Replaces Baton's ring meter request. *From Baton* · detail: `docs/requests/baton.md` N6
-
 ### Fixes and gaps in existing components
 
 - [ ] **F1** `bug` Custom copy for CodeBlock
@@ -85,6 +70,21 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 ## Needs input
 
 ## Parked
+
+New components, held until Amit has inspected them.
+
+- [ ] **N1** `feat` Grouped font family picker
+  Grouped font family picker: titled groups, a virtualized list, the current family centred on opening. *From Duet* (catch-up 1.9 · Duet T1) · detail: `docs/requests/duet.md` N1
+- [ ] **N2** `feat` Searchable icon picker grid
+  Icon picker: a searchable, virtualized grid of icons with arrow-key movement in two directions. *From Duet* (catch-up 1.10 · Duet A1) · detail: `docs/requests/duet.md` N2
+- [ ] **N3** `feat` Draggable row separator
+  Row separator: a draggable horizontal line that sets the height of the area above it, without a panel group. *From Duet* (catch-up 1.11 · Duet U13) · detail: `docs/requests/duet.md` N3
+- [ ] **N4** `feat` Fill field for solid, gradient, image
+  Fill field: one fill (solid, gradient or image) in a property row, with the kind chosen inside the popover. *From Duet* (catch-up 1.12 · Duet U16) · detail: `docs/requests/duet.md` N4
+- [ ] **N5** `feat` "Working now" live indicators
+  Live indicators beyond Spinner and StatusDot: a dot-matrix glyph, shimmer text, an orbiting ring and a striped progress segment. *From Baton* · detail: `docs/requests/baton.md` N5
+- [ ] **N6** `feat` Small meter with threshold mark
+  A small percentage meter (thin track, neutral fill) with a tick at a threshold. Replaces Baton's ring meter request. *From Baton* · detail: `docs/requests/baton.md` N6
 
 ## Milestones
 
