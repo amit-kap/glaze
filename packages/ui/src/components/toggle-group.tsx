@@ -10,6 +10,7 @@ const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
     spacing?: number
     orientation?: "horizontal" | "vertical"
+    fullWidth?: boolean
   }
 >({
   size: "default",
@@ -24,12 +25,15 @@ function ToggleGroup({
   size,
   spacing = 2,
   orientation = "horizontal",
+  fullWidth = false,
   children,
   ...props
 }: ToggleGroupPrimitive.Props &
   VariantProps<typeof toggleVariants> & {
     spacing?: number
     orientation?: "horizontal" | "vertical"
+    /** Fills the width of its container, the items sharing it equally. */
+    fullWidth?: boolean
   }) {
   return (
     <ToggleGroupPrimitive
@@ -37,17 +41,18 @@ function ToggleGroup({
       data-variant={variant}
       data-size={size}
       data-spacing={spacing}
+      data-full-width={fullWidth ? "" : undefined}
       orientation={orientation}
       data-orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}
       className={cn(
-        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-control data-[size=sm]:rounded-(--button-radius-xs) data-vertical:flex-col data-vertical:items-stretch",
+        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-control data-full-width:w-full data-[size=sm]:rounded-(--button-radius-xs) data-vertical:flex-col data-vertical:items-stretch",
         className
       )}
       {...props}
     >
       <ToggleGroupContext.Provider
-        value={{ variant, size, spacing, orientation }}
+        value={{ variant, size, spacing, orientation, fullWidth }}
       >
         {children}
       </ToggleGroupContext.Provider>
@@ -71,7 +76,7 @@ function ToggleGroupItem({
       data-size={context.size || size}
       data-spacing={context.spacing}
       className={cn(
-        "shrink-0 group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:not-data-[size^=icon]:px-2 focus:z-raised focus-visible:z-raised group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pe-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:ps-1.5 group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-s-control group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-control group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-e-control group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-control group-data-[spacing=0]/toggle-group:data-[variant=default]:data-pressed:rounded-control group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=default]:data-pressed:has-[+[data-pressed]]:rounded-e-none group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=default]:data-pressed:has-[+[data-pressed]]:rounded-b-none group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-s-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-s group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=default]:data-pressed:[[data-pressed]+&]:rounded-s-none group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=default]:data-pressed:[[data-pressed]+&]:rounded-t-none",
+        "shrink-0 group-data-full-width/toggle-group:flex-1 group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:not-data-[size^=icon]:px-2 focus:z-raised focus-visible:z-raised group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pe-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:ps-1.5 group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-s-control group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-control group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-e-control group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-control group-data-[spacing=0]/toggle-group:data-[variant=default]:data-pressed:rounded-control group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=default]:data-pressed:has-[+[data-pressed]]:rounded-e-none group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=default]:data-pressed:has-[+[data-pressed]]:rounded-b-none group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-s-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-s group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=default]:data-pressed:[[data-pressed]+&]:rounded-s-none group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=default]:data-pressed:[[data-pressed]+&]:rounded-t-none",
         toggleVariants({
           variant: context.variant || variant,
           size: context.size || size,

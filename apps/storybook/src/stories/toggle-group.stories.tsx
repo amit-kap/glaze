@@ -137,6 +137,18 @@ export const IconSize: Story = {
   ),
 }
 
+// `fullWidth` fills the container, the items sharing the width equally.
+export const FullWidth: Story = {
+  render: () => (
+    <div className="w-72">
+      <ToggleGroup fullWidth variant="outline" defaultValue={["row"]}>
+        <ToggleGroupItem value="row">Row</ToggleGroupItem>
+        <ToggleGroupItem value="column">Column</ToggleGroupItem>
+      </ToggleGroup>
+    </div>
+  ),
+}
+
 export const Size: Story = {
   render: () => (
     <div className="flex flex-col gap-4">

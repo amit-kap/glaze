@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A 3 × 3 pad that picks horizontal and vertical alignment together: one radio group, one tab stop, arrow keys move the choice. The chosen cell draws three bars for the direction content flows. A null value (mixed, or space-between) chooses no cell.",
+          "A 3 × 3 pad that picks horizontal and vertical alignment together: one radio group, one tab stop, arrow keys move the choice. The chosen cell draws three bars for the direction content flows. A null value (mixed, or space-between) chooses no cell. `fill` fills the container's width.",
       },
     },
   },
@@ -23,7 +23,13 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-function Controlled({ direction }: { direction: "row" | "column" }) {
+function Controlled({
+  direction,
+  fill,
+}: {
+  direction: "row" | "column"
+  fill?: boolean
+}) {
   const [value, setValue] = useState<AlignmentGridValue | null>({
     x: "center",
     y: "center",
@@ -32,6 +38,7 @@ function Controlled({ direction }: { direction: "row" | "column" }) {
     <AlignmentGrid
       aria-label="Alignment"
       direction={direction}
+      fill={fill}
       value={value}
       onValueChange={setValue}
     />
@@ -41,6 +48,15 @@ function Controlled({ direction }: { direction: "row" | "column" }) {
 export const Row: Story = { render: () => <Controlled direction="row" /> }
 
 export const Column: Story = { render: () => <Controlled direction="column" /> }
+
+// `fill` makes the grid fill its container, the cells sharing the width.
+export const Fill: Story = {
+  render: () => (
+    <div className="w-48">
+      <Controlled direction="row" fill />
+    </div>
+  ),
+}
 
 export const States: Story = {
   render: () => (

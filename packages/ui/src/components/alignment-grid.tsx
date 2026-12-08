@@ -26,6 +26,8 @@ interface AlignmentGridProps extends Omit<
   /** Which way content flows. It only changes how the chosen cell is drawn: bars stacked for 'column', side by side for 'row'. Default 'row'. */
   direction?: "row" | "column"
   disabled?: boolean
+  /** Fills the width of its container, the cells sharing it equally. Default: 72px square. */
+  fill?: boolean
   "aria-label": string
 }
 
@@ -93,6 +95,7 @@ function AlignmentGrid({
   onValueChange,
   direction = "row",
   disabled = false,
+  fill = false,
   onKeyDown,
   ...props
 }: AlignmentGridProps) {
@@ -126,9 +129,11 @@ function AlignmentGrid({
       aria-disabled={disabled || undefined}
       {...props}
       data-slot="alignment-grid"
+      data-fill={fill ? "true" : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        "inline-grid w-fit grid-cols-3 grid-rows-3 rounded-control bg-muted",
+        "grid-cols-3 grid-rows-3 rounded-control bg-muted",
+        fill ? "grid w-full" : "inline-grid w-fit",
         className
       )}
     >
@@ -153,7 +158,10 @@ function AlignmentGrid({
               data-y={y}
               data-selected={selected ? "true" : undefined}
               onClick={() => onValueChange({ x, y })}
-              className="group/cell flex size-6 cursor-default items-center justify-center rounded-item-sm outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled"
+              className={cn(
+                "group/cell flex h-6 cursor-default items-center justify-center rounded-item-sm outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled",
+                fill ? "w-full" : "w-6"
+              )}
             >
               {selected ? (
                 <Glyph direction={direction} x={x} y={y} />
