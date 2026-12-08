@@ -28,7 +28,7 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 - The Glaze library in `packages/ui`: components on Base UI, following shadcn/ui conventions.
 - Components that exist only in Glaze, such as `InsetSlider`.
 - A theming model of shared settings plus named adjustments for exceptions.
-- Light and dark modes, and comfortable and compact density, combined freely.
+- Light and dark modes, and comfortable and compact density, combined freely. Density never draws a half-pixel edge: the sizes of switches, checkboxes, radios and slider thumbs are rounded to whole pixels.
 - Scoped theming: a custom theme can apply to one section of a page.
 - Nova, the one built-in theme.
 - Glaze Studio: files page, templates (Nova, Folio, Volt), Archive, side panel, preview screens, theme library, Reset all and Export.
