@@ -97,6 +97,36 @@ export const Ghost: Story = {
   args: { variant: "ghost", children: "Ghost" },
 }
 
+// The ghost hover is a little of the text colour over the surface, so it reads
+// on all of them (`--hover-fill`).
+export const GhostOnSurfaces: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-3">
+      {(
+        [
+          ["Background", "bg-background"],
+          ["Card", "bg-card"],
+          ["Sidebar", "bg-sidebar"],
+          ["Popover", "bg-popover"],
+          ["Muted", "bg-muted"],
+        ] as const
+      ).map(([name, surface]) => (
+        <div
+          key={name}
+          className={`flex flex-col items-start gap-1 rounded-container border p-2 ${surface}`}
+        >
+          <Button variant="ghost" data-surface={name}>
+            {name}
+          </Button>
+          <Button variant="ghost" aria-expanded="true">
+            Expanded
+          </Button>
+        </div>
+      ))}
+    </div>
+  ),
+}
+
 export const Destructive: Story = {
   args: { variant: "destructive", children: "Destructive" },
 }

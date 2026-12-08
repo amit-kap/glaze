@@ -13,6 +13,7 @@
 @theme inline {
   /* colour: shadcn's variables */
   --color-sunken: var(--sunken);
+  --color-hover-fill: var(--hover-fill);
   --color-tint: var(--tint);
   --color-tint-hover: var(--tint-hover);
   --color-background: var(--background);
@@ -206,7 +207,9 @@
     background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
   }
 
-  &:is(.dark *):not(.light, .light *):has([data-highlighted][data-variant="destructive"])::after {
+  &:is(.dark *):not(.light, .light *):has(
+      [data-highlighted][data-variant="destructive"]
+    )::after {
     background-color: color-mix(in oklab, var(--destructive) 20%, transparent);
   }
 

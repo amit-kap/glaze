@@ -86,6 +86,10 @@
     transparent
   );
 
+  /* colour: hover fill of ghost controls; a little of the text colour over
+     whatever surface the control sits on, so it reads on all of them */
+  --hover-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
+
   /* colour: a surface below the page, such as a canvas behind artboards */
   --sunken: color-mix(in oklab, var(--background), black 4%);
 

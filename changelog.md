@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **F14** `ux` Ghost button hover visible everywhere: the ghost button hover and expanded fill is the new derived `--hover-fill` token (8% of the text colour over transparent), so it reads on background, card, sidebar, popover and muted in light and dark. *From Baton*
 - **F10** `bug` Keep GradientEditor stop handles inside: the track is inset by half a handle on each side, so stops at 0% and 100% no longer reach past the editor's box. *From Duet*
 - **F9** `bug` Paused and waiting states for StatusDot: `StatusDot` has `paused` (half filled) and `waiting` (hollow) states that never pulse and differ from `active` by shape, not only hue. *From Baton*
 - **F6** `ux` Hover and drag look for ResizableHandle: `ResizableHandle` turns to the ring colour while the pointer is over it or it is dragged, and eases between states. *From Duet*

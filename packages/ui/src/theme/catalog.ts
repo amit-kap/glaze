@@ -1117,6 +1117,15 @@ export const settings: Setting[] = [
     follows: ["--background"],
   },
   {
+    token: "--hover-fill",
+    label: "hover-fill",
+    note: "Hover fill of ghost controls: a little of the text colour over any surface.",
+    kind: "color",
+    group: null,
+    source: "derived",
+    follows: ["--foreground"],
+  },
+  {
     token: "--popover",
     label: "popover",
     note: "Floating panel fill.",

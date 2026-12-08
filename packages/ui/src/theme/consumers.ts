@@ -143,6 +143,7 @@ export const settingConsumers: Record<string, string[]> = {
     "toggle",
     "tooltip",
   ],
+  "--hover-fill": ["button"],
   "--input": [
     "bubble",
     "button",
