@@ -12,12 +12,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 
 ## Open items
 
-### Fixes and gaps in existing components
-
-
-### Tokens and theme settings
-
-
 ## In progress
 
 ## Needs input
