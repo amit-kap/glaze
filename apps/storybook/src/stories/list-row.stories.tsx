@@ -154,3 +154,22 @@ export const Indented: Story = {
     </ul>
   ),
 }
+
+// Rows stacked with `--list-gap`: a theme (or this wrapper) sets the gap, and
+// `list-stack` on the list applies it between rows. Left unset it is 0.
+export const ListGap: Story = {
+  render: () => (
+    <ul className="list-stack rounded-container bg-sidebar p-2 [--list-gap:--spacing(0.5)]">
+      {sections.map(({ id, label, icon: Icon }) => (
+        <li key={id}>
+          <ListRow render={<button type="button" />}>
+            <ListRowIcon>
+              <Icon />
+            </ListRowIcon>
+            <ListRowLabel>{label}</ListRowLabel>
+          </ListRow>
+        </li>
+      ))}
+    </ul>
+  ),
+}

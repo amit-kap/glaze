@@ -5,6 +5,7 @@ Finished work, newest first, one line per item. Agents add to it and search it; 
 New lines go under **Unreleased**. At a release, that heading becomes the version and date. A line for an item that came from another project names it (*from Duet*), so that project knows what to swap.
 
 ## Unreleased
+- **T3** `feat` Add list gap theme token: new optional `--list-gap` input (default 0, so rows touch) and a `list-stack` utility that spaces stacked rows by it; Command lists and groups, dropdown and context menus (and menubar) and their groups use it, and `ListRow` lists can. (`styles/base.css`) *From Duet*
 - **F5** `feat` Dense 28px list row: new `ListRow` with `ListRowIcon`, `ListRowLabel` and `ListRowActions` is a plain one-control-height row (28px in compact density) for nav lists, page lists and trees; it can be a div, button or link, can be `selected`, and its actions can `reveal` on hover. (`components/list-row`) *From Duet*
 - **F15** `feat` Quiet variant for Select and Input: `Input`, `NativeSelect` and `SelectTrigger` take `variant="quiet"`: no border or fill until hovered (the ghost `--hover-fill`), the ring border on focus. *From Baton*
 - **F11** `feat` Quiet small Badge variant: `Badge` gets `variant="quiet"` (no fill or border) and `size="sm"` (16px tall); every size is now a fixed height on the 4px grid, without the off-grid `py-0.5`. *From Baton*

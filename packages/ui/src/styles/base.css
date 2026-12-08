@@ -132,6 +132,17 @@
 }
 
 /*
+ * Stacked rows: --list-gap (default 0, so rows touch) between each row and
+ * the next, as margin so the container keeps its own layout. Put it on the
+ * element that holds the rows.
+ */
+@utility list-stack {
+  & > * + * {
+    margin-block-start: var(--list-gap, 0px);
+  }
+}
+
+/*
  * Bridge: stock shadcn/Tailwind classes → system tokens, so unconverted
  * components follow the theme. Mapped 1:1 where the stock value equals the
  * token in the default theme (Nova); other stock steps derive from the same inputs.

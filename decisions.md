@@ -16,3 +16,7 @@ Agents search this file for a number; they never read it whole.
 5. `StatusDot` shows `paused` as a half-filled dot and `waiting` as a hollow ring, neither pulsing. Reason: a state must not rest on hue alone; shape and fill separate them from `active` and `busy`.
 6. `ListRow` is one `--control-md` tall (32px, 28px in compact density), not a fixed 28px, and has no indent or tree prop: a tree pads the row by the icon slot and gap for each level. Reason: row height follows density like every control; the first consumers run compact. A tree wants its own chevron and keyboard model, which belongs in a tree component.
 7. `Badge` heights are fixed (`h-5`, `h-4` for `size="sm"`) and carry no vertical padding. Reason: the old `py-0.5` was off the 4px grid and never changed the height.
+
+## Tokens
+
+8. `--list-gap` is an optional input with a fallback of 0 in the `list-stack` utility, not a value set by Nova, and `list-stack` spaces rows with `margin-block-start` on every row after the first rather than a flex `gap`. Reason: rows touch by default so nothing changes until a theme sets it; margins work on cmdk's wrapper elements and on menu popups without changing their layout mode.

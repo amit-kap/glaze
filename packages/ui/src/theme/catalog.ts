@@ -167,6 +167,12 @@ export const settingGroups: SettingGroup[] = [
     note: "Set standard height independently; other sizes stay one or two units apart.",
   },
   {
+    id: "spacing.list-gap",
+    section: "spacing",
+    title: "List gap",
+    note: "Space between the rows of Command lists, menus and stacked list rows.",
+  },
+  {
     id: "spacing.density",
     section: "spacing",
     title: "Density",
@@ -589,6 +595,15 @@ export const settings: Setting[] = [
     group: "spacing.control-heights",
     source: "input",
     fallback: "calc(var(--space-base) * 8)",
+  },
+  {
+    token: "--list-gap",
+    label: "List row gap",
+    note: "Gap between rows of dense lists; zero means rows touch.",
+    kind: "length",
+    group: "spacing.list-gap",
+    source: "input",
+    fallback: "0px",
   },
   {
     token: "--density",

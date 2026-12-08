@@ -78,8 +78,8 @@ const shapeInputs = [
   "shape-floating",
   "shape-container",
 ] as const
-// control-height is optional, with a fallback in tokens.css
-const spaceInputs = ["space-base", "control-height"] as const
+// control-height and list-gap are optional, with fallbacks in tokens.css
+const spaceInputs = ["space-base", "control-height", "list-gap"] as const
 const typeInputs = [
   "typeface-sans",
   "typeface-heading",

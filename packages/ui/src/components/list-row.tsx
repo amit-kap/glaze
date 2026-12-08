@@ -12,7 +12,8 @@ type ListRowProps = useRender.ComponentProps<"div"> & {
  * A plain row for dense lists: nav lists, page lists and trees. One control
  * height tall (`--control-md`), an icon slot, a label and trailing actions.
  * Renders a `div`; pass `render={<button />}` or `render={<a />}` to make it
- * the control. A row with `ListRowActions` buttons stays a `div`, since a
+ * the control. Rows stack with no gap; put `list-stack` on the element that
+ * holds them to space them by `--list-gap`. A row with `ListRowActions` buttons stays a `div`, since a
  * button cannot hold buttons.
  */
 function ListRow({ className, selected, render, ...props }: ListRowProps) {
