@@ -16,8 +16,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   A size or density scope for all controls in a panel, and token-based spacing for `PanelSection` and `PropertyRow`. *From Duet* (catch-up 2.17 · Duet U14) · detail: `docs/requests/duet.md` F3
 - [ ] **F5** `feat` Dense 28px list row
   A dense 28px list row (icon, label, actions) for nav lists, page lists and trees. *From Duet* (catch-up 2.19 · Duet U17) · detail: `docs/requests/duet.md` F5
-- [ ] **F6** `ux` Hover and drag look for ResizableHandle
-  `ResizableHandle` has no hover or drag look. *From Duet* (catch-up 2.20 · Duet U21) · detail: `docs/requests/duet.md` F6
 - [ ] **F9** `bug` Paused and waiting states for StatusDot
   StatusDot has no paused/waiting state, so paused, holding and waiting all show as active. *From Baton*
 - [ ] **F10** `bug` Keep GradientEditor stop handles inside
