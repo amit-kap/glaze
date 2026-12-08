@@ -181,6 +181,7 @@ export function ComponentsSection() {
                           items.current[index] = node
                         }}
                         href={`${links.showcase}#/${id}`}
+                        data-umami-event="glaze-component"
                         onPointerEnter={() => show(index)}
                         onFocus={() => show(index)}
                         className={cn(
@@ -245,7 +246,7 @@ export function ComponentsSection() {
         variant="outline"
         className="self-start"
         nativeButton={false}
-        render={<a href={links.showcase} />}
+        render={<a href={links.showcase} data-umami-event="glaze-components-browse" />}
       >
         Browse all {total}
         <ArrowUpRightIcon />

@@ -47,7 +47,7 @@ function Stars() {
     <Button
       variant="outline"
       nativeButton={false}
-      render={<a href={links.github} {...newTab} />}
+      render={<a href={links.github} data-umami-event="glaze-github" {...newTab} />}
       className="font-normal"
     >
       <StarIcon />
@@ -81,13 +81,13 @@ function TopBar({ icing }: { icing: IcingSettings }) {
           Glaze
         </a>
         <nav aria-label="Main" className="hidden items-center gap-4 sm:flex">
-          {siteLinks.map(({ label, href }) => (
+          {siteLinks.map(({ label, href, event }) => (
             <Button
               key={label}
               variant="ghost"
               className="font-normal"
               nativeButton={false}
-              render={<a href={href} {...newTab} />}
+              render={<a href={href} data-umami-event={event} {...newTab} />}
             >
               {label}
             </Button>

@@ -51,7 +51,7 @@ export function StudioSection() {
           size="lg"
           className="h-12 px-6 text-title"
           nativeButton={false}
-          render={<a href={links.studio} />}
+          render={<a href={links.studio} data-umami-event="glaze-studio-open" />}
         >
           Open Studio
           <ArrowUpRightIcon />
@@ -60,6 +60,7 @@ export function StudioSection() {
 
       <a
         href={links.studio}
+        data-umami-event="glaze-studio-shot"
         aria-label="Open Studio"
         className="group/shot block overflow-hidden rounded-container border bg-background shadow-floating outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >

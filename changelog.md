@@ -6,6 +6,7 @@ New lines go under **Unreleased**. At a release, that heading becomes the versio
 
 ## Unreleased
 
+- Site: Umami analytics on the home page, Showcase and Studio, counted only on glaze.amitkap.com, with `glaze-` events on the home page's main links.
 - Home page: top bar and footer links open in a new tab; "Components" is now "Showcase" and Storybook is gone from both.
 - Site: glaze.amitkap.com is the only address; the old `glaze-studio.amitkap.com` is detached.
 - Home page: "Glaze" capitalised in 700 in the top bar; the icing keeps one shape at every width (pinned to the right edge) and its tuning panel opens only with `?icing`; a bigger hero title (up to 72px); a plainer footer in the page's flavour, with no icing, links in two columns and the version beside the licence.

@@ -15,8 +15,8 @@ const columns = [
   {
     label: "Elsewhere",
     items: [
-      { label: "GitHub", href: links.github },
-      { label: "npm", href: links.npm },
+      { label: "GitHub", href: links.github, event: "glaze-footer-github" },
+      { label: "npm", href: links.npm, event: "glaze-footer-npm" },
     ],
   },
 ]
@@ -44,6 +44,7 @@ export function Footer() {
                   <li key={item.label}>
                     <a
                       href={item.href}
+                      data-umami-event={item.event}
                       {...newTab}
                       className="rounded-item text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >

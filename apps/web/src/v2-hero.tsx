@@ -56,7 +56,7 @@ export function Hero({ barHeight }: { barHeight: number }) {
               size="lg"
               className="h-12 px-6 text-title"
               nativeButton={false}
-              render={<a href={links.showcase} />}
+              render={<a href={links.showcase} data-umami-event="glaze-hero-showcase" />}
             >
               Browse components
             </Button>
@@ -65,7 +65,7 @@ export function Hero({ barHeight }: { barHeight: number }) {
               className="h-12 px-6 text-title"
               variant="secondary"
               nativeButton={false}
-              render={<a href={links.studio} />}
+              render={<a href={links.studio} data-umami-event="glaze-hero-studio" />}
             >
               Open Studio
             </Button>
