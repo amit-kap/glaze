@@ -12,7 +12,9 @@ import type * as React from "react"
 /*
  * Panel section: a titled block of a side panel that folds away. The title is the
  * trigger; controls for the section sit at the end of the header and stay usable while
- * the section is closed. Stack sections to build a panel.
+ * the section is closed. Stack sections to build a panel. The header's inline padding is
+ * --panel-padding; give the content `px-(--panel-padding)` to line up with the title. Set
+ * data-control-size="md" on the panel to make every small control in it one size larger.
  */
 
 type PanelSectionProps = Omit<React.ComponentProps<"section">, "title"> & {
@@ -52,7 +54,7 @@ function PanelSection({
     >
       <div
         data-slot="panel-section-header"
-        className="flex h-control-lg shrink-0 items-center gap-1 ps-1 pe-2"
+        className="flex h-control-lg shrink-0 items-center gap-1 ps-[calc(var(--panel-padding)-var(--spacing))] pe-(--panel-padding)"
       >
         <CollapsibleTrigger
           data-slot="panel-section-trigger"

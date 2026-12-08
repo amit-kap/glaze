@@ -295,7 +295,7 @@ function GradientEditor({
         })}
       </div>
 
-      <div className="flex gap-1">
+      <div className="flex gap-(--property-row-gap)">
         <Select
           items={KINDS}
           value={value.kind}
@@ -339,7 +339,7 @@ function GradientEditor({
       </div>
 
       {stop ? (
-        <div className="flex gap-1">
+        <div className="flex gap-(--property-row-gap)">
           <NumberField
             data-slot="gradient-editor-position"
             aria-label="Stop position"

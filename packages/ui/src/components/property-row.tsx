@@ -42,16 +42,19 @@ function PropertyRow({
       {...props}
       data-slot="property-row"
       data-hidden={hidden ? "" : undefined}
-      className={cn("flex min-w-0 flex-col gap-1", className)}
+      className={cn(
+        "flex min-w-0 flex-col gap-(--property-row-gap)",
+        className
+      )}
     >
       <div
         data-slot="property-row-line"
-        className="flex min-w-0 items-center gap-1"
+        className="flex min-w-0 items-center gap-(--property-row-gap)"
       >
         <div
           data-slot="property-row-fields"
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-1",
+            "flex min-w-0 flex-1 items-center gap-(--property-row-gap)",
             hidden && "opacity-disabled"
           )}
         >
@@ -92,7 +95,7 @@ function PropertyRow({
         <div
           data-slot="property-row-secondary"
           className={cn(
-            "flex min-w-0 items-center gap-1",
+            "flex min-w-0 items-center gap-(--property-row-gap)",
             hidden && "opacity-disabled"
           )}
         >

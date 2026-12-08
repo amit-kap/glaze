@@ -293,6 +293,12 @@ export const settingGroups: SettingGroup[] = [
     note: "Notification corners and transitions.",
   },
   {
+    id: "components.panel",
+    section: "components",
+    title: "Side panel",
+    note: "Panel section header padding and property row spacing.",
+  },
+  {
     id: "components.drawer",
     section: "components",
     title: "Drawer",
@@ -1042,6 +1048,24 @@ export const settings: Setting[] = [
     group: "components.toast",
     source: "input",
     follows: ["--motion-scale"],
+  },
+  {
+    token: "--panel-padding",
+    label: "Panel padding",
+    note: "Inline padding of a panel section's header, and of content that lines up with it.",
+    kind: "length",
+    group: "components.panel",
+    source: "input",
+    follows: ["--spacing"],
+  },
+  {
+    token: "--property-row-gap",
+    label: "Property row gap",
+    note: "Gap between a property row's fields and lines, and between the gradient editor's rows.",
+    kind: "length",
+    group: "components.panel",
+    source: "input",
+    follows: ["--spacing"],
   },
   {
     token: "--drawer-duration",

@@ -174,6 +174,21 @@
   --drawer-content-ease: cubic-bezier(0.45, 1.005, 0, 1.005);
   --message-scroller-ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
   --navigation-menu-duration: calc(350ms * var(--motion-scale));
+
+  /* side panels: the inline padding of a panel section's header (and of
+     content that lines up with it), and the gap between a property row's
+     fields and lines */
+  --panel-padding: calc(var(--spacing) * 2);
+  --property-row-gap: var(--spacing);
+}
+
+/* one size for every panel control in a subtree: panel fields (colour, font,
+   gradient, icon buttons) use the small control height, which this resets */
+[data-control-size="md"] {
+  --control-sm: var(--control-md);
+}
+[data-control-size="lg"] {
+  --control-sm: var(--control-lg);
 }
 
 :where(:root, [data-theme], [data-density], .dark, .light) {

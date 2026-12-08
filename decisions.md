@@ -29,3 +29,8 @@ Agents search this file for a number; they never read it whole.
 
 13. Work-state colours are generic names (`neutral`, `info`, `progress`, `done`, `attention`, `error`) picked by `data-status`, not one app's board states; `done`, `attention` and `error` follow `--success`, `--warning` and `--destructive`, so a theme sets five hues, not eight. Reason: Baton's board (inbox, open, in progress, done, needs input) maps onto them, and a theme that sets the feedback colours gets matching states for free.
 14. `status-surface` mixes in oklab, with `--status-tint` fixed at 5% in light and 4% in dark. Reason: Baton found oklch mixing toward the background bent every hue pink; the tint is a structural ratio, not a theme choice.
+
+## Panels
+
+15. A panel's controls change size through `data-control-size` on a container, which resets `--control-sm` (the height panel fields use) to `--control-md` or `--control-lg`, not through a `size` prop on each panel component. Reason: Duet's working fix already set `--control-sm` on its panel; one attribute reaches every field, picker and icon button, including ones the caller composes. Not chosen: a `size` prop threaded through `ColorField`, `FontPicker`, `GradientEditor` and the rows.
+16. `PanelSection` keeps its content unpadded; `--panel-padding` sets its header and is there for content to use (`px-(--panel-padding)`). Reason: padding the content would shift every existing panel.

@@ -14,8 +14,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 
 ### Fixes and gaps in existing components
 
-- [ ] **F3** `feat` Panel-wide control density and spacing
-  A size or density scope for all controls in a panel, and token-based spacing for `PanelSection` and `PropertyRow`. *From Duet* (catch-up 2.17 · Duet U14) · detail: `docs/requests/duet.md` F3
 
 ### Tokens and theme settings
 
