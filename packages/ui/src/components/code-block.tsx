@@ -15,7 +15,12 @@ type CodeBlockProps = Omit<React.ComponentProps<"div">, "children"> & {
   copyLabel?: string
   /** Wraps long lines instead of scrolling sideways. */
   wrap?: boolean
+  /** Copies the text in place of `navigator.clipboard`, e.g. through an app's own bridge. */
+  copy?: (text: string) => Promise<void> | void
+  /** Called after the text is copied. */
   onCopy?: () => void
+  /** Called when the copy is refused, with the reason. */
+  onCopyError?: (error: unknown) => void
 }
 
 /**
@@ -29,7 +34,9 @@ function CodeBlock({
   copyable = true,
   copyLabel = "Copy",
   wrap = false,
+  copy: copyText,
   onCopy,
+  onCopyError,
   ...props
 }: CodeBlockProps) {
   const [copied, setCopied] = React.useState(false)
@@ -38,8 +45,11 @@ function CodeBlock({
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(children)
-    } catch {
+      await (copyText
+        ? copyText(children)
+        : navigator.clipboard.writeText(children))
+    } catch (error) {
+      onCopyError?.(error)
       return
     }
     onCopy?.()

@@ -12,8 +12,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
 
 ### Fixes and gaps in existing components
 
-- [ ] **F1** `bug` Custom copy for CodeBlock
-  `CodeBlock` copies only through `navigator.clipboard`; give it a `copy` prop or an error callback. *From Duet* (catch-up 2.15) · detail: `docs/requests/duet.md` F1
 - [ ] **F2** `bug` Keep filtered list scrolled to highlight
   The highlight layer keeps a filtered list scrollable to where the last highlighted row was. *From Duet* (catch-up 2.16) · detail: `docs/requests/duet.md` F2
 - [ ] **F3** `feat` Panel-wide control density and spacing
