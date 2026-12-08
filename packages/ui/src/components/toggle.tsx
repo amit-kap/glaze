@@ -16,6 +16,9 @@ const toggleVariants = cva(
           "h-control-md min-w-8 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
         sm: "h-control-sm min-w-7 rounded-(--button-radius-sm) px-2.5 text-caption has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-control-lg min-w-9 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
+        icon: "size-control-md px-0",
+        "icon-sm": "size-control-sm rounded-(--button-radius-sm) px-0",
+        "icon-lg": "size-control-lg px-0",
       },
     },
     defaultVariants: {

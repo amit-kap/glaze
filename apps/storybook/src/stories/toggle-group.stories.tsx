@@ -116,6 +116,27 @@ export const Vertical: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
+// `icon` sizes make each item square, for items that hold one icon.
+export const IconSize: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {(["icon-sm", "icon", "icon-lg"] as const).map((size) => (
+        <ToggleGroup key={size} size={size} defaultValue={["bold"]}>
+          <ToggleGroupItem value="bold" aria-label="Toggle bold">
+            <BoldIcon />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="italic" aria-label="Toggle italic">
+            <ItalicIcon />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="underline" aria-label="Toggle underline">
+            <UnderlineIcon />
+          </ToggleGroupItem>
+        </ToggleGroup>
+      ))}
+    </div>
+  ),
+}
+
 export const Size: Story = {
   render: () => (
     <div className="flex flex-col gap-4">

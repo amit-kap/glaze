@@ -75,6 +75,23 @@ export const Size: Story = {
   ),
 }
 
+// `icon` sizes make a square toggle for one icon, like Button's.
+export const IconSize: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Toggle variant="outline" aria-label="Toggle bold" size="icon-sm">
+        <BoldIcon />
+      </Toggle>
+      <Toggle variant="outline" aria-label="Toggle bold" size="icon">
+        <BoldIcon />
+      </Toggle>
+      <Toggle variant="outline" aria-label="Toggle bold" size="icon-lg">
+        <BoldIcon />
+      </Toggle>
+    </div>
+  ),
+}
+
 // --- States ---------------------------------------------------------------
 
 export const Disabled: Story = {

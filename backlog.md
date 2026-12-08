@@ -20,8 +20,6 @@ Raw notes, one line each. A note from another project starts with `(from <Projec
   A dense 28px list row (icon, label, actions) for nav lists, page lists and trees. *From Duet* (catch-up 2.19 · Duet U17) · detail: `docs/requests/duet.md` F5
 - [ ] **F6** `ux` Hover and drag look for ResizableHandle
   `ResizableHandle` has no hover or drag look. *From Duet* (catch-up 2.20 · Duet U21) · detail: `docs/requests/duet.md` F6
-- [ ] **F7** `feat` Icon size for ToggleGroupItem and Toggle
-  An `icon` size for `ToggleGroupItem` and `Toggle`, like `Button`'s. *From Duet* (catch-up 2.21 · Duet U24) · detail: `docs/requests/duet.md` F7
 - [ ] **F9** `bug` Paused and waiting states for StatusDot
   StatusDot has no paused/waiting state, so paused, holding and waiting all show as active. *From Baton*
 - [ ] **F10** `bug` Keep GradientEditor stop handles inside
