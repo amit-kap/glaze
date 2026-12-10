@@ -1,0 +1,118 @@
+import { expect, test, type Page } from "@playwright/test"
+
+import { ports } from "../playwright.config"
+import { trackErrors } from "./helpers"
+
+const showcase = `http://localhost:${ports.showcase}/`
+
+// Components a right-to-left site renders. Each page of the showcase is
+// measured under dir="ltr" and dir="rtl": every inline-axis box property
+// must swap sides, and nothing may overflow sideways.
+const components = [
+  "button",
+  "badge",
+  "card",
+  "separator",
+  "field",
+  "label",
+  "input",
+  "textarea",
+  "native-select",
+  "checkbox",
+  "switch",
+  "breadcrumb",
+  "pagination",
+  "carousel",
+]
+
+type Box = Record<string, number | string>
+
+async function measure(page: Page, dir: "ltr" | "rtl") {
+  await page.evaluate((d) => {
+    document.documentElement.dir = d
+  }, dir)
+  return page.evaluate(() => {
+    const out: Record<string, Box> = {}
+    document.querySelectorAll("[data-slot]").forEach((el, i) => {
+      // the showcase's own side panel is a Sidebar, which is placed by side
+      if (el.closest("[data-slot=sidebar-container]")) return
+      const s = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      const parent = el.parentElement!.getBoundingClientRect()
+      out[`${i}:${el.getAttribute("data-slot")}`] = {
+        pl: Math.round(parseFloat(s.paddingLeft)),
+        pr: Math.round(parseFloat(s.paddingRight)),
+        ml: Math.round(parseFloat(s.marginLeft)),
+        mr: Math.round(parseFloat(s.marginRight)),
+        bl: Math.round(parseFloat(s.borderLeftWidth)),
+        br: Math.round(parseFloat(s.borderRightWidth)),
+        // inline-start and -end distance to the parent, for icons and thumbs
+        gapLeft: Math.round(r.left - parent.left),
+        gapRight: Math.round(parent.right - r.right),
+        w: Math.round(r.width),
+      }
+    })
+    return out
+  })
+}
+
+test.describe("RTL", () => {
+  for (const name of components) {
+    test(`${name} mirrors under dir=rtl`, async ({ page }) => {
+      const tracked = trackErrors(page)
+      await page.goto(`${showcase}#/${name}`)
+      await page.waitForSelector("[data-slot]")
+      await page.waitForTimeout(300)
+      const ltr = await measure(page, "ltr")
+      const rtl = await measure(page, "rtl")
+
+      // Box properties that are physical swap sides; logical ones swap by
+      // themselves. A property that does not swap is a physical class.
+      const broken: string[] = []
+      for (const [key, a] of Object.entries(ltr)) {
+        const b = rtl[key]
+        if (!b || a.w !== b.w) continue
+        for (const [l, r] of [
+          ["pl", "pr"],
+          ["ml", "mr"],
+          ["bl", "br"],
+        ]) {
+          if (a[l] !== b[r] || a[r] !== b[l]) {
+            broken.push(`${key} ${l}/${r}: ${a[l]}/${a[r]} -> ${b[l]}/${b[r]}`)
+          }
+        }
+      }
+      expect(broken, broken.join("\n")).toEqual([])
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1
+      )
+      expect(overflow).toBe(false)
+      tracked.expectNone()
+    })
+  }
+
+  test("icons, chevron and switch thumb sit on the mirrored side", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/native-select`)
+    const pos = async (sel: string, dir: "ltr" | "rtl") => {
+      await page.evaluate((d) => (document.documentElement.dir = d), dir)
+      await page.waitForTimeout(500) // let transitions settle
+      return page.locator(sel).first().evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const p = el.parentElement!.getBoundingClientRect()
+        return (r.left + r.width / 2 - p.left) / p.width
+      })
+    }
+    await page.waitForSelector("[data-slot=native-select-icon]")
+    expect(await pos("[data-slot=native-select-icon]", "ltr")).toBeGreaterThan(0.5)
+    expect(await pos("[data-slot=native-select-icon]", "rtl")).toBeLessThan(0.5)
+
+    await page.goto(`${showcase}#/switch`)
+    await page.waitForSelector("[data-slot=switch-thumb][data-checked]")
+    const thumb = "[data-slot=switch-thumb][data-checked]"
+    expect(await pos(thumb, "ltr")).toBeGreaterThan(0.5)
+    expect(await pos(thumb, "rtl")).toBeLessThan(0.5)
+  })
+})

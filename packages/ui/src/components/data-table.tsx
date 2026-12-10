@@ -318,7 +318,7 @@ function DataTablePagination<TData extends RowData>({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            <ChevronLeftIcon />
+            <ChevronLeftIcon className="rtl:rotate-180" />
           </Button>
           <Button
             variant="outline"
@@ -327,7 +327,7 @@ function DataTablePagination<TData extends RowData>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            <ChevronRightIcon />
+            <ChevronRightIcon className="rtl:rotate-180" />
           </Button>
           <Button
             variant="outline"
