@@ -13,6 +13,9 @@
 - **T6** `bug` Add micro size to cn merge
   `cn` in `lib/utils.ts` knows the text sizes caption, body, title, heading and display but not `micro`, so `text-micro` is dropped when merged with a `text-<colour>` class. The key hint in `questionnaire.tsx` is affected. Found during F11.
   Done when: `cn` keeps `text-micro` when it is merged with a `text-<colour>` class.
+- **T13** `bug` Components that break in right-to-left
+  (from doctors-template-website) Some components use physical left/right or direction-blind transforms, so they look wrong under `dir="rtl"`: the Switch thumb, and the arrows of Breadcrumb, Pagination, Carousel, DataTable and the menus. Detail in `docs/requests/doctors-template-website.md`.
+  Done when: every component the site uses mirrors under `dir="rtl"`, checked by `e2e/rtl.spec.ts`.
 
 ## Open items
 
