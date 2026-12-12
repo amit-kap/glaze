@@ -86,6 +86,6 @@ No users, adoption numbers or case studies exist yet, so none are claimed.
 
 ## Open
 
-1. OPEN: what has to be true to call Glaze 1.0?
+1. Decided 2026-12-12 (Amit): Glaze is already 1.0, because the library, Studio and the showcase all exist.
 2. OPEN: is Studio's unused Advanced panel part of 1.0, or dropped?
-3. OPEN: which items from `backlog.md` should become its first milestone (`M1`)?
+3. Decided 2026-12-12 (Amit): none. v1 is what exists, so `M1` is closed.

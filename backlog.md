@@ -28,22 +28,9 @@
 
 ## Open items
 
-### M1 v1
-Goal: A team restyles every component from one place and ships the result.
-
 ---
 
 ## Needs input
-
-- **T2** `chore` **Decide what Glaze 1.0 means**
-
-  The prd leaves open what has to be true to call Glaze 1.0, whether Studio's unused Advanced panel is part of 1.0, and which items become the first milestone. Until this is answered there are no other items under M1.
-
-  Done when: the answers are written in `docs/prd.md` and the items for M1 are in this file.
-
-  Question: What has to be true to call Glaze 1.0, is Studio's Advanced panel part of 1.0 or dropped, and which items should make up M1?
-
-  Milestone: M1
 
 ---
 

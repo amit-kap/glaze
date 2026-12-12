@@ -1,6 +1,6 @@
 ---
 name: Glaze
-version: 0.6
+version: 1.0
 repo: https://github.com/amit-kap/glaze
 ---
 

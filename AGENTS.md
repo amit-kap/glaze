@@ -18,3 +18,4 @@ Verify: `npm run check:tokens && npm run check:catalog && npx turbo lint typeche
 11. The changelog line for an item that came from another project names that project.
 12. At a release, for every released item that came from another project, add an Inbox item to `../<project>/backlog.md` whose body starts `(from Glaze) <version> has <item name>: swap your copy for it.`
 13. Turborepo differs from what you may know. Before changing Turborepo configuration or commands, resolve the `turbo` package from a workspace that depends on it (`node -p "require.resolve('turbo/package.json')"`), read `docs/README.md` inside it, and heed deprecation notices.
+14. Glaze has two numbers. The project version in `concept.md` moves with milestones. The package version in `packages/ui/package.json` moves with releases (rule 8). Never copy one into the other.
