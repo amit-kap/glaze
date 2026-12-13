@@ -30,6 +30,12 @@
 
   Done when: a `Ruler` component exists with a story and a showcase tile, and `Verify:` passes.
 
+- **T15** `feat` **Comment pin on a canvas**
+
+  (from Duet) A 24px speech-bubble marker, round with its lower left corner square so that corner sits on the point a comment is about, with one small icon and an optional unread dot. Glaze has no marker for a point on a surface. Detail in `docs/requests/duet.md`.
+
+  Done when: a `CommentPin` component exists with a story and a showcase tile, and `Verify:` passes.
+
 ---
 
 ## Open items

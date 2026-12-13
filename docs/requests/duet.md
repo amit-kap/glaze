@@ -204,3 +204,12 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 - **Why:** BACKLOG T6 (SPEC 7.10). Glaze has nothing that draws a scale, and a ruler drawn as DOM ticks would render on every frame of a pan.
 - **Suggested API:** `components/ruler` exporting `Ruler` (`orientation`, `getView`, `subscribe`, `onPointerDown`, `className`) and the pure `rulerStep(zoom, minGap)` and `rulerTicks(view, length, minGap)`. Possible extras: a `marks` prop for a highlighted range (the selection's extent) and a unit label.
 
+
+## A comment pin
+
+*Duet, filed 2026-12-13 (T6, comments). Glaze Inbox T15.*
+
+- **What:** a 24px marker for a point on a surface, shaped as a speech bubble: fully round except the lower left corner, which is square, so that corner can sit exactly on the point (a comment's anchor). It holds one 14px icon (Duet: the author's, a person or a bot), takes a brand ring when its thread is open (`active`), and shows a small dot at the upper right when something is unread (`unread`). It draws only the face: the owner wraps it in a button, positions it and opens the popover. Fill and ink are `bg-brand` and `text-brand-ink`, the ring is `ring-background`, the shadow `shadow-raised`, the dot `bg-destructive`.
+- **Where:** `src/renderer/ui/glaze-candidates/comment-pin.tsx`, used by `src/renderer/editor/canvas/CommentPins.tsx`. Demo: `#/dev/comment-pin`. Tests: `tests/e2e/comments.spec.ts`, `tests/unit/candidates/comment-pin.test.ts`.
+- **Why:** BACKLOG T6 (SPEC 8.13). Glaze has `Avatar` and `Badge`, but nothing that marks a point and whose corner is the anchor.
+- **Suggested API:** `components/comment-pin` exporting `CommentPin` (`children` icon, `active`, `unread`, `className`) and `COMMENT_PIN_SIZE`. Possible extras: a `count` for a pin that stands for several threads, and a `corner` prop for the square corner's place.
