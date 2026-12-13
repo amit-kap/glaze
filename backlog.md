@@ -24,6 +24,12 @@
 
   Done when: `cn` keeps `text-micro` when it is merged with a `text-<colour>` class.
 
+- **T14** `feat` **Ruler along a canvas edge**
+
+  (from Duet) A thin strip with tick marks and numbers in canvas units that follows a pan and a zoom and draws itself without a React render. Glaze has no ruler. Detail in `docs/requests/duet.md`.
+
+  Done when: a `Ruler` component exists with a story and a showcase tile, and `Verify:` passes.
+
 ---
 
 ## Open items

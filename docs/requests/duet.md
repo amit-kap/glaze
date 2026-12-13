@@ -194,3 +194,13 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 - **Where:** `src/renderer/editor/store/pending-placements.ts` (`PLACING_SHOW_DELAY_MS`) and `PlacingMarks.tsx`; `tests/e2e/place-image.spec.ts` "a fast drop never shows the spinner" watches the DOM. Catch-up entry 3.8 (T6) stays open on it.
 - **Why:** with `delayed`, a screen reader can meet the label before the mark is shown, and a fast action still mounts and unmounts it.
 - **Suggested API:** a `useDelayedVisible(active, delay = var(--delay-loading))` hook (or a `<Delayed>` wrapper) that mounts its child only after the delay, read from the same token.
+
+## A ruler along a canvas edge
+
+*Duet, filed 2026-12-13 (T6, rulers and guides). Glaze Inbox T14.*
+
+- **What:** a thin strip along one edge of a canvas, horizontal or vertical, with tick marks and numbers in the canvas's own units (Duet: design pixels). Numbered ticks every 1, 2, 5, 10, 20, 50 ... units, the smallest step that leaves 56 px for a number, and between them small ticks, ten to a step when 6 px apart or more, else five, else two. It holds no pan or zoom of its own: the owner gives `getView() => { offset, zoom }` (`screen = unit * zoom + offset`) and `subscribe(redraw) => unsubscribe`, and the strip draws on its own `<canvas>` (sharp at any device pixel ratio) whenever it is told and the view, the size or the pixel ratio changed. A pan or zoom of the canvas so costs no React render. The ticks and numbers take the strip's text colour (`text-muted-foreground`) and its type (`text-micro`), the fill and edge are its `bg-background` and border, and a change of mode or density reads the tokens again. `onPointerDown` hands the press to the owner (Duet starts a guide from it).
+- **Where:** `src/renderer/ui/glaze-candidates/ruler.tsx`, used by `src/renderer/editor/canvas/Rulers.tsx`. Demo: `#/dev/ruler`. Tests: `tests/e2e/guides.spec.ts`, `tests/unit/candidates/ruler.test.ts`.
+- **Why:** BACKLOG T6 (SPEC 7.10). Glaze has nothing that draws a scale, and a ruler drawn as DOM ticks would render on every frame of a pan.
+- **Suggested API:** `components/ruler` exporting `Ruler` (`orientation`, `getView`, `subscribe`, `onPointerDown`, `className`) and the pure `rulerStep(zoom, minGap)` and `rulerTicks(view, length, minGap)`. Possible extras: a `marks` prop for a highlighted range (the selection's extent) and a unit label.
+
