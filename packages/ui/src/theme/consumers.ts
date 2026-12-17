@@ -242,6 +242,7 @@ export const settingConsumers: Record<string, string[]> = {
     "segmented-control",
     "select",
     "separator",
+    "sidebar",
     "slider",
     "status-dot",
     "switch",

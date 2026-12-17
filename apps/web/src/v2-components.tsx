@@ -168,7 +168,7 @@ export function ComponentsSection() {
         <div className="-mx-2 grid grid-cols-2 gap-x-2 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
           {groups.map((group, column) => (
             <div key={group.title} className="flex flex-col gap-2">
-              <h3 className="px-2 font-mono text-caption text-muted-foreground/60">
+              <h3 className="px-2 font-mono text-caption text-muted-foreground">
                 {group.title}
               </h3>
               <ul className="flex flex-col">

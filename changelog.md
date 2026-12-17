@@ -43,6 +43,7 @@
 - **T49** `ux` Glide the highlight in Command and Sidebar: both use the one `highlight-scope` layer menus have, so the highlight travels between rows with the pointer (and the arrows in Command) instead of each row switching its own fill; the current Sidebar page keeps its own fill, and reduced motion drops the travel.
 - **T48** `ux` Make every component follow the motion rules: Dialog and AlertDialog open in 200ms and close in 150ms, Tooltip uses the fastest speed, Accordion, Collapsible and Sidebar close faster than they open (new `--duration-close-moderate`), and the Drawer, Toast, NavigationMenu and MessageScroller timings are calculated from the theme's speeds, so changing a speed in Studio changes them.
 - **T36** `ux` Give every title one style: Dialog, AlertDialog, Drawer, Card, Empty and Questionnaire titles take their line height from the type tokens, have no letter-spacing and use `text-balance`.
+- **T37** `ux` Replace faded text with muted: inactive Tabs and SegmentedControl options and the Sidebar group label use `text-muted-foreground`, error text in Alert and Attachment is solid `text-destructive`, and Nova's light muted text darkens from .556 to .54 so it reads at 4.5:1 on the tab track.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

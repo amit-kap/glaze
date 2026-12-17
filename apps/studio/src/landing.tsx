@@ -323,7 +323,7 @@ function ProductShot() {
                 "flex items-center gap-2 rounded-item px-2 py-1.5 text-caption text-sidebar-foreground [&_svg]:size-3.5",
                 active
                   ? "bg-sidebar-accent font-medium"
-                  : "text-sidebar-foreground/70"
+                  : "text-muted-foreground"
               )}
             >
               <I />

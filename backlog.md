@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T37** `ux` **Replace faded text with muted**
-
-  Four places fade a text color instead of using a token: Tabs, SegmentedControl, the Sidebar group label and the Alert error description. Use the muted color, and solid red for the error.
-
-  Done when: no component uses a text color with an opacity step, and the new colors read at 4.5:1 or more in light and dark Nova.
-
 - **T38** `chore` **Write and check the typography rules**
 
   Glaze has type tokens but no rules for when to use which. Write one short section: what each of the six sizes and three weights is for, two text colors, no uppercase, no letter-spacing on text, balanced titles and pretty paragraphs. Shortcut hints keep their spacing as the one exception.

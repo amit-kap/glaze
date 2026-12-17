@@ -281,8 +281,8 @@ function NavProjects({ projects }: { projects: typeof data.projects }) {
           </SidebarMenuItem>
         ))}
         <SidebarMenuItem>
-          <SidebarMenuButton className="text-sidebar-foreground/70">
-            <MoreHorizontalIcon className="text-sidebar-foreground/70" />
+          <SidebarMenuButton className="text-muted-foreground">
+            <MoreHorizontalIcon className="text-muted-foreground" />
             <span>More</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
