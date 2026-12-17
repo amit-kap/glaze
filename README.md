@@ -2,10 +2,7 @@
 
 > A React component library for designers and developers, with Glaze Studio to restyle every component from one place.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/glaze-banner-dark.png">
-  <img alt="Glaze — the style layer for your components" src=".github/assets/glaze-banner-light.png">
-</picture>
+<img alt="Glaze: the style layer for your components" src=".github/assets/glaze-banner.svg" width="100%">
 
 The full guide, with features, the quick start for users of the library and the repository map, is in `docs/guide.md`.
 

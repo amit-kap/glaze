@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../.github/assets/glaze-banner-dark.png">
-  <img alt="Glaze — the style layer for your components" src="../.github/assets/glaze-banner-light.png">
-</picture>
+<img alt="Glaze: the style layer for your components" src="../.github/assets/glaze-banner.svg" width="100%">
 
 <br />
 <br />
