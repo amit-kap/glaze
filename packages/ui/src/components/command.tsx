@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "@amit-kap/glaze/lib/utils"
+import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 
 import {
   Dialog,
@@ -91,13 +92,29 @@ function CommandInput({
 
 function CommandList({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.List>) {
+  // cmdk marks the current row data-selected="true" (the others "false"),
+  // for the pointer and the arrows alike. cmdk wraps the ref it is given in a
+  // new function on every render, which would re-attach the layer on every
+  // key press (and cut its travel short), so the layer attaches from an
+  // effect on a ref object instead.
+  const listRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => listRef.current as HTMLDivElement)
+  const attachLayer = useHighlightLayer<HTMLDivElement>(undefined, {
+    selector: '[cmdk-item][data-selected="true"]',
+    attribute: "data-selected",
+  })
+  React.useEffect(() => {
+    return attachLayer(listRef.current) as (() => void) | undefined
+  }, [attachLayer])
   return (
     <CommandPrimitive.List
+      ref={listRef}
       data-slot="command-list"
       className={cn(
-        "max-h-72 scroll-list overflow-x-hidden overflow-y-auto outline-none [&_[cmdk-list-sizer]]:list-stack",
+        "highlight-scope max-h-72 scroll-list overflow-x-hidden overflow-y-auto outline-none [&_[cmdk-list-sizer]]:list-stack",
         className
       )}
       {...props}
@@ -156,7 +173,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex cursor-pointer items-center gap-2 rounded-item-sm px-2 row-fit text-body outline-hidden select-none [--row-fit:var(--control-md)] in-data-[slot=dialog-content]:rounded-control! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-disabled data-selected:bg-hover-fill data-selected:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size) data-selected:*:[svg]:text-foreground",
+        "group/command-item relative flex cursor-pointer items-center gap-2 rounded-item-sm px-2 row-fit text-body outline-hidden select-none [--row-fit:var(--control-md)] in-data-[slot=dialog-content]:rounded-control! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-disabled data-selected:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size) data-selected:*:[svg]:text-foreground",
         className
       )}
       {...props}

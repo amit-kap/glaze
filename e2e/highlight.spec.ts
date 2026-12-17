@@ -1,0 +1,322 @@
+import { expect, test, type Locator, type Page } from "@playwright/test"
+
+import { ports } from "../playwright.config"
+
+const showcase = `http://localhost:${ports.showcase}/`
+
+// The highlight layer is the scope's ::after: its box is the scope's own box
+// plus the translate, width and height the layer reads from --highlight-*.
+type Box = { x: number; y: number; w: number; h: number }
+
+async function layerOf(scope: Locator) {
+  return scope.evaluate((node) => {
+    const style = getComputedStyle(node, "::after")
+    const rect = node.getBoundingClientRect()
+    const [tx = 0, ty = 0] = style.translate.split(" ").map(parseFloat)
+    return {
+      x: rect.left + node.clientLeft + (tx || 0) - node.scrollLeft,
+      y: rect.top + node.clientTop + (ty || 0) - node.scrollTop,
+      ty: ty || 0,
+      w: parseFloat(style.width),
+      h: parseFloat(style.height),
+      opacity: parseFloat(style.opacity),
+      radius: style.borderTopLeftRadius,
+      lit: node.hasAttribute("data-highlight"),
+      overflow: node.scrollHeight - node.clientHeight,
+    }
+  })
+}
+
+async function boxOf(row: Locator) {
+  return row.evaluate((node) => {
+    const rect = node.getBoundingClientRect()
+    const style = getComputedStyle(node)
+    return {
+      x: rect.left,
+      y: rect.top,
+      w: rect.width,
+      h: rect.height,
+      radius: style.borderTopLeftRadius,
+      background: style.backgroundColor,
+    }
+  })
+}
+
+function expectOn(layer: Box, row: Box) {
+  for (const key of ["x", "y", "w", "h"] as const)
+    expect(Math.abs(layer[key] - row[key]), key).toBeLessThan(0.75)
+}
+
+/** Records the layer's vertical position on every frame until read. */
+async function recordTravel(scope: Locator) {
+  await scope.evaluate((node) => {
+    const frames: number[] = []
+    const win = window as unknown as { __travel?: number[]; __stop?: boolean }
+    win.__travel = frames
+    win.__stop = false
+    const tick = () => {
+      const style = getComputedStyle(node, "::after")
+      frames.push(parseFloat(style.translate.split(" ")[1] ?? "0") || 0)
+      if (!win.__stop) requestAnimationFrame(tick)
+    }
+    tick()
+  })
+}
+
+async function readTravel(page: Page) {
+  return page.evaluate(() => {
+    const win = window as unknown as { __travel: number[]; __stop: boolean }
+    win.__stop = true
+    return win.__travel
+  })
+}
+
+/** True when some frame sits strictly between the two positions. */
+const travelled = (frames: number[], from: number, to: number) => {
+  const [low, high] = from < to ? [from, to] : [to, from]
+  return frames.some((y) => y > low + 2 && y < high - 2)
+}
+
+test.describe("Command highlight", () => {
+  async function open(page: Page) {
+    await page.goto(`${showcase}#/command`)
+    const card = page.locator('[data-story="Default"]')
+    const list = card.locator("[data-slot=command-list]")
+    await expect(list).toBeVisible()
+    await card.getByRole("combobox").focus()
+    return {
+      card,
+      list,
+      current: list.locator('[cmdk-item][data-selected="true"]'),
+    }
+  }
+
+  test("the layer glides with the arrows and stays on the row", async ({
+    page,
+  }) => {
+    const { list, current } = await open(page)
+    await expect(current).toHaveText("Calendar")
+    expectOn(await layerOf(list), await boxOf(current))
+
+    const before = await layerOf(list)
+    await recordTravel(list)
+    await page.keyboard.press("ArrowDown")
+    await expect(current).toHaveText("Search Emoji")
+    await page.waitForTimeout(400)
+    const frames = await readTravel(page)
+    const row = await boxOf(current)
+    // It was between the two rows on the way, and ends on the new one.
+    const after = await layerOf(list)
+    expect(travelled(frames, before.ty, after.ty)).toBe(true)
+    expectOn(after, row)
+    // The row paints nothing of its own; the layer takes its corners.
+    expect(row.background).toBe("rgba(0, 0, 0, 0)")
+    expect(after.radius).toBe(row.radius)
+    expect(after.opacity).toBe(1)
+  })
+
+  test("the layer follows the pointer", async ({ page }) => {
+    const { list, current } = await open(page)
+    const target = list.getByRole("option", { name: "Billing" })
+    const start = await layerOf(list)
+    await recordTravel(list)
+    const box = (await target.boundingBox())!
+    await page.mouse.move(box.x + 30, box.y + 8)
+    await page.mouse.move(box.x + 32, box.y + 10)
+    await expect(current).toHaveText(/Billing/)
+    await page.waitForTimeout(400)
+    const frames = await readTravel(page)
+    const end = await layerOf(list)
+    expectOn(end, await boxOf(target))
+    expect(travelled(frames, start.ty, end.ty)).toBe(true)
+  })
+
+  test("filtering keeps the layer on the right row, and none on no match", async ({
+    page,
+  }) => {
+    const { list, current, card } = await open(page)
+    // Go to the last row, then filter it up to the top of the list.
+    for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown")
+    await expect(current).toHaveText(/Settings/)
+    await page.waitForTimeout(300)
+    await page.keyboard.type("set")
+    await expect(list.getByRole("option")).toHaveCount(1)
+    await expect(current).toHaveText(/Settings/)
+    await page.waitForTimeout(400)
+    expectOn(await layerOf(list), await boxOf(current))
+
+    // No match: no row, no layer, and nothing left to scroll to.
+    await page.keyboard.type("zzz")
+    await expect(card.getByText("No results found.")).toBeVisible()
+    await page.waitForTimeout(400)
+    const none = await layerOf(list)
+    expect(none.lit).toBe(false)
+    expect(none.opacity).toBe(0)
+    expect(none.overflow).toBe(0)
+
+    // Clearing the filter brings the layer back on the first row.
+    await page.keyboard.press("Meta+a")
+    await page.keyboard.press("Backspace")
+    await expect(current).toHaveText("Calendar")
+    await page.waitForTimeout(400)
+    expectOn(await layerOf(list), await boxOf(current))
+  })
+
+  test("a command dialog's rows and layer share their corners", async ({
+    page,
+  }) => {
+    const { list: inline, current: inlineRow } = await open(page)
+    const inlineRadius = (await boxOf(inlineRow)).radius
+    expect((await layerOf(inline)).radius).toBe(inlineRadius)
+
+    await page.locator('[data-story="Basic"]').getByRole("button").click()
+    const dialog = page.locator("[data-slot=dialog-content]")
+    const list = dialog.locator("[data-slot=command-list]")
+    const row = list.locator('[cmdk-item][data-selected="true"]')
+    await expect(row).toBeVisible()
+    await page.waitForTimeout(500)
+    const box = await boxOf(row)
+    const layer = await layerOf(list)
+    expectOn(layer, box)
+    expect(layer.radius).toBe(box.radius)
+    expect(box.radius).not.toBe(inlineRadius)
+  })
+
+  test("reduced motion drops the glide", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const { list, current } = await open(page)
+    expect(
+      await list.evaluate(
+        (node) => getComputedStyle(node, "::after").transitionDuration
+      )
+    ).toBe("0s")
+    const before = await layerOf(list)
+    await recordTravel(list)
+    await page.keyboard.press("ArrowDown")
+    await expect(current).toHaveText("Search Emoji")
+    await page.waitForTimeout(200)
+    const frames = await readTravel(page)
+    const after = await layerOf(list)
+    expect(after.ty).not.toBe(before.ty)
+    expect(travelled(frames, before.ty, after.ty)).toBe(false)
+    expectOn(after, await boxOf(current))
+  })
+})
+
+test.describe("Sidebar highlight", () => {
+  // The showcase's side panel is a real Sidebar with a current page.
+  async function open(page: Page) {
+    await page.goto(`${showcase}#/button`)
+    const section = page
+      .getByTestId("nav-section")
+      .filter({ hasText: "Actions" })
+    const items = page.locator('[data-testid="nav-item"]')
+    if (!(await items.first().isVisible())) await section.click()
+    const scope = page.locator("[data-slot=sidebar-content]")
+    const active = scope.locator('[data-testid="nav-item"][data-active]')
+    await expect(active).toHaveAttribute("aria-current", "page")
+    const others = scope.locator('[data-testid="nav-item"]:not([data-active])')
+    await expect(others.nth(2)).toBeVisible()
+    await page.waitForTimeout(500)
+    return { scope, active, others }
+  }
+
+  async function hover(page: Page, row: Locator) {
+    const box = (await row.boundingBox())!
+    await page.mouse.move(box.x + 20, box.y + box.height / 2)
+  }
+
+  test("the layer glides between rows and keeps the current page's fill", async ({
+    page,
+  }) => {
+    const { scope, active, others } = await open(page)
+    const rest = (await layerOf(scope)).overflow
+    const fill = (await boxOf(active)).background
+    expect(fill).not.toBe("rgba(0, 0, 0, 0)")
+
+    await hover(page, others.first())
+    await page.waitForTimeout(400)
+    expectOn(await layerOf(scope), await boxOf(others.first()))
+    expect((await boxOf(others.first())).background).toBe("rgba(0, 0, 0, 0)")
+    // The current page keeps its fill while another row is lit.
+    expect((await boxOf(active)).background).toBe(fill)
+
+    const start = await layerOf(scope)
+    await recordTravel(scope)
+    await hover(page, others.nth(2))
+    await page.waitForTimeout(400)
+    const frames = await readTravel(page)
+    const end = await layerOf(scope)
+    expectOn(end, await boxOf(others.nth(2)))
+    expect(end.radius).toBe((await boxOf(others.nth(2))).radius)
+    expect(travelled(frames, start.ty, end.ty)).toBe(true)
+    expect((await boxOf(active)).background).toBe(fill)
+
+    // On the current page itself the layer fades out: no second tint.
+    await hover(page, active)
+    await page.waitForTimeout(400)
+    const on = await layerOf(scope)
+    expect(on.lit).toBe(false)
+    expect(on.opacity).toBe(0)
+    expect((await boxOf(active)).background).toBe(fill)
+
+    // Leaving the panel clears it, and parks it so it adds no scroll height.
+    await page.mouse.move(700, 400)
+    await page.waitForTimeout(400)
+    const gone = await layerOf(scope)
+    expect(gone.opacity).toBe(0)
+    expect(gone.overflow).toBe(rest)
+  })
+
+  test("the layer scrolls with the rows", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 420 })
+    const { scope, others } = await open(page)
+    // Open every section so the panel is longer than the window.
+    const sections = page.getByTestId("nav-section")
+    for (let i = 0; i < (await sections.count()); i++) {
+      const open = await sections.nth(i).getAttribute("data-panel-open")
+      if (open === null) await sections.nth(i).click()
+    }
+    await expect
+      .poll(() => scope.evaluate((n) => n.scrollHeight - n.clientHeight))
+      .toBeGreaterThan(100)
+    await hover(page, others.nth(1))
+    await page.waitForTimeout(300)
+    await scope.evaluate((node) => node.scrollBy(0, 120))
+    expect(await scope.evaluate((node) => node.scrollTop)).toBeGreaterThan(50)
+    // Whichever row is under the pointer once the list has moved is lit, and
+    // the layer sits on it in its new place.
+    const row = others.nth(4)
+    await row.scrollIntoViewIfNeeded()
+    await hover(page, row)
+    await page.waitForTimeout(400)
+    expectOn(await layerOf(scope), await boxOf(row))
+    // A small scroll keeps the same row under the pointer: the layer moves
+    // with the list, so it stays on that row.
+    const top = await scope.evaluate((node) => node.scrollTop)
+    await scope.evaluate((node) => node.scrollBy(0, 6))
+    expect(await scope.evaluate((node) => node.scrollTop)).toBe(top + 6)
+    expectOn(await layerOf(scope), await boxOf(row))
+  })
+
+  test("reduced motion drops the glide", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const { scope, others } = await open(page)
+    expect(
+      await scope.evaluate(
+        (node) => getComputedStyle(node, "::after").transitionDuration
+      )
+    ).toBe("0s")
+    await hover(page, others.first())
+    await page.waitForTimeout(100)
+    const start = await layerOf(scope)
+    await recordTravel(scope)
+    await hover(page, others.nth(2))
+    await page.waitForTimeout(200)
+    const frames = await readTravel(page)
+    const end = await layerOf(scope)
+    expect(end.ty).not.toBe(start.ty)
+    expect(travelled(frames, start.ty, end.ty)).toBe(false)
+    expectOn(end, await boxOf(others.nth(2)))
+  })
+})

@@ -6,6 +6,7 @@ import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@amit-kap/glaze/lib/utils"
 
+import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 import { useIsMobile } from "@amit-kap/glaze/hooks/use-mobile"
 import { Button } from "@amit-kap/glaze/components/button"
 import { Input } from "@amit-kap/glaze/components/input"
@@ -32,6 +33,21 @@ const SIDEBAR_WIDTH_MOBILE = "18rem"
 // a control-sized button plus the group padding on both sides: 48px, 44px compact
 const SIDEBAR_WIDTH_ICON = "calc(var(--control-md) + var(--space) * 4)"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+
+// The rows that take the glide: not the current page (it keeps its own fill),
+// not a disabled one, not an outline button (its own surface, so a second
+// tint under it would double).
+const SIDEBAR_HIGHLIGHT_ROWS =
+  ":is([data-sidebar=menu-button],[data-sidebar=menu-sub-button]):not([data-active],[data-variant=outline],:disabled,[aria-disabled=true])"
+
+// Header, content and footer are each one highlight scope, so the highlight
+// glides across the groups inside one of them.
+function useSidebarHighlight<T extends HTMLElement>(ref?: React.Ref<T>) {
+  return useHighlightLayer<T>(ref, {
+    follow: "hover",
+    rows: SIDEBAR_HIGHLIGHT_ROWS,
+  })
+}
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
@@ -415,23 +431,37 @@ function SidebarInput({
   )
 }
 
-function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
+function SidebarHeader({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"div">) {
+  const layerRef = useSidebarHighlight(ref)
   return (
     <div
+      ref={layerRef}
       data-slot="sidebar-header"
       data-sidebar="header"
-      className={cn("flex flex-col gap-2 p-2", className)}
+      data-sidebar-scope=""
+      className={cn("highlight-scope flex flex-col gap-2 p-2", className)}
       {...props}
     />
   )
 }
 
-function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
+function SidebarFooter({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"div">) {
+  const layerRef = useSidebarHighlight(ref)
   return (
     <div
+      ref={layerRef}
       data-slot="sidebar-footer"
       data-sidebar="footer"
-      className={cn("flex flex-col gap-2 p-2", className)}
+      data-sidebar-scope=""
+      className={cn("highlight-scope flex flex-col gap-2 p-2", className)}
       {...props}
     />
   )
@@ -451,13 +481,20 @@ function SidebarSeparator({
   )
 }
 
-function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
+function SidebarContent({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"div">) {
+  const layerRef = useSidebarHighlight(ref)
   return (
     <div
+      ref={layerRef}
       data-slot="sidebar-content"
       data-sidebar="content"
+      data-sidebar-scope=""
       className={cn(
-        "flex min-h-0 flex-1 scroll-list flex-col gap-0 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
+        "highlight-scope flex min-h-0 flex-1 scroll-list flex-col gap-0 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
         className
       )}
       {...props}
@@ -561,11 +598,11 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-item p-2 text-start text-body outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-control-md! group-data-[collapsible=icon]:p-2! hover:bg-hover-fill hover:text-sidebar-accent-foreground focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid active:bg-hover-fill active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled data-open:hover:bg-hover-fill data-open:hover:text-sidebar-accent-foreground data-active:bg-selected-fill data-active:font-medium data-active:text-sidebar-accent-foreground data-active:hover:bg-selected-fill data-active:active:bg-selected-fill [&_svg]:size-(--icon-size) [&_svg]:shrink-0 [&>span:last-child]:truncate",
+  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-item p-2 text-start text-body outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-control-md! group-data-[collapsible=icon]:p-2! hover:text-sidebar-accent-foreground not-in-data-sidebar-scope:hover:bg-hover-fill focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid active:text-sidebar-accent-foreground not-in-data-sidebar-scope:active:bg-hover-fill disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled data-open:hover:text-sidebar-accent-foreground not-in-data-sidebar-scope:data-open:hover:bg-hover-fill data-active:bg-selected-fill data-active:font-medium data-active:text-sidebar-accent-foreground data-active:hover:bg-selected-fill data-active:active:bg-selected-fill [&_svg]:size-(--icon-size) [&_svg]:shrink-0 [&>span:last-child]:truncate",
   {
     variants: {
       variant: {
-        default: "hover:bg-hover-fill hover:text-sidebar-accent-foreground",
+        default: "hover:text-sidebar-accent-foreground",
         outline:
           "bg-background ring-1 ring-sidebar-border hover:tint-hover hover:text-sidebar-accent-foreground hover:ring-sidebar-accent",
       },
@@ -609,6 +646,7 @@ function SidebarMenuButton({
       slot: "sidebar-menu-button",
       sidebar: "menu-button",
       size,
+      variant,
       active: isActive,
     },
   })
@@ -768,7 +806,7 @@ function SidebarMenuSubButton({
     props: mergeProps<"a">(
       {
         className: cn(
-          "flex h-row-lg min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-item px-2 text-sidebar-foreground outline-hidden group-data-[collapsible=icon]:hidden hover:bg-hover-fill hover:text-sidebar-accent-foreground focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid active:bg-hover-fill active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled data-[size=md]:text-body data-[size=sm]:text-caption data-active:bg-selected-fill data-active:text-sidebar-accent-foreground data-active:hover:bg-selected-fill data-active:active:bg-selected-fill [&>span:last-child]:truncate [&>svg]:size-(--icon-size) [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
+          "flex h-row-lg min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-item px-2 text-sidebar-foreground outline-hidden group-data-[collapsible=icon]:hidden hover:text-sidebar-accent-foreground not-in-data-sidebar-scope:hover:bg-hover-fill focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid active:text-sidebar-accent-foreground not-in-data-sidebar-scope:active:bg-hover-fill disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled data-[size=md]:text-body data-[size=sm]:text-caption data-active:bg-selected-fill data-active:text-sidebar-accent-foreground data-active:hover:bg-selected-fill data-active:active:bg-selected-fill [&>span:last-child]:truncate [&>svg]:size-(--icon-size) [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
           className
         ),
       },

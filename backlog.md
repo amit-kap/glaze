@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T49** `ux` **Glide the highlight in Command and Sidebar**
-
-  Menus, Select and Combobox have one highlight that glides between rows, but Command and Sidebar switch each row's background on its own. Use the same `highlight-scope` layer in both. Build this after T40, which changes the highlight color.
-
-  Done when: the highlight glides between rows with the pointer in both and with the arrow keys in Command, the current Sidebar page keeps its own fill while another row is hovered, filtering Command keeps the highlight on the right row, and reduced motion drops the glide.
-
 - **T48** `ux` **Make every component follow the motion rules**
 
   Some components break the motion rules in `docs/development.md`. Dialog and AlertDialog open in 100ms, like a small menu and faster than a Tooltip. Accordion, Collapsible and Sidebar close as slowly as they open. Drawer, Toast, NavigationMenu and MessageScroller have fixed timings that ignore the theme's speeds.

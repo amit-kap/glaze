@@ -40,6 +40,7 @@
 - **T42** `ux` Give Nova shadows for dark mode: the raised, floating and modal shadows have stronger values in dark, sub-menus use the floating shadow like their menu, a config's `elevation` can be `{ light, dark }`, and Studio keeps and exports the light and dark shadows separately.
 - **T46** `ux` Show when a list has more: menus, Select, Combobox, Command and Sidebar fade the edge that has more rows and are crisp at the true start and end, with one thin quiet scrollbar; a browser without scroll-driven animations shows no fade, and `SelectContent` no longer draws scroll arrows. Menu and select rows now scroll in an element inside the content, so a padding class on the content adds to the list's own 4px instead of replacing it.
 - **T47** `ux` Make ScrollArea quieter and two-way: `ScrollArea` takes `orientation` for vertical, horizontal or both with matching edge fades, and its thin bar widens and darkens on hover and drag.
+- **T49** `ux` Glide the highlight in Command and Sidebar: both use the one `highlight-scope` layer menus have, so the highlight travels between rows with the pointer (and the arrows in Command) instead of each row switching its own fill; the current Sidebar page keeps its own fill, and reduced motion drops the travel.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

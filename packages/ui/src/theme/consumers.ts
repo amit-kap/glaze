@@ -125,7 +125,6 @@ export const settingConsumers: Record<string, string[]> = {
     "badge",
     "bubble",
     "button",
-    "command",
     "context-menu",
     "dropdown-menu",
     "field",

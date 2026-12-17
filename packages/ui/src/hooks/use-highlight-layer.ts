@@ -2,12 +2,17 @@ import * as React from "react"
 
 type HighlightLayerOptions = {
   /**
-   * Which row the layer follows: the row Base UI marks data-highlighted
-   * (menus, select, combobox), or the row under the pointer (tabs).
+   * Which row the layer follows: the row marked as current (Base UI's
+   * data-highlighted in menus, select and combobox, cmdk's data-selected in
+   * Command), or the row under the pointer (Sidebar).
    */
   follow?: "highlighted" | "hover"
   /** hover only: the rows that may take the layer. */
   rows?: string
+  /** highlighted only: the current row. */
+  selector?: string
+  /** highlighted only: the attribute that moves when the current row does. */
+  attribute?: string
 }
 
 /**
@@ -25,7 +30,12 @@ type HighlightLayerOptions = {
  */
 export function useHighlightLayer<T extends HTMLElement>(
   forwardedRef?: React.Ref<T>,
-  { follow = "highlighted", rows = "" }: HighlightLayerOptions = {}
+  {
+    follow = "highlighted",
+    rows = "",
+    selector = "[data-highlighted]",
+    attribute = "data-highlighted",
+  }: HighlightLayerOptions = {}
 ): React.RefCallback<T> {
   return React.useCallback(
     (scope: T | null) => {
@@ -37,6 +47,7 @@ export function useHighlightLayer<T extends HTMLElement>(
       const park = () => {
         if (scope.hasAttribute("data-highlight")) return
         scope.style.setProperty("--highlight-y", "0px")
+        scope.style.setProperty("--highlight-h", "0px")
       }
       const faded = (event: TransitionEvent) => {
         if (
@@ -47,7 +58,9 @@ export function useHighlightLayer<T extends HTMLElement>(
       }
       scope.addEventListener("transitionend", faded)
 
-      const place = (row: HTMLElement | null) => {
+      // snap: the row moved because the layout did (a filter, a resize), so
+      // the layer stays on it instead of travelling after it.
+      const place = (row: HTMLElement | null, snap = false) => {
         current = row
         if (!row) {
           // Keep the last position so the layer fades out where it was.
@@ -58,13 +71,18 @@ export function useHighlightLayer<T extends HTMLElement>(
           if (parseFloat(fade) === 0) park()
           return
         }
-        const entering = !scope.hasAttribute("data-highlight")
+        const entering = snap || !scope.hasAttribute("data-highlight")
         if (entering) scope.setAttribute("data-highlight-entering", "")
         const { x, y } = offsetWithin(row, scope)
         scope.style.setProperty("--highlight-x", `${x}px`)
         scope.style.setProperty("--highlight-y", `${y}px`)
         scope.style.setProperty("--highlight-w", `${row.offsetWidth}px`)
         scope.style.setProperty("--highlight-h", `${row.offsetHeight}px`)
+        // The layer wears the row's own corners (a dialog's rows differ).
+        scope.style.setProperty(
+          "--highlight-radius",
+          getComputedStyle(row).borderRadius
+        )
         scope.setAttribute("data-highlight", "")
         if (entering) {
           // Commit the new position with travel switched off, then restore
@@ -74,20 +92,23 @@ export function useHighlightLayer<T extends HTMLElement>(
         }
       }
 
-      // Rows reflow (a combobox filters, the popup resizes): re-measure.
+      // Rows reflow (a combobox filters, or the popup resizes):
+      // re-measure. The list's first child is observed too: a scroller whose
+      // height is capped does not resize when its content does.
       const resize = new ResizeObserver(() => {
-        if (current?.isConnected) place(current)
+        if (current?.isConnected) place(current, true)
       })
       resize.observe(scope)
+      if (scope.firstElementChild) resize.observe(scope.firstElementChild)
 
       if (follow === "highlighted") {
-        const sync = () =>
-          place(scope.querySelector<HTMLElement>("[data-highlighted]"))
+        const sync = () => place(scope.querySelector<HTMLElement>(selector))
         const mutations = new MutationObserver(sync)
         mutations.observe(scope, {
           subtree: true,
           childList: true,
-          attributeFilter: ["data-highlighted"],
+          // hidden: a filtered list hides the groups it empties
+          attributeFilter: [attribute, "hidden"],
         })
         sync()
         return () => {
@@ -114,7 +135,7 @@ export function useHighlightLayer<T extends HTMLElement>(
         setRef(forwardedRef, null)
       }
     },
-    [forwardedRef, follow, rows]
+    [forwardedRef, follow, rows, selector, attribute]
   )
 }
 

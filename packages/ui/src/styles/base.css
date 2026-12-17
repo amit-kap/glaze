@@ -306,7 +306,7 @@
     width: var(--highlight-w, 0);
     height: var(--highlight-h, 0);
     translate: var(--highlight-x, 0) var(--highlight-y, 0);
-    border-radius: var(--shape-item);
+    border-radius: var(--highlight-radius, var(--shape-item));
     background-color: var(--hover-fill);
     opacity: 0;
     pointer-events: none;
