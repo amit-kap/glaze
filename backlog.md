@@ -30,6 +30,24 @@
 
   Done when: a story and a showcase tile show every element in light, dark, compact and right-to-left, a streamed reply does not shift earlier lines, and the class ships in the published package.
 
+- **T40** `ux` **Use see-through highlights on every surface**
+
+  Menus, lists, tables, toggles and other rows mark hover and selected with fixed greys, which fade or vanish on some surfaces. Use a tint of the text color instead, as ghost buttons already do with `--hover-fill` (decision 4), with a stronger one for selected. Build this before T41, whose lighter popups would hide the current grey.
+
+  Done when: every hover, highlighted and selected row or control that uses a fixed grey uses a tint token, hover and selected can be told apart on the page, a card and a popup in light and dark Nova, and the choice is in `docs/decisions.md`.
+
+- **T41** `ux` **Make popups stand out inside dialogs**
+
+  In dark mode a dropdown opened in a dialog has the same background as the dialog. Give surfaces four levels: page, card or dialog, popup, and popup inside a popup. Each is one step lighter than the one it opens from, derived from the card color and one new step setting. The level passes through React context, because popups render outside the dialog.
+
+  Done when: in dark Nova a select, menu, combobox and popover inside a dialog or drawer, and a submenu, are each lighter than what they open from with no props passed, light mode looks the same as before, saved themes still open, the step setting is in the catalog and Studio, and a story shows the nesting.
+
+- **T42** `ux` **Give Nova shadows for dark mode**
+
+  Nova's raised, floating and modal shadows have the same values in light and dark, so they barely show on dark surfaces. Set stronger dark values. Submenus also use the modal shadow while their parent menu uses floating; use floating for both.
+
+  Done when: the three shadows can be seen on dark Nova's page and cards, light mode changes only for submenus, and Studio edits and exports the light and dark shadows separately.
+
 ---
 
 ## Open items
