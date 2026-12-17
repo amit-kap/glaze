@@ -112,7 +112,7 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
   },
   {
     title: "Layout",
-    ids: ["panel-section", "resizable", "scroll-area", "separator"],
+    ids: ["density", "panel-section", "resizable", "scroll-area", "separator"],
   },
 ]
 

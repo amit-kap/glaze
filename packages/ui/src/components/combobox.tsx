@@ -14,6 +14,7 @@ import {
 } from "@amit-kap/glaze/components/input-group"
 import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
+import { usePopupScope } from "@amit-kap/glaze/components/density"
 
 const Combobox = ComboboxPrimitive.Root
 
@@ -103,6 +104,7 @@ function ComboboxContent({
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
   const container = usePortalContainer()
+  const scope = usePopupScope()
   return (
     <ComboboxPrimitive.Portal container={container}>
       <ComboboxPrimitive.Positioner
@@ -115,6 +117,7 @@ function ComboboxContent({
       >
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
+          {...scope}
           data-chips={!!anchor}
           className={cn(
             popupSurface,

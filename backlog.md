@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T45** `ux` **Carry compact into popups**
-
-  A popup opened from a compact area renders outside it, so it goes back to normal density unless the caller adds `PortalContainer`. Pass the area's density to its popups through React context. T41 needs the same mechanism for surface levels, so build them together.
-
-  Done when: a menu, select, popover, dialog and drawer opened from a compact area on a normal page are compact with no extra props, the reverse works too, `PortalContainer` still works, and a story shows it.
-
 - **T41** `ux` **Make popups stand out inside dialogs**
 
   In dark mode a dropdown opened in a dialog has the same background as the dialog. Give surfaces four levels: page, card or dialog, popup, and popup inside a popup. Each is one step lighter than the one it opens from, derived from the card color and one new step setting. The level passes through React context, because popups render outside the dialog.

@@ -9,6 +9,14 @@ import {
 } from "lucide-react"
 
 import { Button } from "@amit-kap/glaze/components/button"
+import { Density } from "@amit-kap/glaze/components/density"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amit-kap/glaze/components/select"
 import {
   Card,
   CardAction,
@@ -253,6 +261,34 @@ export function ItemDemo() {
           <ChevronRightIcon className="size-4" />
         </ItemActions>
       </Item>
+    </div>
+  )
+}
+
+// Stories: Compact Area On A Normal Page, Comfortable Area On A Compact Page.
+export function DensityDemo() {
+  const items = [
+    { value: "a", label: "Option A" },
+    { value: "b", label: "Option B" },
+  ]
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      {(["comfortable", "compact"] as const).map((value) => (
+        <Density key={value} value={value}>
+          <Select items={items} defaultValue="a">
+            <SelectTrigger aria-label={value} className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {items.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Density>
+      ))}
     </div>
   )
 }

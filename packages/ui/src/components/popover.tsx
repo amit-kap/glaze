@@ -3,6 +3,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
+import { usePopupScope } from "@amit-kap/glaze/components/density"
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
@@ -41,6 +42,7 @@ function PopoverContent({
     | "collisionAvoidance"
   >) {
   const container = usePortalContainer()
+  const scope = usePopupScope()
   return (
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
@@ -56,6 +58,7 @@ function PopoverContent({
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
+          {...scope}
           className={cn(
             popupSurface,
             popupMotion,

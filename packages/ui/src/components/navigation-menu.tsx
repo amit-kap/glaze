@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { ChevronDownIcon } from "lucide-react"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
+import { usePopupScope } from "@amit-kap/glaze/components/density"
 
 function NavigationMenu({
   align = "start",
@@ -104,6 +105,7 @@ function NavigationMenuPositioner({
   ...props
 }: NavigationMenuPrimitive.Positioner.Props) {
   const container = usePortalContainer()
+  const scope = usePopupScope()
   return (
     <NavigationMenuPrimitive.Portal container={container}>
       <NavigationMenuPrimitive.Positioner
@@ -117,7 +119,10 @@ function NavigationMenuPositioner({
         )}
         {...props}
       >
-        <NavigationMenuPrimitive.Popup className="xs:w-(--popup-width) relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) rounded-floating bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[opacity,transform,width,height,scale,translate] duration-(--navigation-menu-duration) ease-enter outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-(--duration-base) data-starting-style:scale-90 data-starting-style:opacity-0">
+        <NavigationMenuPrimitive.Popup
+          {...scope}
+          className="xs:w-(--popup-width) relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) rounded-floating bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[opacity,transform,width,height,scale,translate] duration-(--navigation-menu-duration) ease-enter outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-(--duration-base) data-starting-style:scale-90 data-starting-style:opacity-0"
+        >
           <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />
         </NavigationMenuPrimitive.Popup>
       </NavigationMenuPrimitive.Positioner>

@@ -35,6 +35,7 @@
 - **T43** `ux` Use three control sizes everywhere (breaking): controls take `xs` (24px), `default` (32px) and `lg` (40px), and 24, 28 and 36px in compact. `sm` becomes `xs` or `default`, `icon-sm` becomes `icon-xs` or `icon`, `mini` becomes `xs`, NumberField `md` becomes `default`, `--control-sm` becomes `--control-xs`, and the `--button-radius-sm` setting is gone; SegmentedControl and NumberField default to `default`, and Tabs and SegmentedControl are as tall as the control.
 - **T44** `ux` Make compact reach every component: menu, select, combobox and sub-menu rows, command items, table headers, the Pagination ellipsis, Sidebar (rows, group label, skeleton, icon rail) and the inset Slider take their heights from the density tokens, with a new `--row-lg` (28px, 24px compact); normal density is unchanged.
 - **T40** `ux` See-through highlights on every surface: hover, highlighted and open states use `--hover-fill` and chosen ones use the new `--selected-fill` (tints of the text colour) in menus, Select, Combobox, Command, sidebar, table, toggle, calendar, ListRow and more, so they read on page, card and popup in light and dark.
+- **T45** `ux` Carry compact into popups: the new `Density` component sets `data-density` on its element and passes it through React context, so a select, menu, popover, dialog or drawer opened from a compact (or comfortable) area gets the same density with no props.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

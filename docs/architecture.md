@@ -238,6 +238,8 @@ Nova supplies light and dark defaults. Editing one mode does not change the othe
 
 Keep the library's existing density and reduced-motion behavior working during the refactor. Density selection, viewport width and preview screen are inspection/runtime state unless deliberately supported as saved theme settings. Do not confuse them with edits to spacing defaults.
 
+Density is a CSS attribute, so it does not follow a popup out of the area that opened it: popups render on the body. `Density` (`components/density.tsx`) puts `data-density` on its element and in React context, and every popup spreads `usePopupScope()` on its outermost styled element, so the density comes with it. `tokens.css` re-derives the density tokens on every `[data-density]` element, so a popup carrying the attribute is correct for both values, in any theme or mode. A plain `<div data-density="compact">` still works for content that stays in place but is not seen by popups; use `Density` there. On `<html>` or `<body>` it reaches popups because they mount inside. Studio's preview frame keeps using its own attribute and `PortalContainer`.
+
 Theme changes must preserve focus visibility, keyboard interaction, component state behavior and reduced-motion support. Color customization can affect contrast; show useful contrast feedback where applicable.
 
 ## Incremental refactor

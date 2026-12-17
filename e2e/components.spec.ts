@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 import { cn } from "../packages/ui/src/lib/utils"
 import { ports } from "../playwright.config"
 
@@ -150,5 +150,89 @@ test.describe("Components", () => {
       })
     })
     for (const ratio of ratios) expect(ratio).toBeGreaterThan(4.5)
+  })
+
+  // Opens each popup of a Density story's sampler and returns the heights that
+  // density drives: menu, select and sub-menu rows, and a control.
+  async function popupHeights(page: Page, story: string, name: string) {
+    const area = page.locator(`[data-story="${story}"] [data-sampler]`)
+    // Layout height: a popup is still scaling in when it is first visible.
+    const height = (locator: Locator) =>
+      locator.evaluate((node) => (node as HTMLElement).offsetHeight)
+    const out: Record<string, number> = {}
+
+    await area.getByRole("combobox", { name: `${name} select` }).click()
+    out.selectRow = await height(page.getByRole("option", { name: "Pear" }))
+    await page.keyboard.press("Escape")
+
+    await area.getByRole("button", { name: "Menu" }).click()
+    out.menuRow = await height(page.getByRole("menuitem", { name: "New file" }))
+    await page.getByRole("menuitem", { name: "Share" }).hover()
+    out.subRow = await height(page.getByRole("menuitem", { name: "Email" }))
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+
+    await area.getByRole("button", { name: "Popover" }).click()
+    out.popoverInput = await height(page.getByRole("textbox", { name: "Name" }))
+    await page.keyboard.press("Escape")
+
+    await area.getByRole("button", { name: "Dialog" }).click()
+    const trigger = page.getByRole("combobox", {
+      name: `${name} dialog select`,
+    })
+    out.dialogControl = await height(trigger)
+    await trigger.click()
+    out.dialogSelectRow = await height(
+      page.getByRole("option", { name: "Pear" })
+    )
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+
+    await area.getByRole("button", { name: "Drawer" }).click()
+    out.drawerInput = await height(
+      page.getByRole("textbox", { name: "Drawer name" })
+    )
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    return out
+  }
+
+  test("a compact area on a normal page makes its popups compact", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/density`)
+    expect(
+      await popupHeights(page, "CompactAreaOnANormalPage", "Compact")
+    ).toEqual({
+      selectRow: 24,
+      menuRow: 24,
+      subRow: 24,
+      popoverInput: 28,
+      dialogControl: 28,
+      dialogSelectRow: 24,
+      drawerInput: 28,
+    })
+  })
+
+  test("a comfortable area on a compact page keeps its popups comfortable", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/density`)
+    // The page itself is compact, as with data-density on <html>.
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("data-density", "compact")
+    )
+    expect(
+      await popupHeights(page, "ComfortableAreaOnACompactPage", "Comfortable")
+    ).toEqual({
+      selectRow: 28,
+      menuRow: 28,
+      subRow: 28,
+      popoverInput: 32,
+      dialogControl: 32,
+      dialogSelectRow: 28,
+      drawerInput: 32,
+    })
   })
 })
