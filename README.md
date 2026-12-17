@@ -1,4 +1,3 @@
-# Glaze
 <img alt="Glaze: the style layer for your components" src=".github/assets/glaze-banner.svg" width="100%">
 
 > A React component library for designers and developers, with Glaze Studio to restyle every component from one place.
