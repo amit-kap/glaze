@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T40** `ux` **Use see-through highlights on every surface**
-
-  Menus, lists, tables, toggles and other rows mark hover and selected with fixed greys, which fade or vanish on some surfaces. Use a tint of the text color instead, as ghost buttons already do with `--hover-fill` (decision 4), with a stronger one for selected. Build this before T41, whose lighter popups would hide the current grey.
-
-  Done when: every hover, highlighted and selected row or control that uses a fixed grey uses a tint token, hover and selected can be told apart on the page, a card and a popup in light and dark Nova, and the choice is in `docs/decisions.md`.
-
 - **T45** `ux` **Carry compact into popups**
 
   A popup opened from a compact area renders outside it, so it goes back to normal density unless the caller adds `PortalContainer`. Pass the area's density to its popups through React context. T41 needs the same mechanism for surface levels, so build them together.

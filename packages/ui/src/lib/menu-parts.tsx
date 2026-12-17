@@ -156,7 +156,7 @@ export function createMenuParts(
         data-slot={`${slot}-sub-trigger`}
         data-inset={inset}
         className={cn(
-          "flex cursor-pointer items-center gap-1.5 rounded-item px-1.5 row-fit text-body outline-hidden select-none focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
+          "flex cursor-pointer items-center gap-1.5 rounded-item px-1.5 row-fit text-body outline-hidden select-none focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-popup-open:bg-hover-fill data-popup-open:text-accent-foreground data-open:bg-hover-fill data-open:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
           className
         )}
         {...props}

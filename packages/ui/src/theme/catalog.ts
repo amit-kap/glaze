@@ -1171,7 +1171,16 @@ export const settings: Setting[] = [
   {
     token: "--hover-fill",
     label: "hover-fill",
-    note: "Hover fill of ghost controls: a little of the text colour over any surface.",
+    note: "Hover, highlighted and open fill: a little of the text colour over any surface.",
+    kind: "color",
+    group: null,
+    source: "derived",
+    follows: ["--foreground"],
+  },
+  {
+    token: "--selected-fill",
+    label: "selected-fill",
+    note: "Fill of a persistent choice (pressed, selected, current): more of the text colour than the hover fill, over any surface.",
     kind: "color",
     group: null,
     source: "derived",

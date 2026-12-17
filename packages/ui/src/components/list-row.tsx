@@ -33,9 +33,9 @@ function ListRow({
     props: mergeProps<"div">(
       {
         className: cn(
-          "group/list-row flex h-control-md w-full min-w-0 items-center gap-1 rounded-item px-2 text-start text-body transition-colors outline-none select-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-disabled data-selected:bg-primary/10 data-selected:hover:bg-primary/10",
+          "group/list-row flex h-control-md w-full min-w-0 items-center gap-1 rounded-item px-2 text-start text-body transition-colors outline-none select-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-disabled data-selected:bg-selected-fill data-selected:hover:bg-selected-fill",
           hover === "solid"
-            ? "not-data-selected:hover:not-disabled:bg-accent"
+            ? "not-data-selected:hover:not-disabled:bg-background not-data-selected:hover:not-disabled:tint-hover"
             : "not-data-selected:hover:not-disabled:bg-hover-fill",
           className
         ),

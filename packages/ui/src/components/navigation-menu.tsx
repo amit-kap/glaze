@@ -56,7 +56,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group/navigation-menu-trigger inline-flex h-control-lg w-max items-center justify-center rounded-control px-2.5 py-1.5 text-body font-medium transition outline-none hover:bg-accent focus:bg-accent focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-disabled data-popup-open:bg-accent/50 data-popup-open:hover:bg-accent data-open:bg-accent/50 data-open:hover:bg-accent data-open:focus:bg-accent"
+  "group/navigation-menu-trigger inline-flex h-control-lg w-max items-center justify-center rounded-control px-2.5 py-1.5 text-body font-medium transition outline-none hover:bg-hover-fill focus:bg-hover-fill focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-disabled data-popup-open:bg-hover-fill data-open:bg-hover-fill"
 )
 
 function NavigationMenuTrigger({
@@ -133,7 +133,7 @@ function NavigationMenuLink({
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "flex items-center gap-2 rounded-control p-2 text-body transition outline-none hover:bg-accent focus:bg-accent focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid in-data-[slot=navigation-menu-content]:rounded-item data-active:bg-accent/50 data-active:hover:bg-accent data-active:focus:bg-accent [&_svg:not([class*='size-'])]:size-(--icon-size)",
+        "flex items-center gap-2 rounded-control p-2 text-body transition outline-none hover:bg-hover-fill focus:bg-hover-fill focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid in-data-[slot=navigation-menu-content]:rounded-item data-active:bg-selected-fill data-active:hover:bg-selected-fill data-active:focus:bg-selected-fill [&_svg:not([class*='size-'])]:size-(--icon-size)",
         className
       )}
       {...props}

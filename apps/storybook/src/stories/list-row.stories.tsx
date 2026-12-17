@@ -210,3 +210,50 @@ export const SolidHover: Story = {
     </div>
   ),
 }
+
+// Rest, hover and selected on the page, a card and a popup. The hover row
+// wears the hover fill itself, since a story cannot hold the pointer there.
+export const HighlightsOnSurfaces: Story = {
+  render: () => {
+    const surfaces = [
+      { name: "Page", className: "bg-background" },
+      { name: "Card", className: "bg-card ring-1 ring-foreground/10" },
+      {
+        name: "Popup",
+        className: "bg-popover shadow-floating ring-1 ring-foreground/10",
+      },
+    ]
+    const states = [
+      { name: "Rest", className: "", selected: false },
+      { name: "Hover", className: "bg-hover-fill", selected: false },
+      { name: "Selected", className: "", selected: true },
+    ]
+    return (
+      <div className="flex flex-col gap-4 rounded-container bg-background p-4">
+        {surfaces.map((surface) => (
+          <div
+            key={surface.name}
+            data-surface={surface.name.toLowerCase()}
+            className={`flex flex-col rounded-container p-2 ${surface.className}`}
+          >
+            {states.map((state) => (
+              <ListRow
+                key={state.name}
+                selected={state.selected}
+                data-state-name={state.name.toLowerCase()}
+                className={state.className}
+              >
+                <ListRowIcon>
+                  <FileIcon />
+                </ListRowIcon>
+                <ListRowLabel>
+                  {surface.name} {state.name.toLowerCase()}
+                </ListRowLabel>
+              </ListRow>
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+  },
+}
