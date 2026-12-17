@@ -147,6 +147,13 @@
   --duration-fade-fast: calc(var(--motion-fast) * var(--fade-scale));
   --duration-fade-base: calc(var(--motion-base) * var(--fade-scale));
   --duration-fade-moderate: calc(var(--motion-moderate) * var(--fade-scale));
+  /* closing movement: a panel or sidebar that shrinks away, quicker than it
+     opened like the exits below, but it moves, so --motion-scale applies
+     (the exit tokens use --fade-scale and keep running when motion is
+     reduced) */
+  --duration-close-moderate: calc(
+    var(--motion-moderate) * var(--motion-exit-scale) * var(--motion-scale)
+  );
   /* exits: quicker than the matching enter, so a dismissal reads as final
      rather than the entrance replayed; they fade, so --fade-scale applies */
   --duration-exit-fast: calc(
@@ -179,15 +186,25 @@
   --chart-tooltip-shadow:
     0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --slider-thumb-fill: #fff;
-  --toast-duration: calc(250ms * var(--motion-scale));
-  --toast-stack-duration: calc(500ms * var(--motion-scale));
-  --message-scroller-duration: calc(400ms * var(--motion-scale));
-  --drawer-duration: calc(450ms * var(--motion-scale));
-  --drawer-release-duration: calc(400ms * var(--motion-scale));
+  /* timings that follow the theme's speeds: each is a multiple of one input,
+     and the multiple gives Nova's value (a theme that sets one outright still wins) */
+  --toast-duration: calc(var(--motion-moderate) * 1.25 * var(--motion-scale));
+  --toast-stack-duration: calc(
+    var(--motion-slow) * 5 / 3 * var(--motion-scale)
+  );
+  --message-scroller-duration: calc(
+    var(--motion-moderate) * 2 * var(--motion-scale)
+  );
+  --drawer-duration: calc(var(--motion-slow) * 1.5 * var(--motion-scale));
+  --drawer-release-duration: calc(
+    var(--motion-slow) * 4 / 3 * var(--motion-scale)
+  );
   --drawer-overlay-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --drawer-content-ease: cubic-bezier(0.45, 1.005, 0, 1.005);
   --message-scroller-ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
-  --navigation-menu-duration: calc(350ms * var(--motion-scale));
+  --navigation-menu-duration: calc(
+    var(--motion-moderate) * 1.75 * var(--motion-scale)
+  );
 
   /* side panels: the inline padding of a panel section's header (and of
      content that lines up with it), and the gap between a property row's

@@ -56,8 +56,8 @@ function TooltipContent({
           {...scope.props}
           className={cn(
             popupEnter,
-            // Slower than other popups, and it also opens from a delayed state.
-            "z-overlay inline-flex w-fit max-w-xs items-center gap-1.5 rounded-item bg-foreground px-3 py-1.5 text-caption text-background duration-(--duration-fade-base) has-data-[slot=kbd]:pe-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-overlay **:data-[slot=kbd]:rounded-item-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-closed:animate-out data-closed:duration-(--duration-exit-base) data-closed:fade-out-0 data-closed:zoom-out-95",
+            // Opens at the fastest speed, like a small popup.
+            "z-overlay inline-flex w-fit max-w-xs items-center gap-1.5 rounded-item bg-foreground px-3 py-1.5 text-caption text-background has-data-[slot=kbd]:pe-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-overlay **:data-[slot=kbd]:rounded-item-sm data-closed:animate-out data-closed:duration-(--duration-exit-fast) data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
           {...props}

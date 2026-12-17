@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T48** `ux` **Make every component follow the motion rules**
-
-  Some components break the motion rules in `docs/development.md`. Dialog and AlertDialog open in 100ms, like a small menu and faster than a Tooltip. Accordion, Collapsible and Sidebar close as slowly as they open. Drawer, Toast, NavigationMenu and MessageScroller have fixed timings that ignore the theme's speeds.
-
-  Done when: dialogs open slower than menus and Tooltip uses the fastest speed, Accordion, Collapsible and Sidebar close faster than they open, the fixed timings are calculated from the theme's motion inputs and look the same as today in Nova, changing a speed in Studio changes them, reduced motion still keeps fades and drops movement, and the table in `docs/development.md` matches.
-
 - **T36** `ux` **Give every title one style**
 
   Titles use three line heights, so a theme's Title leading does not reach Dialog, Card or Questionnaire. The `Empty` title alone has tighter letter-spacing, and most titles do not wrap evenly.

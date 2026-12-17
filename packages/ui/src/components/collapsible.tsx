@@ -21,7 +21,7 @@ function CollapsibleContent({
     <CollapsiblePrimitive.Panel
       data-slot="collapsible-content"
       className={cn(
-        "h-(--collapsible-panel-height) overflow-clip transition-[height] duration-(--duration-moderate) ease-standard data-ending-style:h-0 data-starting-style:h-0",
+        "h-(--collapsible-panel-height) overflow-clip transition-[height] duration-(--duration-moderate) ease-standard data-ending-style:h-0 data-starting-style:h-0 data-closed:duration-(--duration-close-moderate)",
         className
       )}
       {...props}
