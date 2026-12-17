@@ -16,12 +16,14 @@ import {
   type ColorFormat,
 } from "@amit-kap/glaze/lib/color"
 
+import { SliderField } from "./controls"
 import type { Draft } from "./draft"
 import { PanelSection } from "./section"
 import { SelectorCard } from "./selector-card"
 import {
   groups,
   rowOf,
+  surfaceLadder,
   type Color,
   type Group,
   type Mode,
@@ -40,6 +42,9 @@ const pairs: Record<string, [fg: string, bg: string]> = {
   foreground: ["foreground", "background"],
   "muted-foreground": ["muted-foreground", "background"],
 }
+
+// The surface step in lightness: none is flat, a tenth is a strong ladder.
+const stepRange = { min: 0, max: 0.1, step: 0.005 }
 
 const formats: { value: ColorFormat; label: string }[] = [
   { value: "hex", label: "HEX" },
@@ -181,6 +186,40 @@ function GroupSection({
       {group.rows.map((row) => {
         const pair = pairs[row.token]
         const value = colors[row.token]
+        if (row.kind === "number") {
+          const step = Number(value) || 0
+          return (
+            <SelectorCard
+              key={row.token}
+              label={row.label}
+              note={row.note}
+              preview={
+                <span className="flex gap-1">
+                  {surfaceLadder(colors.card, step).map((level, index) => (
+                    <ColorSwatch key={index} value={level} size="xs" />
+                  ))}
+                </span>
+              }
+              readout={value}
+              edited={overridden(mode, row.token)}
+              onReset={() => resetColor(mode, row.token)}
+              open={open === row.token}
+              onOpenChange={(next) => setOpen(next ? row.token : null)}
+            >
+              <p className="text-caption text-muted-foreground">{row.note}</p>
+              <SliderField
+                name={row.label}
+                label="Lightness"
+                hint="OKLab lightness each level adds, from 0 to 1"
+                value={step}
+                {...stepRange}
+                onCommit={(next) =>
+                  setColor(mode, row.token, String(+next.toFixed(3)))
+                }
+              />
+            </SelectorCard>
+          )
+        }
         const dependents = row.feeds.map((token) => ({
           label: rowOf[token]?.label ?? token,
           value: colors[token] ?? value,

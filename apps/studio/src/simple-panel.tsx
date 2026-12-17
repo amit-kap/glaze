@@ -1,7 +1,9 @@
 import * as React from "react"
 import { CheckIcon } from "lucide-react"
 
+import { Button } from "@amit-kap/glaze/components/button"
 import { Card, CardContent } from "@amit-kap/glaze/components/card"
+import { ColorSwatch } from "@amit-kap/glaze/components/color-swatch"
 import { Slider } from "@amit-kap/glaze/components/slider"
 import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 import { Separator } from "@amit-kap/glaze/components/separator"
@@ -16,7 +18,9 @@ import {
   autoInk,
   canonical,
   defaults,
+  rowOf,
   sameColor,
+  surfaceLadder,
   type Color,
   type Mode,
 } from "./theme"
@@ -105,6 +109,9 @@ function Section({
     </section>
   )
 }
+
+// The surface step in lightness, as the Advanced colours tool sets it.
+const stepRange = { min: 0, max: 0.1, step: 0.005 }
 
 /** Whether the brand is an edit no palette entry matches. */
 const brandChoiceCustom = (brand: Color, edited: boolean) =>
@@ -232,6 +239,11 @@ export function SimplePanel({ draft, mode }: { draft: Draft; mode: Mode }) {
     })
   }
 
+  // How much lighter each level of surface is, for the mode being previewed.
+  // A package without the setting has no row, so there is nothing to show.
+  const stepRow = rowOf["surface-step"]
+  const step = Number(colors["surface-step"]) || 0
+
   return (
     <div className="flex flex-col gap-5">
       <Section title="Brand color" aside={brandChoice}>
@@ -302,6 +314,45 @@ export function SimplePanel({ draft, mode }: { draft: Draft; mode: Mode }) {
           onValueChange={(value) => setTint("borders", value)}
         />
       </Section>
+
+      {stepRow && (
+        <Section
+          title={stepRow.label}
+          aside={`${mode === "dark" ? "Dark" : "Light"} · ${step}`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex gap-1" aria-hidden>
+              {surfaceLadder(colors.card, step).map((level, index) => (
+                <ColorSwatch key={index} value={level} size="xs" />
+              ))}
+            </span>
+            <div className="min-w-0 flex-1">
+              <Slider
+                aria-label={`${stepRow.label}, ${mode} mode`}
+                {...stepRange}
+                value={step}
+                onValueChange={(next) =>
+                  setColor(
+                    mode,
+                    "surface-step",
+                    String(+first(next).toFixed(3))
+                  )
+                }
+              />
+            </div>
+            {draft.overridden(mode, "surface-step") && (
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={() => resetColor(mode, "surface-step")}
+              >
+                Reset
+              </Button>
+            )}
+          </div>
+          <p className="text-caption text-muted-foreground">{stepRow.note}</p>
+        </Section>
+      )}
 
       <Separator />
 

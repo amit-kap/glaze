@@ -6,7 +6,7 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 import { Button } from "@amit-kap/glaze/components/button"
 import { XIcon } from "lucide-react"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/components/density"
+import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
@@ -117,11 +117,11 @@ function DrawerContent({
   showCloseButton?: boolean
 }) {
   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
-  const scope = usePopupScope()
+  const scope = usePopupScope("dialog")
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
 
-  return (
+  return scope.wrap(
     <DrawerPortal data-slot="drawer-portal">
       {modal === true && (
         <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />
@@ -133,7 +133,7 @@ function DrawerContent({
       >
         <DrawerPrimitive.Popup
           data-slot="drawer-popup"
-          {...scope}
+          {...scope.props}
           data-swipe-axis={swipeAxis}
           data-snap-points={hasSnapPoints ? "" : undefined}
           className={cn(

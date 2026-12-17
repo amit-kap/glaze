@@ -344,6 +344,14 @@ export const settings: Setting[] = [
     source: "input",
   },
   {
+    token: "--surface-step",
+    label: "Surface step",
+    note: "How much lighter each level of surface is than the one it opens from: card or dialog, popup, popup inside a popup. Dark Nova steps 0.04; light Nova is flat.",
+    kind: "number",
+    group: "colors.surfaces",
+    source: "input",
+  },
+  {
     token: "--foreground",
     label: "Foreground",
     note: "Main text and icons; also tints neutral fills.",
@@ -1189,11 +1197,11 @@ export const settings: Setting[] = [
   {
     token: "--popover",
     label: "popover",
-    note: "Floating panel fill.",
+    note: "Floating panel fill. A popup is this plus one surface step, and a popup opened from a popup two.",
     kind: "color",
     group: null,
     source: "derived",
-    follows: ["--card"],
+    follows: ["--card", "--surface-step"],
   },
   {
     token: "--secondary",

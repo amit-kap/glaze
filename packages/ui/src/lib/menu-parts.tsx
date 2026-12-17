@@ -8,7 +8,7 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/components/density"
+import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
 
 // The menu parts that dropdown-menu, context-menu and menubar share. In Base UI
 // the context menu's parts are Menu's parts (only Root, Trigger and Positioner
@@ -64,7 +64,7 @@ export function createMenuParts(
     )
     const container = usePortalContainer()
     const scope = usePopupScope()
-    return (
+    return scope.wrap(
       <MenuPrimitive.Portal container={container}>
         <Positioner
           className="isolate z-overlay outline-none"
@@ -76,7 +76,7 @@ export function createMenuParts(
         >
           <MenuPrimitive.Popup
             data-slot={`${slot}-content`}
-            {...scope}
+            {...scope.props}
             finalFocus={returnMenuFocus}
             className={cn(
               popupMotion,

@@ -64,6 +64,8 @@ const colorInputs = [
   "brand",
   "brand-ink",
   "overlay",
+  // a number, not a colour: lightness per surface level, light and dark apart
+  "surface-step",
   "severity-critical",
   "severity-high",
   "severity-medium",

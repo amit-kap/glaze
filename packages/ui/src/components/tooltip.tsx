@@ -4,7 +4,7 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { popupEnter } from "@amit-kap/glaze/lib/popup-styles"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/components/density"
+import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
 
 function TooltipProvider({
   delay = 0,
@@ -41,8 +41,8 @@ function TooltipContent({
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
   const container = usePortalContainer()
-  const scope = usePopupScope()
-  return (
+  const scope = usePopupScope("tooltip")
+  return scope.wrap(
     <TooltipPrimitive.Portal container={container}>
       <TooltipPrimitive.Positioner
         align={align}
@@ -53,7 +53,7 @@ function TooltipContent({
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
-          {...scope}
+          {...scope.props}
           className={cn(
             popupEnter,
             // Slower than other popups, and it also opens from a delayed state.

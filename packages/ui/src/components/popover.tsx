@@ -3,7 +3,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/components/density"
+import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
@@ -43,7 +43,7 @@ function PopoverContent({
   >) {
   const container = usePortalContainer()
   const scope = usePopupScope()
-  return (
+  return scope.wrap(
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
         align={align}
@@ -58,7 +58,7 @@ function PopoverContent({
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
-          {...scope}
+          {...scope.props}
           className={cn(
             popupSurface,
             popupMotion,

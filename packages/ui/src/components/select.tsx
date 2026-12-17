@@ -8,7 +8,7 @@ import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/components/density"
+import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
 
 const Select = SelectPrimitive.Root
 
@@ -85,7 +85,7 @@ function SelectContent({
   )
   const container = usePortalContainer()
   const scope = usePopupScope()
-  return (
+  return scope.wrap(
     <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Positioner
         side={side}
@@ -97,7 +97,7 @@ function SelectContent({
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
-          {...scope}
+          {...scope.props}
           data-align-trigger={alignItemWithTrigger}
           className={cn(
             popupSurface,

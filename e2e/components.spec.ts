@@ -235,4 +235,100 @@ test.describe("Components", () => {
       drawerInput: 32,
     })
   })
+
+  // The background of the last element matching the selector, as its attribute
+  // and its OKLab lightness read from the drawn pixel, so a colour written as
+  // oklch, rgb or relative colour compares the same way.
+  async function surface(page: Page, selector: string) {
+    // Wait until it has finished opening: hovering a menu that is still moving
+    // can close its sub-menu again.
+    await page
+      .locator(selector)
+      .last()
+      .evaluate(async (node) => {
+        await Promise.all(node.getAnimations().map((a) => a.finished))
+      })
+    return page
+      .locator(selector)
+      .last()
+      .evaluate((node) => {
+        const canvas = document.createElement("canvas")
+        canvas.width = canvas.height = 1
+        const context = canvas.getContext("2d", { colorSpace: "srgb" })!
+        context.fillStyle = getComputedStyle(node).backgroundColor
+        context.fillRect(0, 0, 1, 1)
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data]
+          .slice(0, 3)
+          .map((v) => {
+            const c = v / 255
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+          })
+        const l = Math.cbrt(
+          0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
+        )
+        const m = Math.cbrt(
+          0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
+        )
+        const s = Math.cbrt(
+          0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
+        )
+        return {
+          level: node.getAttribute("data-surface"),
+          lightness: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        }
+      })
+  }
+
+  // Opens the nesting story's dialog, a menu in it and the menu's sub-menu, and
+  // returns each one's level and lightness, then a dialog opened from a menu.
+  async function nesting(page: Page) {
+    const story = page.locator('[data-story="Nesting"]')
+    await story
+      .getByRole("button", { name: "Open dialog", exact: true })
+      .click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    const dialog = await surface(page, "[data-slot=dialog-content]")
+    await page.getByRole("button", { name: "Dialog menu" }).click()
+    await expect(page.getByRole("menuitem", { name: "Share" })).toBeVisible()
+    const menu = await surface(page, "[data-slot=dropdown-menu-content]")
+    await page.getByRole("menuitem", { name: "Share" }).hover()
+    await expect(page.getByRole("menuitem", { name: "Email" })).toBeVisible()
+    const submenu = await surface(page, "[data-slot=dropdown-menu-sub-content]")
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+
+    // A dialog opened from a menu is level 1 again, not a popup level.
+    await story.getByRole("button", { name: "Page menu" }).click()
+    await page.getByRole("menuitem", { name: "Open dialog" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    const fromMenu = await surface(page, "[data-slot=dialog-content]")
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    return { dialog, menu, submenu, fromMenu }
+  }
+
+  test("popups step lighter than what they open from in dark and stay flat in light", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/surface-levels`)
+    await page.evaluate(() => document.documentElement.classList.remove("dark"))
+    const light = await nesting(page)
+    expect([
+      light.dialog.level,
+      light.menu.level,
+      light.submenu.level,
+      light.fromMenu.level,
+    ]).toEqual(["1", "2", "3", "1"])
+    // Light Nova steps 0: every level is the card, as before.
+    expect(light.menu.lightness).toBeCloseTo(light.dialog.lightness, 6)
+    expect(light.submenu.lightness).toBeCloseTo(light.dialog.lightness, 6)
+
+    await page.evaluate(() => document.documentElement.classList.add("dark"))
+    const dark = await nesting(page)
+    expect(dark.menu.lightness).toBeGreaterThan(dark.dialog.lightness + 0.02)
+    expect(dark.submenu.lightness).toBeGreaterThan(dark.menu.lightness + 0.02)
+    expect(dark.fromMenu.lightness).toBeCloseTo(dark.dialog.lightness, 6)
+  })
 })

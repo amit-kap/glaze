@@ -27,8 +27,10 @@ components and exports it. It lives in `apps/studio` and is deployed at
   Recents shows the themes the library already keeps in this browser.
 - **Side panel.** Brand color (a card of swatches), Primary action, Neutrals
   (greyscale or tinted by the brand), Typography (bundled or Google fonts),
-  Scale (comfortable to compact), Tone (quiet to bold) and Motion (Default,
-  Subtle, Edgy, with a live preview).
+  Surface step (how much lighter each level of surface is, for the mode being
+  previewed; shown when the package has the setting), Scale (comfortable to
+  compact), Tone (quiet to bold) and Motion (Default, Subtle, Edgy, with a live
+  preview).
 - **Preview.** The stage shows Dashboard, Data table, Checkout, Harness,
   Landing and Components (the showcase tiles), in light or dark and at three
   widths. Only the framed preview wears the draft theme; the toolbar and panel

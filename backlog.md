@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T41** `ux` **Make popups stand out inside dialogs**
-
-  In dark mode a dropdown opened in a dialog has the same background as the dialog. Give surfaces four levels: page, card or dialog, popup, and popup inside a popup. Each is one step lighter than the one it opens from, derived from the card color and one new step setting. The level passes through React context, because popups render outside the dialog.
-
-  Done when: in dark Nova a select, menu, combobox and popover inside a dialog or drawer, and a submenu, are each lighter than what they open from with no props passed, light mode looks the same as before, saved themes still open, the step setting is in the catalog and Studio, and a story shows the nesting.
-
 - **T42** `ux` **Give Nova shadows for dark mode**
 
   Nova's raised, floating and modal shadows have the same values in light and dark, so they barely show on dark surfaces. Set stronger dark values. Submenus also use the modal shadow while their parent menu uses floating; use floating for both.

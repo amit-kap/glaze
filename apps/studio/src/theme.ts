@@ -7,6 +7,7 @@ import novaCss from "@amit-kap/glaze/themes/nova.css?raw"
 import {
   formatColor,
   oklabToRgba,
+  oklchToRgba,
   parseColor,
   relativeLuminance,
   rgbaToOklch,
@@ -47,6 +48,8 @@ export const novaRoot = nova.light
 
 /** Any colour, written the one way Studio stores and exports them. */
 export function canonical(css: string | undefined): Color {
+  // a number (the surface step) is not a colour; "100" would parse as hex
+  if (css && /^[\d.]+$/.test(css.trim())) return css.trim()
   const parsed = css ? parseColor(css) : null
   return parsed ? formatColor(parsed, "oklch") : (css ?? "")
 }
@@ -57,6 +60,8 @@ export type Row = {
   token: string
   label: string
   note: string
+  /** A colour, or a number such as the surface step (lightness per level). */
+  kind: "color" | "number"
   /** Tokens that read this one; the drill-down under the picker. */
   feeds: string[]
   /** Components that read the token, from the generated consumer map. */
@@ -107,12 +112,14 @@ const groupMeta: Record<string, GroupMeta> = {
 
 const tokenOf = (token: string) => token.replace(/^--/, "")
 
-// Every colour the catalog lets a theme set, grouped for the panel. Colour
-// inputs without a group (`--sidebar-accent`, the `*-foreground` aliases) are
-// reachable through the tokens their source feeds instead of as rows.
+// Every colour the catalog lets a theme set, grouped for the panel, plus the
+// per-mode numbers that sit with them (the surface step). Colour inputs without
+// a group (`--sidebar-accent`, the `*-foreground` aliases) are reachable
+// through the tokens their source feeds instead of as rows. A setting the
+// installed package does not have has no row, so older releases still work.
 const editable = settings.filter(
   (setting) =>
-    setting.kind === "color" &&
+    (setting.kind === "color" || setting.kind === "number") &&
     setting.source === "input" &&
     Boolean(setting.group && setting.group in groupMeta)
 )
@@ -131,6 +138,10 @@ export const groups: Group[] = Object.entries(groupMeta)
           token,
           label: setting.label,
           note: setting.note,
+          kind:
+            setting.kind === "number"
+              ? ("number" as const)
+              : ("color" as const),
           feeds: dependentsOf(setting.token).map((s) => tokenOf(s.token)),
           usedBy: settingConsumers[setting.token]?.length ?? 0,
         }
@@ -160,6 +171,25 @@ export const defaults: Theme = {
 export const rowOf = Object.fromEntries(
   groups.flatMap((group) => group.rows.map((row) => [row.token, row]))
 ) as Record<string, Row>
+
+// --- Surface levels --------------------------------------------------------
+
+/**
+ * The card, a popup on it and a popup on that, as the library makes them:
+ * each level adds `step` of OKLab lightness to the card. For the swatches
+ * beside the surface step.
+ */
+export function surfaceLadder(card: Color, step: number): Color[] {
+  const parsed = parseColor(card)
+  if (!parsed) return [card, card, card]
+  const { l, c, h } = rgbaToOklch(parsed)
+  return [0, 1, 2].map((level) =>
+    formatColor(
+      oklchToRgba(Math.min(100, l + step * 100 * level), c, h, parsed.a),
+      "oklch"
+    )
+  )
+}
 
 // --- Following -----------------------------------------------------------
 

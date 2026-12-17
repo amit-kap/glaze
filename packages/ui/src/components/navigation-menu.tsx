@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { ChevronDownIcon } from "lucide-react"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/components/density"
+import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
 
 function NavigationMenu({
   align = "start",
@@ -106,7 +106,7 @@ function NavigationMenuPositioner({
 }: NavigationMenuPrimitive.Positioner.Props) {
   const container = usePortalContainer()
   const scope = usePopupScope()
-  return (
+  return scope.wrap(
     <NavigationMenuPrimitive.Portal container={container}>
       <NavigationMenuPrimitive.Positioner
         side={side}
@@ -120,7 +120,7 @@ function NavigationMenuPositioner({
         {...props}
       >
         <NavigationMenuPrimitive.Popup
-          {...scope}
+          {...scope.props}
           className="xs:w-(--popup-width) relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) rounded-floating bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[opacity,transform,width,height,scale,translate] duration-(--navigation-menu-duration) ease-enter outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-(--duration-base) data-starting-style:scale-90 data-starting-style:opacity-0"
         >
           <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />

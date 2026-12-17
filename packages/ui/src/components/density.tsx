@@ -4,8 +4,7 @@ import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import type { Density as DensityName } from "@amit-kap/glaze/lib/theme"
-
-const DensityContext = React.createContext<DensityName | undefined>(undefined)
+import { DensityContext } from "@amit-kap/glaze/lib/popup-scope"
 
 /**
  * Makes an area compact or comfortable, popups included.
@@ -43,16 +42,4 @@ function Density({
   )
 }
 
-/**
- * The attributes a popup's outermost styled element spreads before its own
- * props: the density of the nearest `Density` above the trigger, or nothing
- * when there is none (the popup then inherits from where it mounts, as it
- * always did). One place for everything a popup takes from context, so a new
- * scope (such as a surface level) is added here and not in every popup.
- */
-function usePopupScope(): { "data-density"?: DensityName } {
-  const density = React.useContext(DensityContext)
-  return density ? { "data-density": density } : {}
-}
-
-export { Density, usePopupScope }
+export { Density }

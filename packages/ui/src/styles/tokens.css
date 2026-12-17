@@ -68,6 +68,10 @@
 :where(:root, [data-theme], .dark, .light) {
   /* colour: shadcn's plain aliases. Nova writes the rest as values. */
   --popover: var(--card);
+  /* --popover as the theme wrote it (its own value, or the card), kept under a
+     second name because a popup re-derives --popover on its own element and a
+     property cannot refer to itself there */
+  --popover-base: var(--popover);
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --secondary-foreground: var(--foreground);
@@ -259,6 +263,30 @@
   --status-tint: 4%;
   --tint: oklch(from var(--primary) 0.3 calc(c * 0.4) h);
   --tint-hover: oklch(from var(--primary) 0.35 calc(c * 0.5) h);
+}
+
+/*
+ * Surface levels. Dark surfaces need a lighter fill to stand out from the one
+ * they open from, and a popup renders on the body, so its level comes from
+ * React (usePopupScope) as data-surface. Level 1 is a dialog or drawer (the
+ * card), 2 a popup, 3 a popup opened from a popup. Each level adds
+ * --surface-step of OKLab lightness to the popover colour, so a theme's own
+ * --popover is still the base. --popover is re-resolved on the popup itself,
+ * so bg-popover on anything inside it (a scroll button, a Command, a sticky
+ * header) matches the popup. Step 0 leaves every level the base colour.
+ */
+[data-surface="1"] {
+  --popover: var(--popover-base);
+}
+[data-surface="2"] {
+  --popover: oklch(
+    from var(--popover-base) calc(l + var(--surface-step, 0) * 1) c h
+  );
+}
+[data-surface="3"] {
+  --popover: oklch(
+    from var(--popover-base) calc(l + var(--surface-step, 0) * 2) c h
+  );
 }
 
 /* the state an element and its children show: [data-status] picks one, and
