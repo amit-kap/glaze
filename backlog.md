@@ -1,10 +1,10 @@
 ## Inbox
 
-- **T35** `ux` **Make Inter the default font**
+- **T35** `ux` **Offer Inter as a second font**
 
-  Nova uses Geist. Switch it to Inter with its optical size axis (`@fontsource-variable/inter/opsz.css`), so large titles and small labels are each drawn for their size. This changes the look of every project that uses `globals.css`, so the changelog says how to keep Geist.
+  Geist stays Nova's font. Inter is the supported second choice: Studio already lists it, but loads it without its optical size axis, and the docs do not say how to use it in a project. Load `@fontsource-variable/inter/opsz.css`, so large titles and small labels are each drawn for their size, and write down the switch.
 
-  Done when: Nova renders in Inter in Studio, the showcase, Storybook and a project that installs the package, Geist is still a choice in Studio, and the README, package README and `docs/` no longer call Geist the default.
+  Done when: picking Inter in Studio shows it with optical sizes, a theme exported with Inter shows the same font in a project that installs the package, the package README says how to switch, and Nova still renders in Geist with no Inter in its bundle.
 
 - **T36** `ux` **Give every title one style**
 
