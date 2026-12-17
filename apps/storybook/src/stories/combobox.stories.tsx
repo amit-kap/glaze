@@ -201,6 +201,19 @@ export const Default: Story = {
   ),
 }
 
+// A list taller than the popup fades at the edge that has more rows and is
+// crisp at its true start and end.
+const manyItems = Array.from({ length: 40 }, (_, i) => `Option ${i + 1}`)
+
+export const Scrollable: Story = {
+  render: () => (
+    <Combobox items={manyItems}>
+      <ComboboxInput placeholder="Select an option" />
+      <StringList />
+    </Combobox>
+  ),
+}
+
 // --- Variants -------------------------------------------------------------
 
 export const Multiple: Story = {

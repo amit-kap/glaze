@@ -212,6 +212,35 @@
 }
 
 /*
+ * scrollbar-quiet: one scrollbar look for a list that scrolls. Thin, no
+ * track, the thumb a tint of the text colour (--selected-fill), so it reads
+ * on page, card and popup in light and dark. Native bars only take room
+ * where the list overflows, so a short list does not shift.
+ */
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--selected-fill) transparent;
+}
+
+/*
+ * scroll-list: a list inside a popup or panel (menu, select, combobox,
+ * command, sidebar) that shows when it has more rows. The top and bottom
+ * edges fade where rows are cut off and are crisp at the true start and end;
+ * the fade is a bit less than a row, and grows over one row of scrolling so
+ * a list with a little overflow still fades. scroll-padding stops a row that
+ * keyboard navigation scrolls into view one fade clear of the edge, so the
+ * highlighted row is never under the fade. Put it on the element that
+ * scrolls, never on a popup's own surface: a mask would fade its fill, ring
+ * and corners.
+ */
+@utility scroll-list {
+  @apply scroll-fade-y scrollbar-quiet;
+  --scroll-fade-size: calc(var(--row-lg) * 0.75);
+  --scroll-fade-reveal: var(--row-lg);
+  scroll-padding-block: var(--scroll-fade-size);
+}
+
+/*
  * Bridge: stock shadcn/Tailwind classes → system tokens, so unconverted
  * components follow the theme. Mapped 1:1 where the stock value equals the
  * token in the default theme (Nova); other stock steps derive from the same inputs.

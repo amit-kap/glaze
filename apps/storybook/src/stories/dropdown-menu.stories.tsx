@@ -716,6 +716,36 @@ function AccountMenuGroup({
   )
 }
 
+// A menu taller than its panel scrolls, fading at the edge that has more rows
+// and staying crisp at its true start and end. A sub-menu does the same.
+const manyItems = Array.from({ length: 30 }, (_, i) => `Item ${i + 1}`)
+
+export const Scrollable: Story = {
+  render: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<MenuButton />}>Open</DropdownMenuTrigger>
+      <DropdownMenuContent className="max-h-72 w-48">
+        {manyItems.slice(0, 4).map((item) => (
+          <DropdownMenuItem key={item}>{item}</DropdownMenuItem>
+        ))}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="max-h-56">
+              {manyItems.map((item) => (
+                <DropdownMenuItem key={item}>{item}</DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        {manyItems.slice(4).map((item) => (
+          <DropdownMenuItem key={item}>{item}</DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+}
+
 // Nested submenus mixing icons, shortcuts, checkbox and radio items.
 export const Complex: Story = {
   render: function Render() {

@@ -80,9 +80,7 @@ function SelectContent({
     SelectPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
   >) {
-  const layerRef = useHighlightLayer(
-    (props as { ref?: React.Ref<HTMLDivElement> }).ref
-  )
+  const layerRef = useHighlightLayer<HTMLDivElement>()
   const container = usePortalContainer()
   const scope = usePopupScope()
   return scope.wrap(
@@ -102,17 +100,20 @@ function SelectContent({
           className={cn(
             popupSurface,
             popupMotion,
-            "highlight-scope relative isolate z-overlay max-h-(--available-height) w-(--anchor-width) min-w-36 overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none",
+            "relative isolate z-overlay flex max-h-(--available-height) w-(--anchor-width) min-w-36 flex-col overflow-hidden data-[align-trigger=true]:animate-none",
             className
           )}
           {...props}
-          ref={layerRef}
         >
-          <SelectScrollUpButton />
-          <SelectPrimitive.List className="p-1">
+          {/* The list scrolls, not the popup, so the edge fade never touches
+              the surface. It replaces the scroll arrows, which sat over the
+              fade and the first and last rows. */}
+          <SelectPrimitive.List
+            ref={layerRef}
+            className="highlight-scope min-h-0 flex-1 scroll-list overflow-x-hidden overflow-y-auto p-1"
+          >
             {children}
           </SelectPrimitive.List>
-          <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
@@ -176,6 +177,8 @@ function SelectSeparator({
   )
 }
 
+// Exported for compatibility, but SelectContent no longer renders them: the
+// list fades where it has more rows (decision 34).
 function SelectScrollUpButton({
   className,
   ...props

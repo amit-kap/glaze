@@ -524,6 +524,43 @@ export const Sizes: Story = {
   ),
 }
 
+// --- Scrollable -----------------------------------------------------------
+
+// When the menu is taller than the sidebar, its content scrolls, fading at the
+// edge that has more rows and staying crisp at its true start and end.
+export const Scrollable: Story = {
+  render: () => (
+    <div className="m-6 h-[420px] w-[420px] overflow-hidden rounded-container border border-border">
+      <SidebarProvider contained>
+        <Sidebar collapsible="none">
+          <SidebarHeader>
+            <TeamSwitcher teams={data.teams} />
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Pages</SidebarGroupLabel>
+              <SidebarMenu>
+                {Array.from({ length: 30 }, (_, i) => (
+                  <SidebarMenuItem key={i}>
+                    <SidebarMenuButton>
+                      <HomeIcon />
+                      <span>Page {i + 1}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          </SidebarContent>
+          <SidebarFooter>
+            <NavUser user={data.user} />
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset />
+      </SidebarProvider>
+    </div>
+  ),
+}
+
 // --- Contained ------------------------------------------------------------
 
 // `contained` on the provider lays the sidebar out inside its parent instead of

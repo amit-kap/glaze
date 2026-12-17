@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T46** `ux` **Show when a list has more**
-
-  Combobox, Command and Sidebar hide their scrollbar and have no edge fade, so nothing says there are more rows. Select and menus show the system's own scrollbar. Give all five the edge fade `ScrollArea` already has and one scrollbar look. In browsers that cannot animate the fade, show none, because today both edges stay faded even at the very start and end.
-
-  Done when: in each of the five, a list that is cut off fades at the edge with more rows and is crisp at its true start and end, the highlighted row stays readable while moving with the keyboard, and a browser without scroll-driven animations shows no fade.
-
 - **T47** `ux` **Make ScrollArea quieter and two-way**
 
   The `ScrollArea` bar always has the same width and takes the faint border color, and horizontal scrolling needs a bar added by hand with no fade. Make the bar thin and quiet, wider and darker on hover and drag, and never fully hidden. Color it with the tint token from T40. Add `orientation` for vertical, horizontal or both, with the fade on the matching edges.

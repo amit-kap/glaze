@@ -57,11 +57,10 @@ export function createMenuParts(
     side = content.side,
     sideOffset = content.sideOffset,
     className,
+    children,
     ...props
   }: MenuContentProps) {
-    const layerRef = useHighlightLayer(
-      (props as { ref?: React.Ref<HTMLDivElement> }).ref
-    )
+    const layerRef = useHighlightLayer<HTMLDivElement>()
     const container = usePortalContainer()
     const scope = usePopupScope()
     return scope.wrap(
@@ -81,13 +80,21 @@ export function createMenuParts(
             className={cn(
               popupMotion,
               popupSurface,
-              "highlight-scope z-overlay list-stack max-h-(--available-height) overflow-x-hidden overflow-y-auto p-1 outline-none data-closed:overflow-hidden",
+              "z-overlay flex max-h-(--available-height) flex-col overflow-hidden outline-none",
               content.className,
               className
             )}
             {...props}
-            ref={layerRef}
-          />
+          >
+            {/* The popup keeps the surface and its animation; the rows scroll
+                in here, so the edge fade never touches the surface. */}
+            <div
+              ref={layerRef}
+              className="highlight-scope list-stack min-h-0 flex-1 scroll-list overflow-x-hidden overflow-y-auto p-1 in-data-closed:overflow-hidden"
+            >
+              {children}
+            </div>
+          </MenuPrimitive.Popup>
         </Positioner>
       </MenuPrimitive.Portal>
     )

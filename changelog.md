@@ -38,6 +38,7 @@
 - **T45** `ux` Carry compact into popups: the new `Density` component sets `data-density` on its element and passes it through React context, so a select, menu, popover, dialog or drawer opened from a compact (or comfortable) area gets the same density with no props.
 - **T41** `ux` Make popups stand out inside dialogs: surfaces step lighter in dark mode (card, then a popup, then a popup inside a popup) by the new `--surface-step` setting (0.04 in dark Nova, 0 in light), so a select, menu, combobox, popover and sub-menu opened from a dialog, drawer or the page stand out with no props; light is unchanged and Studio edits the step.
 - **T42** `ux` Give Nova shadows for dark mode: the raised, floating and modal shadows have stronger values in dark, sub-menus use the floating shadow like their menu, a config's `elevation` can be `{ light, dark }`, and Studio keeps and exports the light and dark shadows separately.
+- **T46** `ux` Show when a list has more: menus, Select, Combobox, Command and Sidebar fade the edge that has more rows and are crisp at the true start and end, with one thin quiet scrollbar; a browser without scroll-driven animations shows no fade, and `SelectContent` no longer draws scroll arrows. Menu and select rows now scroll in an element inside the content, so a padding class on the content adds to the list's own 4px instead of replacing it.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

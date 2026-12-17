@@ -108,7 +108,13 @@
   }
 }
 
-/* scroll-fade */
+/*
+ * scroll-fade: an edge fades in as the list scrolls away from it, driven by
+ * the scroll position. A browser without scroll-driven animations gets no
+ * fade at all: the sizes stay at their 0px initial value, so nothing is
+ * faded at the start or the end either. Reduced motion leaves it alone (it
+ * is not motion over time; nothing sets animation under that preference).
+ */
 @property --scroll-fade-t {
   syntax: "<length-percentage>";
   inherits: false;
@@ -214,11 +220,6 @@
       calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
     animation-fill-mode: both;
   }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
-    --scroll-fade-b: var(--_scroll-fade-size-b);
-  }
 }
 
 @utility scroll-fade-y {
@@ -253,11 +254,6 @@
       0 var(--scroll-fade-reveal, calc(var(--spacing) * 24)),
       calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
-    --scroll-fade-b: var(--_scroll-fade-size-b);
   }
 }
 
@@ -303,11 +299,6 @@
       calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
     animation-fill-mode: both;
   }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-s: var(--_scroll-fade-size-s);
-    --scroll-fade-e: var(--_scroll-fade-size-e);
-  }
 }
 
 @utility scroll-fade-t {
@@ -333,10 +324,6 @@
     animation-timeline: scroll(self y);
     animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
   }
 }
 
@@ -367,10 +354,6 @@
       100%;
     animation-fill-mode: both;
   }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-b: var(--_scroll-fade-size-b);
-  }
 }
 
 @utility scroll-fade-l {
@@ -396,10 +379,6 @@
     animation-timeline: scroll(self x);
     animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-s: var(--_scroll-fade-size-s);
   }
 }
 
@@ -429,10 +408,6 @@
       )
       100%;
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-e: var(--_scroll-fade-size-e);
   }
 }
 
@@ -467,10 +442,6 @@
     animation-timeline: scroll(self inline);
     animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-s: var(--_scroll-fade-size-s);
   }
 }
 
@@ -508,10 +479,6 @@
       )
       100%;
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-e: var(--_scroll-fade-size-e);
   }
 }
 

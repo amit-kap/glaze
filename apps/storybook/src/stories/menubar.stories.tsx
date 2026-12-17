@@ -327,6 +327,36 @@ export const Submenu: Story = {
   ),
 }
 
+// A menu taller than its panel scrolls, fading at the edge that has more rows
+// and staying crisp at its true start and end. A sub-menu does the same.
+const manyItems = Array.from({ length: 30 }, (_, i) => `Item ${i + 1}`)
+
+export const Scrollable: Story = {
+  render: () => (
+    <Menubar className="w-72">
+      <MenubarMenu>
+        <MenubarTrigger>File</MenubarTrigger>
+        <MenubarContent className="max-h-72 w-48">
+          {manyItems.slice(0, 4).map((item) => (
+            <MenubarItem key={item}>{item}</MenubarItem>
+          ))}
+          <MenubarSub>
+            <MenubarSubTrigger>More</MenubarSubTrigger>
+            <MenubarSubContent className="max-h-56">
+              {manyItems.map((item) => (
+                <MenubarItem key={item}>{item}</MenubarItem>
+              ))}
+            </MenubarSubContent>
+          </MenubarSub>
+          {manyItems.slice(4).map((item) => (
+            <MenubarItem key={item}>{item}</MenubarItem>
+          ))}
+        </MenubarContent>
+      </MenubarMenu>
+    </Menubar>
+  ),
+}
+
 // --- Compositions ---------------------------------------------------------
 
 export const WithIcons: Story = {

@@ -252,6 +252,26 @@ export const Scrollable: Story = {
   ),
 }
 
+// A list taller than the popup fades at the edge that has more rows. With a
+// chosen item in the middle the popup opens scrolled to it, so both edges fade.
+const manyOptions: Option[] = Array.from({ length: 40 }, (_, i) => ({
+  label: `Option ${i + 1}`,
+  value: `option-${i + 1}`,
+}))
+
+export const ScrolledToSelection: Story = {
+  render: () => (
+    <Select items={manyOptions} defaultValue="option-20">
+      <SelectTrigger aria-label="Option" className="w-full max-w-48">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <OptionGroup items={manyOptions} />
+      </SelectContent>
+    </Select>
+  ),
+}
+
 // --- States ---------------------------------------------------------------
 
 // Same fruits, one option disabled.
