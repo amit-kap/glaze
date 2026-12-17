@@ -83,6 +83,7 @@
   --spacing-control-lg: var(--control-lg);
   --spacing-row-md: var(--row-md);
   --spacing-row-sm: var(--row-sm);
+  --spacing-row-lg: var(--row-lg);
 
   /* type */
   --font-sans: var(--typeface-sans);
@@ -187,6 +188,15 @@
   @starting-style {
     opacity: 0;
   }
+}
+
+/*
+ * row-fit: a row whose height is its text line plus block padding. The
+ * padding is worked out from --row-fit (default --row-lg), so a one-line row
+ * is exactly that tall and a row whose text wraps grows by the extra lines.
+ */
+@utility row-fit {
+  padding-block: max(0px, calc((var(--row-fit, var(--row-lg)) - 1lh) / 2));
 }
 
 /*

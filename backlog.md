@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T44** `ux` **Make compact reach every component**
-
-  Some parts keep a fixed height in compact density: menu, select and combobox rows, table headers, parts of Sidebar, the inset Slider and the Pagination ellipsis, which stays 32px beside 28px page buttons. Take their heights from the density tokens. Text sizes and spacing stay the same in compact, as today.
-
-  Done when: each of these is shorter in compact in whole pixels, the ellipsis matches the page buttons, and normal density looks the same as before.
-
 - **T40** `ux` **Use see-through highlights on every surface**
 
   Menus, lists, tables, toggles and other rows mark hover and selected with fixed greys, which fade or vanish on some surfaces. Use a tint of the text color instead, as ghost buttons already do with `--hover-fill` (decision 4), with a stronger one for selected. Build this before T41, whose lighter popups would hide the current grey.

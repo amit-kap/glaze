@@ -487,7 +487,11 @@ function DataTable<TData extends RowData, TValue extends CellData>({
                     }
                     className={cn(
                       "bg-muted/50 px-3",
-                      compact && "h-[calc(var(--control-md)-var(--spacing))]"
+                      // the sort button sits one step inside the row, so the
+                      // row is exactly --row-lg (a button as tall as the row
+                      // would add the collapsed border's half pixel)
+                      compact &&
+                        "h-row-lg [&_button]:h-[calc(var(--row-lg)-var(--space))]"
                     )}
                   >
                     {header.isPlaceholder

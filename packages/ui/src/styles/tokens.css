@@ -234,6 +234,9 @@
      pixels (19 and 18 px compact). */
   --row-md: round(calc(var(--control-unit) * 5.5), 1px);
   --row-sm: round(calc(var(--control-unit) * 5), 1px);
+  /* menu, select, combobox and sub-menu rows, and compact table headers:
+     one spacing step under --control-md (28 px, 24 px compact) */
+  --row-lg: calc(var(--control-md) - var(--space));
 }
 
 :where(.dark) {

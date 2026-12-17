@@ -1637,6 +1637,15 @@ export const settings: Setting[] = [
     follows: ["--density", "--space-base"],
   },
   {
+    token: "--row-lg",
+    label: "row-lg",
+    note: "Menu, select, combobox and sub-menu row height: one spacing step under the default control (28px at 4px, 24px compact).",
+    kind: "height",
+    group: null,
+    source: "derived",
+    follows: ["--control-height", "--density", "--space-base"],
+  },
+  {
     token: "--row-sm",
     label: "row-sm",
     note: "Shorter dense row height: 5 spacing units (20px at 4px), scaled by density.",

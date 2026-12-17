@@ -10,8 +10,17 @@ export const cn: CnFunction = createCn({
       radius: ["item-sm", "item", "control", "floating", "container", "pill"],
       shadow: ["raised", "floating", "modal"],
       ease: ["standard", "emphasized", "exit", "enter"],
-      spacing: ["control-xs", "control-md", "control-lg", "row-md", "row-sm"],
+      spacing: [
+        "control-xs",
+        "control-md",
+        "control-lg",
+        "row-md",
+        "row-sm",
+        "row-lg",
+      ],
       "font-weight": ["strong"],
     },
+    // row-fit sets the block padding, so a caller's py-* or p-* replaces it.
+    classGroups: { py: ["row-fit"] },
   },
 })

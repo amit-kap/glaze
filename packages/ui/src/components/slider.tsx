@@ -9,32 +9,40 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 // indicator to hug it. Same proportions as Switch (fixed track, inset thumb).
 // The capsule is a `before` on the control, so the real track can stay
 // transparent and inset with the thumb; the control is taller than the
-// capsule to give a 40px+ hit area. Horizontal only.
+// capsule to give a hit area. Horizontal only.
+// The thumb is a number of --control-unit steps (4px, 3.5px compact), rounded
+// to an even pixel count so it centres on whole pixels. Everything else is
+// worked out from it: the capsule is one --space taller, the hit area six.
 const insetSizes = {
   sm: {
-    control: "h-10 before:h-5",
-    track: "h-4",
-    thumb: "size-4",
-    fillEnd: "after:-inset-e-2.5",
-    fillStart: "after:-inset-s-2.5",
+    control:
+      "[--inset-thumb:round(calc(var(--control-unit)*4),2px)] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
+    track: "h-(--inset-thumb)",
+    thumb: "size-(--inset-thumb)",
+    fillEnd: "after:-inset-e-[calc(var(--inset-thumb)/2+var(--space)/2)]",
+    fillStart: "after:-inset-s-[calc(var(--inset-thumb)/2+var(--space)/2)]",
     // half the thumb, so dots line up with the thumb stops.
-    dots: "px-2",
+    dots: "px-[calc(var(--inset-thumb)/2)]",
   },
   default: {
-    control: "h-11 before:h-6",
-    track: "h-5",
-    thumb: "size-5",
-    fillEnd: "after:-inset-e-3",
-    fillStart: "after:-inset-s-3",
-    dots: "px-2.5",
+    control:
+      "[--inset-thumb:round(calc(var(--control-unit)*5),2px)] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
+    track: "h-(--inset-thumb)",
+    thumb: "size-(--inset-thumb)",
+    fillEnd: "after:-inset-e-[calc(var(--inset-thumb)/2+var(--space)/2)]",
+    fillStart: "after:-inset-s-[calc(var(--inset-thumb)/2+var(--space)/2)]",
+    // half the thumb, so dots line up with the thumb stops.
+    dots: "px-[calc(var(--inset-thumb)/2)]",
   },
   lg: {
-    control: "h-12 before:h-7",
-    track: "h-6",
-    thumb: "size-6",
-    fillEnd: "after:-inset-e-3.5",
-    fillStart: "after:-inset-s-3.5",
-    dots: "px-3",
+    control:
+      "[--inset-thumb:round(calc(var(--control-unit)*6),2px)] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
+    track: "h-(--inset-thumb)",
+    thumb: "size-(--inset-thumb)",
+    fillEnd: "after:-inset-e-[calc(var(--inset-thumb)/2+var(--space)/2)]",
+    fillStart: "after:-inset-s-[calc(var(--inset-thumb)/2+var(--space)/2)]",
+    // half the thumb, so dots line up with the thumb stops.
+    dots: "px-[calc(var(--inset-thumb)/2)]",
   },
 }
 

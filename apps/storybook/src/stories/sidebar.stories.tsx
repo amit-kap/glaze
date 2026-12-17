@@ -14,6 +14,7 @@ import {
   ForwardIcon,
   FrameIcon,
   GalleryVerticalEndIcon,
+  HomeIcon,
   LogOutIcon,
   MapIcon,
   MoreHorizontalIcon,
@@ -56,6 +57,7 @@ import {
   SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
@@ -468,6 +470,59 @@ export const Inset: Story = { args: { variant: "inset" } }
 export const Right: Story = { args: { side: "right" } }
 
 export const Offcanvas: Story = { args: { collapsible: "offcanvas" } }
+
+// --- Sizes ----------------------------------------------------------------
+
+// Glaze-only: every row size in one sidebar (small, default and large menu
+// buttons, a sub-menu and a loading skeleton). Density scales their heights.
+export const Sizes: Story = {
+  render: () => (
+    <SidebarProvider>
+      <Sidebar collapsible="icon">
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Sizes</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton size="sm">
+                  <HomeIcon />
+                  <span>Small</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton>
+                  <HomeIcon />
+                  <span>Default</span>
+                </SidebarMenuButton>
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton render={<a href="#" />}>
+                      <span>Sub item</span>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton size="lg">
+                  <HomeIcon />
+                  <span>Large</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuSkeleton showIcon />
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-12 items-center px-4">
+          <SidebarTrigger />
+        </header>
+      </SidebarInset>
+    </SidebarProvider>
+  ),
+}
 
 // --- Contained ------------------------------------------------------------
 

@@ -33,6 +33,7 @@
 - **T33** `ux` New README banner: in the README and the guide, one drawing with the new mark replaces the two old banners, and works on GitHub's light and dark pages.
 - **T34** `chore` Bring the README up to date: links, what Glaze holds at 0.7.0, how to run each app, use the package and release.
 - **T43** `ux` Use three control sizes everywhere (breaking): controls take `xs` (24px), `default` (32px) and `lg` (40px), and 24, 28 and 36px in compact. `sm` becomes `xs` or `default`, `icon-sm` becomes `icon-xs` or `icon`, `mini` becomes `xs`, NumberField `md` becomes `default`, `--control-sm` becomes `--control-xs`, and the `--button-radius-sm` setting is gone; SegmentedControl and NumberField default to `default`, and Tabs and SegmentedControl are as tall as the control.
+- **T44** `ux` Make compact reach every component: menu, select, combobox and sub-menu rows, command items, table headers, the Pagination ellipsis, Sidebar (rows, group label, skeleton, icon rail) and the inset Slider take their heights from the density tokens, with a new `--row-lg` (28px, 24px compact); normal density is unchanged.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.
