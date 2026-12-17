@@ -48,6 +48,24 @@
 
   Done when: the three shadows can be seen on dark Nova's page and cards, light mode changes only for submenus, and Studio edits and exports the light and dark shadows separately.
 
+- **T43** `ux` **Use three control sizes everywhere**
+
+  Control heights are 24, 28, 32 and 36px, too close to mean anything, and defaults do not line up: Button is 32px, Tabs 36px, SegmentedControl and NumberField 28px. Use three sizes with the same names everywhere: `xs` 24px (24 in compact) with caption text, `default` 32px (28 in compact) and `lg` 40px (36 in compact) with body text. The 28px `sm` control goes, and `mini` becomes `xs`. Sizes of things that are not controls, such as Avatar, Badge and Card, stay. This is a breaking change: 28px controls, such as the panel fields, move to `xs` or `default`.
+
+  Done when: Button, Toggle, Input, Select, Tabs, SegmentedControl, NumberField and the panel fields share the three names and heights and line up in a row at each size, `data-control-size` and saved themes still work, the sizes are in `docs/prd.md` and the choice in `docs/decisions.md`, and the changelog says what replaces `sm` and `mini`.
+
+- **T44** `ux` **Make compact reach every component**
+
+  Some parts keep a fixed height in compact density: menu, select and combobox rows, table headers, parts of Sidebar, the inset Slider and the Pagination ellipsis, which stays 32px beside 28px page buttons. Take their heights from the density tokens. Text sizes and spacing stay the same in compact, as today.
+
+  Done when: each of these is shorter in compact in whole pixels, the ellipsis matches the page buttons, and normal density looks the same as before.
+
+- **T45** `ux` **Carry compact into popups**
+
+  A popup opened from a compact area renders outside it, so it goes back to normal density unless the caller adds `PortalContainer`. Pass the area's density to its popups through React context. T41 needs the same mechanism for surface levels, so build them together.
+
+  Done when: a menu, select, popover, dialog and drawer opened from a compact area on a normal page are compact with no extra props, the reverse works too, `PortalContainer` still works, and a story shows it.
+
 ---
 
 ## Open items
