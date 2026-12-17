@@ -6,8 +6,8 @@ import { cn } from "../lib/utils.js";
 import { formatColor, hsvaToRgba, hslToRgba, oklchToRgba, parseColor, rgbaToHsl, rgbaToHsva, rgbaToOklch, } from "../lib/color.js";
 import { Button } from "./button.js";
 import { Card, CardContent } from "./card.js";
+import { ColorSwatch, checker } from "./color-swatch.js";
 import { Input } from "./input.js";
-import { Popover, PopoverContent, PopoverTrigger, } from "./popover.js";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, } from "./select.js";
 import { Slider } from "./slider.js";
 import { Tooltip, TooltipContent, TooltipTrigger, } from "./tooltip.js";
@@ -19,8 +19,6 @@ const formats = [
 ];
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const css = (c) => `rgb(${Math.round(c.r)} ${Math.round(c.g)} ${Math.round(c.b)} / ${c.a})`;
-// A checkerboard under a colour, so transparency reads as transparency.
-const checker = "repeating-conic-gradient(var(--border) 0 25%, var(--background) 0 50%) 0 0 / 8px 8px";
 function useHsva(value, defaultValue) {
     const [hsva, setHsva] = React.useState(() => rgbaToHsva(parseColor(value ?? defaultValue) ?? { r: 0, g: 0, b: 0, a: 1 }));
     // A controlled value that isn't what we last reported is an outside change.
@@ -173,9 +171,7 @@ function ColorPicker({ value, defaultValue = "#6B97FF", onValueChange, format: f
                         backgroundColor: solid,
                     } }) }), _jsxs("div", { className: "flex items-center gap-3", children: [_jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-3", children: [_jsx(Slider, { "aria-label": "Hue", min: 0, max: 360, step: 1, value: [hsva.h], onValueChange: (v) => commit({ ...hsva, h: Array.isArray(v) ? v[0] : v }), className: "**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--picker-hue-track)]!" }), _jsx(Slider, { "aria-label": "Opacity", min: 0, max: 100, step: 1, value: [Math.round(hsva.a * 100)], onValueChange: (v) => commit({ ...hsva, a: (Array.isArray(v) ? v[0] : v) / 100 }), style: {
                                     ["--alpha-track"]: `linear-gradient(to right, transparent, ${solid}), ${checker}`,
-                                }, className: "**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--alpha-track)]!" })] }), !hidePreview && (_jsx("span", { "data-slot": "color-picker-preview", "aria-hidden": "true", className: "size-9 shrink-0 rounded-control border border-border", style: {
-                            background: `linear-gradient(${css(rgba)}, ${css(rgba)}), ${checker}`,
-                        } }))] }), _jsxs("div", { className: "flex flex-col gap-1.5", children: [_jsxs("div", { className: "flex items-center gap-1.5", children: [_jsxs(Select, { items: formats, value: format, onValueChange: (v) => v && changeFormat(v), children: [_jsx(SelectTrigger, { size: "sm", "aria-label": "Colour format", className: "w-full min-w-0 flex-1 rounded-item", children: _jsx(SelectValue, {}) }), _jsx(SelectContent, { children: _jsx(SelectGroup, { children: formats.map((f) => (_jsx(SelectItem, { value: f.value, children: f.label }, f.value))) }) })] }), canPick && (_jsxs(Tooltip, { children: [_jsx(TooltipTrigger, { render: _jsx(Button, { variant: "outline", size: "icon-sm", "aria-label": "Pick a colour from the screen", className: "w-16 shrink-0 rounded-item", onClick: eyedrop }), children: _jsx(PipetteIcon, {}) }), _jsx(TooltipContent, { children: "Eyedropper" })] })), accessory] }), showFields && (_jsxs("div", { className: cn("grid items-end gap-1.5", format === "hex"
+                                }, className: "**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--alpha-track)]!" })] }), !hidePreview && (_jsx(ColorSwatch, { "data-slot": "color-picker-preview", value: css(rgba), size: "md" }))] }), _jsxs("div", { className: "flex flex-col gap-1.5", children: [_jsxs("div", { className: "flex items-center gap-1.5", children: [_jsxs(Select, { items: formats, value: format, onValueChange: (v) => v && changeFormat(v), children: [_jsx(SelectTrigger, { size: "sm", "aria-label": "Colour format", className: "w-full min-w-0 flex-1 rounded-item", children: _jsx(SelectValue, {}) }), _jsx(SelectContent, { children: _jsx(SelectGroup, { children: formats.map((f) => (_jsx(SelectItem, { value: f.value, children: f.label }, f.value))) }) })] }), canPick && (_jsxs(Tooltip, { children: [_jsx(TooltipTrigger, { render: _jsx(Button, { variant: "outline", size: "icon-sm", "aria-label": "Pick a colour from the screen", className: "w-16 shrink-0 rounded-item", onClick: eyedrop }), children: _jsx(PipetteIcon, {}) }), _jsx(TooltipContent, { children: "Eyedropper" })] })), accessory] }), showFields && (_jsxs("div", { className: cn("grid items-end gap-1.5", format === "hex"
                             ? "grid-cols-[minmax(0,1fr)_4rem]"
                             : "grid-cols-[repeat(3,minmax(0,1fr))_4rem]"), children: [format === "hex" ? (_jsx(ChannelField, { ariaLabel: "Hex", text: formatColor({ ...rgba, a: 1 }, "hex"), onCommit: (text) => {
                                     const parsed = parseColor(text);
@@ -194,9 +190,7 @@ function ColorPicker({ value, defaultValue = "#6B97FF", onValueChange, format: f
                     if (!parsed)
                         return null;
                     const active = formatColor(parsed, "hex") === formatColor(rgba, "hex");
-                    return (_jsx("button", { type: "button", "aria-label": swatch, "aria-pressed": active, onClick: () => commitRgba(parsed), className: "size-6 cursor-pointer rounded-item border border-border outline-none aria-pressed:ring-2 aria-pressed:ring-ring", style: {
-                            background: `linear-gradient(${css(parsed)}, ${css(parsed)}), ${checker}`,
-                        } }, swatch));
+                    return (_jsx(ColorSwatch, { value: swatch, size: "sm", render: _jsx("button", { type: "button" }), label: swatch, "aria-pressed": active, onClick: () => commitRgba(parsed), className: "cursor-pointer outline-none aria-pressed:ring-2 aria-pressed:ring-ring" }, swatch));
                 }) }))] }));
     return card ? (_jsx(Card, { "data-slot": "color-picker", size: "sm", className: cn("w-full min-w-0", className), children: _jsx(CardContent, { className: "flex flex-col gap-3", children: content }) })) : (_jsx("div", { "data-slot": "color-picker", className: cn("flex w-full min-w-0 flex-col gap-3", className), children: content }));
 }
@@ -216,18 +210,4 @@ function ChannelField({ label, ariaLabel, text, onCommit, className, }) {
                         setDraft(null);
                 } })] }));
 }
-// A button showing the colour, opening the picker in a popover.
-function ColorPickerPopover({ triggerLabel, triggerClassName, value, defaultValue = "#6B97FF", onValueChange, ...props }) {
-    const [state, setState] = React.useState(defaultValue);
-    const current = value ?? state;
-    const parsed = parseColor(current);
-    return (_jsxs(Popover, { children: [_jsxs(PopoverTrigger, { render: _jsx(Button, { variant: "outline", size: "sm", className: cn("justify-start", triggerClassName) }), children: [_jsx("span", { "aria-hidden": "true", className: "size-4 shrink-0 rounded-item border border-border", style: {
-                            background: parsed
-                                ? `linear-gradient(${css(parsed)}, ${css(parsed)}), ${checker}`
-                                : undefined,
-                        } }), triggerLabel && _jsx("span", { children: triggerLabel }), _jsx("span", { className: "font-mono text-caption text-muted-foreground", children: current })] }), _jsx(PopoverContent, { align: "start", className: "w-72", children: _jsx(ColorPicker, { ...props, card: false, value: current, onValueChange: (next, color) => {
-                        setState(next);
-                        onValueChange?.(next, color);
-                    } }) })] }));
-}
-export { ColorPicker, ColorPickerPopover };
+export { ColorPicker };

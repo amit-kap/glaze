@@ -32,6 +32,6 @@ type NumberFieldProps = Omit<React.ComponentProps<"div">, "onChange" | "defaultV
     /** Names the field for assistive tech. The label is often a single letter or an icon. */
     "aria-label": string;
 };
-declare function NumberField({ className, size, value, onValueChange, onValueCommitted, label, unit, placeholder, min, max, step, largeStep, smallStep, format, disabled, "aria-label": ariaLabel, ...props }: NumberFieldProps): React.JSX.Element;
+declare function NumberField({ className, size, value, onValueChange, onValueCommitted, label, unit, placeholder, min, max, step, largeStep, smallStep, format, disabled, "aria-invalid": ariaInvalid, "aria-label": ariaLabel, ...props }: NumberFieldProps): React.JSX.Element;
 export type { NumberFieldChangeReason, NumberFieldProps };
 export { NumberField, numberFieldVariants };

@@ -1,56 +1,39 @@
 "use client";
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx } from "react/jsx-runtime";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar";
 import { cn } from "../lib/utils.js";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, } from "./dropdown-menu.js";
-import { CheckIcon } from "lucide-react";
+import { createMenuParts } from "../lib/menu-parts.js";
+const parts = createMenuParts("menubar", {
+    content: {
+        align: "start",
+        alignOffset: -4,
+        side: "bottom",
+        sideOffset: 8,
+        className: "w-(--anchor-width) min-w-36",
+    },
+    subContentClassName: "min-w-32",
+});
 function Menubar({ className, ...props }) {
     return (_jsx(MenubarPrimitive, { "data-slot": "menubar", className: cn("flex h-control-md items-center gap-0.5 rounded-control border p-0.75", className), ...props }));
 }
 function MenubarMenu({ ...props }) {
-    return _jsx(DropdownMenu, { "data-slot": "menubar-menu", ...props });
-}
-function MenubarGroup({ ...props }) {
-    return _jsx(DropdownMenuGroup, { "data-slot": "menubar-group", ...props });
-}
-function MenubarPortal({ ...props }) {
-    return _jsx(DropdownMenuPortal, { "data-slot": "menubar-portal", ...props });
+    return _jsx(MenuPrimitive.Root, { "data-slot": "menubar-menu", ...props });
 }
 function MenubarTrigger({ className, ...props }) {
-    return (_jsx(DropdownMenuTrigger, { "data-slot": "menubar-trigger", className: cn("flex items-center rounded-item-sm px-1.5 py-0.5 text-body font-medium outline-hidden select-none hover:bg-accent aria-expanded:bg-muted", className), ...props }));
+    return (_jsx(MenuPrimitive.Trigger, { "data-slot": "menubar-trigger", className: cn("flex items-center rounded-item-sm px-1.5 py-0.5 text-body font-medium outline-hidden select-none hover:bg-accent aria-expanded:bg-muted", className), ...props }));
 }
-function MenubarContent({ className, align = "start", alignOffset = -4, sideOffset = 8, ...props }) {
-    return (_jsx(DropdownMenuContent, { "data-slot": "menubar-content", align: align, alignOffset: alignOffset, sideOffset: sideOffset, className: cn("min-w-36 rounded-floating bg-popover p-1 text-popover-foreground shadow-floating ring-1 ring-foreground/10 duration-(--duration-fade-fast) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95", className), ...props }));
-}
-function MenubarItem({ className, inset, variant = "default", ...props }) {
-    return (_jsx(DropdownMenuItem, { "data-slot": "menubar-item", "data-inset": inset, "data-variant": variant, className: cn("group/menubar-item gap-1.5 rounded-item px-1.5 py-1 text-body focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive data-disabled:opacity-disabled [&_svg:not([class*='size-'])]:size-(--icon-size) data-[variant=destructive]:*:[svg]:text-destructive!", className), ...props }));
-}
-function MenubarCheckboxItem({ className, children, checked, inset, ...props }) {
-    return (_jsxs(MenuPrimitive.CheckboxItem, { "data-slot": "menubar-checkbox-item", "data-inset": inset, className: cn("relative flex cursor-pointer items-center gap-1.5 rounded-item py-1 ps-7 pe-1.5 text-body outline-hidden select-none focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-disabled [&_svg]:pointer-events-none [&_svg]:shrink-0", className), checked: checked, ...props, children: [_jsx("span", { className: "pointer-events-none absolute inset-s-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4", children: _jsx(MenuPrimitive.CheckboxItemIndicator, { children: _jsx(CheckIcon, {}) }) }), children] }));
-}
-function MenubarRadioGroup({ ...props }) {
-    return _jsx(DropdownMenuRadioGroup, { "data-slot": "menubar-radio-group", ...props });
-}
-function MenubarRadioItem({ className, children, inset, ...props }) {
-    return (_jsxs(MenuPrimitive.RadioItem, { "data-slot": "menubar-radio-item", "data-inset": inset, className: cn("relative flex cursor-pointer items-center gap-1.5 rounded-item py-1 ps-7 pe-1.5 text-body outline-hidden select-none focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-disabled [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)", className), ...props, children: [_jsx("span", { className: "pointer-events-none absolute inset-s-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4", children: _jsx(MenuPrimitive.RadioItemIndicator, { children: _jsx(CheckIcon, {}) }) }), children] }));
-}
-function MenubarLabel({ className, inset, ...props }) {
-    return (_jsx(DropdownMenuLabel, { "data-slot": "menubar-label", "data-inset": inset, className: cn("px-1.5 py-1 text-body font-medium data-inset:ps-7", className), ...props }));
-}
-function MenubarSeparator({ className, ...props }) {
-    return (_jsx(DropdownMenuSeparator, { "data-slot": "menubar-separator", className: cn("-mx-1 my-1 h-px bg-border", className), ...props }));
-}
-function MenubarShortcut({ className, ...props }) {
-    return (_jsx(DropdownMenuShortcut, { "data-slot": "menubar-shortcut", className: cn("ms-auto text-caption tracking-shortcut text-muted-foreground group-focus/menubar-item:text-accent-foreground", className), ...props }));
-}
-function MenubarSub({ ...props }) {
-    return _jsx(DropdownMenuSub, { "data-slot": "menubar-sub", ...props });
-}
-function MenubarSubTrigger({ className, inset, ...props }) {
-    return (_jsx(DropdownMenuSubTrigger, { "data-slot": "menubar-sub-trigger", "data-inset": inset, className: cn("gap-1.5 rounded-item px-1.5 py-1 text-body focus:text-accent-foreground data-inset:ps-7 data-open:bg-accent data-open:text-accent-foreground [&_svg:not([class*='size-'])]:size-(--icon-size)", className), ...props }));
-}
-function MenubarSubContent({ className, ...props }) {
-    return (_jsx(DropdownMenuSubContent, { "data-slot": "menubar-sub-content", className: cn("min-w-32 rounded-floating bg-popover p-1 text-popover-foreground shadow-modal ring-1 ring-foreground/10 duration-(--duration-fade-fast) data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:duration-(--duration-exit-fast) data-closed:fade-out-0 data-closed:zoom-out-95", className), ...props }));
-}
+const MenubarGroup = parts.Group;
+const MenubarPortal = parts.Portal;
+const MenubarContent = parts.Content;
+const MenubarItem = parts.Item;
+const MenubarCheckboxItem = parts.CheckboxItem;
+const MenubarRadioGroup = parts.RadioGroup;
+const MenubarRadioItem = parts.RadioItem;
+const MenubarLabel = parts.Label;
+const MenubarSeparator = parts.Separator;
+const MenubarShortcut = parts.Shortcut;
+const MenubarSub = parts.Sub;
+const MenubarSubTrigger = parts.SubTrigger;
+const MenubarSubContent = parts.SubContent;
 export { Menubar, MenubarPortal, MenubarMenu, MenubarTrigger, MenubarContent, MenubarGroup, MenubarSeparator, MenubarLabel, MenubarItem, MenubarShortcut, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarSub, MenubarSubTrigger, MenubarSubContent, };

@@ -1,29 +1,28 @@
-import * as React from "react";
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
-declare function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props): React.JSX.Element;
-declare function ContextMenuPortal({ ...props }: ContextMenuPrimitive.Portal.Props): React.JSX.Element;
-declare function ContextMenuTrigger({ className, ...props }: ContextMenuPrimitive.Trigger.Props): React.JSX.Element;
-declare function ContextMenuContent({ className, align, alignOffset, anchor, side, sideOffset, ...props }: ContextMenuPrimitive.Popup.Props & Pick<ContextMenuPrimitive.Positioner.Props, "align" | "alignOffset" | "anchor" | "side" | "sideOffset">): React.JSX.Element;
-declare function ContextMenuGroup({ className, ...props }: ContextMenuPrimitive.Group.Props): React.JSX.Element;
-declare function ContextMenuLabel({ className, inset, ...props }: ContextMenuPrimitive.GroupLabel.Props & {
-    inset?: boolean;
-}): React.JSX.Element;
-declare function ContextMenuItem({ className, inset, variant, ...props }: ContextMenuPrimitive.Item.Props & {
+declare function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props): import("react").JSX.Element;
+declare function ContextMenuTrigger({ className, ...props }: ContextMenuPrimitive.Trigger.Props): import("react").JSX.Element;
+declare const ContextMenuContent: ({ align, alignOffset, anchor, side, sideOffset, className, ...props }: import("../lib/menu-parts.js").MenuContentProps) => import("react").JSX.Element;
+declare const ContextMenuItem: ({ className, inset, variant, ...props }: ContextMenuPrimitive.Item.Props & {
     inset?: boolean;
     variant?: "default" | "destructive";
-}): React.JSX.Element;
-declare function ContextMenuSub({ ...props }: ContextMenuPrimitive.SubmenuRoot.Props): React.JSX.Element;
-declare function ContextMenuSubTrigger({ className, inset, children, ...props }: ContextMenuPrimitive.SubmenuTrigger.Props & {
+}) => import("react").JSX.Element;
+declare const ContextMenuCheckboxItem: ({ className, children, checked, inset, ...props }: ContextMenuPrimitive.CheckboxItem.Props & {
     inset?: boolean;
-}): React.JSX.Element;
-declare function ContextMenuSubContent({ ...props }: React.ComponentProps<typeof ContextMenuContent>): React.JSX.Element;
-declare function ContextMenuCheckboxItem({ className, children, checked, inset, ...props }: ContextMenuPrimitive.CheckboxItem.Props & {
+}) => import("react").JSX.Element;
+declare const ContextMenuRadioItem: ({ className, children, inset, ...props }: ContextMenuPrimitive.RadioItem.Props & {
     inset?: boolean;
-}): React.JSX.Element;
-declare function ContextMenuRadioGroup({ ...props }: ContextMenuPrimitive.RadioGroup.Props): React.JSX.Element;
-declare function ContextMenuRadioItem({ className, children, inset, ...props }: ContextMenuPrimitive.RadioItem.Props & {
+}) => import("react").JSX.Element;
+declare const ContextMenuLabel: ({ className, inset, ...props }: ContextMenuPrimitive.GroupLabel.Props & {
     inset?: boolean;
-}): React.JSX.Element;
-declare function ContextMenuSeparator({ className, ...props }: ContextMenuPrimitive.Separator.Props): React.JSX.Element;
-declare function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
+}) => import("react").JSX.Element;
+declare const ContextMenuSeparator: ({ className, ...props }: ContextMenuPrimitive.Separator.Props) => import("react").JSX.Element;
+declare const ContextMenuShortcut: ({ className, ...props }: React.ComponentProps<"span">) => import("react").JSX.Element;
+declare const ContextMenuGroup: ({ className, ...props }: ContextMenuPrimitive.Group.Props) => import("react").JSX.Element;
+declare const ContextMenuPortal: ({ ...props }: ContextMenuPrimitive.Portal.Props) => import("react").JSX.Element;
+declare const ContextMenuSub: ({ ...props }: ContextMenuPrimitive.SubmenuRoot.Props) => import("react").JSX.Element;
+declare const ContextMenuSubContent: ({ align, alignOffset, side, sideOffset, className, ...props }: import("../lib/menu-parts.js").MenuContentProps) => import("react").JSX.Element;
+declare const ContextMenuSubTrigger: ({ className, inset, children, ...props }: ContextMenuPrimitive.SubmenuTrigger.Props & {
+    inset?: boolean;
+}) => import("react").JSX.Element;
+declare const ContextMenuRadioGroup: ({ ...props }: ContextMenuPrimitive.RadioGroup.Props) => import("react").JSX.Element;
 export { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuRadioItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuShortcut, ContextMenuGroup, ContextMenuPortal, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuRadioGroup, };

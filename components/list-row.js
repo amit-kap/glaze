@@ -10,11 +10,13 @@ import { cn } from "../lib/utils.js";
  * holds them to space them by `--list-gap`. A row with `ListRowActions` buttons stays a `div`, since a
  * button cannot hold buttons.
  */
-function ListRow({ className, selected, render, ...props }) {
+function ListRow({ className, selected, hover = "tint", render, ...props }) {
     return useRender({
         defaultTagName: "div",
         props: mergeProps({
-            className: cn("group/list-row flex h-control-md w-full min-w-0 items-center gap-1 rounded-item px-2 text-start text-body transition-colors outline-none select-none hover:not-disabled:bg-hover-fill focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-disabled data-selected:bg-primary/10 data-selected:hover:bg-primary/10", className),
+            className: cn("group/list-row flex h-control-md w-full min-w-0 items-center gap-1 rounded-item px-2 text-start text-body transition-colors outline-none select-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-disabled data-selected:bg-primary/10 data-selected:hover:bg-primary/10", hover === "solid"
+                ? "not-data-selected:hover:not-disabled:bg-accent"
+                : "not-data-selected:hover:not-disabled:bg-hover-fill", className),
         }, {
             "data-selected": selected ? "" : undefined,
         }, props),

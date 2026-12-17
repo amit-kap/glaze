@@ -3,7 +3,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { ColorPicker } from "./color-picker.js";
 import { ColorSwatch } from "./color-swatch.js";
 import { Popover, PopoverContent, PopoverTrigger, } from "./popover.js";
-import { formatColor, parseColor } from "../lib/color.js";
+import { formatColor, parseColor, } from "../lib/color.js";
+import { fieldWithinState } from "../lib/control-styles.js";
 import { cn } from "../lib/utils.js";
 import * as React from "react";
 import { NumberField } from "./number-field.js";
@@ -20,12 +21,14 @@ function readHex(text, alpha) {
     const color = parseColor(`#${digits}`);
     return color ? { ...color, a: alpha } : null;
 }
-function ColorField({ className, value, onValueChange, onValueCommitted, placeholder, hideOpacity = false, disabled = false, "aria-label": ariaLabel, ...props }) {
+function ColorField({ className, value, onValueChange, onValueCommitted, format = "hex", placeholder, hideOpacity = false, disabled = false, "aria-invalid": ariaInvalid, "aria-label": ariaLabel, ...props }) {
     const color = value === null ? null : parseColor(value);
     const shown = color ? hexDigits(color) : (value ?? "");
     // The text being typed, until it is entered. Null means the field shows the value.
     const [draft, setDraft] = React.useState(null);
-    const emit = (next, reason) => onValueChange(formatColor(next, "hex").toUpperCase(), next, { reason });
+    const emit = (next, reason) => onValueChange(format === "hex"
+        ? formatColor(next, "hex").toUpperCase()
+        : formatColor(next, format), next, { reason });
     const enter = (text) => {
         setDraft(null);
         const next = readHex(text, color?.a ?? 1);
@@ -34,10 +37,16 @@ function ColorField({ className, value, onValueChange, onValueCommitted, placeho
         emit(next, "type");
         onValueCommitted?.();
     };
-    return (_jsxs("div", { ...props, "data-slot": "color-field", className: cn("flex min-w-0 items-center gap-1", className), children: [_jsxs("div", { "data-slot": "color-field-group", className: "flex h-control-sm min-w-0 flex-1 items-center rounded-control border border-input bg-(--input-fill) transition-colors has-[input:disabled]:opacity-disabled has-[input:focus-visible]:border-ring", children: [_jsxs(Popover, { onOpenChange: (open) => {
+    return (_jsxs("div", { ...props, "data-slot": "color-field", className: cn("flex min-w-0 items-center gap-1", className), children: [_jsxs("div", { "data-slot": "color-field-group", className: cn("flex h-control-sm min-w-0 flex-1 items-center rounded-control border border-input bg-(--input-fill)", fieldWithinState), children: [_jsxs(Popover, { onOpenChange: (open) => {
                             if (!open)
                                 onValueCommitted?.();
-                        }, children: [_jsx(PopoverTrigger, { "data-slot": "color-field-swatch", "aria-label": `${ariaLabel}: open the colour picker`, disabled: disabled, className: "ms-1 flex shrink-0 cursor-default items-center rounded-item-sm outline-none focus-visible:ring-1 focus-visible:ring-ring", children: _jsx(ColorSwatch, { value: value ?? "transparent", size: "xs", className: "rounded-item-sm" }) }), _jsx(PopoverContent, { align: "start", side: "left", className: "w-auto p-2", children: _jsx(ColorPicker, { value: color ? formatColor(color, "hex") : "#000000", onValueChange: (_text, next) => emit(next, "pick") }) })] }), _jsx("input", { "data-slot": "color-field-input", "aria-label": ariaLabel, spellCheck: false, disabled: disabled, placeholder: placeholder, value: draft ?? shown, className: "h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground", onFocus: (event) => event.currentTarget.select(), onChange: (event) => setDraft(event.currentTarget.value), onBlur: (event) => {
+                        }, children: [_jsx(PopoverTrigger, { "data-slot": "color-field-swatch", "aria-label": `${ariaLabel}: open the colour picker`, disabled: disabled, className: "ms-1 flex shrink-0 cursor-default items-center rounded-item-sm outline-none focus-visible:ring-1 focus-visible:ring-ring", children: _jsx(ColorSwatch, { value: value ?? "transparent", size: "xs", className: "rounded-item-sm" }) }), _jsx(PopoverContent, { align: "start", side: "left", className: "w-auto p-2", children: _jsx(ColorPicker
+                                // As the picker writes it, or it would take its own change for
+                                // an outside one and lose the hue on a grey.
+                                , { 
+                                    // As the picker writes it, or it would take its own change for
+                                    // an outside one and lose the hue on a grey.
+                                    value: color ? formatColor(color, format) : "#000000", defaultFormat: format, onValueChange: (_text, next) => emit(next, "pick") }) })] }), _jsx("input", { "data-slot": "color-field-input", "aria-label": ariaLabel, spellCheck: false, disabled: disabled, "aria-invalid": ariaInvalid, placeholder: placeholder, value: draft ?? shown, className: "h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground", onFocus: (event) => event.currentTarget.select(), onChange: (event) => setDraft(event.currentTarget.value), onBlur: (event) => {
                             if (draft !== null)
                                 enter(event.currentTarget.value);
                         }, onKeyDown: (event) => {
@@ -49,7 +58,7 @@ function ColorField({ className, value, onValueChange, onValueCommitted, placeho
                                 event.preventDefault();
                                 setDraft(null);
                             }
-                        } })] }), hideOpacity ? null : (_jsx(NumberField, { "data-slot": "color-field-opacity", "aria-label": `${ariaLabel}: opacity`, className: "w-16 shrink-0", unit: "%", min: 0, max: 100, disabled: disabled || color === null, value: color ? Math.round(color.a * 100) : null, onValueChange: (percent, { reason }) => {
+                        } })] }), hideOpacity ? null : (_jsx(NumberField, { "data-slot": "color-field-opacity", "aria-label": `${ariaLabel}: opacity`, className: "w-16 shrink-0", unit: "%", min: 0, max: 100, "aria-invalid": ariaInvalid, disabled: disabled || color === null, value: color ? Math.round(color.a * 100) : null, onValueChange: (percent, { reason }) => {
                     if (color)
                         emit({ ...color, a: percent / 100 }, reason);
                 }, onValueCommitted: () => onValueCommitted?.() }))] }));

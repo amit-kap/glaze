@@ -25,9 +25,5 @@ type ColorPickerProps = {
     className?: string;
 };
 declare function ColorPicker({ value, defaultValue, onValueChange, format: formatProp, defaultFormat, onFormatChange, swatches, hideEyedropper, card, hidePreview, compact, showFields, accessory, className, }: ColorPickerProps): React.JSX.Element;
-declare function ColorPickerPopover({ triggerLabel, triggerClassName, value, defaultValue, onValueChange, ...props }: ColorPickerProps & {
-    triggerLabel?: string;
-    triggerClassName?: string;
-}): React.JSX.Element;
-export { ColorPicker, ColorPickerPopover };
+export { ColorPicker };
 export type { ColorFormat, ColorPickerProps };

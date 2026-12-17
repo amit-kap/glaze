@@ -4,6 +4,7 @@ declare const sizes: {
     readonly sm: "size-6 rounded-pill";
     readonly md: "size-9 rounded-pill";
 };
+declare const checker = "repeating-conic-gradient(var(--border) 0 25%, var(--background) 0 50%) 0 0 / 8px 8px";
 /**
  * A colour, drawn. The only way Glaze shows a colour value on its own: use it
  * in lists, drill-downs and headers, and let `ColorPicker` edit the value.
@@ -17,4 +18,4 @@ declare function ColorSwatch({ className, value, size, label, render, ...props }
     /** Names the colour for assistive tech. Omit when text beside it does. */
     label?: string;
 }): import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>;
-export { ColorSwatch };
+export { ColorSwatch, checker };

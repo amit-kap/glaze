@@ -1,9 +1,31 @@
 "use client";
-import { jsx as _jsx } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { cn } from "../lib/utils.js";
 import { choiceState } from "../lib/control-styles.js";
-function Switch({ className, size = "default", ...props }) {
-    return (_jsx(SwitchPrimitive.Root, { "data-slot": "switch", "data-size": size, className: cn("peer group/switch relative inline-flex shrink-0 items-center rounded-pill border border-transparent transition outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 data-[size=default]:h-(--switch-height) data-[size=default]:w-(--switch-width) data-[size=sm]:h-(--switch-height-sm) data-[size=sm]:w-(--switch-width-sm) data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80", choiceState, className), ...props, children: _jsx(SwitchPrimitive.Thumb, { "data-slot": "switch-thumb", className: "pointer-events-none block rounded-pill bg-background ring-0 transition-transform group-data-[size=default]/switch:size-(--switch-thumb) group-data-[size=sm]/switch:size-(--switch-thumb-sm) group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-(--spacing(0.5)))] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-(--spacing(0.5)))] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground" }) }));
+// With icons, the switch is a pill track holding both icons, and a thumb
+// slides behind the active one. The cells are `relative` so icons paint above
+// the sliding thumb without z-index. Icon color and thumb position both
+// follow data-checked.
+const iconSizes = {
+    sm: {
+        root: "h-control-xs p-0.5",
+        cell: "size-5 [&_svg:not([class*='size-'])]:size-3.5",
+        // start offset = root padding; travel = one cell width.
+        thumb: "inset-y-0.5 inset-s-0.5 size-5 data-checked:translate-x-5 rtl:data-checked:-translate-x-5",
+    },
+    default: {
+        root: "h-control-md p-1",
+        cell: "size-6 [&_svg:not([class*='size-'])]:size-4.5",
+        thumb: "inset-y-1 inset-s-1 size-6 data-checked:translate-x-6 rtl:data-checked:-translate-x-6",
+    },
+};
+function Switch({ className, size = "default", icon, checkedIcon, ...props }) {
+    const withIcons = icon !== undefined && checkedIcon !== undefined;
+    if (withIcons) {
+        const cell = cn("relative grid place-items-center", iconSizes[size].cell);
+        return (_jsxs(SwitchPrimitive.Root, { "data-slot": "switch", "data-size": size, "data-variant": "icon", className: cn("group/switch relative inline-flex shrink-0 items-center rounded-pill border bg-secondary transition-colors outline-none", choiceState, iconSizes[size].root, className), ...props, children: [_jsx(SwitchPrimitive.Thumb, { "data-slot": "switch-thumb", className: cn("pointer-events-none absolute rounded-pill bg-primary transition-transform duration-(--duration-moderate) ease-spring", iconSizes[size].thumb) }), _jsx("span", { "data-slot": "switch-off-icon", className: cn(cell, "text-muted-foreground transition-colors duration-(--duration-moderate) group-data-[unchecked]/switch:text-primary-foreground"), children: icon }), _jsx("span", { "data-slot": "switch-on-icon", className: cn(cell, "text-muted-foreground transition-colors duration-(--duration-moderate) group-data-[checked]/switch:text-primary-foreground"), children: checkedIcon })] }));
+    }
+    return (_jsx(SwitchPrimitive.Root, { "data-slot": "switch", "data-size": size, className: cn("peer group/switch relative inline-flex shrink-0 items-center rounded-pill border border-transparent transition outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 data-[size=default]:h-(--switch-height) data-[size=default]:w-(--switch-width) data-[size=sm]:h-(--switch-height-sm) data-[size=sm]:w-(--switch-width-sm) data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80", choiceState, className), ...props, children: _jsx(SwitchPrimitive.Thumb, { "data-slot": "switch-thumb", className: "pointer-events-none block rounded-pill bg-background ring-0 transition-transform group-data-[size=default]/switch:size-(--switch-thumb) group-data-[size=sm]/switch:size-(--switch-thumb-sm) group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-(--spacing(0.5)))] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-(--spacing(0.5)))] rtl:group-data-[size=default]/switch:data-checked:translate-x-[calc(-100%+(--spacing(0.5)))] rtl:group-data-[size=sm]/switch:data-checked:translate-x-[calc(-100%+(--spacing(0.5)))] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground" }) }));
 }
 export { Switch };

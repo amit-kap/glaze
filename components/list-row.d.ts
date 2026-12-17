@@ -3,6 +3,11 @@ import { useRender } from "@base-ui/react/use-render";
 type ListRowProps = useRender.ComponentProps<"div"> & {
     /** Marks the current row of the list. Set `aria-current` or `aria-selected` yourself for assistive tech. */
     selected?: boolean;
+    /**
+     * The hover fill. `tint` (default) is see-through and shows what is under
+     * the row; `solid` is opaque, so the row reads the same on any surface.
+     */
+    hover?: "tint" | "solid";
 };
 /**
  * A plain row for dense lists: nav lists, page lists and trees. One control
@@ -12,7 +17,7 @@ type ListRowProps = useRender.ComponentProps<"div"> & {
  * holds them to space them by `--list-gap`. A row with `ListRowActions` buttons stays a `div`, since a
  * button cannot hold buttons.
  */
-declare function ListRow({ className, selected, render, ...props }: ListRowProps): React.ReactElement<unknown, string | React.JSXElementConstructor<any>>;
+declare function ListRow({ className, selected, hover, render, ...props }: ListRowProps): React.ReactElement<unknown, string | React.JSXElementConstructor<any>>;
 /** The 16px slot in front of the label; it holds a glyph of the icon size. */
 declare function ListRowIcon({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 /** The label: takes the rest of the row and cuts long text. */

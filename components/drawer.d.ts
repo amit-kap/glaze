@@ -8,7 +8,10 @@ declare function DrawerPortal({ ...props }: DrawerPrimitive.Portal.Props): React
 declare function DrawerClose({ ...props }: DrawerPrimitive.Close.Props): React.JSX.Element;
 declare function DrawerOverlay({ className, ...props }: DrawerPrimitive.Backdrop.Props): React.JSX.Element;
 declare function DrawerSwipeHandle({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
-declare function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.Props): React.JSX.Element;
+declare function DrawerContent({ className, children, showCloseButton, ...props }: DrawerPrimitive.Popup.Props & {
+    /** Draws a close button in the corner. */
+    showCloseButton?: boolean;
+}): React.JSX.Element;
 declare function DrawerHeader({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function DrawerFooter({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props): React.JSX.Element;

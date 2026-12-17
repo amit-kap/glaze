@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { type VariantProps } from "class-variance-authority";
-declare function BubbleGroup({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare const bubbleVariants: (props?: ({
     variant?: "secondary" | "muted" | "destructive" | "default" | "outline" | "ghost" | "tinted" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
@@ -13,4 +12,4 @@ declare function BubbleReactions({ side, align, className, ...props }: React.Com
     align?: "start" | "end";
     side?: "top" | "bottom";
 }): React.JSX.Element;
-export { BubbleGroup, Bubble, BubbleContent, BubbleReactions };
+export { Bubble, BubbleContent, BubbleReactions };

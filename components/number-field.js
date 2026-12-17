@@ -1,5 +1,6 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { fieldWithinState } from "../lib/control-styles.js";
 import { cn } from "../lib/utils.js";
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
 import { cva } from "class-variance-authority";
@@ -14,7 +15,9 @@ import * as React from "react";
  * old value back. Steps and scrubs are reported as they happen, and `onValueCommitted`
  * says when the interaction is over, so a caller can treat a whole scrub as one change.
  */
-const numberFieldVariants = cva("group/number-field flex w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) text-body transition-colors has-[input:disabled]:opacity-disabled has-[input:focus-visible]:border-ring", {
+const numberFieldVariants = cva(cn("group/number-field flex w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) text-body", 
+// Hover, focus, invalid and disabled, like every other field box.
+fieldWithinState), {
     variants: {
         size: {
             sm: "h-control-sm",
@@ -27,7 +30,7 @@ const DEFAULT_FORMAT = {
     useGrouping: false,
     maximumFractionDigits: 2,
 };
-function NumberField({ className, size, value, onValueChange, onValueCommitted, label, unit, placeholder, min, max, step = 1, largeStep = 10, smallStep = 0.1, format = DEFAULT_FORMAT, disabled = false, "aria-label": ariaLabel, ...props }) {
+function NumberField({ className, size, value, onValueChange, onValueCommitted, label, unit, placeholder, min, max, step = 1, largeStep = 10, smallStep = 0.1, format = DEFAULT_FORMAT, disabled = false, "aria-invalid": ariaInvalid, "aria-label": ariaLabel, ...props }) {
     // The primitive keeps the text being typed to itself. Starting it afresh is how the
     // shown value is put back after Escape, or after the field was emptied.
     const [revision, setRevision] = React.useState(0);
@@ -65,7 +68,7 @@ function NumberField({ className, size, value, onValueChange, onValueCommitted, 
             onValueCommitted?.(next);
         }, children: _jsxs(NumberFieldPrimitive.Group, { "data-slot": "number-field-group", className: numberFieldVariants({ size }), children: [label !== undefined && label !== null ? (_jsx(NumberFieldPrimitive.ScrubArea, { "data-slot": "number-field-label", direction: "horizontal", 
                     // Every pixel counts: the default waits for two, which halves a slow drag.
-                    pixelSensitivity: 1, className: "flex h-full shrink-0 cursor-ew-resize items-center ps-1.5 text-caption text-muted-foreground select-none group-has-[input:disabled]/number-field:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5", children: label })) : null, _jsx(NumberFieldPrimitive.Input, { ref: input, "data-slot": "number-field-input", "aria-label": ariaLabel, placeholder: placeholder, className: "h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground", onFocus: (event) => event.currentTarget.select(), onKeyDown: (event) => {
+                    pixelSensitivity: 1, className: "flex h-full shrink-0 cursor-ew-resize items-center ps-1.5 text-caption text-muted-foreground select-none group-has-[input:disabled]/number-field:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5", children: label })) : null, _jsx(NumberFieldPrimitive.Input, { ref: input, "data-slot": "number-field-input", "aria-label": ariaLabel, "aria-invalid": ariaInvalid, placeholder: placeholder, className: "h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground", onFocus: (event) => event.currentTarget.select(), onKeyDown: (event) => {
                         if (event.key === "Enter") {
                             event.currentTarget.blur();
                         }

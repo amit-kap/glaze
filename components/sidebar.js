@@ -9,7 +9,7 @@ import { useIsMobile } from "../hooks/use-mobile.js";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
 import { Separator } from "./separator.js";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, } from "./sheet.js";
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, } from "./drawer.js";
 import { Skeleton } from "./skeleton.js";
 import { Tooltip, TooltipContent, TooltipTrigger, } from "./tooltip.js";
 import { PanelLeftIcon } from "lucide-react";
@@ -107,7 +107,7 @@ function Sidebar({ side = "left", variant = "sidebar", collapsible = "offcanvas"
     if (collapsible === "none") {
         return (_jsx("div", { "data-slot": "sidebar", className: cn("flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground", className), ...props, children: children }));
     }
-    // Inside a frame a Sheet would escape to the window, so the drawer is drawn
+    // Inside a frame a Drawer would escape to the window, so the drawer is drawn
     // over the frame itself.
     if (isMobile && contained) {
         if (!openMobile)
@@ -117,9 +117,9 @@ function Sidebar({ side = "left", variant = "sidebar", collapsible = "offcanvas"
                     }, children: children }), _jsx("button", { type: "button", "aria-label": "Close sidebar", className: "flex-1 bg-foreground/30", onClick: () => setOpenMobile(false) })] }));
     }
     if (isMobile) {
-        return (_jsx(Sheet, { open: openMobile, onOpenChange: setOpenMobile, ...props, children: _jsxs(SheetContent, { dir: dir, "data-sidebar": "sidebar", "data-slot": "sidebar", "data-mobile": "true", className: "w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden", style: {
+        return (_jsx(Drawer, { open: openMobile, onOpenChange: setOpenMobile, swipeDirection: side, ...props, children: _jsxs(DrawerContent, { dir: dir, "data-sidebar": "sidebar", "data-slot": "sidebar", "data-mobile": "true", className: "w-(--sidebar-width) bg-sidebar text-sidebar-foreground [--drawer-bleed-background:var(--sidebar)]", style: {
                     "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-                }, side: side, children: [_jsxs(SheetHeader, { className: "sr-only", children: [_jsx(SheetTitle, { children: "Sidebar" }), _jsx(SheetDescription, { children: "Displays the mobile sidebar." })] }), _jsx("div", { className: "flex h-full w-full flex-col", children: children })] }) }));
+                }, children: [_jsxs(DrawerHeader, { className: "sr-only", children: [_jsx(DrawerTitle, { children: "Sidebar" }), _jsx(DrawerDescription, { children: "Displays the mobile sidebar." })] }), _jsx("div", { className: "flex h-full w-full flex-col", children: children })] }) }));
     }
     return (_jsxs("div", { className: cn("group peer text-sidebar-foreground", contained ? "block" : "hidden md:block"), "data-state": state, "data-collapsible": state === "collapsed" ? collapsible : "", "data-variant": variant, "data-side": side, "data-slot": "sidebar", children: [_jsx("div", { "data-slot": "sidebar-gap", className: cn("relative w-(--sidebar-width) bg-transparent transition-[width] duration-(--duration-moderate) ease-linear", "group-data-[collapsible=offcanvas]:w-0", "group-data-[side=right]:rotate-180", variant === "floating" || variant === "inset"
                     ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"

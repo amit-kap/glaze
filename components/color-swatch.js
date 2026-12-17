@@ -11,7 +11,8 @@ const sizes = {
     md: "size-9 rounded-pill",
 };
 // A checkerboard under the colour, so transparency reads as transparency
-// instead of as whatever is behind the swatch.
+// instead of as whatever is behind the swatch. ColorPicker reuses it for its
+// opacity track.
 const checker = "repeating-conic-gradient(var(--border) 0 25%, var(--background) 0 50%) 0 0 / 8px 8px";
 /**
  * A colour, drawn. The only way Glaze shows a colour value on its own: use it
@@ -36,4 +37,4 @@ function ColorSwatch({ className, value, size = "sm", label, render, ...props })
         state: { slot: "color-swatch", size },
     });
 }
-export { ColorSwatch };
+export { ColorSwatch, checker };
