@@ -1,4 +1,4 @@
-<img alt="Glaze: the style layer for your components" src=".github/assets/glaze-banner.svg" width="100%">
+![Glaze: the style layer for your components](.github/assets/glaze-banner.svg)
 
 > A React component library for designers and developers, with Glaze Studio to restyle every component from one place.
 
