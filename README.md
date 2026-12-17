@@ -1,8 +1,7 @@
 # Glaze
+<img alt="Glaze: the style layer for your components" src=".github/assets/glaze-banner.svg" width="100%">
 
 > A React component library for designers and developers, with Glaze Studio to restyle every component from one place.
-
-<img alt="Glaze: the style layer for your components" src=".github/assets/glaze-banner.svg" width="100%">
 
 **[Home](https://glaze.amitkap.com)** · **[Studio](https://glaze.amitkap.com/studio)** · **[Components](https://glaze.amitkap.com/showcase)** · **[Storybook](https://glaze.amitkap.com/storybook)** · **[npm](https://www.npmjs.com/package/@amit-kap/glaze)**
 
