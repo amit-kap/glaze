@@ -1,29 +1,5 @@
 ## Inbox
 
-- **T46** `ux` **Show when a list has more**
-
-  Combobox, Command and Sidebar hide their scrollbar and have no edge fade, so nothing says there are more rows. Select and menus show the system's own scrollbar. Give all five the edge fade `ScrollArea` already has and one scrollbar look. In browsers that cannot animate the fade, show none, because today both edges stay faded even at the very start and end.
-
-  Done when: in each of the five, a list that is cut off fades at the edge with more rows and is crisp at its true start and end, the highlighted row stays readable while moving with the keyboard, and a browser without scroll-driven animations shows no fade.
-
-- **T47** `ux` **Make ScrollArea quieter and two-way**
-
-  The `ScrollArea` bar always has the same width and takes the faint border color, and horizontal scrolling needs a bar added by hand with no fade. Make the bar thin and quiet, wider and darker on hover and drag, and never fully hidden. Color it with the tint token from T40. Add `orientation` for vertical, horizontal or both, with the fade on the matching edges.
-
-  Done when: the bar can be seen at rest and on hover in light and dark Nova, its grab area stays 10px wide, `orientation` works in all three values and in right-to-left, existing uses of `ScrollBar` still work, and the story and showcase tile show it.
-
-- **T48** `ux` **Make every component follow the motion rules**
-
-  Some components break the motion rules in `docs/development.md`. Dialog and AlertDialog open in 100ms, like a small menu and faster than a Tooltip. Accordion, Collapsible and Sidebar close as slowly as they open. Drawer, Toast, NavigationMenu and MessageScroller have fixed timings that ignore the theme's speeds.
-
-  Done when: dialogs open slower than menus and Tooltip uses the fastest speed, Accordion, Collapsible and Sidebar close faster than they open, the fixed timings are calculated from the theme's motion inputs and look the same as today in Nova, changing a speed in Studio changes them, reduced motion still keeps fades and drops movement, and the table in `docs/development.md` matches.
-
-- **T49** `ux` **Glide the highlight in Command and Sidebar**
-
-  Menus, Select and Combobox have one highlight that glides between rows, but Command and Sidebar switch each row's background on its own. Use the same `highlight-scope` layer in both. Build this after T40, which changes the highlight color.
-
-  Done when: the highlight glides between rows with the pointer in both and with the arrow keys in Command, the current Sidebar page keeps its own fill while another row is hovered, filtering Command keeps the highlight on the right row, and reduced motion drops the glide.
-
 ---
 
 ## Open items
@@ -63,6 +39,30 @@
   Nova's raised, floating and modal shadows have the same values in light and dark, so they barely show on dark surfaces. Set stronger dark values. Submenus also use the modal shadow while their parent menu uses floating; use floating for both.
 
   Done when: the three shadows can be seen on dark Nova's page and cards, light mode changes only for submenus, and Studio edits and exports the light and dark shadows separately.
+
+- **T46** `ux` **Show when a list has more**
+
+  Combobox, Command and Sidebar hide their scrollbar and have no edge fade, so nothing says there are more rows. Select and menus show the system's own scrollbar. Give all five the edge fade `ScrollArea` already has and one scrollbar look. In browsers that cannot animate the fade, show none, because today both edges stay faded even at the very start and end.
+
+  Done when: in each of the five, a list that is cut off fades at the edge with more rows and is crisp at its true start and end, the highlighted row stays readable while moving with the keyboard, and a browser without scroll-driven animations shows no fade.
+
+- **T47** `ux` **Make ScrollArea quieter and two-way**
+
+  The `ScrollArea` bar always has the same width and takes the faint border color, and horizontal scrolling needs a bar added by hand with no fade. Make the bar thin and quiet, wider and darker on hover and drag, and never fully hidden. Color it with the tint token from T40. Add `orientation` for vertical, horizontal or both, with the fade on the matching edges.
+
+  Done when: the bar can be seen at rest and on hover in light and dark Nova, its grab area stays 10px wide, `orientation` works in all three values and in right-to-left, existing uses of `ScrollBar` still work, and the story and showcase tile show it.
+
+- **T49** `ux` **Glide the highlight in Command and Sidebar**
+
+  Menus, Select and Combobox have one highlight that glides between rows, but Command and Sidebar switch each row's background on its own. Use the same `highlight-scope` layer in both. Build this after T40, which changes the highlight color.
+
+  Done when: the highlight glides between rows with the pointer in both and with the arrow keys in Command, the current Sidebar page keeps its own fill while another row is hovered, filtering Command keeps the highlight on the right row, and reduced motion drops the glide.
+
+- **T48** `ux` **Make every component follow the motion rules**
+
+  Some components break the motion rules in `docs/development.md`. Dialog and AlertDialog open in 100ms, like a small menu and faster than a Tooltip. Accordion, Collapsible and Sidebar close as slowly as they open. Drawer, Toast, NavigationMenu and MessageScroller have fixed timings that ignore the theme's speeds.
+
+  Done when: dialogs open slower than menus and Tooltip uses the fastest speed, Accordion, Collapsible and Sidebar close faster than they open, the fixed timings are calculated from the theme's motion inputs and look the same as today in Nova, changing a speed in Studio changes them, reduced motion still keeps fades and drops movement, and the table in `docs/development.md` matches.
 
 - **T36** `ux` **Give every title one style**
 
