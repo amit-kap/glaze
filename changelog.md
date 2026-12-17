@@ -31,6 +31,7 @@
 - **T15** dropped: only Duet needs a comment pin, and it keeps its own.
 - **T32** `ux` Replace the donut with the new mark: a rounded block under a coat of glaze is now the logo in Studio and on the home page, the favicon and the app icon.
 - **T33** `ux` New README banner: in the README and the guide, one drawing with the new mark replaces the two old banners, and works on GitHub's light and dark pages.
+- **T34** `chore` Bring the README up to date: links, what Glaze holds at 0.7.0, how to run each app, use the package and release.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.
