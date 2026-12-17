@@ -136,7 +136,7 @@ The quickest way is a config: start from Nova and change only what you need. Mak
 
 Then `npx @amit-kap/glaze init --config glaze.config.json` generates `my-theme.css` beside your main CSS file and wires it in. To regenerate only the CSS: `npx glaze theme glaze.config.json`.
 
-Beyond the input groups (`color`, `shape`, `space`, `type`, `elevation`, `motion`) a config can override derived values directly: `"system": { "light": { "secondary": "#eee" }, "dark": { … } }` overrides a system token for one mode, and `"components": { "input-fill": "#f5f5f5" }` sets a component token. An override wins over the derivation, so that token stops following the inputs that produced it.
+`elevation` is one set for both modes, or `{ "light": { … }, "dark": { … } }` to set each. Beyond the input groups (`color`, `shape`, `space`, `type`, `elevation`, `motion`) a config can override derived values directly: `"system": { "light": { "secondary": "#eee" }, "dark": { … } }` overrides a system token for one mode, and `"components": { "input-fill": "#f5f5f5" }` sets a component token. An override wins over the derivation, so that token stops following the inputs that produced it.
 
 Generated CSS starts with a comment naming the theme format and the Glaze baseline it was written against, for example `/* Glaze theme v1 · baseline @amit-kap/glaze 0.4.0 */`.
 

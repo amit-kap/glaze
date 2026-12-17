@@ -35,6 +35,7 @@ export function Panel({
     return (
       <Shape
         draft={draft}
+        mode={mode}
         density={density}
         onDensityChange={onDensityChange}
       />

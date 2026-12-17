@@ -704,7 +704,7 @@ export const settings: Setting[] = [
   {
     token: "--elevation-modal",
     label: "Modal",
-    note: "Stronger separation for sheets, toasts and some menu panels.",
+    note: "Stronger separation for sheets and toasts.",
     kind: "shadow",
     group: "shadows.shared-levels",
     source: "input",
@@ -1737,7 +1737,7 @@ export const settings: Setting[] = [
   {
     token: "--shadow-modal",
     label: "shadow-modal",
-    note: "Stronger separation for sheets, toasts and some menu panels.",
+    note: "Stronger separation for sheets and toasts.",
     kind: "shadow",
     group: null,
     source: "derived",

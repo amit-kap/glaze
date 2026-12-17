@@ -96,6 +96,7 @@ export function Pane({
         mode,
         type: stored.type,
         shape: stored.shape,
+        shapeDark: stored.shapeDark,
         motion: stored.motion,
         extraVars: toneComponentVars(stored.dials.tone),
       })}

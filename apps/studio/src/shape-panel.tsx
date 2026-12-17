@@ -1,11 +1,15 @@
 import { ChoiceSelect, NumberField, SettingItem } from "./controls"
 import type { Draft } from "./draft"
+import type { Mode } from "./theme"
 import { PanelSection } from "./section"
 import { ShadowItem } from "./shadow-item"
 import {
   densityOptions,
   densitySetting,
+  isModeShadow,
+  shadowChanged,
   shapeChanged,
+  shapeFor,
   shapeGroups,
   toCss,
   toPx,
@@ -32,18 +36,22 @@ const units: Record<string, string> = {
 
 /**
  * The Shape tool: corner radii, the spacing unit and control height, and
- * shadow depth. Shared by light and dark, so there is no mode switch here.
+ * shadow depth. The three elevations have a value per mode and follow the
+ * preview's mode: editing while it shows dark edits the dark shadow. The rest
+ * is shared by light and dark.
  */
 export function Shape({
   draft,
+  mode,
   density,
   onDensityChange,
 }: {
   draft: Draft
+  mode: Mode
   density: Density
   onDensityChange: (density: Density) => void
 }) {
-  const { shape, setShape, resetShape } = draft
+  const { shape, shapeDark, setShape, resetShape } = draft
 
   return (
     <div className="flex flex-col">
@@ -60,18 +68,26 @@ export function Shape({
         >
           {group.rows.map((row) => {
             const [min, max, step] = ranges[row.token] ?? [0, 0, 1]
-            if (row.kind === "shadow")
+            if (row.kind === "shadow") {
+              const perMode = isModeShadow(row.token)
+              const value = shapeFor(row.token, mode, shape, shapeDark)
               return (
                 <ShadowItem
-                  key={row.token}
-                  label={row.label}
+                  // a fresh card per mode, so its open sliders follow the value
+                  key={`${row.token}-${perMode ? mode : ""}`}
+                  label={perMode ? `${row.label} (${mode})` : row.label}
                   note={row.note}
-                  value={shape[row.token]}
-                  edited={shapeChanged(row.token, shape[row.token])}
-                  onChange={(value) => setShape(row.token, value)}
-                  onReset={() => resetShape([row.token])}
+                  value={value}
+                  edited={
+                    perMode
+                      ? shadowChanged(row.token, mode, value)
+                      : shapeChanged(row.token, value)
+                  }
+                  onChange={(next) => setShape(row.token, next, mode)}
+                  onReset={() => resetShape([row.token], mode)}
                 />
               )
+            }
             return (
               <SettingItem
                 key={row.token}

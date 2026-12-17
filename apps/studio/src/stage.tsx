@@ -20,7 +20,7 @@ import { Landing } from "./landing"
 import { previewVars } from "./scope"
 import { type Mode, type Theme } from "./theme"
 import { type MotionValues } from "./motion"
-import { type Density, type ShapeValues } from "./shape"
+import { type Density, type ShadowValues, type ShapeValues } from "./shape"
 import { type TypeValues } from "./typography"
 
 type Width = "fit" | "768" | "390"
@@ -74,6 +74,7 @@ export function Stage({
   theme,
   type,
   shape,
+  shapeDark,
   density,
   motion,
   extraVars,
@@ -84,6 +85,7 @@ export function Stage({
   theme: Theme
   type: TypeValues
   shape: ShapeValues
+  shapeDark: ShadowValues
   density: Density
   motion: MotionValues
   /** Component tokens a dial sets outright, as CSS custom properties. */
@@ -168,6 +170,7 @@ export function Stage({
                 mode,
                 type,
                 shape,
+                shapeDark,
                 motion,
                 extraVars,
                 reduceMotion,

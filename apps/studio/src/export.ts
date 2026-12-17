@@ -4,7 +4,13 @@ import { toneComponentVars } from "./dials"
 import type { Stored } from "./draft"
 import { fontCssUrl, googleFamilyOf, wantedWeights } from "./google-fonts"
 import { motionChanged, motionTokens } from "./motion"
-import { shapeChanged, shapeTokens } from "./shape"
+import {
+  modeShadowTokens,
+  shadowChanged,
+  shadowDarkDefaults,
+  shapeChanged,
+  shapeTokens,
+} from "./shape"
 import { changed, followVars, tokens, type Mode } from "./theme"
 import { typeChanged, typeTokens } from "./typography"
 
@@ -15,6 +21,8 @@ import { typeChanged, typeTokens } from "./typography"
 type Model = {
   light: Record<string, string>
   dark: Record<string, string>
+  /** The dark elevations to write, when any elevation differs from Nova. */
+  darkShadows: Record<string, string>
   /** Type, shape and motion are shared by both modes. */
   shared: Record<string, string>
   /** Component tokens the Tone slider sets. */
@@ -51,6 +59,20 @@ function model(stored: Stored): Model {
     ...pick(motionTokens, stored.motion, motionChanged),
   ])
 
+  // The elevations have a dark value of their own. Once the light one is set
+  // (written on `:root`, which also reaches dark), dark needs a value of its
+  // own too, even if it is Nova's, or the light shadow would leak into it.
+  const shadowDark = stored.shapeDark ?? shadowDarkDefaults
+  const darkShadows = Object.fromEntries(
+    modeShadowTokens
+      .filter(
+        (token) =>
+          shapeChanged(token, stored.shape[token]) ||
+          shadowChanged(token, "dark", shadowDark[token])
+      )
+      .map((token) => [token, shadowDark[token]])
+  )
+
   const fontUrls = [
     ...new Set(
       ["typeface-sans", "typeface-heading"].flatMap((token) => {
@@ -65,6 +87,7 @@ function model(stored: Stored): Model {
   return {
     light: colors("light"),
     dark: colors("dark"),
+    darkShadows,
     shared,
     components: Object.fromEntries(
       Object.entries(toneComponentVars(stored.dials.tone)).map(([k, v]) => [
@@ -91,7 +114,9 @@ export function themeCss(stored: Stored, name: string) {
   ]
     .filter(Boolean)
     .join("\n")
-  const dark = declarations(m.dark)
+  const dark = [declarations(m.dark), declarations(m.darkShadows)]
+    .filter(Boolean)
+    .join("\n")
   return [
     `/* ${name || "Untitled theme"} — Glaze theme, based on Nova */`,
     ...m.fontUrls.map((url) => `@import url("${url}");`),
@@ -152,7 +177,24 @@ export function themeConfig(stored: Stored, name: string): GlazeConfigInput {
     add(groupOf(key), key, value)
   for (const [key, value] of Object.entries(m.components))
     add("components", key, value)
+  // Elevations: one set when light and dark are the same, else one per mode.
+  const lightShadows = Object.fromEntries(
+    Object.entries(groups.elevation ?? {})
+  )
+  const sameShadows =
+    Object.keys(m.darkShadows).length === Object.keys(lightShadows).length &&
+    Object.entries(lightShadows).every(
+      ([key, value]) => m.darkShadows[key] === value
+    )
+  delete groups.elevation
   Object.assign(config, groups)
+  if (Object.keys(m.darkShadows).length || Object.keys(lightShadows).length)
+    config.elevation = sameShadows
+      ? lightShadows
+      : {
+          light: Object.keys(lightShadows).length ? lightShadows : undefined,
+          dark: Object.keys(m.darkShadows).length ? m.darkShadows : undefined,
+        }
 
   // A colour the schema has no input for is a system pin instead.
   const split = (colors: Record<string, string>) => {

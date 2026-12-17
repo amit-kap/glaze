@@ -70,7 +70,6 @@ export function generateThemeCss(config: GlazeConfig, baseCss: string): string {
     config.shape,
     config.space,
     config.type,
-    config.elevation,
     config.motion,
     config.components,
   ]) {
@@ -90,6 +89,20 @@ export function generateThemeCss(config: GlazeConfig, baseCss: string): string {
   const lightPins: Block = keepPins ? new Map(pins) : new Map()
   set(lightPins, config.system?.light)
   set(dark, config.system?.dark)
+
+  // Elevation is one set for both modes, or a set per mode. Nova's dark rule
+  // has its own (stronger) shadows, so a single set must replace them too.
+  const elevation = config.elevation
+  const split = elevation && ("light" in elevation || "dark" in elevation)
+  const lightElevation = split
+    ? (elevation as { light?: Record<string, string | undefined> }).light
+    : (elevation as Record<string, string | undefined> | undefined)
+  const darkElevation = split
+    ? (elevation as { dark?: Record<string, string | undefined> }).dark
+    : (elevation as Record<string, string | undefined> | undefined)
+  set(light, lightElevation)
+  for (const [k, v] of Object.entries(darkElevation ?? {}))
+    if (v !== undefined) dark.set(`--${k}`, v)
 
   // Fonts: importing the base theme's file loads its fonts, resolved from
   // inside Glaze (Nova's font comes with globals.css; base.css leaves it out). Its rules are scoped

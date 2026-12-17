@@ -10,7 +10,7 @@ import { formatColor, parseColor, type Rgba } from "@amit-kap/glaze/lib/color"
 import tokensCss from "@amit-kap/glaze/tokens.css?raw"
 import { settingSections, settings } from "@amit-kap/glaze/theme/catalog"
 
-import { declarations, novaRoot } from "./theme"
+import { declarations, novaDark, novaRoot, type Mode } from "./theme"
 
 export type ShapeValues = Record<string, string>
 
@@ -104,6 +104,63 @@ export const shapeDefaults: ShapeValues = Object.fromEntries(
   ])
 )
 
+// --- Shadows per mode --------------------------------------------------------
+
+// The three elevations have a value per mode: a shadow reads differently on a
+// dark page than on a light one. `ShapeValues` holds the light (and shared)
+// values; `ShadowValues` holds the dark ones. Nova's own dark values are the
+// default when it has any; the published release before them has none, so dark
+// then starts as the light value.
+export const modeShadowTokens = [
+  "elevation-raised",
+  "elevation-floating",
+  "elevation-modal",
+] as const
+
+export type ShadowValues = Record<string, string>
+
+export const isModeShadow = (token: string) =>
+  (modeShadowTokens as readonly string[]).includes(token)
+
+export const shadowDarkDefaults: ShadowValues = Object.fromEntries(
+  modeShadowTokens.map((token) => [
+    token,
+    squash(novaDark.get(token) ?? shapeDefaults[token]),
+  ])
+)
+
+/** A shadow's default for a mode. */
+export const shadowDefault = (token: string, mode: Mode) =>
+  mode === "dark" && isModeShadow(token)
+    ? shadowDarkDefaults[token]
+    : shapeDefaults[token]
+
+/** One shadow for a mode: the dark value in dark, the shared one otherwise. */
+export const shapeFor = (
+  token: string,
+  mode: Mode,
+  shape: ShapeValues,
+  shadowDark: ShadowValues
+) => (mode === "dark" && isModeShadow(token) ? shadowDark[token] : shape[token])
+
+export const shadowChanged = (token: string, mode: Mode, value: string) =>
+  !sameShape(token, value, shadowDefault(token, mode))
+
+/**
+ * The dark shadows of a draft saved before they were separate. Their one value
+ * was used in both modes, so an edited one carries over to dark; one left at
+ * Nova's value takes Nova's new dark value.
+ */
+export const migrateShadowDark = (shape: ShapeValues): ShadowValues =>
+  Object.fromEntries(
+    modeShadowTokens.map((token) => [
+      token,
+      shapeChanged(token, shape[token])
+        ? shape[token]
+        : shadowDarkDefaults[token],
+    ])
+  )
+
 // --- Lengths ---------------------------------------------------------------
 
 const REM = 16
@@ -145,8 +202,14 @@ export function sameShape(token: string, a: string, b: string) {
 export const shapeChanged = (token: string, value: string) =>
   !sameShape(token, value, shapeDefaults[token])
 
-export const countShapeChanges = (values: ShapeValues) =>
-  shapeTokens.filter((token) => shapeChanged(token, values[token])).length
+export const countShapeChanges = (
+  values: ShapeValues,
+  shadowDark: ShadowValues = shadowDarkDefaults
+) =>
+  shapeTokens.filter((token) => shapeChanged(token, values[token])).length +
+  modeShadowTokens.filter((token) =>
+    shadowChanged(token, "dark", shadowDark[token])
+  ).length
 
 // --- Shadows ---------------------------------------------------------------
 
@@ -260,10 +323,17 @@ function sameShadow(a: string, b: string) {
   )
 }
 
-/** The values a preview scopes to itself. */
-export function shapeVars(values: ShapeValues) {
+/** The values a preview scopes to itself, with the dark shadows in dark. */
+export function shapeVars(
+  values: ShapeValues,
+  mode: Mode = "light",
+  shadowDark: ShadowValues = shadowDarkDefaults
+) {
   return Object.fromEntries(
-    shapeTokens.map((token) => [`--${token}`, values[token]])
+    shapeTokens.map((token) => [
+      `--${token}`,
+      shapeFor(token, mode, values, shadowDark),
+    ])
   ) as Record<string, string>
 }
 

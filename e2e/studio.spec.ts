@@ -419,4 +419,138 @@ test.describe("Studio saved themes", () => {
     await discardIfAsked(page)
     tracked.expectNone()
   })
+
+  test("light and dark shadows are kept and exported separately", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.goto(studio)
+    const out = await page.evaluate(async () => {
+      const { fresh, sanitize } = await import("/src/draft.ts")
+      const { themeCss, themeConfig } = await import("/src/export.ts")
+      const { previewVars } = await import("/src/scope.ts")
+      const { shapeDefaults, shadowDarkDefaults } =
+        await import("/src/shape.ts")
+      const light = "0 2px 4px 0 rgb(0 0 0 / 0.3)"
+      const dark = "0 2px 4px 0 rgb(0 0 0 / 0.9)"
+      // fresh() shares Nova's default objects, so edit copies
+      const make = () => {
+        const base = fresh()
+        return {
+          ...base,
+          shape: { ...base.shape },
+          shapeDark: { ...base.shapeDark! },
+        }
+      }
+      const vars = (stored: ReturnType<typeof fresh>, mode: "light" | "dark") =>
+        previewVars({ ...stored, mode, extraVars: {} }) as Record<
+          string,
+          string
+        >
+
+      // Only the light shadow edited: dark gets its own value written, or the
+      // light one would leak into dark through :root.
+      const lightOnly = make()
+      lightOnly.shape["elevation-raised"] = light
+      // Both edited, differently.
+      const both = make()
+      both.shape["elevation-raised"] = light
+      both.shapeDark!["elevation-raised"] = dark
+      // Only the dark one edited.
+      const darkOnly = make()
+      darkOnly.shapeDark!["elevation-raised"] = dark
+      // A draft saved before the shadows were separate: one value, edited.
+      const old = make()
+      old.shape["elevation-raised"] = light
+      delete old.shapeDark
+      const oldKept = sanitize(old)
+      // An old draft whose shadows were never edited.
+      const oldPlain = make()
+      delete oldPlain.shapeDark
+
+      const rule = (css: string, selector: string) =>
+        css.match(new RegExp(`${selector} \\{[^}]*\\}`))?.[0] ?? ""
+      return {
+        defaults: {
+          light: shapeDefaults["elevation-raised"],
+          dark: shadowDarkDefaults["elevation-raised"],
+        },
+        lightOnly: {
+          root: rule(themeCss(lightOnly, "t"), ":root"),
+          dark: rule(themeCss(lightOnly, "t"), "\\.dark"),
+          config: themeConfig(lightOnly, "t").elevation,
+        },
+        both: {
+          root: rule(themeCss(both, "t"), ":root"),
+          dark: rule(themeCss(both, "t"), "\\.dark"),
+          config: themeConfig(both, "t").elevation,
+          previewLight: vars(both, "light")["--elevation-raised"],
+          previewDark: vars(both, "dark")["--elevation-raised"],
+        },
+        darkOnly: {
+          root: rule(themeCss(darkOnly, "t"), ":root"),
+          dark: rule(themeCss(darkOnly, "t"), "\\.dark"),
+          config: themeConfig(darkOnly, "t").elevation,
+        },
+        old: {
+          shape: oldKept.shape["elevation-raised"],
+          shapeDark: oldKept.shapeDark!["elevation-raised"],
+          css: themeCss(oldKept, "t"),
+          config: themeConfig(oldKept, "t").elevation,
+        },
+        oldPlain: {
+          shapeDark: sanitize(oldPlain).shapeDark!["elevation-raised"],
+          css: themeCss(sanitize(oldPlain), "t"),
+          config: themeConfig(sanitize(oldPlain), "t").elevation ?? null,
+        },
+        untouched: {
+          css: themeCss(fresh(), "t"),
+          config: themeConfig(fresh(), "t").elevation ?? null,
+        },
+        light,
+        dark,
+      }
+    })
+    const { light, dark } = out
+
+    // Light on :root, dark on .dark, written separately.
+    expect(out.both.root).toContain(`--elevation-raised: ${light}`)
+    expect(out.both.dark).toContain(`--elevation-raised: ${dark}`)
+    expect(out.both.config).toEqual({
+      light: { "elevation-raised": light },
+      dark: { "elevation-raised": dark },
+    })
+    // The preview wears the one for its mode.
+    expect(out.both.previewLight).toBe(light)
+    expect(out.both.previewDark).toBe(dark)
+
+    // A light edit alone still gives dark a value of its own: Nova's.
+    expect(out.lightOnly.root).toContain(light)
+    expect(out.lightOnly.dark).toContain(out.defaults.dark)
+    expect(out.lightOnly.config).toEqual({
+      light: { "elevation-raised": light },
+      dark: { "elevation-raised": out.defaults.dark },
+    })
+
+    // A dark edit alone writes nothing for light.
+    expect(out.darkOnly.root).not.toContain("elevation-raised")
+    expect(out.darkOnly.dark).toContain(dark)
+    expect(out.darkOnly.config).toEqual({ dark: { "elevation-raised": dark } })
+
+    // An old draft with one edited shadow keeps its look in both modes, and
+    // exports the single value as one set.
+    expect(out.old.shape).toBe(light)
+    expect(out.old.shapeDark).toBe(light)
+    expect(out.old.css).toContain(`:root {\n  --elevation-raised: ${light}`)
+    expect(out.old.css).toContain(`.dark {\n  --elevation-raised: ${light}`)
+    expect(out.old.config).toEqual({ "elevation-raised": light })
+
+    // An old draft that never edited shadows, and an untouched one, export none.
+    expect(out.oldPlain.shapeDark).toBe(out.defaults.dark)
+    expect(out.oldPlain.css).not.toContain("elevation")
+    expect(out.oldPlain.config).toBeNull()
+    expect(out.untouched.css).not.toContain("elevation")
+    expect(out.untouched.config).toBeNull()
+    tracked.expectNone()
+  })
 })

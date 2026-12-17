@@ -181,11 +181,7 @@ export function createMenuParts(
     return (
       <Content
         data-slot={`${slot}-sub-content`}
-        className={cn(
-          "w-auto min-w-24 shadow-modal",
-          subContentClassName,
-          className
-        )}
+        className={cn("w-auto min-w-24", subContentClassName, className)}
         align={align}
         alignOffset={alignOffset}
         side={side}

@@ -170,7 +170,16 @@ export const glazeConfigSchema = z.strictObject({
   shape: inputs(shapeInputs).optional(),
   space: inputs(spaceInputs).optional(),
   type: inputs(typeInputs).optional(),
-  elevation: inputs(elevationInputs).optional(),
+  /** One set for both modes, or `{ light, dark }` to set each on its own. */
+  elevation: z
+    .union([
+      inputs(elevationInputs),
+      z.strictObject({
+        light: inputs(elevationInputs).optional(),
+        dark: inputs(elevationInputs).optional(),
+      }),
+    ])
+    .optional(),
   motion: inputs(motionInputs).optional(),
   /** System-token pins (spec: a theme may override a system token when the
       derivation can't express its intent), per mode, e.g. "secondary". */

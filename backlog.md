@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T42** `ux` **Give Nova shadows for dark mode**
-
-  Nova's raised, floating and modal shadows have the same values in light and dark, so they barely show on dark surfaces. Set stronger dark values. Submenus also use the modal shadow while their parent menu uses floating; use floating for both.
-
-  Done when: the three shadows can be seen on dark Nova's page and cards, light mode changes only for submenus, and Studio edits and exports the light and dark shadows separately.
-
 - **T46** `ux` **Show when a list has more**
 
   Combobox, Command and Sidebar hide their scrollbar and have no edge fade, so nothing says there are more rows. Select and menus show the system's own scrollbar. Give all five the edge fade `ScrollArea` already has and one scrollbar look. In browsers that cannot animate the fade, show none, because today both edges stay faded even at the very start and end.

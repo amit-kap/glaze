@@ -180,6 +180,7 @@ export function Editor({
               theme={draft.theme}
               type={draft.type}
               shape={draft.shape}
+              shapeDark={draft.shapeDark}
               density={density}
               motion={draft.motion}
               extraVars={toneComponentVars(draft.dials.tone)}

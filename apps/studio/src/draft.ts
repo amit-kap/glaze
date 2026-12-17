@@ -37,9 +37,13 @@ import {
 } from "./motion"
 import {
   countShapeChanges,
+  isModeShadow,
+  migrateShadowDark,
   sameShape,
+  shadowDarkDefaults,
   shapeDefaults,
   shapeTokens,
+  type ShadowValues,
   type ShapeValues,
 } from "./shape"
 import {
@@ -70,6 +74,8 @@ export type Stored = {
   unlinked: Unlinked
   type: TypeValues
   shape: ShapeValues
+  /** The dark elevations; a draft saved before they were separate has none. */
+  shapeDark?: ShadowValues
   motion: MotionValues
   dials: Dials
 }
@@ -92,11 +98,25 @@ const onlyShapeTokens = (values: ShapeValues | undefined): ShapeValues =>
     shapeTokens.map((token) => [token, values?.[token] ?? shapeDefaults[token]])
   )
 
+const onlyShadowDark = (
+  values: ShadowValues | undefined,
+  shape: ShapeValues
+): ShadowValues =>
+  values
+    ? Object.fromEntries(
+        Object.keys(shadowDarkDefaults).map((token) => [
+          token,
+          values[token] ?? shadowDarkDefaults[token],
+        ])
+      )
+    : migrateShadowDark(shape)
+
 export const fresh = (): Stored => ({
   theme: defaults,
   unlinked: noLinks,
   type: typeDefaults,
   shape: shapeDefaults,
+  shapeDark: shadowDarkDefaults,
   motion: motionDefaults,
   dials: dialDefaults,
 })
@@ -135,11 +155,13 @@ export function sanitize(stored: Partial<Stored> | null | undefined): Stored {
   }
   const light = colors("light")
   const dark = colors("dark")
+  const shape = onlyShapeTokens(stored.shape)
   return {
     theme: { light: light.theme, dark: dark.theme },
     unlinked: { light: light.unlinked, dark: dark.unlinked },
     type: onlyTypeTokens(stored.type),
-    shape: onlyShapeTokens(stored.shape),
+    shape,
+    shapeDark: onlyShadowDark(stored.shapeDark, shape),
     motion: onlyMotionTokens(stored.motion),
     dials,
   }
@@ -236,7 +258,7 @@ const without = (list: string[], token: string) =>
  */
 export function useThemeDraft() {
   const [draft, setDraft] = React.useState(read)
-  const { theme, unlinked, type, shape, motion, dials } = draft
+  const { theme, unlinked, type, shape, shapeDark, motion, dials } = draft
 
   React.useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(draft))
@@ -441,22 +463,48 @@ export function useThemeDraft() {
     }))
   }, [])
 
-  const setShape = React.useCallback((token: string, value: string) => {
-    setDraft((current) => ({
-      ...current,
-      shape: { ...current.shape, [token]: value },
-    }))
-  }, [])
+  // An elevation is kept per mode: an edit made while previewing dark goes to
+  // the dark value, any other to the light (shared) one.
+  const setShape = React.useCallback(
+    (token: string, value: string, mode: Mode = "light") => {
+      setDraft((current) =>
+        mode === "dark" && isModeShadow(token)
+          ? {
+              ...current,
+              shapeDark: { ...current.shapeDark!, [token]: value },
+            }
+          : { ...current, shape: { ...current.shape, [token]: value } }
+      )
+    },
+    []
+  )
 
-  const resetShape = React.useCallback((tokens: string[]) => {
-    setDraft((current) => ({
-      ...current,
-      shape: {
-        ...current.shape,
-        ...Object.fromEntries(tokens.map((t) => [t, shapeDefaults[t]])),
-      },
-    }))
-  }, [])
+  const resetShape = React.useCallback(
+    (tokens: string[], mode: Mode = "light") => {
+      setDraft((current) =>
+        mode === "dark"
+          ? {
+              ...current,
+              shapeDark: {
+                ...current.shapeDark!,
+                ...Object.fromEntries(
+                  tokens
+                    .filter(isModeShadow)
+                    .map((t) => [t, shadowDarkDefaults[t]])
+                ),
+              },
+            }
+          : {
+              ...current,
+              shape: {
+                ...current.shape,
+                ...Object.fromEntries(tokens.map((t) => [t, shapeDefaults[t]])),
+              },
+            }
+      )
+    },
+    []
+  )
 
   const setMotion = React.useCallback((token: string, value: string) => {
     setDraft((current) => ({
@@ -530,6 +578,7 @@ export function useThemeDraft() {
       unlinked: noLinks,
       type: typeDefaults,
       shape: shapeDefaults,
+      shapeDark: shadowDarkDefaults,
       motion: motionDefaults,
       dials: dialDefaults,
     })
@@ -545,9 +594,9 @@ export function useThemeDraft() {
     () =>
       countChanges(theme) +
       countTypeChanges(type) +
-      countShapeChanges(shape) +
+      countShapeChanges(shape, shapeDark) +
       countMotionChanges(motion),
-    [theme, type, shape, motion]
+    [theme, type, shape, shapeDark, motion]
   )
 
   return {
@@ -565,6 +614,7 @@ export function useThemeDraft() {
     setTypeface,
     resetType,
     shape,
+    shapeDark: shapeDark!,
     setShape,
     resetShape,
     motion,

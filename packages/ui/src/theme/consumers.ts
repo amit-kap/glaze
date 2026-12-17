@@ -80,13 +80,7 @@ export const settingConsumers: Record<string, string[]> = {
     "popover",
     "select",
   ],
-  "--elevation-modal": [
-    "context-menu",
-    "dropdown-menu",
-    "menubar",
-    "sidebar",
-    "toast",
-  ],
+  "--elevation-modal": ["sidebar", "toast"],
   "--elevation-raised": ["segmented-control", "sidebar", "tabs"],
   "--foreground": [
     "accordion",

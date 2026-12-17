@@ -43,6 +43,9 @@ const nova = {
   dark: declarations(novaCss, novaCss.indexOf(":where(.dark)")),
 }
 
+/** Nova's dark declarations: what it sets on top of `:root` in dark mode. */
+export const novaDark = nova.dark
+
 /** Nova's `:root` declarations, for the sections that read non-colour defaults. */
 export const novaRoot = nova.light
 
