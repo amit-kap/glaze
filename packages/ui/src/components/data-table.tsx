@@ -153,7 +153,7 @@ function DataTableColumnHeader<TData extends RowData, TValue extends CellData>({
     >
       <Button
         variant="ghost"
-        size="sm"
+        size="xs"
         className="-ms-2 data-[sorted=true]:text-foreground"
         data-sorted={sorted !== false}
         onClick={column.getToggleSortingHandler()}
@@ -218,7 +218,7 @@ function DataTableViewOptions<TData extends RowData>({
         render={
           <Button
             variant="outline"
-            size="sm"
+            size="xs"
             className={className}
             data-slot="data-table-view-options"
           />
@@ -286,7 +286,7 @@ function DataTablePagination<TData extends RowData>({
             value={String(pageSize)}
             onValueChange={(value) => table.setPageSize(Number(value))}
           >
-            <SelectTrigger size="sm" aria-label="Rows per page">
+            <SelectTrigger size="xs" aria-label="Rows per page">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -304,7 +304,7 @@ function DataTablePagination<TData extends RowData>({
         <div className="flex items-center gap-1">
           <Button
             variant="outline"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="First page"
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
@@ -313,7 +313,7 @@ function DataTablePagination<TData extends RowData>({
           </Button>
           <Button
             variant="outline"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Previous page"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
@@ -322,7 +322,7 @@ function DataTablePagination<TData extends RowData>({
           </Button>
           <Button
             variant="outline"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Next page"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
@@ -331,7 +331,7 @@ function DataTablePagination<TData extends RowData>({
           </Button>
           <Button
             variant="outline"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Last page"
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
@@ -449,7 +449,7 @@ function DataTable<TData extends RowData, TValue extends CellData>({
         >
           {filterable && (
             <Input
-              size="sm"
+              size="xs"
               type="search"
               aria-label={filterPlaceholder}
               placeholder={filterPlaceholder}
@@ -487,7 +487,7 @@ function DataTable<TData extends RowData, TValue extends CellData>({
                     }
                     className={cn(
                       "bg-muted/50 px-3",
-                      compact && "h-control-sm"
+                      compact && "h-[calc(var(--control-md)-var(--spacing))]"
                     )}
                   >
                     {header.isPlaceholder

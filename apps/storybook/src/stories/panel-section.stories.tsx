@@ -25,7 +25,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const add = (
-  <Button variant="ghost" size="icon-sm" aria-label="Add">
+  <Button variant="ghost" size="icon-xs" aria-label="Add">
     <PlusIcon />
   </Button>
 )
@@ -36,12 +36,14 @@ export const Panel: Story = {
       <PanelSection title="Position" divided={false}>
         <div className="grid grid-cols-2 gap-1 px-2 pb-2">
           <NumberField
+            size="xs"
             aria-label="X position"
             label="X"
             value={120}
             onValueChange={() => {}}
           />
           <NumberField
+            size="xs"
             aria-label="Y position"
             label="Y"
             value={64}
@@ -78,12 +80,14 @@ function Sizes({ larger }: { larger?: boolean }) {
       <PanelSection title="Position" divided={false} actions={add}>
         <div className="grid grid-cols-2 gap-(--property-row-gap) px-(--panel-padding) pb-(--panel-padding)">
           <NumberField
+            size="xs"
             aria-label="X position"
             label="X"
             value={120}
             onValueChange={() => {}}
           />
           <NumberField
+            size="xs"
             aria-label="Y position"
             label="Y"
             value={64}
@@ -106,12 +110,14 @@ function Sizes({ larger }: { larger?: boolean }) {
             }
           >
             <NumberField
+              size="xs"
               aria-label="Shadow Y"
               label="Y"
               value={4}
               onValueChange={() => {}}
             />
             <NumberField
+              size="xs"
               aria-label="Shadow blur"
               label="B"
               value={12}
@@ -129,7 +135,7 @@ export const ControlSize: Story = {
     docs: {
       description: {
         story:
-          'Set `data-control-size="md"` on a panel to make every small control inside it (fields, colour and font pickers, the gradient editor, icon buttons) one size larger. `--panel-padding` sets the header\'s inline padding, and content lines up with it through `px-(--panel-padding)`; `--property-row-gap` sets the gaps of property rows and the gradient editor. Left: defaults. Right: `md` controls, 12px padding, 8px gaps.',
+          'Set `data-control-size="md"` on a panel to make every `xs` control inside it (fields, colour and font pickers, the gradient editor, icon buttons) as tall as a default one, or `"lg"` for a large one. `--panel-padding` sets the header\'s inline padding, and content lines up with it through `px-(--panel-padding)`; `--property-row-gap` sets the gaps of property rows and the gradient editor. Left: defaults. Right: `md` (32px) controls, 12px padding, 8px gaps.',
       },
     },
   },

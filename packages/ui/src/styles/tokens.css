@@ -149,7 +149,6 @@
    * the theme's inputs; a theme sets one only to diverge from its family.
    */
   --button-radius-xs: min(var(--shape-item), 10px);
-  --button-radius-sm: min(var(--shape-item), 12px);
   --badge-radius: calc(var(--radius) * 2.6);
   --badge-fill: var(--primary);
   --badge-ink: var(--primary-foreground);
@@ -183,12 +182,13 @@
 }
 
 /* one size for every panel control in a subtree: panel fields (colour, font,
-   gradient, icon buttons) use the small control height, which this resets */
+   gradient, icon buttons) use the extra-small control height, which this
+   resets */
 [data-control-size="md"] {
-  --control-sm: var(--control-md);
+  --control-xs: var(--control-md);
 }
 [data-control-size="lg"] {
-  --control-sm: var(--control-lg);
+  --control-xs: var(--control-lg);
 }
 
 :where(:root, [data-theme], [data-density], .dark, .light) {
@@ -198,15 +198,19 @@
   /* density scales control sizes only: --control-unit is one spacing step
      at the current density */
   --control-unit: calc(var(--space-base) * var(--density));
-  /* control heights: --control-height (optional input) is the default size,
-     8 spacing steps unless a theme sets it; the others are a step apart.
-     With Nova, compact gives 28/24/20/32 px instead of 32/28/24/36. */
+  /* control heights: three sizes. --control-height (optional input) is the
+     default (md), 8 spacing steps unless a theme sets it; lg is two steps
+     taller and xs two steps shorter, but never under 6 steps (24 px at the
+     4 px unit), so compact keeps a 24 px xs. With Nova: 24/32/40 px, and
+     24/28/36 px in compact. */
   --control-md: calc(
     var(--control-height, calc(var(--space-base) * 8)) * var(--density)
   );
-  --control-xs: calc(var(--control-md) - var(--space) * 2);
-  --control-sm: calc(var(--control-md) - var(--space));
-  --control-lg: calc(var(--control-md) + var(--space));
+  --control-xs: max(
+    calc(var(--control-md) - var(--space) * 2),
+    calc(var(--space) * 6)
+  );
+  --control-lg: calc(var(--control-md) + var(--space) * 2);
 
   /* switch: a fixed-size control that scales with theme spacing and density
      like the control heights. These parts are rounded to whole pixels, so

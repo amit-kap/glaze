@@ -21,7 +21,7 @@ const meta = {
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["default", "outline"] },
-    size: { control: "inline-radio", options: ["sm", "default", "lg"] },
+    size: { control: "inline-radio", options: ["xs", "default", "lg"] },
     spacing: { control: { type: "number", min: 0, max: 4 } },
     orientation: {
       control: "inline-radio",
@@ -69,7 +69,7 @@ export const Outline: Story = {
 
 export const Spacing: Story = {
   render: () => (
-    <ToggleGroup size="sm" defaultValue={["top"]} variant="outline" spacing={2}>
+    <ToggleGroup size="xs" defaultValue={["top"]} variant="outline" spacing={2}>
       <ToggleGroupItem value="top" aria-label="Toggle top">
         Top
       </ToggleGroupItem>
@@ -112,7 +112,7 @@ export const Vertical: Story = {
 export const IconSize: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
-      {(["icon-sm", "icon", "icon-lg"] as const).map((size) => (
+      {(["icon-xs", "icon", "icon-lg"] as const).map((size) => (
         <ToggleGroup key={size} size={size} defaultValue={["bold"]}>
           <ToggleGroupItem value="bold" aria-label="Toggle bold">
             <BoldIcon />
@@ -144,7 +144,7 @@ export const FullWidth: Story = {
 export const Size: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
-      <ToggleGroup size="sm" defaultValue={["top"]} variant="outline">
+      <ToggleGroup size="xs" defaultValue={["top"]} variant="outline">
         <ToggleGroupItem value="top" aria-label="Toggle top">
           Top
         </ToggleGroupItem>

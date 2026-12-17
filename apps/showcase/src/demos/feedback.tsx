@@ -102,15 +102,15 @@ export function SpinnerDemo() {
         </ItemContent>
       </Item>
       <Row>
-        <Button disabled size="sm">
+        <Button disabled size="xs">
           <Spinner data-icon="inline-start" />
           Loading...
         </Button>
-        <Button variant="outline" disabled size="sm">
+        <Button variant="outline" disabled size="xs">
           <Spinner data-icon="inline-start" />
           Please wait
         </Button>
-        <Button variant="secondary" disabled size="sm">
+        <Button variant="secondary" disabled size="xs">
           <Spinner data-icon="inline-start" />
           Processing
         </Button>

@@ -48,7 +48,7 @@ function ToggleGroup({
       data-orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}
       className={cn(
-        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-control data-full-width:w-full data-[size=sm]:rounded-(--button-radius-xs) data-vertical:flex-col data-vertical:items-stretch",
+        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-control data-full-width:w-full data-[size=xs]:rounded-(--button-radius-xs) data-vertical:flex-col data-vertical:items-stretch",
         className
       )}
       {...props}

@@ -89,10 +89,27 @@ export const States: Story = {
       <NumberField
         aria-label="Height"
         label="H"
-        size="md"
         value={900}
         onValueChange={() => {}}
       />
+    </div>
+  ),
+}
+
+// The same three heights as Button, Input and Select; `xs` is for side panels.
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex w-40 flex-col gap-2">
+      {(["xs", "default", "lg"] as const).map((size) => (
+        <NumberField
+          key={size}
+          aria-label={`Width, ${size}`}
+          label="W"
+          size={size}
+          value={120}
+          onValueChange={() => {}}
+        />
+      ))}
     </div>
   ),
 }

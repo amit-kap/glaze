@@ -153,6 +153,7 @@ function NumberFieldPreview() {
   const value = Math.round(20 + useWave(3200) * 70)
   return (
     <NumberField
+      size="xs"
       aria-label="Opacity"
       className="w-32"
       unit="%"

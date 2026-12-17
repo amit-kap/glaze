@@ -37,7 +37,7 @@ const meta = {
     },
     size: {
       control: "inline-radio",
-      options: ["xs", "sm", "default", "lg"],
+      options: ["xs", "default", "lg"],
     },
     iconSide: {
       control: "inline-radio",
@@ -90,7 +90,7 @@ export const Sizes: Story = {
   args: { label: "Action" },
   render: () => (
     <div className="flex items-center gap-3">
-      {(["xs", "sm", "default", "lg"] as const).map((size) => (
+      {(["xs", "default", "lg"] as const).map((size) => (
         <RevealButton key={size} variant="outline" size={size} label={size}>
           <SettingsIcon />
         </RevealButton>
@@ -130,16 +130,16 @@ export const InToolbar: Story = {
   args: { label: "Action" },
   render: () => (
     <div className="flex items-center gap-1 rounded-container border bg-popover p-1.5 shadow-floating">
-      <RevealButton variant="ghost" size="sm" label="Edit">
+      <RevealButton variant="ghost" size="xs" label="Edit">
         <PencilIcon />
       </RevealButton>
-      <RevealButton variant="ghost" size="sm" label="Copy">
+      <RevealButton variant="ghost" size="xs" label="Copy">
         <CopyIcon />
       </RevealButton>
-      <RevealButton variant="ghost" size="sm" label="Download">
+      <RevealButton variant="ghost" size="xs" label="Download">
         <DownloadIcon />
       </RevealButton>
-      <RevealButton variant="ghost" size="sm" label="Delete">
+      <RevealButton variant="ghost" size="xs" label="Delete">
         <Trash2Icon />
       </RevealButton>
     </div>

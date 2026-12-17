@@ -198,7 +198,7 @@ export const glazeConfigSchema = z.strictObject({
         .optional(),
     })
     .optional(),
-  /** Component tokens (spec: "Component tokens"), e.g. "button-radius-sm". */
+  /** Component tokens (spec: "Component tokens"), e.g. "button-radius-xs". */
   components: z
     .record(
       z

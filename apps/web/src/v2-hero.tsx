@@ -32,7 +32,7 @@ function Install() {
       </code>
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label="Copy install command"
         onClick={copy}
       >

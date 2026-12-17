@@ -343,7 +343,7 @@ export const WithAttachment: Story = {
                 type="button"
                 title="Download"
                 aria-label="Download"
-                size="icon-sm"
+                size="icon-xs"
                 variant="secondary"
               >
                 <DownloadIcon />

@@ -94,7 +94,7 @@ function Control({
         )}
         <Input
           id={id}
-          size="mini"
+          size="xs"
           type="number"
           inputMode="decimal"
           value={value}
@@ -153,9 +153,7 @@ const sections: { title: string; controls: (Range & { key: Key })[] }[] = [
   },
   {
     title: "All drips",
-    controls: [
-      { key: "scale", label: "Scale", min: 0.2, max: 3, step: 0.05 },
-    ],
+    controls: [{ key: "scale", label: "Scale", min: 0.2, max: 3, step: 0.05 }],
   },
   {
     title: "Highlight",
@@ -183,7 +181,7 @@ const dripControls: (Range & { key: Exclude<keyof Drip, "on"> })[] = [
 
 function ResetTab({ onClick }: { onClick: () => void }) {
   return (
-    <Button variant="outline" size="sm" onClick={onClick}>
+    <Button variant="outline" size="xs" onClick={onClick}>
       <RotateCcwIcon />
       Reset this tab
     </Button>
@@ -248,19 +246,19 @@ export function IcingControls({
         <span className="me-auto">Icing</span>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           aria-label="Copy settings"
           onClick={copy}
         >
           {copied ? <CheckIcon /> : <CopyIcon />}
         </Button>
-        <Button variant="outline" size="sm" onClick={resetAll}>
+        <Button variant="outline" size="xs" onClick={resetAll}>
           <RotateCcwIcon />
           Reset all
         </Button>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           aria-label="Close"
           onClick={() => setOpen(false)}
         >

@@ -329,14 +329,14 @@ function Conversation({
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex h-12 shrink-0 items-center gap-1 px-3">
         <SidebarTrigger aria-label="Toggle sessions" />
-        <Button variant="ghost" size="sm" className="min-w-0 gap-1">
+        <Button variant="ghost" size="xs" className="min-w-0 gap-1">
           <span className="truncate">{title}</span>
           <ChevronDownIcon />
         </Button>
         <div className="ms-auto flex items-center gap-0.5 text-muted-foreground">
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Terminal"
             className="hidden @min-[480px]:inline-flex"
           >
@@ -344,7 +344,7 @@ function Conversation({
           </Button>
           <Button
             variant={paneOpen ? "secondary" : "ghost"}
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Browser"
             aria-pressed={paneOpen}
             onClick={onTogglePane}
@@ -353,7 +353,7 @@ function Conversation({
           </Button>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Files"
             className="hidden @min-[480px]:inline-flex"
           >
@@ -362,7 +362,7 @@ function Conversation({
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <Button variant="ghost" size="icon-sm" aria-label="More" />
+                <Button variant="ghost" size="icon-xs" aria-label="More" />
               }
             >
               <EllipsisIcon />
@@ -534,7 +534,7 @@ function Pane({ onClose }: { onClose?: () => void }) {
     <div className="flex h-full min-h-0 flex-col border-s border-border">
       <div className="flex h-12 shrink-0 items-center gap-1 px-2">
         <Tabs value={tab} onValueChange={setTab} className="min-w-0 flex-1">
-          <TabsList size="sm" className="max-w-full justify-start">
+          <TabsList className="max-w-full justify-start">
             {browserTabs.map((name) => (
               <TabsTrigger key={name} value={name} className="gap-1.5">
                 <GlobeIcon />
@@ -544,13 +544,13 @@ function Pane({ onClose }: { onClose?: () => void }) {
             ))}
           </TabsList>
         </Tabs>
-        <Button variant="ghost" size="icon-sm" aria-label="New tab">
+        <Button variant="ghost" size="icon-xs" aria-label="New tab">
           <PlusIcon />
         </Button>
         {onClose && (
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Close browser"
             onClick={onClose}
           >
@@ -564,7 +564,7 @@ function Pane({ onClose }: { onClose?: () => void }) {
           <Button
             key={index}
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             aria-label={["Back", "Forward", "Reload"][index]}
             className="text-muted-foreground"
           >

@@ -88,7 +88,6 @@ function Header({ dripping }: { dripping: boolean }) {
             <Button
               key={label}
               variant="ghost"
-              size="sm"
               nativeButton={false}
               render={<a href={href} />}
             >
@@ -141,7 +140,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
         render={
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label={label}
             onClick={copy}
           />
@@ -468,8 +467,8 @@ function Order() {
         <Badge>Ready</Badge>
       </div>
       <div className="flex gap-2">
-        <Button size="sm">Collect</Button>
-        <Button size="sm" variant="outline">
+        <Button size="xs">Collect</Button>
+        <Button size="xs" variant="outline">
           Details
         </Button>
       </div>
@@ -587,7 +586,7 @@ function Inside() {
             onKeyDown={(event) => press(event.key)}
           >
             <div className="flex flex-wrap items-center gap-4">
-              <Button size="sm">Save</Button>
+              <Button>Save</Button>
               <div className="flex items-center gap-2">
                 <Switch
                   id="inside-notify"
@@ -638,7 +637,7 @@ function Inside() {
                 <span className="font-heading text-title font-medium">
                   Order ready
                 </span>
-                <Button size="sm">Collect</Button>
+                <Button size="xs">Collect</Button>
               </Sample>
             ))}
           </div>

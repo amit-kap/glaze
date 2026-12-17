@@ -67,7 +67,7 @@ function PropertyRow({
           {onHiddenChange ? (
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon-xs"
               className="cursor-default"
               aria-label={hidden ? `Show ${name}` : `Hide ${name}`}
               aria-pressed={hidden}
@@ -80,7 +80,7 @@ function PropertyRow({
           {onRemove ? (
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon-xs"
               className="cursor-default"
               aria-label={`Remove ${name}`}
               data-slot="property-row-remove"

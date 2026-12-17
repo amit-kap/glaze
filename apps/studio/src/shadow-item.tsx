@@ -81,7 +81,7 @@ export function ShadowItem({
             aria-label={name}
             className="flex flex-col gap-2"
           >
-            <div className="flex h-control-sm items-center gap-1">
+            <div className="flex h-control-xs items-center gap-1">
               <span className="text-caption font-medium text-foreground">
                 {layers.length > 1 ? `Layer ${index + 1}` : "Layer"}
               </span>
@@ -96,7 +96,7 @@ export function ShadowItem({
               {layers.length > 1 && (
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-xs"
                   className="ms-auto"
                   aria-label={`Remove ${name}`}
                   onClick={() => commit(layers.filter((_, i) => i !== index))}
@@ -163,7 +163,7 @@ export function ShadowItem({
 
       <Button
         variant="outline"
-        size="sm"
+        size="xs"
         className="w-fit"
         onClick={() => commit([...layers, newLayer])}
       >

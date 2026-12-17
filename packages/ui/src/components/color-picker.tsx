@@ -334,7 +334,7 @@ function ColorPicker({
             onValueChange={(v) => v && changeFormat(v as ColorFormat)}
           >
             <SelectTrigger
-              size="sm"
+              size="xs"
               aria-label="Colour format"
               className="w-full min-w-0 flex-1 rounded-item"
             >
@@ -356,7 +356,7 @@ function ColorPicker({
                 render={
                   <Button
                     variant="outline"
-                    size="icon-sm"
+                    size="icon-xs"
                     aria-label="Pick a colour from the screen"
                     className="w-16 shrink-0 rounded-item"
                     onClick={eyedrop}
@@ -429,7 +429,7 @@ function ColorPicker({
               <ColorSwatch
                 key={swatch}
                 value={swatch}
-                size="sm"
+                size="xs"
                 render={<button type="button" />}
                 label={swatch}
                 aria-pressed={active}
@@ -493,7 +493,7 @@ function ChannelField({
         value={draft ?? text}
         spellCheck={false}
         autoComplete="off"
-        className="h-control-sm px-2 font-mono text-caption md:text-caption"
+        className="h-control-xs px-2 font-mono text-caption md:text-caption"
         onChange={(event) => setDraft(event.target.value)}
         onBlur={done}
         onKeyDown={(event) => {

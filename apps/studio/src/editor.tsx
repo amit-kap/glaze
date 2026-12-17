@@ -144,7 +144,7 @@ export function Editor({
                 <div className="flex h-12 shrink-0 items-center px-2">
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="xs"
                     onClick={() => setLevel("simple")}
                   >
                     <ChevronLeftIcon />

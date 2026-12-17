@@ -391,3 +391,32 @@ test.describe("Studio home", () => {
     await expect(page.getByTestId("template-card")).toHaveCount(3)
   })
 })
+
+test.describe("Studio saved themes", () => {
+  test("a draft that names removed control settings still opens", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.goto(studio)
+    // A draft from before T43: values for `--button-radius-sm` and
+    // `--control-sm`, which no longer exist, beside one that does.
+    const kept = await page.evaluate(async (key) => {
+      const { fresh, sanitize } = await import("/src/draft.ts")
+      const old = fresh()
+      Object.assign(old.shape, {
+        "button-radius-sm": "6px",
+        "control-sm": "20px",
+        "control-height": "36px",
+      })
+      localStorage.setItem(key, JSON.stringify(old))
+      return Object.keys(sanitize(old).shape)
+    }, draftKey)
+    expect(kept).toContain("control-height")
+    expect(kept).not.toContain("button-radius-sm")
+    expect(kept).not.toContain("control-sm")
+    await page.reload()
+    await page.getByTestId("new-theme").click()
+    await discardIfAsked(page)
+    tracked.expectNone()
+  })
+})

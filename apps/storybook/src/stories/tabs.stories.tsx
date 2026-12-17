@@ -99,6 +99,26 @@ export const Default: Story = {
   ),
 }
 
+// --- Sizes ----------------------------------------------------------------
+
+// The whole list is the control height, so a default list lines up with a
+// default button; the tabs inside are smaller by the padding.
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-3">
+      {(["xs", "default", "lg"] as const).map((size) => (
+        <Tabs key={size} defaultValue="overview">
+          <TabsList size={size}>
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsTrigger value="reports">Reports</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      ))}
+    </div>
+  ),
+}
+
 // --- Variants -------------------------------------------------------------
 
 // `variant="line"` swaps the pill background for an underline.
@@ -116,10 +136,10 @@ export const Line: Story = {
 
 // The line variant has no track and no horizontal padding: the underline is
 // as wide as the label, and tabs sit 12px apart. It takes the sizes too.
-export const LineSmall: Story = {
+export const LineExtraSmall: Story = {
   render: () => (
     <Tabs defaultValue="overview">
-      <TabsList variant="line" size="sm">
+      <TabsList variant="line" size="xs">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="analytics">Analytics</TabsTrigger>
         <TabsTrigger value="reports">Reports</TabsTrigger>

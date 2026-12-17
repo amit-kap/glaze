@@ -120,7 +120,7 @@ export const Align: Story = {
   render: () => (
     <div className="flex gap-6">
       <Popover>
-        <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+        <PopoverTrigger render={<Button variant="outline" size="xs" />}>
           Start
         </PopoverTrigger>
         <PopoverContent align="start" className="w-40">
@@ -128,7 +128,7 @@ export const Align: Story = {
         </PopoverContent>
       </Popover>
       <Popover>
-        <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+        <PopoverTrigger render={<Button variant="outline" size="xs" />}>
           Center
         </PopoverTrigger>
         <PopoverContent align="center" className="w-40">
@@ -136,7 +136,7 @@ export const Align: Story = {
         </PopoverContent>
       </Popover>
       <Popover>
-        <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+        <PopoverTrigger render={<Button variant="outline" size="xs" />}>
           End
         </PopoverTrigger>
         <PopoverContent align="end" className="w-40">
@@ -152,7 +152,7 @@ export const Align: Story = {
 export const Sticky: Story = {
   render: () => (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+      <PopoverTrigger render={<Button variant="outline" size="xs" />}>
         Sticky
       </PopoverTrigger>
       <PopoverContent sticky collisionPadding={16} className="w-40">

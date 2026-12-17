@@ -101,7 +101,7 @@ export const Default: Story = {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="xs">
             Action
           </Button>
         </ItemActions>
@@ -197,7 +197,7 @@ export const Icon: Story = {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button size="sm" variant="outline">
+          <Button size="xs" variant="outline">
             Review
           </Button>
         </ItemActions>
@@ -222,7 +222,7 @@ export const WithAvatar: Story = {
         </ItemContent>
         <ItemActions>
           <Button
-            size="icon-sm"
+            size="icon-xs"
             variant="outline"
             className="rounded-pill"
             aria-label="Invite"
@@ -252,7 +252,7 @@ export const WithAvatar: Story = {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button size="sm" variant="outline">
+          <Button size="xs" variant="outline">
             Invite
           </Button>
         </ItemActions>

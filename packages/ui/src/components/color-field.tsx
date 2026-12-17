@@ -115,7 +115,7 @@ function ColorField({
       <div
         data-slot="color-field-group"
         className={cn(
-          "flex h-control-sm min-w-0 flex-1 items-center rounded-control border border-input bg-(--input-fill)",
+          "flex h-control-xs min-w-0 flex-1 items-center rounded-control border border-input bg-(--input-fill)",
           fieldWithinState
         )}
       >
@@ -154,7 +154,7 @@ function ColorField({
           aria-invalid={ariaInvalid}
           placeholder={placeholder}
           value={draft ?? shown}
-          className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground"
+          className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-caption tabular-nums outline-none placeholder:text-muted-foreground"
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => setDraft(event.currentTarget.value)}
           onBlur={(event) => {
@@ -173,6 +173,7 @@ function ColorField({
       </div>
       {hideOpacity ? null : (
         <NumberField
+          size="xs"
           data-slot="color-field-opacity"
           aria-label={`${ariaLabel}: opacity`}
           className="w-16 shrink-0"

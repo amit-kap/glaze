@@ -54,16 +54,16 @@ export function SelectorCard({
       >
         <div
           data-slot="selector-card-header"
-          className="flex h-control-sm w-full items-center gap-1"
+          className="flex h-control-xs w-full items-center gap-1"
           onClick={() => setOpen(!open)}
         >
           <Button
             variant="ghost"
-            size="sm"
+            size="xs"
             aria-expanded={open}
             aria-controls={contentId}
             aria-label={label}
-            className="h-control-sm min-w-0 shrink gap-1.5 px-0 hover:bg-transparent aria-expanded:bg-transparent"
+            className="h-control-xs min-w-0 shrink gap-1.5 px-0 hover:bg-transparent aria-expanded:bg-transparent"
           >
             {preview}
             <span className="truncate text-caption font-medium text-foreground">
@@ -89,11 +89,11 @@ export function SelectorCard({
 
           <Button
             variant="ghost"
-            size="sm"
+            size="xs"
             aria-expanded={open}
             aria-controls={contentId}
             aria-label={`${open ? "Collapse" : "Expand"} ${label}`}
-            className="ms-auto h-control-sm shrink-0 gap-2 px-0 hover:bg-transparent aria-expanded:bg-transparent"
+            className="ms-auto h-control-xs shrink-0 gap-2 px-0 hover:bg-transparent aria-expanded:bg-transparent"
           >
             <span className="font-mono text-caption whitespace-nowrap text-muted-foreground">
               {readout}

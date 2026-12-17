@@ -349,7 +349,7 @@ export function EasingItem({
       )}
 
       <div className="flex items-center gap-3">
-        <Button variant="outline" size="sm" onClick={play}>
+        <Button variant="outline" size="xs" onClick={play}>
           <PlayIcon />
           Play
         </Button>

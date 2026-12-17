@@ -16,11 +16,11 @@ const meta = {
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["default", "outline"] },
-    size: { control: "inline-radio", options: ["sm", "default", "lg"] },
+    size: { control: "inline-radio", options: ["xs", "default", "lg"] },
     disabled: { control: "boolean" },
     defaultPressed: { control: "boolean" },
   },
-  args: { "aria-label": "Toggle bookmark", size: "sm", variant: "outline" },
+  args: { "aria-label": "Toggle bookmark", size: "xs", variant: "outline" },
   render: (args) => (
     <Toggle {...args}>
       <BookmarkIcon className="group-aria-pressed/toggle:fill-foreground" />
@@ -62,7 +62,7 @@ export const Outline: Story = {
 export const Size: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
-      <Toggle variant="outline" aria-label="Toggle small" size="sm">
+      <Toggle variant="outline" aria-label="Toggle small" size="xs">
         Small
       </Toggle>
       <Toggle variant="outline" aria-label="Toggle default" size="default">
@@ -79,7 +79,7 @@ export const Size: Story = {
 export const IconSize: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
-      <Toggle variant="outline" aria-label="Toggle bold" size="icon-sm">
+      <Toggle variant="outline" aria-label="Toggle bold" size="icon-xs">
         <BoldIcon />
       </Toggle>
       <Toggle variant="outline" aria-label="Toggle bold" size="icon">

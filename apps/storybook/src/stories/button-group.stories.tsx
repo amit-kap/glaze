@@ -217,7 +217,7 @@ export const Size: Story = {
     <div className="flex flex-col items-start gap-8">
       {(
         [
-          ["sm", "icon-sm", "Small"],
+          ["xs", "icon-xs", "Extra small"],
           ["default", "icon", "Default"],
           ["lg", "icon-lg", "Large"],
         ] as const
@@ -271,11 +271,11 @@ export const Nested: Story = {
 export const Separator: Story = {
   render: () => (
     <ButtonGroup>
-      <Button variant="secondary" size="sm">
+      <Button variant="secondary" size="xs">
         Copy
       </Button>
       <ButtonGroupSeparator />
-      <Button variant="secondary" size="sm">
+      <Button variant="secondary" size="xs">
         Paste
       </Button>
     </ButtonGroup>

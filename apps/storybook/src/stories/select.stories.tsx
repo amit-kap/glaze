@@ -42,7 +42,7 @@ const meta = {
     },
   },
   argTypes: {
-    size: { control: "select", options: ["default", "sm", "mini"] },
+    size: { control: "select", options: ["xs", "default", "lg"] },
     variant: { control: "inline-radio", options: ["default", "quiet"] },
   },
   decorators: [
@@ -103,15 +103,15 @@ export const Default: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-// Glaze-only: upstream supports `size="sm"` but has no example for it.
-export const Small: Story = {
-  args: { size: "sm" },
+// Glaze-only: the compact trigger for toolbars and panel headers.
+export const ExtraSmall: Story = {
+  args: { size: "xs" },
   render: Default.render,
 }
 
-// Glaze-only: the compact trigger for toolbars and panel headers.
-export const Mini: Story = {
-  args: { size: "mini" },
+// Glaze-only: the tall trigger, as high as a large button.
+export const Large: Story = {
+  args: { size: "lg" },
   render: Default.render,
 }
 

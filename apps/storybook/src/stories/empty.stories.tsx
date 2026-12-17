@@ -83,7 +83,7 @@ export const Default: Story = {
         variant="link"
         render={<a href="#" />}
         className="text-muted-foreground"
-        size="sm"
+        size="xs"
         nativeButton={false}
       >
         Learn More <ArrowUpRightIcon />
@@ -107,7 +107,7 @@ export const Outline: Story = {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="xs">
           Upload Files
         </Button>
       </EmptyContent>
@@ -159,7 +159,7 @@ export const WithAvatar: Story = {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button size="sm">Leave Message</Button>
+        <Button size="xs">Leave Message</Button>
       </EmptyContent>
     </Empty>
   ),
@@ -192,7 +192,7 @@ export const WithAvatarGroup: Story = {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button size="sm">
+        <Button size="xs">
           <PlusIcon />
           Invite Members
         </Button>

@@ -129,7 +129,7 @@ export function DataTableScreen() {
         // toolbar and pagination leave, and scrolls if the rows outgrow it.
         className="h-full min-h-0 [&_[data-slot=data-table-container]]:min-h-0 [&_[data-slot=data-table-container]]:flex-1 [&_[data-slot=data-table-container]]:overflow-auto"
         toolbar={
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="xs">
             <DownloadIcon />
             Export
           </Button>

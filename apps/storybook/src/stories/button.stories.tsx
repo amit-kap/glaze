@@ -31,7 +31,19 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@amit-kap/glaze/components/dropdown-menu"
+import { Input } from "@amit-kap/glaze/components/input"
+import { NumberField } from "@amit-kap/glaze/components/number-field"
+import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amit-kap/glaze/components/select"
 import { Spinner } from "@amit-kap/glaze/components/spinner"
+import { Tabs, TabsList, TabsTrigger } from "@amit-kap/glaze/components/tabs"
+import { Toggle } from "@amit-kap/glaze/components/toggle"
 
 // Stories follow the upstream shadcn/ui (base-nova) Button examples:
 // https://ui.shadcn.com/docs/components/base/button
@@ -61,16 +73,7 @@ const meta = {
     },
     size: {
       control: "select",
-      options: [
-        "default",
-        "xs",
-        "sm",
-        "lg",
-        "icon",
-        "icon-xs",
-        "icon-sm",
-        "icon-lg",
-      ],
+      options: ["default", "xs", "lg", "icon", "icon-xs", "icon-lg"],
     },
     disabled: { control: "boolean" },
   },
@@ -140,7 +143,6 @@ export const Link: Story = {
 // Text size paired with its icon counterpart.
 const sizePairs = [
   { size: "xs", iconSize: "icon-xs", label: "Extra Small" },
-  { size: "sm", iconSize: "icon-sm", label: "Small" },
   { size: "default", iconSize: "icon", label: "Default" },
   { size: "lg", iconSize: "icon-lg", label: "Large" },
 ] as const
@@ -156,6 +158,72 @@ export const Size: Story = {
           <Button size={iconSize} aria-label="Submit" variant="outline">
             <ArrowUpRightIcon />
           </Button>
+        </div>
+      ))}
+    </div>
+  ),
+}
+
+// Every control takes the same three sizes, so a row of them lines up: `xs`
+// 24px, `default` 32px and `lg` 40px (24, 28 and 36px in compact density).
+// Tabs and SegmentedControl are as tall as the control, with the tabs inside
+// smaller by their padding.
+const alignedItems = [
+  { value: "one", label: "One" },
+  { value: "two", label: "Two" },
+]
+
+export const AlignedSizes: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {(["xs", "default", "lg"] as const).map((size) => (
+        <div
+          key={size}
+          data-testid={`aligned-${size}`}
+          className="flex flex-wrap items-center gap-3"
+        >
+          <Button size={size} variant="outline">
+            Button
+          </Button>
+          <Input size={size} className="w-32" placeholder="Input" />
+          <Select items={alignedItems} defaultValue="one">
+            <SelectTrigger size={size} className="w-28">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {alignedItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Tabs defaultValue="one">
+            <TabsList size={size}>
+              <TabsTrigger value="one">One</TabsTrigger>
+              <TabsTrigger value="two">Two</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <SegmentedControl
+            size={size}
+            label="Choice"
+            value="one"
+            onValueChange={() => {}}
+            options={alignedItems}
+          />
+          <div className="w-24">
+            <NumberField
+              size={size}
+              aria-label="Number"
+              label="W"
+              value={120}
+              onValueChange={() => {}}
+            />
+          </div>
+          <Toggle size={size} variant="outline">
+            Toggle
+          </Toggle>
         </div>
       ))}
     </div>
@@ -315,7 +383,7 @@ export const AsLink: Story = {
   render: () => (
     <a
       href="#"
-      className={buttonVariants({ variant: "secondary", size: "sm" })}
+      className={buttonVariants({ variant: "secondary", size: "xs" })}
     >
       Login
     </a>

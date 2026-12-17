@@ -74,7 +74,7 @@ function DialogContent({
               <Button
                 variant="ghost"
                 className="absolute inset-e-2 top-2"
-                size="icon-sm"
+                size="icon-xs"
               />
             }
           >

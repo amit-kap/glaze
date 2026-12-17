@@ -58,13 +58,12 @@ export function ExportDialog({
         </pre>
 
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={copy}>
+          <Button onClick={copy}>
             {copied ? <CheckIcon /> : <CopyIcon />}
             {copied ? "Copied" : "Copy CSS"}
           </Button>
           <Button
             variant="outline"
-            size="sm"
             onClick={() => download(`${file}.css`, css, "text/css")}
           >
             <DownloadIcon />
@@ -72,7 +71,6 @@ export function ExportDialog({
           </Button>
           <Button
             variant="outline"
-            size="sm"
             onClick={() =>
               download(
                 "glaze.config.json",
@@ -86,7 +84,6 @@ export function ExportDialog({
           </Button>
           <Button
             variant="outline"
-            size="sm"
             onClick={() =>
               download(
                 `${file}.glaze.json`,

@@ -67,7 +67,7 @@ function ModeToggle() {
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setMode(dark ? "light" : "dark")}
     >
@@ -200,7 +200,7 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
       <SidebarFooter className="flex-row items-center justify-between p-3">
         <Button
           variant="ghost"
-          size="sm"
+          size="xs"
           nativeButton={false}
           render={<a href={STUDIO_URL} target="_blank" rel="noreferrer" />}
         >

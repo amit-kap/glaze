@@ -164,7 +164,7 @@ export const settingGroups: SettingGroup[] = [
     id: "spacing.control-heights",
     section: "spacing",
     title: "Control heights",
-    note: "Set standard height independently; other sizes stay one or two units apart.",
+    note: "Set standard height independently; the extra-small and large sizes stay two units apart.",
   },
   {
     id: "spacing.list-gap",
@@ -840,16 +840,7 @@ export const settings: Setting[] = [
   {
     token: "--button-radius-xs",
     label: "Extra-small corners",
-    note: "Corners of extra-small buttons; also used by small inputs.",
-    kind: "radius",
-    group: "components.buttons",
-    source: "input",
-    follows: ["--shape-item"],
-  },
-  {
-    token: "--button-radius-sm",
-    label: "Small corners",
-    note: "Corners of small buttons.",
+    note: "Corners of extra-small buttons, inputs, selects and toggles.",
     kind: "radius",
     group: "components.buttons",
     source: "input",
@@ -1612,16 +1603,7 @@ export const settings: Setting[] = [
   {
     token: "--control-xs",
     label: "control-xs",
-    note: "Standard height minus two spacing units.",
-    kind: "height",
-    group: null,
-    source: "derived",
-    follows: ["--control-height", "--density", "--space-base"],
-  },
-  {
-    token: "--control-sm",
-    label: "control-sm",
-    note: "Standard height minus one spacing unit.",
+    note: "Standard height minus two spacing units, never under six (24px).",
     kind: "height",
     group: null,
     source: "derived",
@@ -1639,7 +1621,7 @@ export const settings: Setting[] = [
   {
     token: "--control-lg",
     label: "control-lg",
-    note: "Standard height plus one spacing unit.",
+    note: "Standard height plus two spacing units.",
     kind: "height",
     group: null,
     source: "derived",

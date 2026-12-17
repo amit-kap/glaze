@@ -188,7 +188,7 @@ export function MessageScrollerStreaming() {
                         <InputGroupButton
                           aria-label="Add files"
                           type="button"
-                          size="icon-sm"
+                          size="icon"
                           variant="outline"
                         />
                       }
@@ -222,7 +222,7 @@ export function MessageScrollerStreaming() {
                   <InputGroupButton
                     type="submit"
                     variant="default"
-                    size="icon-sm"
+                    size="icon"
                     disabled={!nextMessage || isBusy}
                     className="ms-auto"
                   >

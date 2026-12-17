@@ -80,7 +80,6 @@ export function ChoiceSelect({
       onValueChange={(next) => next && onChange(next)}
     >
       <SelectTrigger
-        size="sm"
         aria-label={label}
         className={cn("bg-background", className)}
       >
@@ -132,7 +131,6 @@ export function NumberField({
       min={min}
       max={max}
       step={step}
-      size="sm"
       className={cn(
         "w-20 [appearance:textfield] bg-background tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
         className

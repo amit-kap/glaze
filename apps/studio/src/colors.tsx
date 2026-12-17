@@ -90,11 +90,7 @@ export function Colors({
             value={format}
             onValueChange={(value) => value && setFormat(value as ColorFormat)}
           >
-            <SelectTrigger
-              size="sm"
-              aria-label="Colour format"
-              className="bg-background"
-            >
+            <SelectTrigger aria-label="Colour format" className="bg-background">
               <SelectValue />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>
@@ -112,7 +108,6 @@ export function Colors({
             onValueChange={(value) => value && onModeChange(value as Mode)}
           >
             <SelectTrigger
-              size="sm"
               aria-label="Mode being edited"
               className="bg-background"
             >

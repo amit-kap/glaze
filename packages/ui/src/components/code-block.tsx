@@ -79,7 +79,7 @@ function CodeBlock({
       {copyable ? (
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           data-slot="code-block-copy"
           aria-label={copied ? "Copied" : copyLabel}
           className="m-0.5 shrink-0"

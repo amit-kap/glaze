@@ -63,7 +63,7 @@ export const Default: Story = {
         <BreadcrumbItem>
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button size="icon-sm" variant="ghost" />}
+              render={<Button size="icon-xs" variant="ghost" />}
             >
               <BreadcrumbEllipsis />
               <span className="sr-only">Toggle menu</span>

@@ -95,7 +95,7 @@ export const Delayed: Story = {
     const [run, setRun] = React.useState(0)
     return (
       <div className="flex items-center gap-4">
-        <Button size="sm" variant="outline" onClick={() => setRun(run + 1)}>
+        <Button size="xs" variant="outline" onClick={() => setRun(run + 1)}>
           Show again
         </Button>
         <Spinner key={run} delayed label="Saving" />
@@ -131,15 +131,15 @@ export const Customization: Story = {
 export const InButton: Story = {
   render: () => (
     <div className="flex flex-col items-center gap-4">
-      <Button disabled size="sm">
+      <Button disabled size="xs">
         <Spinner data-icon="inline-start" />
         Loading...
       </Button>
-      <Button variant="outline" disabled size="sm">
+      <Button variant="outline" disabled size="xs">
         <Spinner data-icon="inline-start" />
         Please wait
       </Button>
-      <Button variant="secondary" disabled size="sm">
+      <Button variant="secondary" disabled size="xs">
         <Spinner data-icon="inline-start" />
         Processing
       </Button>
@@ -210,7 +210,7 @@ export const InEmpty: Story = {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="xs">
           Cancel
         </Button>
       </EmptyContent>

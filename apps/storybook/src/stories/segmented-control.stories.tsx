@@ -57,19 +57,19 @@ export const Sizes: Story = {
       <div className="flex flex-col items-center gap-3">
         <SegmentedControl
           {...args}
-          size="mini"
-          value={value}
-          onValueChange={setValue}
-        />
-        <SegmentedControl
-          {...args}
-          size="sm"
+          size="xs"
           value={value}
           onValueChange={setValue}
         />
         <SegmentedControl
           {...args}
           size="default"
+          value={value}
+          onValueChange={setValue}
+        />
+        <SegmentedControl
+          {...args}
+          size="lg"
           value={value}
           onValueChange={setValue}
         />

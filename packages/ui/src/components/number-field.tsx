@@ -26,11 +26,12 @@ const numberFieldVariants = cva(
   {
     variants: {
       size: {
-        sm: "h-control-sm",
-        md: "h-control-md",
+        xs: "h-control-xs rounded-(--button-radius-xs)",
+        default: "h-control-md",
+        lg: "h-control-lg",
       },
     },
-    defaultVariants: { size: "sm" },
+    defaultVariants: { size: "default" },
   }
 )
 
@@ -150,6 +151,7 @@ function NumberField({
     >
       <NumberFieldPrimitive.Group
         data-slot="number-field-group"
+        data-size={size ?? "default"}
         className={numberFieldVariants({ size })}
       >
         {label !== undefined && label !== null ? (
@@ -169,7 +171,7 @@ function NumberField({
           aria-label={ariaLabel}
           aria-invalid={ariaInvalid}
           placeholder={placeholder}
-          className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground"
+          className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none group-data-[size=xs]/number-field:text-caption placeholder:text-muted-foreground"
           onFocus={(event) => event.currentTarget.select()}
           onKeyDown={(event) => {
             if (event.key === "Enter") {

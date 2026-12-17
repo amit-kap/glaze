@@ -179,7 +179,7 @@ function DrawerContent({
               render={
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-xs"
                   // Below the notch when the panel is padded for it.
                   className="absolute inset-e-3 top-3 z-raised group-data-[swipe-axis=x]/drawer-popup:top-[calc(--spacing(3)+var(--safe-top))] group-data-[swipe-direction=up]/drawer-popup:top-[calc(--spacing(3)+var(--safe-top))]"
                 />

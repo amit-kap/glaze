@@ -52,18 +52,21 @@ export const Shadows: Story = {
             }
           >
             <NumberField
+              size="xs"
               aria-label="Shadow X"
               label="X"
               value={row.x}
               onValueChange={() => {}}
             />
             <NumberField
+              size="xs"
               aria-label="Shadow Y"
               label="Y"
               value={row.y}
               onValueChange={() => {}}
             />
             <NumberField
+              size="xs"
               aria-label="Shadow blur"
               label="B"
               value={row.blur}

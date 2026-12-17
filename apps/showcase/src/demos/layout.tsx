@@ -189,7 +189,7 @@ export function EmptyDemo() {
         variant="link"
         render={<a href="#" />}
         className="text-muted-foreground"
-        size="sm"
+        size="xs"
         nativeButton={false}
       >
         Learn More <ArrowUpRightIcon />
@@ -237,7 +237,7 @@ export function ItemDemo() {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="xs">
             Action
           </Button>
         </ItemActions>

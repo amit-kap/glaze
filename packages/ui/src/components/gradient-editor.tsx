@@ -228,7 +228,7 @@ function GradientEditor({
         // Inset by half a handle (size-3), so the handles at 0% and 100% sit
         // inside the editor's edges (within the track's 1px border) instead of
         // overhanging them.
-        className="relative mx-1.5 h-control-sm rounded-control border"
+        className="relative mx-1.5 h-control-xs rounded-control border"
         style={{ background: `linear-gradient(90deg, ${stopList(stops)})` }}
         onClick={(event) => {
           if (disabled || event.target !== event.currentTarget) return
@@ -308,7 +308,7 @@ function GradientEditor({
         >
           <SelectTrigger
             data-slot="gradient-editor-kind"
-            size="sm"
+            size="xs"
             aria-label="Gradient type"
             className="w-full min-w-0 flex-1"
           >
@@ -324,6 +324,7 @@ function GradientEditor({
         </Select>
         {value.kind === "radial" ? null : (
           <NumberField
+            size="xs"
             data-slot="gradient-editor-angle"
             aria-label="Angle"
             className="w-20 shrink-0"
@@ -341,6 +342,7 @@ function GradientEditor({
       {stop ? (
         <div className="flex gap-(--property-row-gap)">
           <NumberField
+            size="xs"
             data-slot="gradient-editor-position"
             aria-label="Stop position"
             className="w-20 shrink-0"

@@ -16,11 +16,6 @@ const sizes = {
       "h-control-xs min-w-control-xs rounded-(--button-radius-xs) px-1.5 text-caption [&_svg:not([class*='size-'])]:size-3",
     gap: 1,
   },
-  sm: {
-    button:
-      "h-control-sm min-w-control-sm rounded-(--button-radius-sm) px-1.5 text-caption [&_svg:not([class*='size-'])]:size-3.5",
-    gap: 1.5,
-  },
   default: {
     button: "h-control-md min-w-control-md px-2",
     gap: 1.5,

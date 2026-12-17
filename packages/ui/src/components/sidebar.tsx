@@ -348,7 +348,7 @@ function SidebarTrigger({
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event)
@@ -570,7 +570,7 @@ const sidebarMenuButtonVariants = cva(
       },
       size: {
         default: "h-control-md text-body",
-        sm: "h-control-sm text-caption",
+        sm: "h-[calc(var(--control-md)-var(--spacing))] text-caption",
         lg: "h-12 text-body group-data-[collapsible=icon]:p-0!",
       },
     },

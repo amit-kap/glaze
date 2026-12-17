@@ -55,7 +55,7 @@ const sprinkles: [number, number, number][] = [
 /** A button that opens the mock sign-in (see user.ts): a name and an email. */
 export function SignInButton({
   variant = "outline",
-  size = "sm",
+  size = "default",
   className,
   children = "Sign in",
 }: {

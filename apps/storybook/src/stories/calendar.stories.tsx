@@ -179,7 +179,7 @@ export const Presets: Story = {
             <Button
               key={preset.value}
               variant="outline"
-              size="sm"
+              size="xs"
               className="flex-1"
               onClick={() => {
                 const newDate = addDays(new Date(), preset.value)

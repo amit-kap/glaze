@@ -52,7 +52,7 @@ export function ButtonDemo({ icons = true }: { icons?: boolean } = {}) {
       </Row>
       {icons && (
         <Row>
-          {(["icon-xs", "icon-sm", "icon", "icon-lg"] as const).map((size) => (
+          {(["icon-xs", "icon", "icon-lg"] as const).map((size) => (
             <Button
               key={size}
               size={size}
@@ -90,7 +90,7 @@ export function RevealButtonDemo() {
         </RevealButton>
       </Row>
       <Row>
-        {(["xs", "sm", "default", "lg"] as const).map((size) => (
+        {(["xs", "default", "lg"] as const).map((size) => (
           <RevealButton key={size} variant="outline" size={size} label={size}>
             <SearchIcon />
           </RevealButton>
@@ -176,7 +176,7 @@ export function BadgeDemo() {
 export function ToggleDemo() {
   return (
     <div className="flex flex-col items-center gap-3">
-      <Toggle aria-label="Toggle bookmark" size="sm" variant="outline">
+      <Toggle aria-label="Toggle bookmark" size="xs" variant="outline">
         <BookmarkIcon className="group-aria-pressed/toggle:fill-foreground" />
         Bookmark
       </Toggle>
@@ -191,7 +191,7 @@ export function ToggleDemo() {
         </Toggle>
       </Row>
       <Row>
-        <Toggle variant="outline" aria-label="Toggle small" size="sm">
+        <Toggle variant="outline" aria-label="Toggle small" size="xs">
           Small
         </Toggle>
         <Toggle variant="outline" aria-label="Toggle default" size="default">

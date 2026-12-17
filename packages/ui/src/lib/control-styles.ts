@@ -39,3 +39,7 @@ export const choiceHover =
 /** Text entry: body size, and 16px on touch so iOS does not zoom on focus. */
 export const textControl =
   "text-body pointer-coarse:text-[length:max(1rem,var(--type-body))]"
+
+/** The extra-small size reads caption text, except on touch, where it is 16px like the rest. */
+export const textControlXs =
+  "data-[size=xs]:text-caption pointer-coarse:data-[size=xs]:text-[length:max(1rem,var(--type-body))]"

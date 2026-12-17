@@ -118,7 +118,7 @@ export function EntryMenu({ entry }: { entry: Entry }) {
   return (
     <div className="flex items-center justify-end gap-1">
       {primary && (
-        <Button variant="outline" size="sm" onClick={primary.run}>
+        <Button variant="outline" size="xs" onClick={primary.run}>
           <primary.icon />
           {primary.label}
         </Button>
@@ -130,7 +130,7 @@ export function EntryMenu({ entry }: { entry: Entry }) {
             render={
               <Button
                 variant="ghost"
-                size="icon-sm"
+                size="icon-xs"
                 aria-label={`Actions for ${entry.name}`}
               />
             }
@@ -268,7 +268,7 @@ export function ThemeCard({ entry }: { entry: Entry }) {
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button size="sm">Continue</Button>
+                  <Button>Continue</Button>
                   <Badge>New</Badge>
                 </div>
               </div>
@@ -282,7 +282,7 @@ export function ThemeCard({ entry }: { entry: Entry }) {
                 Aa
               </span>
               <div className="flex flex-col items-start gap-2">
-                <Button size="sm">Continue</Button>
+                <Button>Continue</Button>
                 <Badge>New</Badge>
               </div>
             </Pane>

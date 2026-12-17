@@ -233,7 +233,7 @@ function FileTreeNode({ item }: { item: FileTreeItem }) {
           render={
             <Button
               variant="ghost"
-              size="sm"
+              size="xs"
               className="w-full justify-start transition-none hover:bg-accent hover:text-accent-foreground"
             />
           }
@@ -256,7 +256,7 @@ function FileTreeNode({ item }: { item: FileTreeItem }) {
   return (
     <Button
       variant="link"
-      size="sm"
+      size="xs"
       className="w-full justify-start gap-2 text-foreground"
     >
       <FileIcon />

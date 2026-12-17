@@ -438,7 +438,7 @@ export function Landing() {
           className="hidden items-center gap-1 @min-[700px]:flex"
         >
           {nav.map((item) => (
-            <LinkButton key={item} variant="ghost" size="sm">
+            <LinkButton key={item} variant="ghost">
               {item}
             </LinkButton>
           ))}
@@ -446,12 +446,11 @@ export function Landing() {
         <div className="ms-auto flex items-center gap-1.5">
           <LinkButton
             variant="ghost"
-            size="sm"
             className="hidden @min-[500px]:inline-flex"
           >
             Sign in
           </LinkButton>
-          <Button size="sm">Get started</Button>
+          <Button>Get started</Button>
           <Button
             variant="ghost"
             size="icon"
@@ -891,7 +890,6 @@ export function Landing() {
                   <LinkButton
                     key={link}
                     variant="link"
-                    size="sm"
                     className="h-7 w-fit justify-start px-0 text-muted-foreground"
                   >
                     {link}
@@ -905,7 +903,7 @@ export function Landing() {
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 text-micro text-muted-foreground">
             <span>© 2026 Acme Inc. All rights reserved.</span>
             <Select items={languages} defaultValue="en">
-              <SelectTrigger aria-label="Language" size="sm">
+              <SelectTrigger aria-label="Language">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>

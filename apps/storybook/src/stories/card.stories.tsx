@@ -137,10 +137,10 @@ export const Small: Story = {
         </ul>
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <Button size="sm" className="w-full">
+        <Button size="xs" className="w-full">
           Set up scheduled reports
         </Button>
-        <Button variant="outline" size="sm" className="w-full">
+        <Button variant="outline" size="xs" className="w-full">
           See what&apos;s new
         </Button>
       </CardFooter>

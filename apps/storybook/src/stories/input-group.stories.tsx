@@ -233,7 +233,11 @@ export const BlockEnd: Story = {
           />
           <InputGroupAddon align="block-end">
             <InputGroupText>0/280</InputGroupText>
-            <InputGroupButton variant="default" size="sm" className="ms-auto">
+            <InputGroupButton
+              variant="default"
+              size="default"
+              className="ms-auto"
+            >
               Post
             </InputGroupButton>
           </InputGroupAddon>
@@ -537,7 +541,7 @@ export const WithTextarea: Story = {
       />
       <InputGroupAddon align="block-end" className="border-t">
         <InputGroupText>Line 1, Column 1</InputGroupText>
-        <InputGroupButton size="sm" className="ms-auto" variant="default">
+        <InputGroupButton size="default" className="ms-auto" variant="default">
           Run <CornerDownLeftIcon />
         </InputGroupButton>
       </InputGroupAddon>
@@ -574,7 +578,7 @@ export const CustomInput: Story = {
         placeholder="Autoresize textarea..."
       />
       <InputGroupAddon align="block-end">
-        <InputGroupButton className="ms-auto" size="sm" variant="default">
+        <InputGroupButton className="ms-auto" size="default" variant="default">
           Submit
         </InputGroupButton>
       </InputGroupAddon>

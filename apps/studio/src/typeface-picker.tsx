@@ -47,7 +47,7 @@ function Row({
       onClick={onSelect}
       style={fontFamily ? { fontFamily } : undefined}
       className={cn(
-        "flex h-control-sm shrink-0 items-center justify-between gap-2 rounded-item px-2.5 text-body text-foreground outline-none hover:bg-muted focus-visible:bg-muted",
+        "flex h-control-xs shrink-0 items-center justify-between gap-2 rounded-item px-2.5 text-body text-foreground outline-none hover:bg-muted focus-visible:bg-muted",
         selected && "bg-muted"
       )}
     >
@@ -95,7 +95,6 @@ export function TypefacePicker({
         {source === "google" && (
           <Input
             type="search"
-            size="sm"
             aria-label="Search Google Fonts"
             placeholder="Search Google Fonts"
             value={query}
@@ -110,7 +109,7 @@ export function TypefacePicker({
           aria-label="Typeface"
           // Always five rows tall: five rows and the gaps between them.
           // Anything beyond that scrolls inside the card.
-          className="flex h-[calc(var(--control-sm)*5+var(--spacing)*2)] flex-col gap-0.5 overflow-y-auto"
+          className="flex h-[calc(var(--control-xs)*5+var(--spacing)*2)] flex-col gap-0.5 overflow-y-auto"
           onScroll={(event) => {
             if (source !== "google") return
             const list = event.currentTarget

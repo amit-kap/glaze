@@ -37,12 +37,14 @@ export function PropertiesPanelDemo() {
       <PanelSection title="Position" divided={false}>
         <div className="grid grid-cols-2 gap-1 px-2 pb-2">
           <NumberField
+            size="xs"
             aria-label="X position"
             label="X"
             value={x}
             onValueChange={setX}
           />
           <NumberField
+            size="xs"
             aria-label="Y position"
             label="Y"
             value={y}
@@ -58,6 +60,7 @@ export function PropertiesPanelDemo() {
             onValueChange={setAlign}
           />
           <NumberField
+            size="xs"
             aria-label="Gap"
             label="Gap"
             min={0}
@@ -78,7 +81,7 @@ export function PropertiesPanelDemo() {
       <PanelSection
         title="Shadow"
         actions={
-          <Button variant="ghost" size="icon-sm" aria-label="Add shadow">
+          <Button variant="ghost" size="icon-xs" aria-label="Add shadow">
             <PlusIcon />
           </Button>
         }
@@ -91,12 +94,14 @@ export function PropertiesPanelDemo() {
             onRemove={() => {}}
           >
             <NumberField
+              size="xs"
               aria-label="Shadow Y"
               label="Y"
               value={4}
               onValueChange={() => {}}
             />
             <NumberField
+              size="xs"
               aria-label="Shadow blur"
               label="B"
               value={12}

@@ -53,7 +53,6 @@ export function Type({ draft }: { draft: Draft }) {
                   />
                 ) : (
                   <SegmentedControl
-                    size="sm"
                     label={row.label}
                     options={weightOptions}
                     value={String(toNumber(type[row.token]))}

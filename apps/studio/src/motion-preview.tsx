@@ -84,7 +84,7 @@ function Row({
       </div>
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon-xs"
         aria-label={`${playing ? "Pause" : "Play"} ${label}`}
         aria-pressed={!playing}
         onClick={() => setHeld(playing ? end : null)}

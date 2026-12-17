@@ -310,25 +310,21 @@ function Header() {
         <span className="hidden text-micro text-muted-foreground @min-[1000px]:block">
           Jan 1 – 31, 2025
         </span>
-        <Button variant="outline" size="sm">
+        <Button variant="outline">
           <GlobeIcon />
           All Platforms
         </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="hidden @min-[1000px]:inline-flex"
-        >
+        <Button variant="outline" className="hidden @min-[1000px]:inline-flex">
           All Products
         </Button>
-        <Button size="sm">
+        <Button>
           <DownloadIcon />
           Export
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Notifications">
+        <Button variant="outline" size="icon" aria-label="Notifications">
           <BellIcon />
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Help">
+        <Button variant="outline" size="icon" aria-label="Help">
           <CircleHelpIcon />
         </Button>
       </div>
@@ -458,7 +454,7 @@ function PipelineChart() {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-caption">Sales pipeline</CardTitle>
         <Select items={quarters} defaultValue="q3">
-          <SelectTrigger size="sm" aria-label="Quarter">
+          <SelectTrigger aria-label="Quarter">
             <SelectValue />
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false} align="end">
@@ -757,11 +753,11 @@ function RecentInvoices() {
             }}
           />
         </InputGroup>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="xs">
           <FilterIcon />
           Filter
         </Button>
-        <Button variant="link" size="sm">
+        <Button variant="link" size="xs">
           See All
         </Button>
       </CardHeader>
@@ -816,7 +812,7 @@ function RecentInvoices() {
                 }
               }}
             >
-              <SelectTrigger size="sm" aria-label="Rows per page">
+              <SelectTrigger aria-label="Rows per page">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>

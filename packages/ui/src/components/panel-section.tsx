@@ -58,7 +58,7 @@ function PanelSection({
       >
         <CollapsibleTrigger
           data-slot="panel-section-trigger"
-          className="group/trigger flex h-control-sm min-w-0 flex-1 cursor-default items-center gap-1 rounded-item px-1 text-start text-body font-medium outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="group/trigger flex h-control-xs min-w-0 flex-1 cursor-default items-center gap-1 rounded-item px-1 text-start text-body font-medium outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <ChevronDown
             aria-hidden="true"

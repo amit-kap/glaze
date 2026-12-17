@@ -57,7 +57,7 @@ function weightLabel(weight: number): string {
 }
 
 const TRIGGER_CLASS = cn(
-  "flex h-control-sm w-full min-w-0 cursor-default items-center justify-between gap-1.5 rounded-control border border-input bg-(--input-fill) ps-2 pe-1.5 text-body transition-colors outline-none select-none",
+  "flex h-control-xs w-full min-w-0 cursor-default items-center justify-between gap-1.5 rounded-control border border-input bg-(--input-fill) ps-2 pe-1.5 text-caption transition-colors outline-none select-none",
   fieldState
 )
 
@@ -268,7 +268,7 @@ function FontFamilyList({
       <div
         ref={sizer}
         role="presentation"
-        className="relative h-control-sm w-full"
+        className="relative h-control-xs w-full"
         style={
           rowHeight > 0 ? { height: virtualizer.getTotalSize() } : undefined
         }
@@ -352,7 +352,7 @@ function FontWeightPicker({
     >
       <SelectTrigger
         data-slot="font-weight-picker"
-        size="sm"
+        size="xs"
         aria-label={ariaLabel}
         className={cn("w-full min-w-0", className)}
       >

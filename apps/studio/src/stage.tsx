@@ -115,7 +115,6 @@ export function Stage({
 
             <div className="ms-auto flex items-center gap-3">
               <SegmentedControl
-                size="sm"
                 label="Mode being previewed"
                 options={modes}
                 value={mode}

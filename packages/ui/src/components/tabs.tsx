@@ -24,19 +24,20 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list relative no-scrollbar inline-flex w-fit max-w-full scroll-fade-x items-center justify-center-safe overflow-x-auto rounded-control p-1 text-muted-foreground group-data-horizontal/tabs:h-control-lg group-data-vertical/tabs:h-fit group-data-vertical/tabs:max-h-full group-data-vertical/tabs:scroll-fade-y group-data-vertical/tabs:flex-col group-data-vertical/tabs:overflow-x-hidden group-data-vertical/tabs:overflow-y-auto data-[variant=line]:rounded-none",
+  "group/tabs-list relative no-scrollbar inline-flex w-fit max-w-full scroll-fade-x items-center justify-center-safe overflow-x-auto rounded-control p-0.5 text-muted-foreground group-data-horizontal/tabs:h-control-md group-data-vertical/tabs:h-fit group-data-vertical/tabs:max-h-full group-data-vertical/tabs:scroll-fade-y group-data-vertical/tabs:flex-col group-data-vertical/tabs:overflow-x-hidden group-data-vertical/tabs:overflow-y-auto data-[variant=line]:rounded-none",
   {
     variants: {
       variant: {
         default: "bg-muted",
         line: "gap-3 bg-transparent",
       },
-      // sm and mini shrink the list and its padding so it lines up with sm and
-      // mini controls.
+      // The whole list is the control height, so it lines up with a Button of
+      // the same size; the tabs inside are smaller by the padding, which stays
+      // on whole pixels (2px, 4px at lg).
       size: {
+        xs: "group-data-horizontal/tabs:h-control-xs",
         default: "",
-        sm: "p-0.5 group-data-horizontal/tabs:h-control-sm",
-        mini: "p-0.5 group-data-horizontal/tabs:h-control-xs",
+        lg: "p-1 group-data-horizontal/tabs:h-control-lg",
       },
     },
     // A line list has no track to pad: the tabs sit on the baseline.
@@ -98,7 +99,7 @@ function TabsTrigger({
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-control-sm flex-1 items-center justify-center-safe gap-2 rounded-item border border-transparent px-3 text-body font-medium whitespace-nowrap text-foreground/60 transition-[color,border-color,box-shadow,outline-color,font-weight] group-data-[size=mini]/tabs-list:h-full group-data-[size=mini]/tabs-list:px-2 group-data-[size=mini]/tabs-list:text-caption group-data-[size=sm]/tabs-list:h-full group-data-[variant=line]/tabs-list:px-0! group-data-vertical/tabs:w-full group-data-vertical/tabs:flex-none group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
+        "relative inline-flex h-[calc(var(--control-md)-var(--spacing))] flex-1 items-center justify-center-safe gap-2 rounded-item border border-transparent px-3 text-body font-medium whitespace-nowrap text-foreground/60 transition-[color,border-color,box-shadow,outline-color,font-weight] group-data-[size=lg]/tabs-list:h-[calc(var(--control-lg)-var(--spacing)*2)] group-data-[size=xs]/tabs-list:h-[calc(var(--control-xs)-var(--spacing))] group-data-[size=xs]/tabs-list:px-2 group-data-[size=xs]/tabs-list:text-caption group-data-[variant=line]/tabs-list:px-0! group-data-horizontal/tabs:h-full group-data-vertical/tabs:w-full group-data-vertical/tabs:flex-none group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
         "data-active:font-strong data-active:text-foreground dark:data-active:text-foreground",
         className
       )}

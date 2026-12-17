@@ -80,11 +80,7 @@ export function TopBar({
           <Popover>
             <PopoverTrigger
               render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Switch theme"
-                />
+                <Button variant="ghost" size="icon" aria-label="Switch theme" />
               }
             >
               <ChevronDownIcon />
@@ -119,7 +115,7 @@ export function TopBar({
                     </button>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       aria-label={`Delete ${theme.name}`}
                       onClick={() => onDelete(theme.id)}
                     >
@@ -130,7 +126,6 @@ export function TopBar({
               )}
               <Button
                 variant="ghost"
-                size="sm"
                 className="justify-start"
                 onClick={onCreate}
               >
@@ -139,7 +134,6 @@ export function TopBar({
               </Button>
               <Button
                 variant="ghost"
-                size="sm"
                 className="justify-start"
                 onClick={() => fileInput.current?.click()}
               >
@@ -162,7 +156,6 @@ export function TopBar({
       <div className="ms-auto flex min-w-0 flex-1 items-center justify-end gap-2">
         <Button
           variant="outline"
-          size="sm"
           disabled={changes === 0}
           title={`${changes} ${changes === 1 ? "setting" : "settings"} changed since the last save`}
           onClick={onResetAll}
@@ -173,11 +166,11 @@ export function TopBar({
           </Badge>
         </Button>
 
-        <Button variant="outline" size="sm" onClick={onSave}>
+        <Button variant="outline" onClick={onSave}>
           {saved ? "Saved" : "Save"}
           <Kbd>⌘S</Kbd>
         </Button>
-        <Button size="sm" onClick={onExport}>
+        <Button onClick={onExport}>
           <DownloadIcon />
           Export
         </Button>

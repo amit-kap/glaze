@@ -77,7 +77,7 @@ export const WithKeyboardShortcut: Story = {
     <Tooltip>
       <TooltipTrigger
         render={
-          <Button variant="outline" size="icon-sm" aria-label="Save changes" />
+          <Button variant="outline" size="icon-xs" aria-label="Save changes" />
         }
       >
         <SaveIcon />

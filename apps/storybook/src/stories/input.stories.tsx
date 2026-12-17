@@ -39,7 +39,7 @@ const meta = {
   },
   args: { placeholder: "Enter text" },
   argTypes: {
-    size: { control: "select", options: ["default", "sm", "mini"] },
+    size: { control: "select", options: ["xs", "default", "lg"] },
     variant: { control: "inline-radio", options: ["default", "quiet"] },
   },
   decorators: [
@@ -87,11 +87,11 @@ export const Quiet: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-// Glaze-only: `sm` matches the small button, `mini` the extra-small one (and
-// the mini Select) for toolbars and panel rows.
-export const Small: Story = { args: { size: "sm" } }
+// Glaze-only: the three control heights, the same as Button, Select, Tabs,
+// SegmentedControl and NumberField. `xs` is for toolbars and panel rows.
+export const ExtraSmall: Story = { args: { size: "xs" } }
 
-export const Mini: Story = { args: { size: "mini" } }
+export const Large: Story = { args: { size: "lg" } }
 
 // --- States ---------------------------------------------------------------
 
