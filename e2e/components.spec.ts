@@ -331,4 +331,57 @@ test.describe("Components", () => {
     expect(dark.submenu.lightness).toBeGreaterThan(dark.menu.lightness + 0.02)
     expect(dark.fromMenu.lightness).toBeCloseTo(dark.dialog.lightness, 6)
   })
+  test("every title at the title size follows Title leading, with normal letter-spacing", async ({
+    page,
+  }) => {
+    const pages = [
+      ["card", "card-title"],
+      ["", "dialog-title"], // the overview shows the Dialog tile
+      ["questionnaire", "questionnaire-title"],
+    ] as const
+    for (const leading of [1.5, 2]) {
+      for (const [route, slot] of pages) {
+        await page.goto(`${showcase}#/${route}`)
+        await page
+          .locator(`[data-slot="${slot}"]`)
+          .first()
+          .waitFor({ state: "attached" })
+        await page.evaluate(
+          (value) =>
+            document.documentElement.style.setProperty(
+              "--type-title-leading",
+              String(value)
+            ),
+          leading
+        )
+        const rows = await page
+          .locator(`[data-slot="${slot}"]`)
+          .evaluateAll((nodes) =>
+            nodes.map((node) => {
+              const style = getComputedStyle(node)
+              return {
+                size: Number.parseFloat(style.fontSize),
+                line: Number.parseFloat(style.lineHeight),
+                spacing: style.letterSpacing,
+                wrap: style.textWrapStyle,
+              }
+            })
+          )
+        expect(rows.length, slot).toBeGreaterThan(0)
+        for (const row of rows) {
+          expect(row.spacing, slot).toBe("normal")
+          expect(row.wrap, slot).toBe("balance")
+          // A small Card's title is body-sized and follows the body leading.
+          if (row.size === 16) expect(row.line, slot).toBe(16 * leading)
+        }
+      }
+    }
+
+    // Empty's title is body-sized: no letter-spacing and balanced, too.
+    await page.goto(`${showcase}#/empty`)
+    const empty = page.locator('[data-slot="empty-title"]').first()
+    await expect(empty).toBeVisible()
+    await expect(empty).toHaveCSS("letter-spacing", "normal")
+    await expect(empty).toHaveCSS("text-wrap-style", "balance")
+  })
 })

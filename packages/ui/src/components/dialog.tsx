@@ -76,7 +76,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute inset-e-2 top-2"
+                className="absolute inset-e-2 top-4"
                 size="icon-xs"
               />
             }
@@ -94,7 +94,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex flex-col gap-1", className)}
       {...props}
     />
   )
@@ -132,7 +132,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-title leading-none font-medium",
+        "font-heading text-title font-medium text-balance",
         className
       )}
       {...props}

@@ -228,7 +228,7 @@ export function DialogDemo() {
       <div className="relative grid w-full max-w-sm gap-4 rounded-container bg-popover p-4 text-body text-popover-foreground ring-1 ring-foreground/10">
         <Button
           variant="ghost"
-          className="absolute inset-e-2 top-2"
+          className="absolute inset-e-2 top-4"
           size="icon-xs"
           aria-label="Close"
         >

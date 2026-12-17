@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T36** `ux` **Give every title one style**
-
-  Titles use three line heights, so a theme's Title leading does not reach Dialog, Card or Questionnaire. The `Empty` title alone has tighter letter-spacing, and most titles do not wrap evenly.
-
-  Done when: the titles in Dialog, AlertDialog, Drawer, Card, Empty and Questionnaire take their line height from the type tokens, have no letter-spacing and use `text-balance`, and changing Title leading in Studio moves every title at that size.
-
 - **T37** `ux` **Replace faded text with muted**
 
   Four places fade a text color instead of using a token: Tabs, SegmentedControl, the Sidebar group label and the Alert error description. Use the muted color, and solid red for the error.
