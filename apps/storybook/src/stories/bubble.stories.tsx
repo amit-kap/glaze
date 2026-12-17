@@ -4,10 +4,10 @@ import { CheckIcon, ChevronDownIcon, InfoIcon } from "lucide-react"
 import {
   Bubble,
   BubbleContent,
-  BubbleGroup,
   BubbleReactions,
 } from "@amit-kap/glaze/components/bubble"
 import { Button } from "@amit-kap/glaze/components/button"
+import { MessageGroup } from "@amit-kap/glaze/components/message"
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -34,12 +34,12 @@ import {
 const meta = {
   title: "Components/Bubble",
   component: Bubble,
-  subcomponents: { BubbleContent, BubbleGroup, BubbleReactions },
+  subcomponents: { BubbleContent, BubbleReactions },
   parameters: {
     docs: {
       description: {
         component:
-          'A chat bubble for a single message. `align="end"` puts it on the user\'s side, `BubbleGroup` stacks consecutive messages, and `BubbleReactions` pins reactions or actions to an edge.',
+          'A chat bubble for a single message. `align="end"` puts it on the user\'s side, `MessageGroup` stacks consecutive messages, and `BubbleReactions` pins reactions or actions to an edge.',
       },
     },
   },
@@ -78,7 +78,7 @@ export const Default: Story = {
       <Bubble align="end">
         <BubbleContent>Hey there! what&apos;s up?</BubbleContent>
       </Bubble>
-      <BubbleGroup>
+      <MessageGroup>
         <Bubble variant="muted">
           <BubbleContent>Hey! Want to see chat bubbles?</BubbleContent>
         </Bubble>
@@ -91,7 +91,7 @@ export const Default: Story = {
             <span>👍</span>
           </BubbleReactions>
         </Bubble>
-      </BubbleGroup>
+      </MessageGroup>
       <Bubble align="end">
         <BubbleContent>Sure. Hit me with your best demo.</BubbleContent>
       </Bubble>
@@ -177,7 +177,7 @@ export const Group: Story = {
       <Bubble variant="muted">
         <BubbleContent>Can you tell me what&apos;s the issue?</BubbleContent>
       </Bubble>
-      <BubbleGroup>
+      <MessageGroup>
         <Bubble align="end">
           <BubbleContent>You tell me!</BubbleContent>
         </Bubble>
@@ -190,7 +190,7 @@ export const Group: Story = {
             <span>👀</span>
           </BubbleReactions>
         </Bubble>
-      </BubbleGroup>
+      </MessageGroup>
       <Bubble variant="muted">
         <BubbleContent>
           Want me to diff yesterday&apos;s you against today&apos;s you?
@@ -211,7 +211,7 @@ export const LinksAndButtons: Story = {
         <Bubble variant="muted">
           <BubbleContent>How can I help you today?</BubbleContent>
         </Bubble>
-        <BubbleGroup>
+        <MessageGroup>
           {[
             ["I forgot my password", "You clicked forgot password"],
             [
@@ -233,7 +233,7 @@ export const LinksAndButtons: Story = {
               </BubbleContent>
             </Bubble>
           ))}
-        </BubbleGroup>
+        </MessageGroup>
       </div>
     </Toaster>
   ),

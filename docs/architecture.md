@@ -230,7 +230,7 @@ Manual edits to exported CSS do not update JSON. Importing arbitrary CSS into St
 
 ## Preview, modes and runtime behavior
 
-Preview the actual Glaze library, including custom components such as RevealButton and IconSwitch, alongside representative forms, cards, menus, dialogs, tables, charts and navigation.
+Preview the actual Glaze library, including custom components such as RevealButton and SegmentedControl, alongside representative forms, cards, menus, dialogs, tables, charts and navigation.
 
 Studio's interface keeps a stable appearance while the preview receives the edited theme. Scope the preview and its portals consistently; menus and dialogs must show the same theme as their triggers.
 

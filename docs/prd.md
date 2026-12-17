@@ -26,13 +26,16 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 ## Included
 
 - The Glaze library in `packages/ui`: components on Base UI, following shadcn/ui conventions.
-- Components that exist only in Glaze, such as `InsetSlider`.
+- Components that exist only in Glaze, such as `RevealButton`.
+- One component per job. `Switch` takes icons, `Slider` has an inset look, `Drawer` is every panel that slides in, `Popover` opens on a click or on hover, `Select` is the one select and `ColorField` the one colour field. `SegmentedControl` picks one of a few and is a radio group; `ToggleGroup` turns on several.
 - A theming model of shared settings plus named adjustments for exceptions.
 - Light and dark modes, and comfortable and compact density, combined freely. Density never draws a half-pixel edge: the sizes of switches, checkboxes, radios and slider thumbs are rounded to whole pixels.
 - One control size for a whole side panel: `data-control-size="md"` (or `"lg"`) on a container makes every small control inside it one size larger, and `--panel-padding` and `--property-row-gap` set the panel section header padding and property row spacing.
 - A `--list-gap` theme input (default 0, rows touch) for the gap between rows of Command lists, menus and lists of `ListRow`; the `list-stack` utility applies it.
+- `ListRow` hovers see-through, or opaque with `hover="solid"`. `Progress` marks a limit with `threshold` and has a quiet `tone="neutral"`. `FontFamilyPicker` takes a flat list or titled groups, and opens thousands of families at once.
+- Status text reads at 4.5:1 or more on its own tint in light Nova.
 - A `--motion-ambient` duration (1600ms, one loop cycle) and an `animate-breathe` utility (opacity 1 to 0.3, alternating) for working and live indicators; `StatusDot` busy uses it. Reduced motion stops the loop, since `--duration-ambient` scales to zero with `--motion-scale`.
-- A `--delay-loading` theme input (150ms) and a `loading-delay` utility that keeps a loading mark invisible for that long, then fades it in; `Spinner` takes `delayed` to opt in (off by default) and `label` for its accessible name (default "Loading").
+- A `--delay-loading` theme input (150ms) and a `loading-delay` utility that keeps a loading mark invisible for that long, then fades it in; `Spinner` takes `delayed` to stay off the page until then, so nothing is announced either (off by default; the `useLoadingDelay` hook does the same for any mark) and `label` for its accessible name (default "Loading").
 - Nova's mono stack is `Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace`, so code and data use the same face on every Mac, Windows and Linux machine.
 - Dense row heights `--row-md` (22px at the 4px spacing unit) and `--row-sm` (20px), derived from the spacing unit and scaled by density in whole pixels, with `h-row-md` and `h-row-sm` utilities. They are separate from the control heights; no component uses them yet.
 - Scoped theming: a custom theme can apply to one section of a page.

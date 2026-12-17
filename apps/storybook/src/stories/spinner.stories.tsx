@@ -87,9 +87,9 @@ export const Label: Story = {
   render: () => <Spinner label="Placing image" />,
 }
 
-// `delayed` waits `--delay-loading` (150ms) before the spinner fades in, so a
-// quick action never flashes one. The same utility, `loading-delay`, works on
-// any loading mark. Press the button to mount a fresh spinner.
+// `delayed` adds the spinner to the page only after `--delay-loading` (150ms),
+// so a quick action never flashes or announces one. The `useLoadingDelay` hook
+// does the same for any loading mark. Press the button to mount a fresh spinner.
 export const Delayed: Story = {
   render: () => {
     const [run, setRun] = React.useState(0)

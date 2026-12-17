@@ -157,7 +157,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A container that groups related buttons together with consistent styling. Nest groups to add spacing between them. Use `ToggleGroup` instead for buttons that toggle state.",
+          "A container that groups related buttons together with consistent styling. Nest groups to add spacing between them. Use `ToggleGroup` instead for buttons that toggle on and off, and `SegmentedControl` to pick one.",
       },
     },
   },

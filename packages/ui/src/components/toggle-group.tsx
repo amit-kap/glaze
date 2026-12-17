@@ -19,6 +19,7 @@ const ToggleGroupContext = React.createContext<
   orientation: "horizontal",
 })
 
+// Several items can be on at once. For picking one, use SegmentedControl.
 function ToggleGroup({
   className,
   variant,
@@ -28,7 +29,7 @@ function ToggleGroup({
   fullWidth = false,
   children,
   ...props
-}: ToggleGroupPrimitive.Props &
+}: Omit<ToggleGroupPrimitive.Props, "multiple"> &
   VariantProps<typeof toggleVariants> & {
     spacing?: number
     orientation?: "horizontal" | "vertical"
@@ -42,6 +43,7 @@ function ToggleGroup({
       data-size={size}
       data-spacing={spacing}
       data-full-width={fullWidth ? "" : undefined}
+      multiple
       orientation={orientation}
       data-orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}

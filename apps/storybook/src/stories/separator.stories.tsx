@@ -102,3 +102,14 @@ export const List: Story = {
     </div>
   ),
 }
+
+export const WithLabel: Story = {
+  render: () => (
+    <div className="flex w-sm flex-col gap-6 text-body">
+      <Separator>or</Separator>
+      <div className="flex h-24 justify-center">
+        <Separator orientation="vertical">or</Separator>
+      </div>
+    </div>
+  ),
+}

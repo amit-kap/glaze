@@ -195,3 +195,56 @@ export const WithForm: Story = {
     </Popover>
   ),
 }
+
+// --- On hover -------------------------------------------------------------
+
+// `openOnHover` on the trigger opens it on hover, like a preview card.
+// `delay` and `closeDelay` (ms) tune when it opens and closes.
+export const OnHover: Story = {
+  render: () => (
+    <Popover>
+      <PopoverTrigger
+        openOnHover
+        delay={10}
+        closeDelay={100}
+        render={<Button variant="link" />}
+      >
+        Hover Here
+      </PopoverTrigger>
+      <PopoverContent className="flex w-64 flex-col gap-0.5">
+        <div className="font-strong">@nextjs</div>
+        <div>The React Framework – created and maintained by @vercel.</div>
+        <div className="mt-1 text-caption text-muted-foreground">
+          Joined December 2021
+        </div>
+      </PopoverContent>
+    </Popover>
+  ),
+}
+
+const HOVER_SIDES = ["left", "top", "bottom", "right"] as const
+
+export const OnHoverSides: Story = {
+  render: () => (
+    <div className="flex flex-wrap justify-center gap-2">
+      {HOVER_SIDES.map((side) => (
+        <Popover key={side}>
+          <PopoverTrigger
+            openOnHover
+            delay={100}
+            closeDelay={100}
+            render={<Button variant="outline" className="capitalize" />}
+          >
+            {side}
+          </PopoverTrigger>
+          <PopoverContent side={side}>
+            <div className="flex flex-col gap-1">
+              <h4 className="font-medium">Popover on hover</h4>
+              <p>This popover appears on the {side} side of the trigger.</p>
+            </div>
+          </PopoverContent>
+        </Popover>
+      ))}
+    </div>
+  ),
+}

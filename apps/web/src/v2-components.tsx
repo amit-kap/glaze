@@ -28,14 +28,14 @@ const groups: { title: string; items: Picked[] }[] = [
     items: [
       { id: "segmented-control", name: "Segmented Control" },
       { id: "reveal-button", name: "Reveal Button" },
-      { id: "icon-switch", name: "Icon Switch" },
+      { id: "button-group", name: "Button Group" },
     ],
   },
   {
     title: "Inputs",
     items: [
       { id: "switch", name: "Switch" },
-      { id: "inset-slider", name: "Inset Slider" },
+      { id: "slider", name: "Slider" },
       { id: "number-field", name: "Number Field" },
     ],
   },
@@ -246,7 +246,9 @@ export function ComponentsSection() {
         variant="outline"
         className="self-start"
         nativeButton={false}
-        render={<a href={links.showcase} data-umami-event="glaze-components-browse" />}
+        render={
+          <a href={links.showcase} data-umami-event="glaze-components-browse" />
+        }
       >
         Browse all {total}
         <ArrowUpRightIcon />

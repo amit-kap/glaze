@@ -1,9 +1,6 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import {
-  ColorPicker,
-  ColorPickerPopover,
-} from "@amit-kap/glaze/components/color-picker"
+import { ColorPicker } from "@amit-kap/glaze/components/color-picker"
 
 // Glaze's own component; the format switcher and eyedropper follow the colour
 // picker at https://www.fluidfunctionalism.com/docs/color-picker.
@@ -78,16 +75,6 @@ export const Swatches: Story = {
 // For a caller that already shows the colour beside the picker.
 export const WithoutPreview: Story = {
   args: { defaultValue: "oklch(55% 0.2 260)", hidePreview: true },
-}
-
-export const Popover: Story = {
-  render: () => (
-    <ColorPickerPopover
-      triggerLabel="Brand"
-      defaultValue="oklch(20.5% 0 0)"
-      defaultFormat="oklch"
-    />
-  ),
 }
 
 // --- Controlled -----------------------------------------------------------

@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -27,6 +28,7 @@ import {
 } from "@amit-kap/glaze/components/dropdown-menu"
 import { toast } from "@amit-kap/glaze/components/toast"
 import { Toggle } from "@amit-kap/glaze/components/toggle"
+import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -205,9 +207,10 @@ export function ToggleDemo() {
 
 // Stories: Default, Outline.
 export function ToggleGroupDemo() {
+  const [filter, setFilter] = React.useState("all")
   return (
     <div className="flex flex-col items-center gap-3">
-      <ToggleGroup variant="outline" multiple>
+      <ToggleGroup variant="outline">
         <ToggleGroupItem value="bold" aria-label="Toggle bold">
           <BoldIcon />
         </ToggleGroupItem>
@@ -221,14 +224,15 @@ export function ToggleGroupDemo() {
           <UnderlineIcon />
         </ToggleGroupItem>
       </ToggleGroup>
-      <ToggleGroup variant="outline" defaultValue={["all"]}>
-        <ToggleGroupItem value="all" aria-label="Toggle all">
-          All
-        </ToggleGroupItem>
-        <ToggleGroupItem value="missed" aria-label="Toggle missed">
-          Missed
-        </ToggleGroupItem>
-      </ToggleGroup>
+      <SegmentedControl
+        label="Filter"
+        value={filter}
+        onValueChange={setFilter}
+        options={[
+          { value: "all", label: "All" },
+          { value: "missed", label: "Missed" },
+        ]}
+      />
     </div>
   )
 }

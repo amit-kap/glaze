@@ -73,3 +73,23 @@ export const Variants: Story = {
     </div>
   ),
 }
+
+// The value written follows `format`; the text field still takes hex.
+export const Format: Story = {
+  render: () => {
+    const [value, setValue] = useState("rgb(12 140 233)")
+    return (
+      <div className="flex w-56 flex-col gap-2">
+        <ColorField
+          aria-label="Shadow colour"
+          format="rgb"
+          value={value}
+          onValueChange={setValue}
+        />
+        <p className="text-body text-muted-foreground">
+          Value: <code className="font-mono text-caption">{value}</code>
+        </p>
+      </div>
+    )
+  },
+}

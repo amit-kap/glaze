@@ -11,7 +11,6 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
       "toggle-group",
       "reveal-button",
       "segmented-control",
-      "icon-switch",
     ],
   },
   {
@@ -22,14 +21,12 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
       "input-group",
       "input-otp",
       "number-field",
-      "native-select",
       "select",
       "combobox",
       "checkbox",
       "radio-group",
       "switch",
       "slider",
-      "inset-slider",
       "calendar",
       "field",
       "label",
@@ -40,7 +37,6 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
     ids: [
       "color-field",
       "color-picker",
-      "color-selector",
       "color-swatch",
       "contrast-badge",
       "gradient-editor",
@@ -68,9 +64,7 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
       "dialog",
       "drawer",
       "dropdown-menu",
-      "hover-card",
       "popover",
-      "sheet",
       "tooltip",
     ],
   },
@@ -118,13 +112,7 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
   },
   {
     title: "Layout",
-    ids: [
-      "aspect-ratio",
-      "panel-section",
-      "resizable",
-      "scroll-area",
-      "separator",
-    ],
+    ids: ["panel-section", "resizable", "scroll-area", "separator"],
   },
 ]
 

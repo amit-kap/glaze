@@ -24,7 +24,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`FontFamilyPicker` is a searchable list that draws each family in its own typeface; `FontWeightPicker` lists weights by their usual names. Both show a placeholder for a null (mixed) value. The caller supplies the families and owns the value.",
+          "`FontFamilyPicker` is a searchable list that draws each family in its own typeface; `FontWeightPicker` lists weights by their usual names. Both show a placeholder for a null (mixed) value. Pass `groups` instead of `families` for titled groups. Only the rows in view are drawn, so a list of thousands opens at once. The caller supplies the families and owns the value.",
       },
     },
   },
@@ -70,4 +70,31 @@ export const Mixed: Story = {
       />
     </div>
   ),
+}
+
+const GROUPS = [
+  { label: "On this computer", families: FAMILIES },
+  {
+    label: "Catalogue",
+    families: Array.from(
+      { length: 2000 },
+      (_, index) => `Family ${String(index + 1).padStart(4, "0")}`
+    ),
+  },
+]
+
+// Titled groups over about 2,000 families. The list opens on the current one.
+export const Grouped: Story = {
+  render: () => {
+    const [family, setFamily] = useState<string | null>("Family 1000")
+    return (
+      <div className="w-64">
+        <FontFamilyPicker
+          groups={GROUPS}
+          value={family}
+          onValueChange={setFamily}
+        />
+      </div>
+    )
+  },
 }

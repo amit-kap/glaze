@@ -76,6 +76,13 @@ function readComponent(file) {
       if (v) slots.add(v)
     }
   })
+  // The menus take their parts from lib/menu-parts, which puts the menu's own
+  // name in front of each part's slot.
+  const menu = sf.text.match(/createMenuParts\("([\w-]+)"/)?.[1]
+  if (menu) {
+    const shared = readFileSync(join(root, "packages/ui/src/lib/menu-parts.tsx"), "utf8")
+    for (const [, part] of shared.matchAll(/data-slot=\{`\$\{slot\}-([\w-]+)`\}/g)) slots.add(`${menu}-${part}`)
+  }
   return { exports, variants, slots: [...slots] }
 }
 

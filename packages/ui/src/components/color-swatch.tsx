@@ -15,7 +15,8 @@ const sizes = {
 } as const
 
 // A checkerboard under the colour, so transparency reads as transparency
-// instead of as whatever is behind the swatch.
+// instead of as whatever is behind the swatch. ColorPicker reuses it for its
+// opacity track.
 const checker =
   "repeating-conic-gradient(var(--border) 0 25%, var(--background) 0 50%) 0 0 / 8px 8px"
 
@@ -63,4 +64,4 @@ function ColorSwatch({
   })
 }
 
-export { ColorSwatch }
+export { ColorSwatch, checker }

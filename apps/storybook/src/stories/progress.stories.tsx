@@ -87,3 +87,13 @@ export const Controlled: Story = {
     )
   },
 }
+
+// A quiet reading with a limit: `tone="neutral"` and a tick at `threshold`.
+export const Threshold: Story = {
+  render: () => (
+    <Progress value={62} threshold={80} tone="neutral" className="w-full">
+      <ProgressLabel>Usage</ProgressLabel>
+      <ProgressValue />
+    </Progress>
+  ),
+}

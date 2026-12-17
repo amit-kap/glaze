@@ -37,8 +37,6 @@ import {
   GradientEditor,
   type GradientEditorValue,
 } from "@amit-kap/glaze/components/gradient-editor"
-import { IconSwitch } from "@amit-kap/glaze/components/icon-switch"
-import { InsetSlider } from "@amit-kap/glaze/components/inset-slider"
 import {
   Marker,
   MarkerContent,
@@ -58,6 +56,7 @@ import {
 import { RevealButton } from "@amit-kap/glaze/components/reveal-button"
 import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 import { Spinner } from "@amit-kap/glaze/components/spinner"
+import { Slider } from "@amit-kap/glaze/components/slider"
 import { Switch } from "@amit-kap/glaze/components/switch"
 import { cn } from "@amit-kap/glaze/lib/utils"
 
@@ -125,9 +124,9 @@ function RevealButtonPreview() {
   )
 }
 
-function IconSwitchPreview() {
+function SwitchPreview() {
   return (
-    <IconSwitch
+    <Switch
       aria-label="Theme"
       icon={<SunIcon />}
       checkedIcon={<MoonIcon />}
@@ -137,14 +136,11 @@ function IconSwitchPreview() {
   )
 }
 
-function SwitchPreview() {
-  return <Switch aria-label="Notifications" checked={useTick(1400) % 2 === 1} />
-}
-
-function InsetSliderPreview() {
+function SliderPreview() {
   const value = Math.round(20 + useWave(3200) * 60)
   return (
-    <InsetSlider
+    <Slider
+      variant="inset"
       aria-label="Volume"
       className="w-56"
       value={value}
@@ -330,9 +326,8 @@ function MessagePreview() {
 export const previews: Record<string, () => React.ReactNode> = {
   "segmented-control": SegmentedControlPreview,
   "reveal-button": RevealButtonPreview,
-  "icon-switch": IconSwitchPreview,
   switch: SwitchPreview,
-  "inset-slider": InsetSliderPreview,
+  slider: SliderPreview,
   "number-field": NumberFieldPreview,
   "color-picker": ColorPickerPreview,
   "gradient-editor": GradientEditorPreview,

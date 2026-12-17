@@ -1,12 +1,18 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "@amit-kap/glaze/lib/utils"
+import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
+/**
+ * Opens on click. Set `openOnHover` to open on hover too, like a preview card;
+ * `delay` (ms before opening) and `closeDelay` (ms before closing) tune it.
+ * Both need `openOnHover`.
+ */
 function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
@@ -51,7 +57,9 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "z-overlay flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-floating bg-popover p-2.5 text-body text-popover-foreground shadow-floating ring-1 ring-foreground/10 outline-hidden duration-(--duration-fade-fast) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:duration-(--duration-exit-fast) data-closed:fade-out-0 data-closed:zoom-out-95",
+            popupSurface,
+            popupMotion,
+            "z-overlay flex w-72 flex-col gap-2.5 p-2.5 text-body outline-hidden",
             className
           )}
           {...props}

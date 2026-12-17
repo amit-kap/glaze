@@ -25,10 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@amit-kap/glaze/components/table"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@amit-kap/glaze/components/toggle-group"
+import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 
 const invoices = [
   ["INV001", "Paid", "$250.00", "Credit Card"],
@@ -143,13 +140,8 @@ export function ChartDemo({
   title?: string
 } = {}) {
   const [activeChart, setActiveChart] = React.useState<Device>("desktop")
-  const total = React.useMemo(
-    () => ({
-      desktop: visitors.reduce((acc, curr) => acc + curr.desktop, 0),
-      mobile: visitors.reduce((acc, curr) => acc + curr.mobile, 0),
-    }),
-    []
-  )
+  const total = (device: Device) =>
+    visitors.reduce((sum, day) => sum + day[device], 0).toLocaleString()
   return (
     <Card className="w-full py-0 pb-4">
       <CardHeader className="flex flex-col items-stretch border-b p-0! sm:flex-row">
@@ -159,27 +151,17 @@ export function ChartDemo({
             Showing total visitors for the last 3 months
           </CardDescription>
         </div>
-        <ToggleGroup
-          aria-label="Chart device"
-          value={[activeChart]}
-          onValueChange={([chart]) => chart && setActiveChart(chart as Device)}
-          className="flex rounded-none"
-        >
-          {(["desktop", "mobile"] as const).map((chart) => (
-            <ToggleGroupItem
-              key={chart}
-              value={chart}
-              className="relative z-30 flex h-auto flex-1 flex-col justify-center gap-1 rounded-none border-t px-6 py-4 text-start data-[pressed]:bg-muted/50 sm:border-s sm:border-t-0 sm:px-8 sm:py-6"
-            >
-              <span className="text-caption text-muted-foreground">
-                {visitorsConfig[chart].label}
-              </span>
-              <span className="text-title leading-none font-strong sm:text-heading">
-                {total[chart].toLocaleString()}
-              </span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <div className="flex items-center px-6 pb-3 sm:py-0 sm:pe-6">
+          <SegmentedControl
+            label="Chart device"
+            value={activeChart}
+            onValueChange={setActiveChart}
+            options={(["desktop", "mobile"] as const).map((chart) => ({
+              value: chart,
+              label: `${visitorsConfig[chart].label} ${total(chart)}`,
+            }))}
+          />
+        </div>
       </CardHeader>
       <CardContent className="px-2 sm:p-6">
         <ChartContainer

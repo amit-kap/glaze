@@ -1,5 +1,6 @@
 "use client"
 
+import { fieldWithinState } from "@amit-kap/glaze/lib/control-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -17,7 +18,11 @@ import * as React from "react"
  */
 
 const numberFieldVariants = cva(
-  "group/number-field flex w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) text-body transition-colors has-[input:disabled]:opacity-disabled has-[input:focus-visible]:border-ring",
+  cn(
+    "group/number-field flex w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) text-body",
+    // Hover, focus, invalid and disabled, like every other field box.
+    fieldWithinState
+  ),
   {
     variants: {
       size: {
@@ -86,6 +91,7 @@ function NumberField({
   smallStep = 0.1,
   format = DEFAULT_FORMAT,
   disabled = false,
+  "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   ...props
 }: NumberFieldProps) {
@@ -161,6 +167,7 @@ function NumberField({
           ref={input}
           data-slot="number-field-input"
           aria-label={ariaLabel}
+          aria-invalid={ariaInvalid}
           placeholder={placeholder}
           className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground"
           onFocus={(event) => event.currentTarget.select()}

@@ -30,10 +30,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@amit-kap/glaze/components/message-scroller"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@amit-kap/glaze/components/toggle-group"
+import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 
 type AnchorRole = "user" | "assistant"
 
@@ -141,29 +138,19 @@ export function MessageScrollerAnchoring() {
           )}
         </CardContent>
         <CardFooter>
-          <ToggleGroup
-            aria-label="Select scroll anchor role"
-            value={[anchorRole]}
-            onValueChange={(value) => {
-              const nextValue = value[0]
-
-              if (nextValue === "user" || nextValue === "assistant") {
-                setAnchorRole(nextValue)
-                setMessages([])
-                setMessageIndex(0)
-              }
+          <SegmentedControl
+            label="Select scroll anchor role"
+            value={anchorRole}
+            onValueChange={(nextValue) => {
+              setAnchorRole(nextValue)
+              setMessages([])
+              setMessageIndex(0)
             }}
-          >
-            <ToggleGroupItem value="user" aria-label="Anchor user messages">
-              User
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              value="assistant"
-              aria-label="Anchor assistant messages"
-            >
-              Assistant
-            </ToggleGroupItem>
-          </ToggleGroup>
+            options={[
+              { value: "user", label: "User" },
+              { value: "assistant", label: "Assistant" },
+            ]}
+          />
           <Button
             type="button"
             size="icon"

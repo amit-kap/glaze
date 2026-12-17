@@ -1,6 +1,8 @@
 import * as React from "react"
 
-import { ColorSelector } from "@amit-kap/glaze/components/color-selector"
+import { ColorPicker } from "@amit-kap/glaze/components/color-picker"
+import { ColorSwatch } from "@amit-kap/glaze/components/color-swatch"
+import { ContrastBadge } from "@amit-kap/glaze/components/contrast-badge"
 import {
   Select,
   SelectContent,
@@ -8,10 +10,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@amit-kap/glaze/components/select"
-import type { ColorFormat } from "@amit-kap/glaze/lib/color"
+import {
+  formatColor,
+  parseColor,
+  type ColorFormat,
+} from "@amit-kap/glaze/lib/color"
 
 import type { Draft } from "./draft"
 import { PanelSection } from "./section"
+import { SelectorCard } from "./selector-card"
 import {
   groups,
   rowOf,
@@ -45,6 +52,12 @@ const modes: { value: Mode; label: string }[] = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
 ]
+
+// A colour in the notation the tool is set to; text that isn't a colour stays as written.
+const readout = (value: string, format: ColorFormat) => {
+  const parsed = parseColor(value)
+  return parsed ? formatColor(parsed, format) : value
+}
 
 /**
  * The Colors tool: one card per colour, grouped by what the colours are for.
@@ -172,32 +185,63 @@ function GroupSection({
     >
       {group.rows.map((row) => {
         const pair = pairs[row.token]
+        const value = colors[row.token]
+        const dependents = row.feeds.map((token) => ({
+          label: rowOf[token]?.label ?? token,
+          value: colors[token] ?? value,
+        }))
         return (
-          <ColorSelector
+          <SelectorCard
             key={row.token}
             label={row.label}
-            value={colors[row.token]}
-            description={row.note}
-            contrast={
-              pair
-                ? {
-                    foreground: colors[pair[0]],
-                    background: colors[pair[1]],
-                  }
-                : undefined
-            }
-            dependents={row.feeds.map((token) => ({
-              label: rowOf[token]?.label ?? token,
-              value: colors[token] ?? colors[row.token],
-            }))}
-            format={format}
-            onFormatChange={onFormatChange}
+            note={row.note}
+            preview={<ColorSwatch value={value} size="xs" />}
+            readout={readout(value, format)}
             edited={overridden(mode, row.token)}
             onReset={() => resetColor(mode, row.token)}
             open={open === row.token}
             onOpenChange={(next) => setOpen(next ? row.token : null)}
-            onValueChange={(value: Color) => setColor(mode, row.token, value)}
-          />
+          >
+            <ColorPicker
+              value={value}
+              onValueChange={(next: Color) => setColor(mode, row.token, next)}
+              card={false}
+              compact
+              hidePreview
+              format={format}
+              onFormatChange={onFormatChange}
+              accessory={
+                pair ? (
+                  <ContrastBadge
+                    foreground={colors[pair[0]]}
+                    background={colors[pair[1]]}
+                    className="text-micro"
+                  />
+                ) : undefined
+              }
+            />
+
+            {dependents.length > 0 && (
+              <ul className="flex w-full flex-col gap-2">
+                {dependents.map((dependent) => (
+                  <li
+                    key={dependent.label}
+                    className="flex w-full items-center justify-between gap-2"
+                  >
+                    <span className="flex min-w-0 items-center gap-1">
+                      <ColorSwatch value={dependent.value} size="xs" />
+                      <span className="truncate text-caption text-foreground">
+                        {dependent.label}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-mono text-caption whitespace-nowrap text-muted-foreground">
+                      {readout(dependent.value, format)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SelectorCard>
         )
       })}
     </PanelSection>

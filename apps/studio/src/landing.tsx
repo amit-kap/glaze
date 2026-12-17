@@ -60,9 +60,12 @@ import {
 } from "@amit-kap/glaze/components/item"
 import { Kbd, KbdGroup } from "@amit-kap/glaze/components/kbd"
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@amit-kap/glaze/components/native-select"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amit-kap/glaze/components/select"
 import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 import { Separator } from "@amit-kap/glaze/components/separator"
 import { Switch } from "@amit-kap/glaze/components/switch"
@@ -93,6 +96,11 @@ const figure =
   "font-heading font-medium tabular-nums text-[length:calc(var(--type-display)*1.1)] leading-none"
 
 const nav = ["Product", "Customers", "Pricing", "Docs"]
+const languages = [
+  { value: "en", label: "English" },
+  { value: "de", label: "Deutsch" },
+  { value: "fr", label: "Français" },
+]
 const logos = ["Northwind", "Lumen", "Foundry", "Parcel", "Meridian"]
 
 const growth = [
@@ -896,11 +904,18 @@ export function Landing() {
         <div className="border-t border-border px-5 py-3 @min-[700px]:px-8">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 text-micro text-muted-foreground">
             <span>© 2026 Acme Inc. All rights reserved.</span>
-            <NativeSelect aria-label="Language" size="sm" defaultValue="en">
-              <NativeSelectOption value="en">English</NativeSelectOption>
-              <NativeSelectOption value="de">Deutsch</NativeSelectOption>
-              <NativeSelectOption value="fr">Français</NativeSelectOption>
-            </NativeSelect>
+            <Select items={languages} defaultValue="en">
+              <SelectTrigger aria-label="Language" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                {languages.map((language) => (
+                  <SelectItem key={language.value} value={language.value}>
+                    {language.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </footer>

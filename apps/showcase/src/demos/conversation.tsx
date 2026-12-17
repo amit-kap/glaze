@@ -18,7 +18,6 @@ import {
 import {
   Bubble,
   BubbleContent,
-  BubbleGroup,
   BubbleReactions,
 } from "@amit-kap/glaze/components/bubble"
 import {
@@ -31,6 +30,7 @@ import {
   MessageAvatar,
   MessageContent,
   MessageFooter,
+  MessageGroup,
 } from "@amit-kap/glaze/components/message"
 import { Spinner } from "@amit-kap/glaze/components/spinner"
 
@@ -141,7 +141,7 @@ export function MessageDemo() {
       <Message>
         <Person {...rabbit} />
         <MessageContent>
-          <BubbleGroup>
+          <MessageGroup>
             <Bubble variant="muted">
               <BubbleContent>
                 It&apos;s always a one-line change 😭.
@@ -153,7 +153,7 @@ export function MessageDemo() {
                 <span>👍</span>
               </BubbleReactions>
             </Bubble>
-          </BubbleGroup>
+          </MessageGroup>
         </MessageContent>
       </Message>
       <Marker role="status">

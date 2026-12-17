@@ -139,10 +139,35 @@ function walk(dir) {
   })
 }
 
+// A component also reads what it imports from lib: the shared class strings
+// (only the ones it names) and the shared menu parts.
+function withShared(source) {
+  let text = source
+  for (const [, names, file] of source.matchAll(
+    /import \{([^}]*)\} from "@amit-kap\/glaze\/lib\/([\w-]+-styles|menu-parts)"/g
+  )) {
+    if (file === "menu-parts") {
+      text += withShared(read(join(ui, "lib/menu-parts.tsx")))
+      continue
+    }
+    const shared = read(join(ui, `lib/${file}.ts`))
+    const valueOf = (name) => {
+      const value =
+        shared.match(
+          new RegExp(`export const ${name} =([\\s\\S]*?)(?=\\n\\n|\\n/\\*\\*|$)`)
+        )?.[1] ?? ""
+      return value.replace(/\$\{(\w+)\}/g, (_, inner) => valueOf(inner))
+    }
+    for (const name of names.split(",").map((part) => part.trim()))
+      if (name) text += valueOf(name)
+  }
+  return text
+}
+
 const componentsDir = join(ui, "components")
 const consumers = new Map()
 for (const file of walk(componentsDir)) {
-  const source = read(file)
+  const source = withShared(read(file))
   const name = relative(componentsDir, file).replace(/\.tsx?$/, "")
   for (const [token, utilities] of utilityOf) {
     const used = [...utilities].some((utility) =>

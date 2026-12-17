@@ -9,10 +9,10 @@ import {
 import { cn } from "@amit-kap/glaze/lib/utils"
 
 /**
- * A card for a setting too rich for one field, drawn like the kit's
- * `ColorSelector`: a preview and the name on the left, a one-line readout and a
- * chevron on the right, and the editor opening beneath. Studio-only: the kit
- * has no card for a value that isn't a colour.
+ * A card for a setting too rich for one field: a preview and the name on the
+ * left, a one-line readout and a chevron on the right, and the editor opening
+ * beneath. Studio-only. Pass `open` and `onOpenChange` to keep one card open at
+ * a time; without them each card opens on its own.
  */
 export function SelectorCard({
   label,
@@ -21,6 +21,8 @@ export function SelectorCard({
   readout,
   edited,
   onReset,
+  open: openProp,
+  onOpenChange,
   children,
 }: {
   label: string
@@ -31,10 +33,18 @@ export function SelectorCard({
   readout: string
   edited: boolean
   onReset: () => void
+  /** Controlled open state. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   children: React.ReactNode
 }) {
   const contentId = React.useId()
-  const [open, setOpen] = React.useState(false)
+  const [ownOpen, setOwnOpen] = React.useState(false)
+  const open = openProp ?? ownOpen
+  const setOpen = (next: boolean) => {
+    if (openProp === undefined) setOwnOpen(next)
+    onOpenChange?.(next)
+  }
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>

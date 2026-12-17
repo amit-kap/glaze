@@ -14,10 +14,7 @@ import {
 } from "@amit-kap/glaze/components/card"
 import { Input } from "@amit-kap/glaze/components/input"
 import { Label } from "@amit-kap/glaze/components/label"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@amit-kap/glaze/components/toggle-group"
+import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 
 // Stories follow the upstream shadcn/ui (base-nova) Card examples:
 // https://ui.shadcn.com/docs/components/base/card
@@ -168,23 +165,13 @@ export const Spacing: Story = {
 
     return (
       <div className="grid w-sm gap-4">
-        <ToggleGroup
-          value={[spacing]}
-          onValueChange={(value) => {
-            if (value[0]) {
-              setSpacing(value[0])
-            }
-          }}
-          variant="outline"
-          size="sm"
-          className="justify-center"
-        >
-          {spacingOptions.map((option) => (
-            <ToggleGroupItem key={option.value} value={option.value}>
-              {option.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <SegmentedControl
+          label="Card spacing"
+          value={spacing}
+          onValueChange={setSpacing}
+          options={spacingOptions}
+          className="justify-self-center"
+        />
         <LoginCard id="spacing" className={selectedSpacing?.className} />
       </div>
     )

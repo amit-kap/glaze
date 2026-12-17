@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
-import { MoonIcon, SunIcon } from "lucide-react"
+import {
+  AlignCenterIcon,
+  AlignLeftIcon,
+  AlignRightIcon,
+  MoonIcon,
+  SunIcon,
+} from "lucide-react"
 
 import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 
@@ -17,7 +23,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "One choice from a short, always-visible set. A muted track with a pill that slides behind the active option, drawn with Tabs so it keeps the same indicator motion, focus ring and keyboard behaviour. Use it for view state (mode, density, viewport); use ToggleGroup when options can be combined, and Select when the list is too long to show at once. Give it a `label` — it names the choice for assistive tech and is not drawn.",
+          "One choice from a short, always-visible set. A radio group drawn as a muted track with a pill that slides to the checked option; arrow keys move and select. Use it for view state (mode, density, viewport); use ToggleGroup when several can be on at once, and Select when the list is too long to show at once. Give it a `label` — it names the choice for assistive tech and is not drawn.",
       },
     },
   },
@@ -87,6 +93,47 @@ export const WithIcons: Story = {
   render: (args) => {
     const [value, setValue] = useState(args.value)
     return <SegmentedControl {...args} value={value} onValueChange={setValue} />
+  },
+}
+
+// `icon` draws before the label; `iconOnly` hides the labels but keeps them as
+// the accessible names.
+export const IconOnly: Story = {
+  args: {
+    label: "Alignment",
+    value: "left",
+    iconOnly: true,
+    options: [
+      { value: "left", label: "Left", icon: <AlignLeftIcon /> },
+      { value: "center", label: "Center", icon: <AlignCenterIcon /> },
+      { value: "right", label: "Right", icon: <AlignRightIcon /> },
+    ],
+    onValueChange: () => {},
+  },
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    return <SegmentedControl {...args} value={value} onValueChange={setValue} />
+  },
+}
+
+export const Vertical: Story = {
+  args: { ...IconOnly.args, orientation: "vertical" },
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    return <SegmentedControl {...args} value={value} onValueChange={setValue} />
+  },
+}
+
+// `fullWidth` fills the container, the options sharing the width equally.
+export const FullWidth: Story = {
+  args: { ...Default.args, fullWidth: true },
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    return (
+      <div className="w-72">
+        <SegmentedControl {...args} value={value} onValueChange={setValue} />
+      </div>
+    )
   },
 }
 

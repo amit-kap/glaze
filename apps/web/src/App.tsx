@@ -10,7 +10,6 @@ import {
 import { Badge } from "@amit-kap/glaze/components/badge"
 import { Button } from "@amit-kap/glaze/components/button"
 import { Checkbox } from "@amit-kap/glaze/components/checkbox"
-import { IconSwitch } from "@amit-kap/glaze/components/icon-switch"
 import { Input } from "@amit-kap/glaze/components/input"
 import { Kbd, KbdGroup } from "@amit-kap/glaze/components/kbd"
 import { Label } from "@amit-kap/glaze/components/label"
@@ -46,7 +45,7 @@ const navigation = [
 function ModeToggle() {
   const { resolvedMode, setMode } = useTheme()
   return (
-    <IconSwitch
+    <Switch
       size="sm"
       aria-label="Dark mode"
       checked={resolvedMode === "dark"}

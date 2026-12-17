@@ -1,11 +1,5 @@
-import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react"
-import {
-  Field,
-  FieldDescription,
-  FieldLabel,
-} from "@amit-kap/glaze/components/field"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -21,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A set of two-state buttons that can be toggled on or off. Pass `multiple` to allow more than one pressed item; `spacing` sets the gap between items (0 joins them into a segmented control).",
+          "A set of two-state buttons, several of which can be on at once. To pick exactly one, use SegmentedControl. `spacing` sets the gap between items (0 joins them).",
       },
     },
   },
@@ -33,10 +27,9 @@ const meta = {
       control: "inline-radio",
       options: ["horizontal", "vertical"],
     },
-    multiple: { control: "boolean" },
     disabled: { control: "boolean" },
   },
-  args: { variant: "outline", multiple: true },
+  args: { variant: "outline" },
   render: (args) => (
     <ToggleGroup {...args}>
       <ToggleGroupItem value="bold" aria-label="Toggle bold">
@@ -63,12 +56,12 @@ export const Default: Story = {}
 
 export const Outline: Story = {
   render: () => (
-    <ToggleGroup variant="outline" defaultValue={["all"]}>
-      <ToggleGroupItem value="all" aria-label="Toggle all">
-        All
+    <ToggleGroup variant="outline" defaultValue={["bold"]}>
+      <ToggleGroupItem value="bold" aria-label="Toggle bold">
+        Bold
       </ToggleGroupItem>
-      <ToggleGroupItem value="missed" aria-label="Toggle missed">
-        Missed
+      <ToggleGroupItem value="italic" aria-label="Toggle italic">
+        Italic
       </ToggleGroupItem>
     </ToggleGroup>
   ),
@@ -96,7 +89,6 @@ export const Spacing: Story = {
 export const Vertical: Story = {
   render: () => (
     <ToggleGroup
-      multiple
       orientation="vertical"
       spacing={1}
       defaultValue={["bold", "italic"]}
@@ -200,68 +192,4 @@ export const Disabled: Story = {
       </ToggleGroupItem>
     </ToggleGroup>
   ),
-}
-
-// --- Compositions ---------------------------------------------------------
-
-const fontWeightItem = "flex size-16 flex-col items-center justify-center"
-
-// Upstream "Custom": a controlled single-select group styled as large tiles.
-export const Custom: Story = {
-  render: function Render() {
-    const [fontWeight, setFontWeight] = React.useState("normal")
-
-    return (
-      <Field>
-        <FieldLabel>Font Weight</FieldLabel>
-        <ToggleGroup
-          value={[fontWeight]}
-          onValueChange={(value) => setFontWeight(value[0])}
-          variant="outline"
-          spacing={2}
-          size="lg"
-        >
-          <ToggleGroupItem
-            value="light"
-            aria-label="Light"
-            className={fontWeightItem}
-          >
-            <span className="text-title leading-none font-light">Aa</span>
-            <span className="text-caption text-muted-foreground">Light</span>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="normal"
-            aria-label="Normal"
-            className={fontWeightItem}
-          >
-            <span className="text-title leading-none font-normal">Aa</span>
-            <span className="text-caption text-muted-foreground">Normal</span>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="medium"
-            aria-label="Medium"
-            className={fontWeightItem}
-          >
-            <span className="text-title leading-none font-medium">Aa</span>
-            <span className="text-caption text-muted-foreground">Medium</span>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="bold"
-            aria-label="Bold"
-            className={fontWeightItem}
-          >
-            <span className="text-title leading-none font-strong">Aa</span>
-            <span className="text-caption text-muted-foreground">Bold</span>
-          </ToggleGroupItem>
-        </ToggleGroup>
-        <FieldDescription>
-          Use{" "}
-          <code className="rounded-control bg-muted px-1 py-0.5 font-mono">
-            font-{fontWeight}
-          </code>{" "}
-          to set the font weight.
-        </FieldDescription>
-      </Field>
-    )
-  },
 }

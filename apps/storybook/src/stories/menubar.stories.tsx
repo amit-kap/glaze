@@ -70,15 +70,13 @@ function ShortcutItem({
   children,
   keys,
   disabled,
-  inset,
 }: {
   children: React.ReactNode
   keys: string
   disabled?: boolean
-  inset?: boolean
 }) {
   return (
-    <MenubarItem disabled={disabled} inset={inset}>
+    <MenubarItem disabled={disabled}>
       {children} <MenubarShortcut>{keys}</MenubarShortcut>
     </MenubarItem>
   )
@@ -165,20 +163,18 @@ function ViewMenu() {
         </MenubarGroup>
         <MenubarSeparator />
         <MenubarGroup>
-          <ShortcutItem keys="⌘R" inset>
-            Reload
-          </ShortcutItem>
-          <ShortcutItem keys="⇧⌘R" disabled inset>
+          <ShortcutItem keys="⌘R">Reload</ShortcutItem>
+          <ShortcutItem keys="⇧⌘R" disabled>
             Force Reload
           </ShortcutItem>
         </MenubarGroup>
         <MenubarSeparator />
         <MenubarGroup>
-          <MenubarItem inset>Toggle Fullscreen</MenubarItem>
+          <MenubarItem>Toggle Fullscreen</MenubarItem>
         </MenubarGroup>
         <MenubarSeparator />
         <MenubarGroup>
-          <MenubarItem inset>Hide Sidebar</MenubarItem>
+          <MenubarItem>Hide Sidebar</MenubarItem>
         </MenubarGroup>
       </MenubarContent>
     </MenubarMenu>
@@ -197,11 +193,11 @@ function ProfilesMenu() {
         </MenubarRadioGroup>
         <MenubarSeparator />
         <MenubarGroup>
-          <MenubarItem inset>Edit...</MenubarItem>
+          <MenubarItem>Edit...</MenubarItem>
         </MenubarGroup>
         <MenubarSeparator />
         <MenubarGroup>
-          <MenubarItem inset>Add Profile...</MenubarItem>
+          <MenubarItem>Add Profile...</MenubarItem>
         </MenubarGroup>
       </MenubarContent>
     </MenubarMenu>
@@ -228,10 +224,8 @@ export const Checkbox: Story = {
             Always Show Full URLs
           </MenubarCheckboxItem>
           <MenubarSeparator />
-          <ShortcutItem keys="⌘R" inset>
-            Reload
-          </ShortcutItem>
-          <ShortcutItem keys="⇧⌘R" disabled inset>
+          <ShortcutItem keys="⌘R">Reload</ShortcutItem>
+          <ShortcutItem keys="⇧⌘R" disabled>
             Force Reload
           </ShortcutItem>
         </MenubarContent>
@@ -266,8 +260,8 @@ export const Radio: Story = {
               <MenubarRadioItem value="luis">Luis</MenubarRadioItem>
             </MenubarRadioGroup>
             <MenubarSeparator />
-            <MenubarItem inset>Edit...</MenubarItem>
-            <MenubarItem inset>Add Profile...</MenubarItem>
+            <MenubarItem>Edit...</MenubarItem>
+            <MenubarItem>Add Profile...</MenubarItem>
           </MenubarContent>
         </MenubarMenu>
         <MenubarMenu>

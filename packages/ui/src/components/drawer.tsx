@@ -3,6 +3,8 @@
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "@amit-kap/glaze/lib/utils"
+import { Button } from "@amit-kap/glaze/components/button"
+import { XIcon } from "lucide-react"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
 
 type DrawerContextProps = {
@@ -107,8 +109,12 @@ function DrawerSwipeHandle({
 function DrawerContent({
   className,
   children,
+  showCloseButton = false,
   ...props
-}: DrawerPrimitive.Popup.Props) {
+}: DrawerPrimitive.Popup.Props & {
+  /** Draws a close button in the corner. */
+  showCloseButton?: boolean
+}) {
   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
@@ -167,6 +173,22 @@ function DrawerContent({
           >
             {children}
           </DrawerPrimitive.Content>
+          {showCloseButton && (
+            <DrawerPrimitive.Close
+              data-slot="drawer-close"
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  // Below the notch when the panel is padded for it.
+                  className="absolute inset-e-3 top-3 z-raised group-data-[swipe-axis=x]/drawer-popup:top-[calc(--spacing(3)+var(--safe-top))] group-data-[swipe-direction=up]/drawer-popup:top-[calc(--spacing(3)+var(--safe-top))]"
+                />
+              }
+            >
+              <XIcon />
+              <span className="sr-only">Close</span>
+            </DrawerPrimitive.Close>
+          )}
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
     </DrawerPortal>

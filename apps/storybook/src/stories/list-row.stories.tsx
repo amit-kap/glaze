@@ -26,7 +26,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A plain row for dense lists: nav lists, page lists and trees. One control height tall (`--control-md`, so it follows density), with an icon slot, a label and trailing actions. Renders a `div`; use `render={<button />}` or `render={<a />}` to make it the control. `selected` marks the current row. `ListRowActions` takes `reveal` to show its buttons only on hover, focus or selection.",
+          "A plain row for dense lists: nav lists, page lists and trees. One control height tall (`--control-md`, so it follows density), with an icon slot, a label and trailing actions. Renders a `div`; use `render={<button />}` or `render={<a />}` to make it the control. `selected` marks the current row. `hover='solid'` swaps the see-through hover for an opaque one. `ListRowActions` takes `reveal` to show its buttons only on hover, focus or selection.",
       },
     },
   },
@@ -191,6 +191,22 @@ export const DenseRows: Story = {
         </ListRowIcon>
         <ListRowLabel>Row sm</ListRowLabel>
       </ListRow>
+    </div>
+  ),
+}
+
+// `hover="solid"` is opaque, so the row looks the same over any surface.
+export const SolidHover: Story = {
+  render: () => (
+    <div className="flex flex-col rounded-container bg-sidebar p-2">
+      {["Cover", "Pricing", "About"].map((name) => (
+        <ListRow key={name} hover="solid" render={<button type="button" />}>
+          <ListRowIcon>
+            <FileIcon />
+          </ListRowIcon>
+          <ListRowLabel>{name}</ListRowLabel>
+        </ListRow>
+      ))}
     </div>
   ),
 }

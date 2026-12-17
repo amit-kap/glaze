@@ -7,9 +7,9 @@
 // Disabled controls fade once, on the control itself (`opacity-disabled`);
 // the base layer already gives them the default cursor.
 
-/** Bordered text fields: input, textarea, select trigger, native select, OTP slot. */
+/** Bordered text fields: input, textarea, select trigger, OTP slot. */
 export const fieldState =
-  "hover:not-disabled:not-aria-invalid:border-(--control-hover-border) focus-visible:border-ring aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) user-invalid:border-(--control-invalid-border) user-invalid:ring-3 user-invalid:ring-(--control-invalid-ring) disabled:pointer-events-none disabled:opacity-disabled"
+  "hover:not-disabled:not-focus-visible:not-aria-invalid:border-(--control-hover-border) focus-visible:border-ring aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) user-invalid:border-(--control-invalid-border) user-invalid:ring-3 user-invalid:ring-(--control-invalid-ring) disabled:pointer-events-none disabled:opacity-disabled"
 
 /**
  * `variant="quiet"` for fields shown beside a label: no border or fill until
@@ -20,11 +20,15 @@ export const fieldState =
 export const fieldStateQuiet =
   "border-transparent bg-transparent hover:not-disabled:bg-hover-fill focus-visible:border-ring focus-visible:bg-transparent aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) user-invalid:border-(--control-invalid-border) user-invalid:ring-3 user-invalid:ring-(--control-invalid-ring) disabled:pointer-events-none disabled:opacity-disabled dark:bg-transparent dark:hover:not-disabled:bg-hover-fill dark:focus-visible:bg-transparent"
 
-/** The same states for a wrapper around a field (input group, combobox). */
+/**
+ * The same states for a box drawn around a field (input group, combobox chips,
+ * number field, colour field). It follows the text field inside it, not every
+ * child: a disabled button in an input group must not fade the whole group.
+ */
 export const fieldWithinState =
-  "hover:not-has-disabled:not-has-aria-invalid:border-(--control-hover-border) focus-within:border-ring has-aria-invalid:border-(--control-invalid-border) has-aria-invalid:ring-3 has-aria-invalid:ring-(--control-invalid-ring) has-disabled:pointer-events-none has-disabled:opacity-disabled"
+  "transition-colors hover:not-has-[:is(input,textarea):focus-visible]:not-has-[:is(input,textarea):disabled]:not-has-[:is(input,textarea)[aria-invalid=true]]:border-(--control-hover-border) has-[:is(input,textarea):focus-visible]:border-ring has-[:is(input,textarea)[aria-invalid=true]]:border-(--control-invalid-border) has-[:is(input,textarea)[aria-invalid=true]]:ring-3 has-[:is(input,textarea)[aria-invalid=true]]:ring-(--control-invalid-ring) has-[:is(input,textarea):disabled]:pointer-events-none has-[:is(input,textarea):disabled]:opacity-disabled"
 
-/** Checkbox, radio, switch, icon switch: focus, invalid and disabled. */
+/** Checkbox, radio, switch: focus, invalid and disabled. */
 export const choiceState =
   "focus-visible:border-ring aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) data-disabled:pointer-events-none data-disabled:opacity-disabled"
 

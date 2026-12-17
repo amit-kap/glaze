@@ -1,16 +1,97 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { choiceState } from "@amit-kap/glaze/lib/control-styles"
 
+// With icons, the switch is a pill track holding both icons, and a thumb
+// slides behind the active one. The cells are `relative` so icons paint above
+// the sliding thumb without z-index. Icon color and thumb position both
+// follow data-checked.
+const iconSizes = {
+  sm: {
+    root: "h-control-xs p-0.5",
+    cell: "size-5 [&_svg:not([class*='size-'])]:size-3.5",
+    // start offset = root padding; travel = one cell width.
+    thumb:
+      "inset-y-0.5 inset-s-0.5 size-5 data-checked:translate-x-5 rtl:data-checked:-translate-x-5",
+  },
+  default: {
+    root: "h-control-md p-1",
+    cell: "size-6 [&_svg:not([class*='size-'])]:size-4.5",
+    thumb:
+      "inset-y-1 inset-s-1 size-6 data-checked:translate-x-6 rtl:data-checked:-translate-x-6",
+  },
+}
+
+// Both icons or neither: one alone has no meaning.
+type SwitchIcons =
+  | { icon?: undefined; checkedIcon?: undefined }
+  | {
+      /** Icon for the unchecked (start) side. */
+      icon: ReactNode
+      /** Icon for the checked (end) side. */
+      checkedIcon: ReactNode
+    }
+
+type SwitchProps = SwitchPrimitive.Root.Props & {
+  size?: "sm" | "default"
+} & SwitchIcons
+
 function Switch({
   className,
   size = "default",
+  icon,
+  checkedIcon,
   ...props
-}: SwitchPrimitive.Root.Props & {
-  size?: "sm" | "default"
-}) {
+}: SwitchProps) {
+  const withIcons = icon !== undefined && checkedIcon !== undefined
+
+  if (withIcons) {
+    const cell = cn("relative grid place-items-center", iconSizes[size].cell)
+    return (
+      <SwitchPrimitive.Root
+        data-slot="switch"
+        data-size={size}
+        data-variant="icon"
+        className={cn(
+          "group/switch relative inline-flex shrink-0 items-center rounded-pill border bg-secondary transition-colors outline-none",
+          choiceState,
+          iconSizes[size].root,
+          className
+        )}
+        {...props}
+      >
+        <SwitchPrimitive.Thumb
+          data-slot="switch-thumb"
+          className={cn(
+            "pointer-events-none absolute rounded-pill bg-primary transition-transform duration-(--duration-moderate) ease-spring",
+            iconSizes[size].thumb
+          )}
+        />
+        <span
+          data-slot="switch-off-icon"
+          className={cn(
+            cell,
+            "text-muted-foreground transition-colors duration-(--duration-moderate) group-data-[unchecked]/switch:text-primary-foreground"
+          )}
+        >
+          {icon}
+        </span>
+        <span
+          data-slot="switch-on-icon"
+          className={cn(
+            cell,
+            "text-muted-foreground transition-colors duration-(--duration-moderate) group-data-[checked]/switch:text-primary-foreground"
+          )}
+        >
+          {checkedIcon}
+        </span>
+      </SwitchPrimitive.Root>
+    )
+  }
+
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
@@ -31,3 +112,4 @@ function Switch({
 }
 
 export { Switch }
+export type { SwitchProps }

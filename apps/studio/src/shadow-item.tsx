@@ -1,7 +1,7 @@
 import { PlusIcon, XIcon } from "lucide-react"
 
 import { Button } from "@amit-kap/glaze/components/button"
-import { ColorPickerPopover } from "@amit-kap/glaze/components/color-picker"
+import { ColorField } from "@amit-kap/glaze/components/color-field"
 
 import { SliderField } from "./controls"
 import { SelectorCard } from "./selector-card"
@@ -85,12 +85,12 @@ export function ShadowItem({
               <span className="text-caption font-medium text-foreground">
                 {layers.length > 1 ? `Layer ${index + 1}` : "Layer"}
               </span>
-              <ColorPickerPopover
-                triggerLabel="Colour"
-                compact
+              <ColorField
+                aria-label={`${name}: colour`}
                 format="rgb"
                 value={layer.color}
-                triggerClassName="ms-1"
+                hideOpacity
+                className="ms-1 w-36"
                 onValueChange={(color) => update(index, { color })}
               />
               {layers.length > 1 && (

@@ -7,7 +7,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@amit-kap/glaze/components/popover"
-import { formatColor, parseColor, type Rgba } from "@amit-kap/glaze/lib/color"
+import {
+  formatColor,
+  parseColor,
+  type ColorFormat,
+  type Rgba,
+} from "@amit-kap/glaze/lib/color"
+import { fieldWithinState } from "@amit-kap/glaze/lib/control-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import * as React from "react"
 import { NumberField } from "@amit-kap/glaze/components/number-field"
@@ -19,6 +25,9 @@ import { NumberField } from "@amit-kap/glaze/components/number-field"
  *
  * A value the field cannot read as a fixed colour (a variable, `currentColor`) is shown as
  * it is written and can be replaced by picking or typing one.
+ *
+ * `format` is the notation of the value the field writes: `#RRGGBB(AA)` in capitals for
+ * hex, the CSS function for the rest. The text field always reads and shows hex.
  */
 
 /** How a colour came about: typed, stepped or scrubbed in a field, or picked in the picker. */
@@ -30,7 +39,7 @@ type ColorFieldProps = Omit<
 > & {
   /** Any CSS colour. Null shows the placeholder, for an empty or mixed value. */
   value: string | null
-  /** `value` is the colour as `#RRGGBB` or `#RRGGBBAA`; `color` is the same in numbers. */
+  /** `value` is the colour in `format` (hex is `#RRGGBB` or `#RRGGBBAA`); `color` is the same in numbers. */
   onValueChange: (
     value: string,
     color: Rgba,
@@ -38,6 +47,8 @@ type ColorFieldProps = Omit<
   ) => void
   /** The interaction is over: the picker closed, the scrub was released, the code was entered. */
   onValueCommitted?: () => void
+  /** The notation of the value written to `onValueChange`. Default `"hex"`. */
+  format?: ColorFormat
   placeholder?: string
   /** Leaves out the opacity field, for colours that are always opaque. */
   hideOpacity?: boolean
@@ -65,9 +76,11 @@ function ColorField({
   value,
   onValueChange,
   onValueCommitted,
+  format = "hex",
   placeholder,
   hideOpacity = false,
   disabled = false,
+  "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   ...props
 }: ColorFieldProps) {
@@ -77,7 +90,13 @@ function ColorField({
   const [draft, setDraft] = React.useState<string | null>(null)
 
   const emit = (next: Rgba, reason: ColorFieldChangeReason) =>
-    onValueChange(formatColor(next, "hex").toUpperCase(), next, { reason })
+    onValueChange(
+      format === "hex"
+        ? formatColor(next, "hex").toUpperCase()
+        : formatColor(next, format),
+      next,
+      { reason }
+    )
 
   const enter = (text: string) => {
     setDraft(null)
@@ -95,7 +114,10 @@ function ColorField({
     >
       <div
         data-slot="color-field-group"
-        className="flex h-control-sm min-w-0 flex-1 items-center rounded-control border border-input bg-(--input-fill) transition-colors has-[input:disabled]:opacity-disabled has-[input:focus-visible]:border-ring"
+        className={cn(
+          "flex h-control-sm min-w-0 flex-1 items-center rounded-control border border-input bg-(--input-fill)",
+          fieldWithinState
+        )}
       >
         <Popover
           onOpenChange={(open) => {
@@ -116,7 +138,10 @@ function ColorField({
           </PopoverTrigger>
           <PopoverContent align="start" side="left" className="w-auto p-2">
             <ColorPicker
-              value={color ? formatColor(color, "hex") : "#000000"}
+              // As the picker writes it, or it would take its own change for
+              // an outside one and lose the hue on a grey.
+              value={color ? formatColor(color, format) : "#000000"}
+              defaultFormat={format}
               onValueChange={(_text, next) => emit(next, "pick")}
             />
           </PopoverContent>
@@ -126,6 +151,7 @@ function ColorField({
           aria-label={ariaLabel}
           spellCheck={false}
           disabled={disabled}
+          aria-invalid={ariaInvalid}
           placeholder={placeholder}
           value={draft ?? shown}
           className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-body tabular-nums outline-none placeholder:text-muted-foreground"
@@ -153,6 +179,7 @@ function ColorField({
           unit="%"
           min={0}
           max={100}
+          aria-invalid={ariaInvalid}
           disabled={disabled || color === null}
           value={color ? Math.round(color.a * 100) : null}
           onValueChange={(percent, { reason }) => {

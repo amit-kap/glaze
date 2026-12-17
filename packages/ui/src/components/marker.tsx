@@ -3,6 +3,7 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@amit-kap/glaze/lib/utils"
+import { Separator } from "@amit-kap/glaze/components/separator"
 
 const markerVariants = cva(
   "group/marker relative flex min-h-4 w-full items-center gap-2 text-start text-body text-muted-foreground [&_svg:not([class*='size-'])]:size-(--icon-size) [a]:underline [a]:underline-offset-3 [a]:hover:text-foreground",
@@ -10,8 +11,7 @@ const markerVariants = cva(
     variants: {
       variant: {
         default: "",
-        separator:
-          "before:me-1 before:h-px before:min-w-0 before:flex-1 before:bg-border after:ms-1 after:h-px after:min-w-0 after:flex-1 after:bg-border",
+        separator: "",
         border: "border-b border-border pb-2",
       },
     },
@@ -21,6 +21,38 @@ const markerVariants = cva(
 function Marker({
   className,
   variant = "default",
+  render,
+  ...props
+}: useRender.ComponentProps<"div"> & VariantProps<typeof markerVariants>) {
+  // The separator variant draws its line with Separator, which splits it around the content.
+  if (variant === "separator" && props.children != null) {
+    const { children, ...rest } = props
+    return (
+      <Separator
+        data-slot="marker"
+        data-variant="separator"
+        className={cn(markerVariants({ variant, className }))}
+        render={render as React.ComponentProps<typeof Separator>["render"]}
+        {...(rest as React.ComponentProps<typeof Separator>)}
+      >
+        <span className="flex min-w-0 items-center gap-2">{children}</span>
+      </Separator>
+    )
+  }
+
+  return (
+    <MarkerElement
+      className={className}
+      variant={variant}
+      render={render}
+      {...props}
+    />
+  )
+}
+
+function MarkerElement({
+  className,
+  variant,
   render,
   ...props
 }: useRender.ComponentProps<"div"> & VariantProps<typeof markerVariants>) {

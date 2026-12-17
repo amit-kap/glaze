@@ -38,3 +38,14 @@ Agents search this file for a number; they never read it whole.
 ## Studio
 
 17. When Studio is built against the published package, a component that exists in `packages/ui` but not in the package resolves to an empty stand-in, and its showcase tile is left out of the Components screen (`apps/studio/vite.config.ts`). Reason: the Components screen shares the showcase's tiles, which show new components before they are released; the deploy must show only what is on npm, and it must still build.
+
+## Consolidation
+
+18. A component that does the same job as another is removed, with no alias left behind: `IconSwitch`, `InsetSlider`, `Sheet`, `HoverCard`, `NativeSelect`, `AspectRatio`, `ColorSelector`, `BubbleGroup` and `ColorPickerPopover` (Amit's picks, 2026-12-17). Reason: two ways to do one thing drift apart, and an alias keeps both alive. Projects stay on the version they pin until they move. It replaces the mention of `NativeSelect` in decision 4.
+19. `SegmentedControl` is a radio group and `ToggleGroup` is always multiple. Reason: it was built from tabs, so a screen reader announced tabs with no panels, and every single-choice `ToggleGroup` had to block deselecting by hand.
+20. Popups share `lib/popup-styles.ts` and text-field boxes share `fieldWithinState` in `lib/control-styles.ts`. `fieldWithinState` follows the text field inside the box, not every child. Reason: a disabled button in an input group must not fade the whole group.
+
+## Font picker
+
+21. `FontFamilyPicker` draws its list with `@tanstack/react-virtual`, for flat and grouped lists alike, and places rows with `top` rather than a transform. Reason: Base UI's own virtualized example uses it, it has no styles of its own, and one path means one behaviour to test; the highlight layer measures layout positions, which a transform does not change. Not chosen: `react-virtuoso` (measures with the popup's opening scale, which needed the scale switched off) and a second picker component.
+22. Requests for canvas-editor parts (ruler, comment pin, fill field, icon picker, row separator) stay in Duet (Amit, 2026-12-17). Reason: one app uses them.

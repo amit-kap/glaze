@@ -24,7 +24,6 @@ import {
 import {
   Bubble,
   BubbleContent,
-  BubbleGroup,
   BubbleReactions,
 } from "@amit-kap/glaze/components/bubble"
 import { Button } from "@amit-kap/glaze/components/button"
@@ -131,7 +130,7 @@ export const Default: Story = {
       <Message>
         <Person {...rabbit} />
         <MessageContent>
-          <BubbleGroup>
+          <MessageGroup>
             <Bubble variant="muted">
               <BubbleContent>
                 It&apos;s always a one-line change 😭.
@@ -143,7 +142,7 @@ export const Default: Story = {
                 <span>👍</span>
               </BubbleReactions>
             </Bubble>
-          </BubbleGroup>
+          </MessageGroup>
         </MessageContent>
       </Message>
       <Marker role="status">
@@ -181,7 +180,7 @@ export const WithAvatar: Story = {
       <Message>
         <Person {...max} />
         <MessageContent>
-          <BubbleGroup>
+          <MessageGroup>
             <Bubble variant="muted">
               <BubbleContent>Here&apos;s the error from the logs</BubbleContent>
             </Bubble>
@@ -191,7 +190,7 @@ export const WithAvatar: Story = {
                 installed correctly. Try running the build again.
               </BubbleContent>
             </Bubble>
-          </BubbleGroup>
+          </MessageGroup>
         </MessageContent>
       </Message>
     </div>

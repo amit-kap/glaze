@@ -2,7 +2,7 @@ import * as React from "react"
 import { CheckIcon } from "lucide-react"
 
 import { Card, CardContent } from "@amit-kap/glaze/components/card"
-import { InsetSlider } from "@amit-kap/glaze/components/inset-slider"
+import { Slider } from "@amit-kap/glaze/components/slider"
 import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 import { Separator } from "@amit-kap/glaze/components/separator"
 
@@ -131,7 +131,8 @@ function Dial({
       {/* The control is taller than its track for a bigger hit area; pull
           that padding back so the title and the labels sit against the track. */}
       <div className="-my-2.5">
-        <InsetSlider
+        <Slider
+          variant="inset"
           aria-label={label}
           min={0}
           max={max}

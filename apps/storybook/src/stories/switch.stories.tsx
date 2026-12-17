@@ -1,4 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { useState } from "react"
+import {
+  BotIcon,
+  CodeIcon,
+  EyeIcon,
+  LockIcon,
+  MoonIcon,
+  PencilIcon,
+  SunIcon,
+  UnlockIcon,
+  UserIcon,
+} from "lucide-react"
 import {
   Field,
   FieldContent,
@@ -19,7 +31,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A control that allows the user to toggle between checked and not checked. Compose it with `Field` and `FieldLabel` for a label, description and validation state.",
+          "A control that allows the user to toggle between checked and not checked. Compose it with `Field` and `FieldLabel` for a label, description and validation state. Pass `icon` and `checkedIcon` together for a two-icon switch: both stay visible in a pill track while a thumb slides behind the active one. Use it when a toggle has two named states (person/bot, light/dark, lock/unlock); give it an `aria-label` naming what it switches.",
       },
     },
   },
@@ -141,5 +153,103 @@ export const WithChoiceCard: Story = {
         </Field>
       </FieldLabel>
     </FieldGroup>
+  ),
+}
+
+// --- Icons -----------------------------------------------------------------
+
+export const WithIcons: Story = {
+  args: {
+    icon: <UserIcon />,
+    checkedIcon: <BotIcon />,
+    "aria-label": "Switch between human and agent mode",
+  },
+}
+
+// --- Sizes -----------------------------------------------------------------
+
+export const IconSizes: Story = {
+  args: {
+    icon: <SunIcon />,
+    checkedIcon: <MoonIcon />,
+    "aria-label": "Toggle color mode",
+  },
+  render: () => (
+    <div className="flex items-center gap-3">
+      <Switch
+        size="sm"
+        icon={<SunIcon />}
+        checkedIcon={<MoonIcon />}
+        aria-label="Toggle color mode"
+      />
+      <Switch
+        icon={<SunIcon />}
+        checkedIcon={<MoonIcon />}
+        aria-label="Toggle color mode"
+      />
+    </div>
+  ),
+}
+
+// --- Controlled ------------------------------------------------------------
+
+export const IconControlled: Story = {
+  args: {
+    icon: <UnlockIcon />,
+    checkedIcon: <LockIcon />,
+    "aria-label": "Toggle lock",
+  },
+  render: () => {
+    const [locked, setLocked] = useState(false)
+    return (
+      <div className="flex items-center gap-3">
+        <Switch
+          checked={locked}
+          onCheckedChange={setLocked}
+          icon={<UnlockIcon />}
+          checkedIcon={<LockIcon />}
+          aria-label="Toggle lock"
+        />
+        <span className="text-body text-muted-foreground">
+          {locked ? "Locked" : "Unlocked"}
+        </span>
+      </div>
+    )
+  },
+}
+
+// --- Compositions ----------------------------------------------------------
+
+// Common pairings: mode, visibility, edit state.
+export const IconPairs: Story = {
+  args: {
+    icon: <UserIcon />,
+    checkedIcon: <BotIcon />,
+    "aria-label": "Switch between human and agent mode",
+  },
+  render: () => (
+    <div className="flex items-center gap-3">
+      <Switch
+        icon={<UserIcon />}
+        checkedIcon={<BotIcon />}
+        aria-label="Switch between human and agent mode"
+      />
+      <Switch
+        icon={<SunIcon />}
+        checkedIcon={<MoonIcon />}
+        defaultChecked
+        aria-label="Toggle color mode"
+      />
+      <Switch
+        icon={<EyeIcon />}
+        checkedIcon={<PencilIcon />}
+        aria-label="Switch between preview and edit"
+      />
+      <Switch
+        icon={<CodeIcon />}
+        checkedIcon={<EyeIcon />}
+        aria-label="Switch between code and preview"
+      />
+    </div>
   ),
 }

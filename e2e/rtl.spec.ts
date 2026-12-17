@@ -17,7 +17,7 @@ const components = [
   "label",
   "input",
   "textarea",
-  "native-select",
+  "select",
   "checkbox",
   "switch",
   "breadcrumb",
@@ -63,6 +63,9 @@ test.describe("RTL", () => {
       await page.goto(`${showcase}#/${name}`)
       await page.waitForSelector("[data-slot]")
       await page.waitForTimeout(300)
+      // Flip once first: after a partial layout Chrome can report an auto
+      // margin as 0, and a change of direction lays the whole page out again.
+      await measure(page, "rtl")
       const ltr = await measure(page, "ltr")
       const rtl = await measure(page, "rtl")
 
@@ -95,7 +98,7 @@ test.describe("RTL", () => {
   test("icons, chevron and switch thumb sit on the mirrored side", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/native-select`)
+    await page.goto(`${showcase}#/select`)
     const pos = async (sel: string, dir: "ltr" | "rtl") => {
       await page.evaluate((d) => (document.documentElement.dir = d), dir)
       await page.waitForTimeout(500) // let transitions settle
@@ -105,9 +108,9 @@ test.describe("RTL", () => {
         return (r.left + r.width / 2 - p.left) / p.width
       })
     }
-    await page.waitForSelector("[data-slot=native-select-icon]")
-    expect(await pos("[data-slot=native-select-icon]", "ltr")).toBeGreaterThan(0.5)
-    expect(await pos("[data-slot=native-select-icon]", "rtl")).toBeLessThan(0.5)
+    await page.waitForSelector("[data-slot=select-icon]")
+    expect(await pos("[data-slot=select-icon]", "ltr")).toBeGreaterThan(0.5)
+    expect(await pos("[data-slot=select-icon]", "rtl")).toBeLessThan(0.5)
 
     await page.goto(`${showcase}#/switch`)
     await page.waitForSelector("[data-slot=switch-thumb][data-checked]")

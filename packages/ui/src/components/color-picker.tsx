@@ -19,12 +19,8 @@ import {
 } from "@amit-kap/glaze/lib/color"
 import { Button } from "@amit-kap/glaze/components/button"
 import { Card, CardContent } from "@amit-kap/glaze/components/card"
+import { ColorSwatch, checker } from "@amit-kap/glaze/components/color-swatch"
 import { Input } from "@amit-kap/glaze/components/input"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@amit-kap/glaze/components/popover"
 import {
   Select,
   SelectContent,
@@ -55,10 +51,6 @@ const clamp = (n: number, min: number, max: number) =>
 
 const css = (c: Rgba) =>
   `rgb(${Math.round(c.r)} ${Math.round(c.g)} ${Math.round(c.b)} / ${c.a})`
-
-// A checkerboard under a colour, so transparency reads as transparency.
-const checker =
-  "repeating-conic-gradient(var(--border) 0 25%, var(--background) 0 50%) 0 0 / 8px 8px"
 
 type ColorPickerProps = {
   /** Any CSS colour the picker can read: hex, rgb(), hsl() or oklch(). */
@@ -326,13 +318,10 @@ function ColorPicker({
           />
         </div>
         {!hidePreview && (
-          <span
+          <ColorSwatch
             data-slot="color-picker-preview"
-            aria-hidden="true"
-            className="size-9 shrink-0 rounded-control border border-border"
-            style={{
-              background: `linear-gradient(${css(rgba)}, ${css(rgba)}), ${checker}`,
-            }}
+            value={css(rgba)}
+            size="md"
           />
         )}
       </div>
@@ -437,16 +426,15 @@ function ColorPicker({
             const active =
               formatColor(parsed, "hex") === formatColor(rgba, "hex")
             return (
-              <button
+              <ColorSwatch
                 key={swatch}
-                type="button"
-                aria-label={swatch}
+                value={swatch}
+                size="sm"
+                render={<button type="button" />}
+                label={swatch}
                 aria-pressed={active}
                 onClick={() => commitRgba(parsed)}
-                className="size-6 cursor-pointer rounded-item border border-border outline-none aria-pressed:ring-2 aria-pressed:ring-ring"
-                style={{
-                  background: `linear-gradient(${css(parsed)}, ${css(parsed)}), ${checker}`,
-                }}
+                className="cursor-pointer outline-none aria-pressed:ring-2 aria-pressed:ring-ring"
               />
             )
           })}
@@ -517,60 +505,5 @@ function ChannelField({
   )
 }
 
-// A button showing the colour, opening the picker in a popover.
-function ColorPickerPopover({
-  triggerLabel,
-  triggerClassName,
-  value,
-  defaultValue = "#6B97FF",
-  onValueChange,
-  ...props
-}: ColorPickerProps & {
-  triggerLabel?: string
-  triggerClassName?: string
-}) {
-  const [state, setState] = React.useState(defaultValue)
-  const current = value ?? state
-  const parsed = parseColor(current)
-  return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            className={cn("justify-start", triggerClassName)}
-          />
-        }
-      >
-        <span
-          aria-hidden="true"
-          className="size-4 shrink-0 rounded-item border border-border"
-          style={{
-            background: parsed
-              ? `linear-gradient(${css(parsed)}, ${css(parsed)}), ${checker}`
-              : undefined,
-          }}
-        />
-        {triggerLabel && <span>{triggerLabel}</span>}
-        <span className="font-mono text-caption text-muted-foreground">
-          {current}
-        </span>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-72">
-        <ColorPicker
-          {...props}
-          card={false}
-          value={current}
-          onValueChange={(next, color) => {
-            setState(next)
-            onValueChange?.(next, color)
-          }}
-        />
-      </PopoverContent>
-    </Popover>
-  )
-}
-
-export { ColorPicker, ColorPickerPopover }
+export { ColorPicker }
 export type { ColorFormat, ColorPickerProps }

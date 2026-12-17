@@ -7,11 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@amit-kap/glaze/components/card"
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@amit-kap/glaze/components/hover-card"
 import { Message, MessageContent } from "@amit-kap/glaze/components/message"
 import {
   MessageScroller,
@@ -23,6 +18,11 @@ import {
   useMessageScroller,
   useMessageScrollerVisibility,
 } from "@amit-kap/glaze/components/message-scroller"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@amit-kap/glaze/components/popover"
 
 const chat = createChat()
   .user("Review the incident handoff and tell me what to read first.", {
@@ -110,7 +110,7 @@ export function MessageScrollerVisibility() {
               </MessageScroller>
             </CardContent>
           </Card>
-          <div className="absolute top-1/2 -inset-e-12 -translate-y-1/2">
+          <div className="absolute -inset-e-12 top-1/2 -translate-y-1/2">
             <TranscriptOutline />
           </div>
         </div>
@@ -127,8 +127,9 @@ function TranscriptOutline() {
   const { currentAnchorId } = useMessageScrollerVisibility()
 
   return (
-    <HoverCard>
-      <HoverCardTrigger
+    <Popover>
+      <PopoverTrigger
+        openOnHover
         render={
           <button
             type="button"
@@ -144,8 +145,8 @@ function TranscriptOutline() {
             className="h-0.5 w-4 rounded-pill bg-muted-foreground/40 data-[current=true]:bg-foreground"
           />
         ))}
-      </HoverCardTrigger>
-      <HoverCardContent
+      </PopoverTrigger>
+      <PopoverContent
         align="center"
         side="left"
         sideOffset={-28}
@@ -171,8 +172,8 @@ function TranscriptOutline() {
             </span>
           </button>
         ))}
-      </HoverCardContent>
-    </HoverCard>
+      </PopoverContent>
+    </Popover>
   )
 }
 

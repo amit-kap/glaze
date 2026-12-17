@@ -1,3 +1,6 @@
+"use client"
+
+import { useLoadingDelay } from "@amit-kap/glaze/hooks/use-loading-delay"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { Loader2Icon } from "lucide-react"
 
@@ -5,8 +8,9 @@ type SpinnerProps = React.ComponentProps<"svg"> & {
   /** The spinner's accessible name. Defaults to "Loading". */
   label?: string
   /**
-   * Wait `--delay-loading` before the spinner appears, so a quick action
-   * never flashes one. Off by default: the spinner shows at once.
+   * Wait `--delay-loading` before the spinner is added to the page, so a
+   * quick action never flashes or announces one. Off by default: the spinner
+   * shows at once.
    */
   delayed?: boolean
 }
@@ -17,6 +21,8 @@ function Spinner({
   delayed,
   ...props
 }: SpinnerProps) {
+  const passed = useLoadingDelay(delayed ?? false)
+  if (delayed && !passed) return null
   return (
     <Loader2Icon
       data-slot="spinner"
@@ -24,7 +30,8 @@ function Spinner({
       aria-label={label}
       className={cn(
         "size-4 animate-spin",
-        delayed && "loading-delay",
+        delayed &&
+          "transition-opacity duration-(--duration-fade-fast) ease-standard starting:opacity-0",
         className
       )}
       {...props}

@@ -250,6 +250,37 @@ export const SwipeHandle: Story = {
   ),
 }
 
+// `showCloseButton` draws a close button in the corner. Off by default.
+export const CloseButton: Story = {
+  render: () => (
+    <Drawer swipeDirection="right">
+      <DrawerTrigger render={<Button variant="secondary" />}>
+        Edit profile
+      </DrawerTrigger>
+      <DrawerContent showCloseButton>
+        <DrawerHeader>
+          <DrawerTitle>Edit profile</DrawerTitle>
+          <DrawerDescription>
+            Make changes to your profile here. Click save when you&apos;re done.
+          </DrawerDescription>
+        </DrawerHeader>
+        <div className="flex-1 p-4">
+          <div className="grid gap-3">
+            <Label htmlFor="drawer-close-name">Name</Label>
+            <Input id="drawer-close-name" defaultValue="Pedro Duarte" />
+          </div>
+        </div>
+        <DrawerFooter>
+          <Button type="submit">Save changes</Button>
+          <DrawerClose render={<Button variant="outline" />}>
+            Cancel
+          </DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  ),
+}
+
 // `modal={false}` keeps the page interactive; `disablePointerDismissal`
 // stops outside clicks from closing it.
 export const NonModal: Story = {

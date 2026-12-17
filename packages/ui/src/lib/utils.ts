@@ -6,7 +6,7 @@ import { createCn } from "cn/config"
 export const cn: CnFunction = createCn({
   extend: {
     theme: {
-      text: ["caption", "body", "title", "heading", "display"],
+      text: ["micro", "caption", "body", "title", "heading", "display"],
       radius: ["item-sm", "item", "control", "floating", "container", "pill"],
       shadow: ["raised", "floating", "modal"],
       ease: ["standard", "emphasized", "exit", "enter"],

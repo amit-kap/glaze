@@ -9,7 +9,6 @@ import {
 } from "lucide-react"
 
 import { Checkbox } from "@amit-kap/glaze/components/checkbox"
-import { IconSwitch } from "@amit-kap/glaze/components/icon-switch"
 import { ColorPicker } from "@amit-kap/glaze/components/color-picker"
 import {
   Field,
@@ -187,59 +186,55 @@ export function RadioGroupDemo() {
   )
 }
 
-// Stories: Default, Sizes, Controlled, Pairs.
-export function IconSwitchDemo() {
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <Row>
-        <IconSwitch
-          icon={<UserIcon />}
-          checkedIcon={<BotIcon />}
-          aria-label="Switch between human and agent mode"
-        />
-        <IconSwitch
-          icon={<SunIcon />}
-          checkedIcon={<MoonIcon />}
-          defaultChecked
-          aria-label="Toggle color mode"
-        />
-        <IconSwitch
-          icon={<EyeIcon />}
-          checkedIcon={<PencilIcon />}
-          aria-label="Switch between preview and edit"
-        />
-      </Row>
-      <Row>
-        <IconSwitch
-          size="sm"
-          icon={<SunIcon />}
-          checkedIcon={<MoonIcon />}
-          aria-label="Toggle color mode"
-        />
-        <IconSwitch
-          size="sm"
-          icon={<UserIcon />}
-          checkedIcon={<BotIcon />}
-          aria-label="Switch between human and agent mode"
-        />
-      </Row>
-    </div>
-  )
-}
-
-// Stories: With Label, Size.
+// Stories: With Label, Size, Icons.
 export function SwitchDemo() {
   return (
-    <FieldGroup className="w-40">
-      <Field orientation="horizontal">
-        <Switch id="switch-size-sm" size="sm" />
-        <FieldLabel htmlFor="switch-size-sm">Small</FieldLabel>
-      </Field>
-      <Field orientation="horizontal">
-        <Switch id="switch-size-default" size="default" defaultChecked />
-        <FieldLabel htmlFor="switch-size-default">Default</FieldLabel>
-      </Field>
-    </FieldGroup>
+    <div className="flex flex-col items-center gap-6">
+      <FieldGroup className="w-40">
+        <Field orientation="horizontal">
+          <Switch id="switch-size-sm" size="sm" />
+          <FieldLabel htmlFor="switch-size-sm">Small</FieldLabel>
+        </Field>
+        <Field orientation="horizontal">
+          <Switch id="switch-size-default" size="default" defaultChecked />
+          <FieldLabel htmlFor="switch-size-default">Default</FieldLabel>
+        </Field>
+      </FieldGroup>
+      <div className="flex flex-col items-center gap-4">
+        <Row>
+          <Switch
+            icon={<UserIcon />}
+            checkedIcon={<BotIcon />}
+            aria-label="Switch between human and agent mode"
+          />
+          <Switch
+            icon={<SunIcon />}
+            checkedIcon={<MoonIcon />}
+            defaultChecked
+            aria-label="Toggle color mode"
+          />
+          <Switch
+            icon={<EyeIcon />}
+            checkedIcon={<PencilIcon />}
+            aria-label="Switch between preview and edit"
+          />
+        </Row>
+        <Row>
+          <Switch
+            size="sm"
+            icon={<SunIcon />}
+            checkedIcon={<MoonIcon />}
+            aria-label="Toggle color mode"
+          />
+          <Switch
+            size="sm"
+            icon={<UserIcon />}
+            checkedIcon={<BotIcon />}
+            aria-label="Switch between human and agent mode"
+          />
+        </Row>
+      </div>
+    </div>
   )
 }
 

@@ -267,10 +267,9 @@ test.describe("Studio home", () => {
   }) => {
     await page.goto(studio + "#/templates")
     await expect(page.getByRole("table")).toHaveCount(0)
-    await expect(page.getByRole("tab", { name: "Grid view" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
+    await expect(
+      page.getByRole("radio", { name: "Grid view" })
+    ).toHaveAttribute("aria-checked", "true")
 
     await page.getByTestId("view-list").click()
     await expect(page.getByRole("table")).toBeVisible()
@@ -281,10 +280,9 @@ test.describe("Studio home", () => {
 
     await page.reload()
     await expect(page.getByRole("table")).toBeVisible()
-    await expect(page.getByRole("tab", { name: "List view" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
+    await expect(
+      page.getByRole("radio", { name: "List view" })
+    ).toHaveAttribute("aria-checked", "true")
 
     // A list row opens the template.
     await page.getByTestId("template-card").nth(1).click()

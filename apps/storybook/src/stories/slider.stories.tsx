@@ -1,23 +1,27 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Label } from "@amit-kap/glaze/components/label"
-import { Slider } from "@amit-kap/glaze/components/slider"
+import { Slider, type SliderProps } from "@amit-kap/glaze/components/slider"
+
+// Args describe the default variant; the inset stories render their own.
+type DefaultSliderArgs = Extract<SliderProps, { variant?: "default" }>
 
 // Stories follow the upstream shadcn/ui (base-nova) Slider examples:
 // https://ui.shadcn.com/docs/components/base/slider
 const meta = {
   title: "Components/Slider",
-  component: Slider,
+  component: Slider as React.ComponentType<DefaultSliderArgs>,
   parameters: {
     docs: {
       description: {
         component:
-          "An input where the user selects a value from within a given range. Pass an array to `defaultValue` or `value`; one entry per thumb.",
+          'An input where the user selects a value from within a given range. Pass an array to `defaultValue` or `value`; one entry per thumb. `variant="inset"` wraps the thumb in a capsule track: it takes `size`, `ticks` (a dot at every step the fill has not reached; keep it to about 20 stops) and `showMinMax`, and is horizontal only.',
       },
     },
   },
   args: { defaultValue: [75], max: 100, step: 1, "aria-label": "Volume" },
   argTypes: {
+    variant: { control: "inline-radio", options: ["default", "inset"] },
     orientation: {
       control: "inline-radio",
       options: ["horizontal", "vertical"],
@@ -31,7 +35,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Slider>
+} satisfies Meta<DefaultSliderArgs>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -100,6 +104,115 @@ export const Controlled: Story = {
           min={0}
           max={1}
           step={0.1}
+        />
+      </div>
+    )
+  },
+}
+
+// --- Inset ----------------------------------------------------------------
+
+export const Inset: Story = {
+  render: () => (
+    <div className="grid gap-6">
+      <Slider variant="inset" defaultValue={[40]} aria-label="Volume" />
+      <Slider
+        variant="inset"
+        defaultValue={[40]}
+        step={10}
+        ticks
+        aria-label="Volume with ticks"
+      />
+    </div>
+  ),
+}
+
+export const InsetSizes: Story = {
+  render: () => (
+    <div className="grid gap-4">
+      <Slider
+        variant="inset"
+        size="sm"
+        defaultValue={[50]}
+        aria-label="Small"
+      />
+      <Slider variant="inset" defaultValue={[50]} aria-label="Default" />
+      <Slider
+        variant="inset"
+        size="lg"
+        defaultValue={[50]}
+        aria-label="Large"
+      />
+    </div>
+  ),
+}
+
+export const InsetRange: Story = {
+  render: () => (
+    <Slider variant="inset" defaultValue={[25, 70]} aria-label="Price range" />
+  ),
+}
+
+export const InsetTicks: Story = {
+  render: () => (
+    <Slider
+      variant="inset"
+      defaultValue={[40]}
+      step={10}
+      ticks
+      aria-label="Opacity"
+    />
+  ),
+}
+
+export const InsetMinMax: Story = {
+  render: () => (
+    <Slider
+      variant="inset"
+      defaultValue={[40]}
+      showMinMax
+      aria-label="Volume"
+    />
+  ),
+}
+
+export const InsetTicksAndMinMax: Story = {
+  render: () => (
+    <Slider
+      variant="inset"
+      defaultValue={[40]}
+      step={10}
+      ticks
+      showMinMax
+      aria-label="Opacity"
+    />
+  ),
+}
+
+export const InsetDisabled: Story = {
+  render: () => (
+    <Slider variant="inset" defaultValue={[50]} disabled aria-label="Volume" />
+  ),
+}
+
+export const InsetControlled: Story = {
+  render: function Render() {
+    const [value, setValue] = React.useState([30, 80])
+
+    return (
+      <div className="grid gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="inset-slider-demo-price">Price range</Label>
+          <span className="text-body text-muted-foreground">
+            €{value[0]} – €{value[1]}
+          </span>
+        </div>
+        <Slider
+          variant="inset"
+          id="inset-slider-demo-price"
+          value={value}
+          onValueChange={(v) => setValue(v as number[])}
+          step={5}
         />
       </div>
     )

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { fieldWithinState } from "@amit-kap/glaze/lib/control-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 
 import { Button } from "@amit-kap/glaze/components/button"
@@ -14,7 +15,10 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       role="group"
       className={cn(
-        "group/input-group relative flex h-control-md w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) transition-colors outline-none hover:not-has-disabled:not-has-[[data-slot][aria-invalid=true]]:border-(--control-hover-border) in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:opacity-disabled has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot]:user-invalid]:border-(--control-invalid-border) has-[[data-slot]:user-invalid]:ring-3 has-[[data-slot]:user-invalid]:ring-(--control-invalid-ring) has-[[data-slot][aria-invalid=true]]:border-(--control-invalid-border) has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-(--control-invalid-ring) has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-(--textarea-radius) dark:bg-input/30 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+        "group/input-group relative flex h-control-md w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) outline-none",
+        fieldWithinState,
+        // Native validation, once the user has touched the field.
+        "in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot]:user-invalid]:border-(--control-invalid-border) has-[[data-slot]:user-invalid]:ring-3 has-[[data-slot]:user-invalid]:ring-(--control-invalid-ring) has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-(--textarea-radius) dark:bg-input/30 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
         className
       )}
       {...props}

@@ -5,6 +5,7 @@ import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionn
 import { cn } from "@amit-kap/glaze/lib/utils"
 
 import { buttonVariants, type Button } from "@amit-kap/glaze/components/button"
+import { fieldState, textControl } from "@amit-kap/glaze/lib/control-styles"
 import { CheckIcon } from "lucide-react"
 
 function Questionnaire({
@@ -119,7 +120,7 @@ function QuestionnaireChoice({
       <span
         aria-hidden="true"
         data-slot="questionnaire-choice-indicator"
-        className="translate-y-0.45 pointer-events-none relative flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) border border-input group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[type=radio]/questionnaire-choice:rounded-pill group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground dark:bg-input/30 dark:group-data-checked/questionnaire-choice:bg-primary"
+        className="translate-y-0.45 pointer-events-none relative flex size-(--check-size) shrink-0 items-center justify-center rounded-(--checkbox-radius) border border-input transition-colors group-hover/questionnaire-choice:not-group-data-checked/questionnaire-choice:not-group-data-disabled/questionnaire-choice:not-group-data-invalid/questionnaire-choice:border-(--control-hover-border) group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-invalid/questionnaire-choice:border-(--control-invalid-border) group-data-[type=radio]/questionnaire-choice:rounded-pill group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground dark:bg-input/30 dark:group-data-checked/questionnaire-choice:bg-primary"
       >
         <span
           data-slot="questionnaire-choice-indicator-dot"
@@ -169,7 +170,9 @@ function QuestionnaireInput({
       <QuestionnairePrimitive.Input
         data-slot="questionnaire-input"
         className={cn(
-          "h-control-md min-h-11 w-full min-w-0 rounded-control border border-input bg-transparent px-2.5 py-1 text-body transition-[color,box-shadow,background-color] outline-none focus-visible:border-ring disabled:pointer-events-none disabled:bg-input/50 disabled:opacity-disabled aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) sm:min-h-0 md:text-body dark:bg-input/30 dark:disabled:bg-input/80",
+          "h-control-md min-h-11 w-full min-w-0 rounded-control border border-input bg-(--input-fill) px-2.5 py-1 transition-colors outline-none sm:min-h-0 dark:bg-input/30",
+          textControl,
+          fieldState,
           "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground",
           className
         )}

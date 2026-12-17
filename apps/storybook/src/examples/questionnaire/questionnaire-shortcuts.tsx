@@ -2,9 +2,12 @@ import * as React from "react"
 import { toast } from "../toast"
 
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@amit-kap/glaze/components/native-select"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amit-kap/glaze/components/select"
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -25,6 +28,12 @@ const items = [
   },
 ] as const
 
+const shortcutStyles = [
+  { value: "none", label: "No shortcuts" },
+  { value: "letters", label: "Letters" },
+  { value: "numbers", label: "Numbers" },
+]
+
 type ShortcutMode = React.ComponentProps<typeof Questionnaire>["shortcuts"]
 
 export function QuestionnaireShortcuts() {
@@ -42,21 +51,29 @@ export function QuestionnaireShortcuts() {
 
   return (
     <div className="relative mx-auto flex h-full w-full max-w-md flex-col">
-      <NativeSelect
-        aria-label="Shortcut style"
-        className="absolute inset-e-0 top-0"
+      <Select
+        items={shortcutStyles}
         value={shortcuts ?? "none"}
-        onChange={(event) => {
-          const value = event.target.value
+        onValueChange={(value) =>
           setShortcuts(
             value === "letters" || value === "numbers" ? value : undefined
           )
-        }}
+        }
       >
-        <NativeSelectOption value="none">No shortcuts</NativeSelectOption>
-        <NativeSelectOption value="letters">Letters</NativeSelectOption>
-        <NativeSelectOption value="numbers">Numbers</NativeSelectOption>
-      </NativeSelect>
+        <SelectTrigger
+          aria-label="Shortcut style"
+          className="absolute inset-e-0 top-0"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false}>
+          {shortcutStyles.map((style) => (
+            <SelectItem key={style.value} value={style.value}>
+              {style.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <Questionnaire
         className="mt-auto"
