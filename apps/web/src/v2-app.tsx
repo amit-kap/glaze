@@ -7,7 +7,7 @@ import "./app.css"
 import { Button } from "@amit-kap/glaze/components/button"
 import { TooltipProvider } from "@amit-kap/glaze/components/tooltip"
 import { ThemeProvider, useTheme } from "@amit-kap/glaze/theme"
-import { Donut } from "./donut"
+import { Mark } from "./mark"
 import { defaultIcing, Icing, type IcingSettings } from "./icing"
 import { IcingControls, useIcingSettings } from "./icing-controls"
 import { links, newTab, siteLinks } from "./links"
@@ -77,7 +77,7 @@ function TopBar({ icing }: { icing: IcingSettings }) {
           href="./"
           className="font-wordmark me-auto flex h-control-md items-center gap-2 rounded-control"
         >
-          <Donut className="size-8" />
+          <Mark className="size-8" />
           Glaze
         </a>
         <nav aria-label="Main" className="hidden items-center gap-4 sm:flex">

@@ -1,4 +1,4 @@
-import { Donut } from "./donut"
+import { Mark } from "./mark"
 import { links, newTab, siteLinks } from "./links"
 
 /*
@@ -30,7 +30,7 @@ export function Footer() {
             href="./"
             className="text-hero font-wordmark flex items-center gap-3 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Donut className="size-12" />
+            <Mark className="size-12" />
             Glaze
           </a>
           <nav aria-label="Footer" className="flex gap-24">

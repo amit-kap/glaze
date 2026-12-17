@@ -29,6 +29,7 @@
 - **T11** dropped: shimmer text already exists as the `shimmer` class, and Baton keeps its other three effects.
 - **T14** dropped: only a canvas app needs a ruler, and Duet keeps its own.
 - **T15** dropped: only Duet needs a comment pin, and it keeps its own.
+- **T32** `ux` Replace the donut with the new mark: a rounded block under a coat of glaze is now the logo in Studio and on the home page, the favicon and the app icon.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

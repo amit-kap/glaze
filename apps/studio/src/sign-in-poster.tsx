@@ -31,7 +31,7 @@ export function SignInPoster({ saved }: { saved: number }) {
         <Sprinkles points={sprinkles} className="hidden @xl:block" />
         <Logo
           tone="ink"
-          className="donut absolute -inset-e-6 -bottom-12 size-44 @xl:inset-e-12 @xl:-bottom-20 @xl:size-72 @4xl:inset-e-32"
+          className="mark absolute -inset-e-6 -bottom-12 size-44 @xl:inset-e-12 @xl:-bottom-20 @xl:size-72 @4xl:inset-e-32"
         />
       </div>
       <div className="relative flex max-w-md flex-col items-start gap-6">

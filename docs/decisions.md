@@ -49,3 +49,7 @@ Agents search this file for a number; they never read it whole.
 
 21. `FontFamilyPicker` draws its list with `@tanstack/react-virtual`, for flat and grouped lists alike, and places rows with `top` rather than a transform. Reason: Base UI's own virtualized example uses it, it has no styles of its own, and one path means one behaviour to test; the highlight layer measures layout positions, which a transform does not change. Not chosen: `react-virtuoso` (measures with the popup's opening scale, which needed the scale switched off) and a second picker component.
 22. Requests for canvas-editor parts (ruler, comment pin, fill field, icon picker, row separator) stay in Duet (Amit, 2026-12-17). Reason: one app uses them.
+
+## Brand
+
+23. The Glaze mark is "Tile B": a rounded block with a glaze coat on top, two drips of different lengths, and a gap between coat and block in every variant (Amit, 2026-12-17). Colours are pink `#FE6CCB` and indigo `#370277`; one-colour versions are black, white, pink and indigo. The master is the `Selected: Tile B` board on the Glaze app icon canvas (https://claude.ai/artifact/8LTgECxYnbrKorNm8xoL1S). Reason: it says "a coat over a component", and the gap lets the same shape work in one colour. Not chosen: the same mark with no gap, which needs two colours. It replaces the Round drop donut in Studio, on the home page and in the icons; the archived `v1.html` keeps its illustrated donut. The favicon is the pink mark alone, with no tile, so it fills all 16px; the app icon is the pink mark on an indigo tile.

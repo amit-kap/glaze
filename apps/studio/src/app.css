@@ -69,20 +69,20 @@ body {
 }
 
 /* The mark on a poster drops in, then bobs. */
-.donut {
+.mark {
   animation:
-    donut-in 0.9s var(--motion-ease-spring) both,
-    donut-bob 6s ease-in-out 0.9s infinite;
+    mark-in 0.9s var(--motion-ease-spring) both,
+    mark-bob 6s ease-in-out 0.9s infinite;
 }
 
-@keyframes donut-in {
+@keyframes mark-in {
   from {
     transform: translateY(-40%) rotate(-28deg) scale(0.6);
     opacity: 0;
   }
 }
 
-@keyframes donut-bob {
+@keyframes mark-bob {
   50% {
     transform: translateY(-3.5%) rotate(5deg);
   }
@@ -109,7 +109,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .donut,
+  .mark,
   .sprinkle {
     animation: none;
   }
