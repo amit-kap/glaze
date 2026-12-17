@@ -1,6 +1,7 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { ScrollArea, ScrollBar } from "@amit-kap/glaze/components/scroll-area"
+import { DirectionProvider } from "@amit-kap/glaze/components/direction"
 import { Separator } from "@amit-kap/glaze/components/separator"
 
 // Stories follow the upstream shadcn/ui (base-nova) Scroll Area examples:
@@ -13,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Augments native scroll functionality for custom, cross-browser styling. Add a horizontal `ScrollBar` for sideways scrolling.",
+          "Augments native scroll functionality for custom, cross-browser styling. `orientation` is `vertical` (the default), `horizontal` or `both`; the bar is thin and quiet at rest, thicker on hover or drag, and the edges that scroll away fade.",
       },
     },
   },
@@ -62,7 +63,10 @@ const works = [
 // Upstream uses `next/image`; a plain <img> with the same size here.
 export const Horizontal: Story = {
   render: () => (
-    <ScrollArea className="w-96 rounded-item border whitespace-nowrap">
+    <ScrollArea
+      orientation="horizontal"
+      className="w-96 rounded-item border whitespace-nowrap"
+    >
       <div className="flex w-max space-x-4 p-4">
         {works.map((artwork) => (
           <figure key={artwork.artist} className="shrink-0">
@@ -84,7 +88,62 @@ export const Horizontal: Story = {
           </figure>
         ))}
       </div>
+    </ScrollArea>
+  ),
+}
+
+// Scrolls both ways; the corner sits where the two bars meet.
+export const Both: Story = {
+  render: () => (
+    <ScrollArea orientation="both" className="h-56 w-72 rounded-item border">
+      <div className="w-[640px] p-4">
+        {tags.slice(0, 20).map((tag) => (
+          <div key={tag} className="py-1 text-body whitespace-nowrap">
+            {tag} released with a long note that runs past the right edge
+          </div>
+        ))}
+      </div>
+    </ScrollArea>
+  ),
+}
+
+// Under right-to-left the vertical bar sits on the left, and the horizontal
+// content starts at the right.
+export const RightToLeft: Story = {
+  render: () => (
+    <DirectionProvider direction="rtl">
+      <ScrollArea
+        orientation="both"
+        dir="rtl"
+        className="h-56 w-72 rounded-item border"
+      >
+        <div className="w-[640px] p-4">
+          {tags.slice(0, 20).map((tag) => (
+            <div key={tag} className="py-1 text-body whitespace-nowrap">
+              {tag} released with a long note that runs past the left edge
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+    </DirectionProvider>
+  ),
+}
+
+// The old way still works: a `ScrollBar` added by hand inside a default area
+// draws the horizontal bar, and a second one for an orientation the area
+// already has draws nothing. It has no fade; use `orientation` instead.
+export const WithScrollBar: Story = {
+  render: () => (
+    <ScrollArea className="h-56 w-72 rounded-item border">
+      <div className="w-[640px] p-4">
+        {tags.slice(0, 20).map((tag) => (
+          <div key={tag} className="py-1 text-body whitespace-nowrap">
+            {tag} released with a long note that runs past the right edge
+          </div>
+        ))}
+      </div>
       <ScrollBar orientation="horizontal" />
+      <ScrollBar orientation="vertical" />
     </ScrollArea>
   ),
 }

@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 
 import { Button } from "@amit-kap/glaze/components/button"
+import { ScrollArea } from "@amit-kap/glaze/components/scroll-area"
 import { Density } from "@amit-kap/glaze/components/density"
 import {
   Select,
@@ -289,6 +290,48 @@ export function DensityDemo() {
           </Select>
         </Density>
       ))}
+    </div>
+  )
+}
+
+// Stories: Vertical, Horizontal, Both.
+export function ScrollAreaDemo() {
+  const rows = Array.from({ length: 24 }, (_, i) => `v1.2.0-beta.${24 - i}`)
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-6">
+      <ScrollArea className="h-32 w-full rounded-item border">
+        <div className="p-3 text-body">
+          {rows.map((row) => (
+            <div key={row} className="py-1">
+              {row}
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+      <ScrollArea
+        orientation="horizontal"
+        className="w-full rounded-item border whitespace-nowrap"
+      >
+        <div className="flex w-max gap-3 p-3 text-body">
+          {rows.slice(0, 12).map((row) => (
+            <span key={row} className="rounded-pill bg-muted px-3 py-1">
+              {row}
+            </span>
+          ))}
+        </div>
+      </ScrollArea>
+      <ScrollArea
+        orientation="both"
+        className="h-24 w-full rounded-item border"
+      >
+        <div className="w-[640px] p-3 text-body">
+          {rows.slice(0, 8).map((row) => (
+            <div key={row} className="py-1 whitespace-nowrap">
+              {row} released with a long note that runs past the right edge
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
     </div>
   )
 }

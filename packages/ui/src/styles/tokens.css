@@ -96,6 +96,14 @@
      a persistent choice (decisions 4 and 29) */
   --hover-fill: color-mix(in oklab, var(--foreground) 6%, transparent);
   --selected-fill: color-mix(in oklab, var(--foreground) 10%, transparent);
+  /* the scrollbar thumb: a thin mark has to be stronger than a fill to read
+     (decision 37) */
+  --scrollbar-thumb: color-mix(in oklab, var(--foreground) 24%, transparent);
+  --scrollbar-thumb-hover: color-mix(
+    in oklab,
+    var(--foreground) 48%,
+    transparent
+  );
 
   /* colour: work states (a board column, a run, a review). Done, attention
      and error follow the feedback colours; --status-tint is how much of a
@@ -260,6 +268,12 @@
   --sunken: color-mix(in oklab, var(--background), black 16%);
   --hover-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
   --selected-fill: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --scrollbar-thumb: color-mix(in oklab, var(--foreground) 30%, transparent);
+  --scrollbar-thumb-hover: color-mix(
+    in oklab,
+    var(--foreground) 55%,
+    transparent
+  );
   --status-tint: 4%;
   --tint: oklch(from var(--primary) 0.3 calc(c * 0.4) h);
   --tint-hover: oklch(from var(--primary) 0.35 calc(c * 0.5) h);

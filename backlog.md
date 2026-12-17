@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T47** `ux` **Make ScrollArea quieter and two-way**
-
-  The `ScrollArea` bar always has the same width and takes the faint border color, and horizontal scrolling needs a bar added by hand with no fade. Make the bar thin and quiet, wider and darker on hover and drag, and never fully hidden. Color it with the tint token from T40. Add `orientation` for vertical, horizontal or both, with the fade on the matching edges.
-
-  Done when: the bar can be seen at rest and on hover in light and dark Nova, its grab area stays 10px wide, `orientation` works in all three values and in right-to-left, existing uses of `ScrollBar` still work, and the story and showcase tile show it.
-
 - **T49** `ux` **Glide the highlight in Command and Sidebar**
 
   Menus, Select and Combobox have one highlight that glides between rows, but Command and Sidebar switch each row's background on its own. Use the same `highlight-scope` layer in both. Build this after T40, which changes the highlight color.

@@ -49,7 +49,6 @@ export const settingConsumers: Record<string, string[]> = {
     "message-scroller",
     "navigation-menu",
     "resizable",
-    "scroll-area",
     "segmented-control",
     "select",
     "separator",
@@ -171,7 +170,12 @@ export const settingConsumers: Record<string, string[]> = {
   "--motion-ease-exit": ["message-scroller"],
   "--motion-ease-linear": ["sidebar"],
   "--motion-ease-spring": ["switch", "tabs"],
-  "--motion-ease-standard": ["collapsible", "reveal-button", "spinner"],
+  "--motion-ease-standard": [
+    "collapsible",
+    "reveal-button",
+    "scroll-area",
+    "spinner",
+  ],
   "--muted": [
     "alert-dialog",
     "alignment-grid",
@@ -343,6 +347,8 @@ export const settingConsumers: Record<string, string[]> = {
     "toast",
     "toggle",
   ],
+  "--scrollbar-thumb": ["scroll-area"],
+  "--scrollbar-thumb-hover": ["scroll-area"],
   "--secondary": ["badge", "bubble", "button", "switch"],
   "--secondary-foreground": ["badge", "bubble", "button"],
   "--selected-fill": [
