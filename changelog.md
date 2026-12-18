@@ -52,6 +52,7 @@
 - **T53** `bug` Make Studio's Advanced panel reachable: Studio's side panel has an Advanced button that opens every colour, type, shape, shadow and motion setting, and the ones there that could not be edited, reset or exported to a config now can; Success and Warning still go wrong in the config (T70).
 - **T57** `bug` Line up icons in the Sidebar's icon rail: in the collapsed Sidebar the icons of small, default and large rows share one centre, an avatar or logo in a large row keeps its full size, and labels fade out instead of being cut off.
 - **T56** `ux` Show hover on dark outline Buttons: on a light fill in dark mode, an outline `Button` shows its hover and open states and keeps its text readable; elsewhere it looks the same.
+- **T55** `ux` Give NavigationMenu a token shadow: the `NavigationMenu` popup has the same floating shadow as every other popup, so a theme changes it too, its unused classes are gone, and `check:tokens` fails on a bare `shadow`.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

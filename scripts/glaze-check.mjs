@@ -73,6 +73,9 @@ const typography = [
   [`\\[text-transform:uppercase\\]`, "no uppercase: write sentence case and let size, weight and text-muted-foreground carry the hierarchy"],
   [`tracking-(?!shortcut(?:$|[\\s"'!]))[^\\s"'!]+`, "no letter-spacing on text: delete it (only keyboard shortcut hints use tracking-shortcut)"],
   [`\\[letter-spacing:[^\\]]*\\]`, "no letter-spacing on text: delete it (only keyboard shortcut hints use tracking-shortcut)"],
+  // Not typography, but a plain word too: checked here, where only strings that
+  // read like classes count, so "shadow" in a label or a comment is left alone.
+  [`shadow`, "use shadow-raised / -floating / -modal"],
 ].map(([re, hint]) => [new RegExp(`${B}${re}${E}`, "g"), hint])
 const uppercaseHint = typography[1][1]
 const trackingHint = typography[3][1]

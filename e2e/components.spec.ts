@@ -384,4 +384,29 @@ test.describe("Components", () => {
     await expect(empty).toHaveCSS("letter-spacing", "normal")
     await expect(empty).toHaveCSS("text-wrap-style", "balance")
   })
+
+  test("the NavigationMenu popup wears the floating shadow in light and dark", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/navigation-menu`)
+    await page.locator("[data-slot=navigation-menu-trigger]").first().click()
+    const content = page.locator("[data-slot=navigation-menu-content]")
+    await expect(content).toBeVisible()
+    for (const dark of [false, true]) {
+      const [popup, floating] = await content.evaluate((node, dark) => {
+        document.documentElement.classList.toggle("dark", dark)
+        const popup = node.closest<HTMLElement>("[data-surface]")!
+        // The end value, not a step of the colour transition.
+        popup.style.transition = "none"
+        const probe = document.createElement("div")
+        probe.style.boxShadow = "var(--elevation-floating)"
+        popup.append(probe)
+        const shadows = [popup, probe].map((e) => getComputedStyle(e).boxShadow)
+        probe.remove()
+        return shadows
+      }, dark)
+      expect(floating).not.toBe("none")
+      expect(popup).toContain(floating)
+    }
+  })
 })

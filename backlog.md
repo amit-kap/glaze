@@ -40,12 +40,6 @@
 
 ## Open items
 
-- **T55** `ux` **Give NavigationMenu a token shadow**
-
-  The NavigationMenu popup uses a bare Tailwind `shadow`, not one of the elevation tokens (probably `shadow-floating`, like the other popups), and still carries dead classes for `viewport={false}`.
-
-  Done when: the popup's shadow is a token, the dead classes are gone, and `check:tokens` would catch a bare `shadow`.
-
 - **T52** `feat` **Give Combobox a control size**
 
   Input, Select and Button take `xs`, `default` and `lg` since T43; Combobox has no size prop, so it cannot sit in a row of small controls.
