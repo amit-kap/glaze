@@ -2,3 +2,24 @@
 
 /* The component pages render the Storybook stories, so scan them for classes. */
 @source "../../storybook/src";
+
+/*
+ * The Glaze brand, for the top bar: fixed colours, the same in light and dark,
+ * because Nova's own --brand is near black or near white. The same values as
+ * Studio's app.css.
+ */
+@theme {
+  --color-glaze-ink: #370277;
+  --color-glaze-pink: #fe6ccb;
+  --color-glaze-frost: #febeeb;
+  --color-glaze-paper: #ffffff;
+
+  --text-wordmark: 1.75rem;
+  --text-wordmark--line-height: 2rem;
+}
+
+@utility font-brand {
+  font-family: "Figtree Variable", var(--typeface-sans);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+}

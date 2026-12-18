@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { expect, test } from "@playwright/test"
 
@@ -53,6 +53,58 @@ test.describe("Showcase", () => {
       page.getByTestId("overview-grid").getByRole("region").first()
     ).toBeVisible()
     tracked.expectNone()
+  })
+
+  test("the top bar is on both pages, the same in light and dark", async ({
+    page,
+  }) => {
+    const version = JSON.parse(
+      readFileSync(resolve(process.cwd(), "packages/ui/package.json"), "utf8")
+    ).version
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+    await page.emulateMedia({ colorScheme: "light" })
+    for (const route of ["", "#/button"]) {
+      await page.goto("about:blank")
+      await page.goto(showcase + route)
+      const bar = page.getByTestId("top-bar")
+      await expect(bar.getByRole("link", { name: "Glaze" })).toBeVisible()
+      for (const [next, className] of [
+        ["Switch to dark mode", ""],
+        ["Switch to light mode", "dark"],
+      ]) {
+        await expect(page.locator("html")).toHaveClass(className)
+        await expect(bar).toHaveCSS("background-color", "rgb(55, 2, 119)")
+        await expect(bar).toHaveCSS("height", "80px")
+        const customize = bar.getByRole("link", { name: "Customize" })
+        await expect(customize).toHaveCSS(
+          "background-color",
+          "rgb(254, 108, 203)"
+        )
+        await expect(customize).toHaveAttribute(
+          "href",
+          new RegExp(`localhost:${ports.studio}`)
+        )
+        for (const button of await bar.locator("button:visible").all())
+          expect((await button.boundingBox())!.height).toBe(40)
+        await bar.getByRole("button", { name: next }).click()
+      }
+
+      await bar.getByRole("button", { name: "About Glaze" }).click()
+      const about = page.locator("[data-slot=popover-content]")
+      await expect(about.getByText(`Glaze ${version}`)).toBeVisible()
+      await expect(about.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+        "href",
+        "https://github.com/amit-kap/glaze"
+      )
+      await expect(about.getByText("React 19")).toBeVisible()
+      await expect(about.getByText("Tailwind 4")).toBeVisible()
+      await about
+        .getByRole("button", { name: "Copy the install command" })
+        .click()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        "npx @amit-kap/glaze init"
+      )
+    }
   })
 
   test("the side panel lists every component but the utilities", async ({

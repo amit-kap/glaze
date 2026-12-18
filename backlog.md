@@ -13,12 +13,6 @@
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 
-- **T60** `ux` **Add the purple top bar**
-
-  Logo, mode button, info popover and a Customize button that opens Studio, on both pages. The side panel stays until T64, without the mode button and Studio link that moved up.
-
-  Done when: the bar matches the drawing in light and dark on both pages, and the install command copies.
-
 - **T61** `feat` **Give every component a small demo**
 
   Many components have no tile today, so the grid would have holes. Studio's Components tab shares these tiles and must keep working.

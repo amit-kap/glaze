@@ -1,12 +1,6 @@
 import * as React from "react"
-import {
-  ArrowUpRightIcon,
-  ChevronRightIcon,
-  MoonIcon,
-  SunIcon,
-} from "lucide-react"
+import { ChevronRightIcon } from "lucide-react"
 
-import { Button } from "@amit-kap/glaze/components/button"
 import {
   Collapsible,
   CollapsibleContent,
@@ -15,7 +9,6 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -29,19 +22,10 @@ import {
   SidebarTrigger,
 } from "@amit-kap/glaze/components/sidebar"
 import { Toaster } from "@amit-kap/glaze/components/toast"
-import { useTheme } from "@amit-kap/glaze/theme"
+import { TopBar } from "./shell/top-bar"
 import { DemoTile, tiles } from "./tiles"
 import { ComponentView } from "./variants/component-view"
 import { components, componentSections } from "./variants/registry"
-
-// On the built site the apps are sibling folders; in development each runs on
-// its own dev server, on its default port.
-const dev = import.meta.env.DEV
-const HOME_URL =
-  import.meta.env.VITE_HOME_URL ?? (dev ? "http://localhost:5173/" : "../")
-const STUDIO_URL =
-  import.meta.env.VITE_STUDIO_URL ??
-  (dev ? "http://localhost:5186/" : "../studio/")
 
 // Hash routes, so the static site needs no server rules: #/ is the overview,
 // #/button is the Button page.
@@ -59,21 +43,6 @@ function useRoute() {
   )
   const id = hash.replace(/^#\/?/, "").split("/")[0]
   return components.find((c) => c.id === id) ?? null
-}
-
-function ModeToggle() {
-  const { resolvedMode, setMode } = useTheme()
-  const dark = resolvedMode === "dark"
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      onClick={() => setMode(dark ? "light" : "dark")}
-    >
-      {dark ? <SunIcon /> : <MoonIcon />}
-    </Button>
-  )
 }
 
 function AppSidebar({ activeId }: { activeId: string | null }) {
@@ -109,14 +78,9 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
   }
 
   return (
-    <Sidebar>
+    // Under the top bar, until the side panel goes (T64).
+    <Sidebar className="top-20 h-[calc(100svh-(--spacing(20)))]">
       <SidebarHeader className="gap-3 p-3">
-        <a
-          href={HOME_URL}
-          className="px-2 pt-1 text-heading font-strong text-sidebar-foreground"
-        >
-          Glaze
-        </a>
         <SidebarInput
           type="search"
           value={query}
@@ -197,18 +161,6 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
           ))}
         </div>
       </SidebarContent>
-      <SidebarFooter className="flex-row items-center justify-between p-3">
-        <Button
-          variant="ghost"
-          size="xs"
-          nativeButton={false}
-          render={<a href={STUDIO_URL} target="_blank" rel="noreferrer" />}
-        >
-          Glaze Studio
-          <ArrowUpRightIcon data-icon="inline-end" />
-        </Button>
-        <ModeToggle />
-      </SidebarFooter>
     </Sidebar>
   )
 }
@@ -262,19 +214,20 @@ export function App() {
   }, [active])
 
   return (
-    <SidebarProvider>
-      <AppSidebar activeId={active?.id ?? null} />
-      <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-sticky flex h-12 items-center gap-2 bg-background px-3 md:hidden">
-          <SidebarTrigger />
-          <span className="text-body font-strong">
-            {active?.name ?? "All components"}
-          </span>
-        </header>
-        <main className="px-3 py-6 sm:px-6 sm:py-8">
-          {active ? <ComponentView entry={active} /> : <Overview />}
-        </main>
-      </SidebarInset>
+    <SidebarProvider className="flex-col">
+      <TopBar
+        start={
+          <SidebarTrigger className="text-glaze-paper hover:bg-glaze-paper/12 hover:text-glaze-paper md:hidden" />
+        }
+      />
+      <div className="flex flex-1">
+        <AppSidebar activeId={active?.id ?? null} />
+        <SidebarInset className="min-w-0">
+          <main className="px-3 py-6 sm:px-6 sm:py-8">
+            {active ? <ComponentView entry={active} /> : <Overview />}
+          </main>
+        </SidebarInset>
+      </div>
       {/* The toast page mounts its own, so two never show each toast twice. */}
       {active?.id !== "toast" && <Toaster />}
     </SidebarProvider>

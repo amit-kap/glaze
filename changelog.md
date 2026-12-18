@@ -62,6 +62,7 @@
 - **T73** `ux` Centre the icon rail in compact: in compact, every icon, avatar and logo in the collapsed Sidebar sits in the middle of its button; normal density is unchanged.
 - **T71** `bug` Stop Studio's top bar overlapping: nothing in the top bar overlaps from 800px up: the theme name field gives way first, and the ⌘S hint hides below 1024px.
 - **T72** `bug` Show in-between weights in Advanced: a weight between the hundreds, which Tone makes (450, 550, 650), shows as its own chosen option.
+- **T60** `ux` Add the purple top bar: every showcase page has the new purple bar, with the logo, the light or dark button, an info popover that copies the install command, and Customize, which opens Studio.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

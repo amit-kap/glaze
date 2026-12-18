@@ -45,7 +45,7 @@ test.describe("One site", () => {
     await page.getByTestId("link-showcase").click()
     await expect(page).toHaveURL(`${site}/showcase/`)
     await expect(page.getByTestId("overview-grid")).toBeVisible()
-    // The showcase's wordmark goes home, its footer link to Studio.
+    // The showcase's wordmark goes home.
     await page.getByRole("link", { name: "Glaze", exact: true }).click()
     await expect(page).toHaveURL(`${site}/`)
     await page.getByTestId("link-studio").click()

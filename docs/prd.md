@@ -57,6 +57,7 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 - Nova, the one built-in theme.
 - Glaze Studio: files page, templates (Nova, Folio, Volt), Archive, side panel, Advanced panel (every colour, type, shape, shadow and motion setting), preview screens, theme library, Reset all and Export.
 - A settings catalog in `packages/ui/src/theme/catalog.ts` that Studio, Storybook and the CSS export all read.
+- A purple top bar on every showcase page, the same in light and dark: the logo (goes home), the light or dark button, an info button (the Glaze version, GitHub, the install command with a copy button, and the prerequisites) and Customize, which opens Glaze Studio (`docs/showcase.md`).
 - A showcase with one tile per component, and Storybook with a story for every component.
 - The CLI: `npx @amit-kap/glaze init`, with `--mode`, `--density`, `--config`, `--css` and `--entry`.
 - Colours are per mode: one changed only for light leaves dark as it was, charts included, on a whole dark page and in a dark area of a light one.
