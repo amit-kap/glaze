@@ -56,19 +56,12 @@ export const Checked: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-export const Size: Story = {
-  render: () => (
-    <FieldGroup className="w-40">
-      <Field orientation="horizontal">
-        <Switch id="switch-size-sm" size="sm" />
-        <FieldLabel htmlFor="switch-size-sm">Small</FieldLabel>
-      </Field>
-      <Field orientation="horizontal">
-        <Switch id="switch-size-default" size="default" />
-        <FieldLabel htmlFor="switch-size-default">Default</FieldLabel>
-      </Field>
-    </FieldGroup>
-  ),
+export const SizeSmall: Story = {
+  render: () => <Switch size="sm" aria-label="Airplane mode" />,
+}
+
+export const SizeDefault: Story = {
+  render: () => <Switch size="default" aria-label="Airplane mode" />,
 }
 
 // --- States ---------------------------------------------------------------
@@ -168,27 +161,22 @@ export const WithIcons: Story = {
 
 // --- Sizes -----------------------------------------------------------------
 
-export const IconSizes: Story = {
+export const IconSmall: Story = {
   args: {
+    size: "sm",
     icon: <SunIcon />,
     checkedIcon: <MoonIcon />,
     "aria-label": "Toggle color mode",
   },
-  render: () => (
-    <div className="flex items-center gap-3">
-      <Switch
-        size="sm"
-        icon={<SunIcon />}
-        checkedIcon={<MoonIcon />}
-        aria-label="Toggle color mode"
-      />
-      <Switch
-        icon={<SunIcon />}
-        checkedIcon={<MoonIcon />}
-        aria-label="Toggle color mode"
-      />
-    </div>
-  ),
+}
+
+export const IconDefault: Story = {
+  args: {
+    size: "default",
+    icon: <SunIcon />,
+    checkedIcon: <MoonIcon />,
+    "aria-label": "Toggle color mode",
+  },
 }
 
 // --- Controlled ------------------------------------------------------------

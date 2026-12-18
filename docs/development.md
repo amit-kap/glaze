@@ -111,7 +111,11 @@ and that each one fits its cell.
 Every component in `packages/ui` has a story in `apps/storybook/src/stories`.
 Every story is in one group in `apps/storybook/src/story-groups.json`: Variants,
 Sizes, States or Compositions (with other components, or a worked example). The
-showcase uses the groups; `npm run lint` fails when a story has none.
+showcase uses the groups. A fifth group, Storybook, holds the stories the
+showcase leaves out because another one shows the same. Every other story has a
+label, and the prop that makes it so, in `apps/storybook/src/story-labels.json`.
+Write one story per size, state or variant. `npm run lint` fails when a story has
+no group or no label.
 The toolbar has the **Mode** and **Density** switches; link to a state with
 `&globals=mode:dark;density:compact`.
 

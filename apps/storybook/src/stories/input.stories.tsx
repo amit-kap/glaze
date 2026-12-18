@@ -105,6 +105,8 @@ export const Disabled: Story = {
   ),
 }
 
+export const SizeDefault: Story = {}
+
 export const Invalid: Story = {
   render: () => (
     <Field data-invalid>

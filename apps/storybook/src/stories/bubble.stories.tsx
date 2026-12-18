@@ -116,56 +116,51 @@ export const Default: Story = {
 
 // --- Variants -------------------------------------------------------------
 
-export const Variants: Story = {
+const variantStory = (
+  variant: React.ComponentProps<typeof Bubble>["variant"],
+  text: string
+): Story => ({
   render: () => (
-    <div className="flex flex-col gap-12">
-      <Bubble>
-        <BubbleContent>This is the default primary bubble.</BubbleContent>
-      </Bubble>
-      <Bubble variant="secondary" align="end">
-        <BubbleContent>This is the secondary variant.</BubbleContent>
-      </Bubble>
-      <Bubble variant="muted">
-        <BubbleContent>
-          This one is muted. It uses a lower emphasis color for the chat bubble.
-        </BubbleContent>
-        <BubbleReactions role="img" aria-label="Reaction: thumbs up">
-          <span>👍</span>
-        </BubbleReactions>
-      </Bubble>
-      <Bubble variant="tinted" align="end">
-        <BubbleContent>
-          This one is tinted. The tint is a softer color derived from the
-          primary color.
-        </BubbleContent>
-      </Bubble>
-      <Bubble variant="outline">
-        <BubbleContent>We can also use an outlined variant.</BubbleContent>
-      </Bubble>
-      <Bubble variant="destructive" align="end">
-        <BubbleContent>Or a destructive variant with a reaction.</BubbleContent>
-        <BubbleReactions role="img" aria-label="Reaction: fire">
-          <span>🔥</span>
-        </BubbleReactions>
-      </Bubble>
-    </div>
+    <Bubble variant={variant}>
+      <BubbleContent>{text}</BubbleContent>
+    </Bubble>
+  ),
+})
+
+export const Primary: Story = variantStory("default", "A primary bubble.")
+
+export const Secondary: Story = variantStory("secondary", "A secondary bubble.")
+
+export const Muted: Story = variantStory(
+  "muted",
+  "A muted bubble, for a lower emphasis."
+)
+
+export const Tinted: Story = variantStory(
+  "tinted",
+  "A tinted bubble, softer than the primary color."
+)
+
+export const Outline: Story = variantStory("outline", "An outlined bubble.")
+
+export const Destructive: Story = variantStory(
+  "destructive",
+  "A destructive bubble, for an error."
+)
+
+export const AlignStart: Story = {
+  render: () => (
+    <Bubble variant="muted" align="start">
+      <BubbleContent>Messages from the other side.</BubbleContent>
+    </Bubble>
   ),
 }
 
-export const Alignment: Story = {
+export const AlignEnd: Story = {
   render: () => (
-    <div className="flex flex-col gap-8">
-      <Bubble variant="muted">
-        <BubbleContent>
-          This bubble is aligned to the start. This is the default alignment.
-        </BubbleContent>
-      </Bubble>
-      <Bubble align="end">
-        <BubbleContent>
-          This bubble is aligned to the end. Use this for user messages.
-        </BubbleContent>
-      </Bubble>
-    </div>
+    <Bubble align="end">
+      <BubbleContent>Messages from the user.</BubbleContent>
+    </Bubble>
   ),
 }
 

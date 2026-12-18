@@ -114,38 +114,26 @@ export const Controlled: Story = {
 
 export const Inset: Story = {
   render: () => (
-    <div className="grid gap-6">
-      <Slider variant="inset" defaultValue={[40]} aria-label="Volume" />
-      <Slider
-        variant="inset"
-        defaultValue={[40]}
-        step={10}
-        ticks
-        aria-label="Volume with ticks"
-      />
-    </div>
+    <Slider variant="inset" defaultValue={[40]} aria-label="Volume" />
   ),
 }
 
-export const InsetSizes: Story = {
+const sizeStory = (size: "sm" | "default" | "lg"): Story => ({
   render: () => (
-    <div className="grid gap-4">
-      <Slider
-        variant="inset"
-        size="sm"
-        defaultValue={[50]}
-        aria-label="Small"
-      />
-      <Slider variant="inset" defaultValue={[50]} aria-label="Default" />
-      <Slider
-        variant="inset"
-        size="lg"
-        defaultValue={[50]}
-        aria-label="Large"
-      />
-    </div>
+    <Slider
+      variant="inset"
+      size={size}
+      defaultValue={[50]}
+      aria-label="Volume"
+    />
   ),
-}
+})
+
+export const InsetSmall: Story = sizeStory("sm")
+
+export const InsetDefault: Story = sizeStory("default")
+
+export const InsetLarge: Story = sizeStory("lg")
 
 export const InsetRange: Story = {
   render: () => (

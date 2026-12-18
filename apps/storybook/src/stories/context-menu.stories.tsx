@@ -61,7 +61,7 @@ type Story = StoryObj<typeof meta>
 // The dashed area every upstream example right-clicks on.
 function Area({ label = "here" }: { label?: string }) {
   return (
-    <ContextMenuTrigger className="flex aspect-video w-xs items-center justify-center rounded-container border border-dashed text-body">
+    <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-container border border-dashed text-body">
       <span className="hidden pointer-fine:inline-block">
         Right click {label}
       </span>
@@ -385,7 +385,7 @@ const SIDES = ["top", "right", "bottom", "left"] as const
 // Use `side` on the content to open the menu away from the pointer.
 export const Sides: Story = {
   render: () => (
-    <div className="grid w-2xl grid-cols-2 gap-4">
+    <div className="grid w-full grid-cols-2 gap-4">
       {SIDES.map((side) => (
         <AreaMenu key={side} label={`for ${side}`}>
           <ContextMenuContent side={side}>

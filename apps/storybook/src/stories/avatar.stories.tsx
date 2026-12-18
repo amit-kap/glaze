@@ -111,18 +111,20 @@ export const Basic: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-export const Sizes: Story = {
+const sizeStory = (size: "sm" | "default" | "lg"): Story => ({
   render: () => (
-    <div className="flex flex-wrap items-center gap-2 grayscale">
-      {(["sm", "default", "lg"] as const).map((size) => (
-        <Avatar key={size} size={size}>
-          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-      ))}
-    </div>
+    <Avatar size={size} className="grayscale">
+      <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+      <AvatarFallback>CN</AvatarFallback>
+    </Avatar>
   ),
-}
+})
+
+export const SizeSmall: Story = sizeStory("sm")
+
+export const SizeDefault: Story = sizeStory("default")
+
+export const SizeLarge: Story = sizeStory("lg")
 
 // --- Variants -------------------------------------------------------------
 

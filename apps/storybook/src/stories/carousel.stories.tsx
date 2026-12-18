@@ -56,9 +56,7 @@ function Slide({
         <CardContent
           className={cn("flex items-center justify-center p-6", className)}
         >
-          <span className={cn("font-strong", textClassName)}>
-            {index + 1}
-          </span>
+          <span className={cn("font-strong", textClassName)}>{index + 1}</span>
         </CardContent>
       </Card>
     </div>

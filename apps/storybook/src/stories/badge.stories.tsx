@@ -50,140 +50,104 @@ export const Default: Story = {}
 
 // --- Variants -------------------------------------------------------------
 
-export const Variants: Story = {
-  render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Badge>Default</Badge>
-      <Badge variant="secondary">Secondary</Badge>
-      <Badge variant="destructive">Destructive</Badge>
-      <Badge variant="outline">Outline</Badge>
-      <Badge variant="ghost">Ghost</Badge>
-    </div>
-  ),
+export const Secondary: Story = {
+  args: { variant: "secondary", children: "Secondary" },
 }
 
-// Glaze-only: `variant="quiet"` and `size="sm"`.
+export const Destructive: Story = {
+  args: { variant: "destructive", children: "Destructive" },
+}
+
+export const Outline: Story = {
+  args: { variant: "outline", children: "Outline" },
+}
+
+export const Ghost: Story = {
+  args: { variant: "ghost", children: "Ghost" },
+}
+
+// Glaze-only: no fill or border.
 export const Quiet: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'For card metadata such as type labels and status. `variant="quiet"` has no fill or border, `size="sm"` is 16px tall (`default` is 20px); use them together beside a title.',
-      },
-    },
-  },
+  args: { variant: "quiet", children: "Quiet" },
+}
+
+// Glaze-only: `size="sm"` is 16px tall, `default` is 20px.
+export const SizeSmall: Story = {
+  args: { variant: "secondary", size: "sm", children: "Badge" },
+}
+
+export const SizeDefault: Story = {
+  args: { variant: "secondary", children: "Badge" },
+}
+
+export const InCard: Story = {
   render: () => (
-    <div className="flex flex-col gap-3 text-body">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="quiet">Quiet</Badge>
+    <div className="flex w-64 flex-col gap-1 rounded-container border bg-card p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-strong">Fix login redirect</span>
         <Badge variant="quiet" size="sm">
-          Quiet small
-        </Badge>
-        <Badge variant="quiet" size="sm">
-          <BookmarkIcon data-icon="inline-start" />
-          With icon
-        </Badge>
-        <Badge variant="quiet" size="sm" render={<a href="#link" />}>
-          As link
-        </Badge>
-        <Badge variant="secondary" size="sm">
-          Secondary small
-        </Badge>
-        <Badge variant="outline" size="sm">
-          Outline small
+          Bug
         </Badge>
       </div>
-      <div className="flex w-64 flex-col gap-1 rounded-container border bg-card p-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-strong">Fix login redirect</span>
-          <Badge variant="quiet" size="sm">
-            Bug
-          </Badge>
-        </div>
-        <span className="text-caption text-muted-foreground">
-          Updated 2 hours ago
-        </span>
-      </div>
+      <span className="text-caption text-muted-foreground">
+        Updated 2 hours ago
+      </span>
     </div>
   ),
 }
 
 // Glaze-only: replaces upstream's "Custom Colors", which hard-codes Tailwind
 // palette classes instead of theme tokens.
-export const Severity: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Severity scale from red to green: `variant="critical" | "high" | "medium" | "low"`, using the severity tokens.',
-      },
-    },
-  },
-  render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Badge variant="critical">Critical</Badge>
-      <Badge variant="high">High</Badge>
-      <Badge variant="medium">Medium</Badge>
-      <Badge variant="low">Low</Badge>
-    </div>
-  ),
+export const Critical: Story = {
+  args: { variant: "critical", children: "Critical" },
+}
+
+export const High: Story = {
+  args: { variant: "high", children: "High" },
+}
+
+export const Medium: Story = {
+  args: { variant: "medium", children: "Medium" },
+}
+
+export const Low: Story = {
+  args: { variant: "low", children: "Low" },
 }
 
 // --- Compositions ---------------------------------------------------------
 
-export const Feedback: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'A result: `variant="success" | "warning"`, with `destructive` for an error. Uses the `--success` and `--warning` tokens.',
-      },
-    },
-  },
-  render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Badge variant="success">Saved</Badge>
-      <Badge variant="warning">Unsaved changes</Badge>
-      <Badge variant="destructive">Failed</Badge>
-    </div>
-  ),
+export const Success: Story = {
+  args: { variant: "success", children: "Saved" },
 }
 
-export const WorkStates: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '`variant="status"` takes its hue from the nearest `data-status`: `neutral`, `info`, `progress`, `done`, `attention` or `error`. The `status-surface` utility washes a container in the same hue (mixed in oklab), as for a board column.',
-      },
-    },
-  },
+export const Warning: Story = {
+  args: { variant: "warning", children: "Unsaved changes" },
+}
+
+// `variant="status"` takes its hue from the nearest `data-status`, and the
+// `status-surface` utility washes a container in the same hue.
+const statusStory = (status: string, label: string): Story => ({
   render: () => (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {(
-        [
-          ["neutral", "Inbox"],
-          ["info", "Open"],
-          ["progress", "In progress"],
-          ["done", "Done"],
-          ["attention", "Needs input"],
-          ["error", "Failed"],
-        ] as const
-      ).map(([status, label]) => (
-        <div
-          key={status}
-          data-status={status}
-          className="flex flex-col items-start gap-2 rounded-container border status-surface p-3"
-        >
-          <Badge variant="status">{label}</Badge>
-          <span className="text-caption text-muted-foreground">
-            data-status="{status}"
-          </span>
-        </div>
-      ))}
+    <div
+      data-status={status}
+      className="rounded-container border status-surface p-4"
+    >
+      <Badge variant="status">{label}</Badge>
     </div>
   ),
-}
+})
+
+export const StatusNeutral: Story = statusStory("neutral", "Inbox")
+
+export const StatusInfo: Story = statusStory("info", "Open")
+
+export const StatusProgress: Story = statusStory("progress", "In progress")
+
+export const StatusDone: Story = statusStory("done", "Done")
+
+export const StatusAttention: Story = statusStory("attention", "Needs input")
+
+export const StatusError: Story = statusStory("error", "Failed")
 
 export const WithIcon: Story = {
   render: () => (

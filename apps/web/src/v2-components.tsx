@@ -40,7 +40,7 @@ const groups: { title: string; items: Picked[] }[] = [
     ],
   },
   {
-    title: "Color & type",
+    title: "Editor panels",
     items: [
       { id: "color-picker", name: "Color Picker" },
       { id: "gradient-editor", name: "Gradient Editor" },

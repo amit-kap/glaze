@@ -84,8 +84,8 @@ function InputGroupCell() {
   )
 }
 
-// The six columns are narrower than drawn between 1280 and 1440px.
-const narrowSlot = "xl:max-[1440px]:w-7"
+// The smallest cell leaves the demo 191px.
+const narrowSlot = "w-7"
 
 function InputOTPCell() {
   const [code, setCode] = React.useState("427")
@@ -180,20 +180,12 @@ function ComboboxCell() {
 function CheckboxCell() {
   const id = React.useId()
   return (
-    <div className="flex flex-col gap-3">
-      <Field orientation="horizontal">
-        <Checkbox id={`${id}-updates`} defaultChecked />
-        <FieldLabel htmlFor={`${id}-updates`} className="font-normal">
-          Email updates
-        </FieldLabel>
-      </Field>
-      <Field orientation="horizontal">
-        <Checkbox id={`${id}-digest`} />
-        <FieldLabel htmlFor={`${id}-digest`} className="font-normal">
-          Weekly digest
-        </FieldLabel>
-      </Field>
-    </div>
+    <Field orientation="horizontal" className="w-fit">
+      <Checkbox id={id} defaultChecked />
+      <FieldLabel htmlFor={id} className="font-normal">
+        Email updates
+      </FieldLabel>
+    </Field>
   )
 }
 
@@ -222,12 +214,7 @@ function RadioGroupCell() {
 }
 
 function SwitchCell() {
-  return (
-    <div className="flex items-center gap-3">
-      <Switch defaultChecked aria-label="Wi-Fi" />
-      <Switch aria-label="Bluetooth" />
-    </div>
-  )
+  return <Switch defaultChecked aria-label="Wi-Fi" />
 }
 
 function SliderCell() {
@@ -255,7 +242,7 @@ function CalendarCell() {
       defaultMonth={day}
       selected={date}
       onSelect={setDate}
-      className="p-0 xl:max-[1440px]:[--cell-size:--spacing(6.5)]"
+      className="p-0 [--cell-size:--spacing(6.5)]"
       // Tighter rows, so a month of six weeks fits too.
       classNames={{ week: "mt-1 flex w-full" }}
     />

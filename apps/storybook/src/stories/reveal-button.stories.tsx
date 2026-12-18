@@ -63,64 +63,61 @@ export const Default: Story = {
 
 // --- Variants and sizes ----------------------------------------------------
 
-export const Variants: Story = {
-  args: { label: "Action" },
-  render: () => (
-    <div className="flex items-center gap-3">
-      <RevealButton variant="default" label="Create">
-        <PlusIcon />
-      </RevealButton>
-      <RevealButton variant="outline" label="Search">
-        <SearchIcon />
-      </RevealButton>
-      <RevealButton variant="secondary" label="Copy">
-        <CopyIcon />
-      </RevealButton>
-      <RevealButton variant="ghost" label="Share">
-        <ShareIcon />
-      </RevealButton>
-      <RevealButton variant="destructive" label="Delete">
-        <Trash2Icon />
-      </RevealButton>
-    </div>
-  ),
+export const Primary: Story = {
+  args: { variant: "default", label: "Create", children: <PlusIcon /> },
 }
 
-export const Sizes: Story = {
-  args: { label: "Action" },
-  render: () => (
-    <div className="flex items-center gap-3">
-      {(["xs", "default", "lg"] as const).map((size) => (
-        <RevealButton key={size} variant="outline" size={size} label={size}>
-          <SettingsIcon />
-        </RevealButton>
-      ))}
-    </div>
-  ),
+export const Outline: Story = {
+  args: { variant: "outline", label: "Search", children: <SearchIcon /> },
 }
 
-// Icon at the end: the label reveals to its side and pushes it outward.
+export const Secondary: Story = {
+  args: { variant: "secondary", label: "Copy", children: <CopyIcon /> },
+}
+
+export const Ghost: Story = {
+  args: { variant: "ghost", label: "Share", children: <ShareIcon /> },
+}
+
+export const Destructive: Story = {
+  args: { variant: "destructive", label: "Delete", children: <Trash2Icon /> },
+}
+
+export const SizeExtraSmall: Story = {
+  args: {
+    variant: "outline",
+    size: "xs",
+    label: "Settings",
+    children: <SettingsIcon />,
+  },
+}
+
+export const SizeDefault: Story = {
+  args: {
+    variant: "outline",
+    size: "default",
+    label: "Settings",
+    children: <SettingsIcon />,
+  },
+}
+
+export const SizeLarge: Story = {
+  args: {
+    variant: "outline",
+    size: "lg",
+    label: "Settings",
+    children: <SettingsIcon />,
+  },
+}
+
+// The label reveals to the icon's side and pushes it outward.
 export const IconEnd: Story = {
-  args: { label: "Action" },
-  render: () => (
-    <div className="flex items-center gap-3">
-      <RevealButton variant="default" iconSide="end" label="Create">
-        <PlusIcon />
-      </RevealButton>
-      <RevealButton variant="outline" iconSide="end" label="Search">
-        <SearchIcon />
-      </RevealButton>
-      <RevealButton variant="secondary" iconSide="end" label="Copy">
-        <CopyIcon />
-      </RevealButton>
-      <RevealButton variant="ghost" iconSide="end" label="Share">
-        <ShareIcon />
-      </RevealButton>
-      <RevealButton variant="destructive" iconSide="end" label="Delete">
-        <Trash2Icon />
-      </RevealButton>
-    </div>
-  ),
+  args: {
+    variant: "outline",
+    iconSide: "end",
+    label: "Search",
+    children: <SearchIcon />,
+  },
 }
 
 // --- Compositions ----------------------------------------------------------

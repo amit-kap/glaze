@@ -58,20 +58,23 @@ export const Fill: Story = {
   ),
 }
 
-export const States: Story = {
+export const Mixed: Story = {
   render: () => (
-    <div className="flex gap-4">
-      <AlignmentGrid
-        aria-label="Mixed alignment"
-        value={null}
-        onValueChange={() => {}}
-      />
-      <AlignmentGrid
-        aria-label="Disabled alignment"
-        value={{ x: "start", y: "start" }}
-        disabled
-        onValueChange={() => {}}
-      />
-    </div>
+    <AlignmentGrid
+      aria-label="Mixed alignment"
+      value={null}
+      onValueChange={() => {}}
+    />
+  ),
+}
+
+export const Disabled: Story = {
+  render: () => (
+    <AlignmentGrid
+      aria-label="Disabled alignment"
+      value={{ x: "start", y: "start" }}
+      disabled
+      onValueChange={() => {}}
+    />
   ),
 }

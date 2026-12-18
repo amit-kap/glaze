@@ -28,6 +28,14 @@ const unlisted = [
   "typeset",
 ]
 
+// The groups a component page shows; the rest is only in Storybook.
+const shown = (component: string) => {
+  const { Storybook: _, ...groups } = storyGroups[
+    component as keyof typeof storyGroups
+  ] as Record<string, string[]>
+  return groups
+}
+
 test.describe("Showcase", () => {
   test("Nova renders in Geist and loads no Inter", async ({ page }) => {
     const tracked = trackErrors(page)
@@ -173,14 +181,14 @@ test.describe("Showcase", () => {
       "Compositions",
     ])
     for (const group of await page.getByTestId("story-group").all())
-      expect(await group.boundingBox()).toMatchObject({ x: 300, width: 840 })
+      expect(await group.boundingBox()).toMatchObject({ x: 400, width: 896 })
 
     const examples = page.getByTestId("story-example")
     const names = await examples.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute("data-story"))
     )
     expect([...names].sort()).toEqual(
-      Object.values(storyGroups.button).flat().sort()
+      Object.values(shown("button")).flat().sort()
     )
     // The examples hold the real component.
     await expect(examples.first().getByRole("button").first()).toBeVisible()
@@ -198,6 +206,94 @@ test.describe("Showcase", () => {
 
     await page.getByRole("link", { name: "All components" }).click()
     await expect(page.getByTestId("overview-grid")).toBeVisible()
+  })
+
+  test("the side panel lists the sections and scrolls the grid to them", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1100 })
+    await page.goto(showcase)
+    const panel = page.getByRole("navigation", { name: "Sections" })
+    const current = panel.locator("[aria-current]")
+    const section = (title: string) => page.locator(`[data-section="${title}"]`)
+    const top = (title: string) =>
+      section(title).evaluate((node) =>
+        Math.round(node.getBoundingClientRect().top)
+      )
+    const titles = await page
+      .locator("[data-section]")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute("data-section")!)
+      )
+    expect(titles).toHaveLength(9)
+    await expect(panel.getByRole("button")).toHaveText(titles)
+    await expect(panel.getByRole("link")).toHaveCount(0)
+    await expect(current).toHaveText("Actions")
+
+    // Right under the top bar, with the page's own space between.
+    await panel.getByRole("button", { name: "Overlays" }).click()
+    await expect.poll(() => top("Overlays")).toBe(96)
+    await expect(current).toHaveText("Overlays")
+
+    // The last sections cannot reach the top; the chosen one stays marked.
+    await panel.getByRole("button", { name: "Layout" }).click()
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const { scrollHeight, scrollTop, clientHeight } =
+            document.documentElement
+          return scrollHeight - scrollTop - clientHeight
+        })
+      )
+      .toBeLessThanOrEqual(1)
+    await expect(section("Layout")).toBeInViewport()
+    await expect(current).toHaveText("Layout")
+
+    // Scrolling by hand moves the mark.
+    // Beside the grid, where no demo takes the wheel.
+    await page.mouse.move(280, 500)
+    await page.mouse.wheel(0, -100_000)
+    await expect(current).toHaveText("Actions")
+
+    // A closed section opens.
+    const header = section("Feedback").getByRole("button", {
+      name: /^Feedback/,
+    })
+    await header.click()
+    await expect(header).toHaveAttribute("aria-expanded", "false")
+    await panel.getByRole("button", { name: "Feedback" }).click()
+    await expect(header).toHaveAttribute("aria-expanded", "true")
+    await expect.poll(() => top("Feedback")).toBe(96)
+
+    // From a component's page, back to the grid at that section.
+    await page.goto(`${showcase}#/badge`)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Badge")
+    await expect(current).toHaveText("Feedback")
+    await panel.getByRole("button", { name: "Navigation" }).click()
+    await expect.poll(() => top("Navigation")).toBe(96)
+    await expect(current).toHaveText("Navigation")
+  })
+
+  test("on phones the side panel is a sheet that closes on a choice", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto(showcase)
+    const panel = page.getByRole("navigation", { name: "Sections" })
+    await expect(panel).toBeHidden()
+    await page
+      .getByTestId("top-bar")
+      .getByRole("button", { name: "Toggle Sidebar" })
+      .click()
+    await panel.getByRole("button", { name: "Overlays" }).click()
+    await expect(panel).toBeHidden()
+    await expect
+      .poll(() =>
+        page
+          .locator("[data-section=Overlays]")
+          .evaluate((node) => Math.round(node.getBoundingClientRect().top))
+      )
+      .toBe(96)
   })
 
   for (const [name, route] of [
@@ -365,19 +461,40 @@ test.describe("Showcase", () => {
     test(`renders ${component}`, async ({ page }) => {
       const pageErrors: string[] = []
       page.on("pageerror", (error) => pageErrors.push(error.message))
+      await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto(`${showcase}#/${component}`)
       await expect(page.getByTestId("story-example").first()).toBeVisible()
       await expect(page.getByTestId("variant-error")).toHaveCount(0)
       // Every story is there, under its group.
-      const groups = Object.entries(
-        storyGroups[component as keyof typeof storyGroups]
-      )
+      const groups = Object.entries(shown(component))
       await expect(page.locator("[data-testid=story-group] > h2")).toHaveText(
         groups.map(([title]) => title)
       )
       await expect(page.getByTestId("story-example")).toHaveCount(
         groups.flatMap(([, stories]) => stories).length
       )
+      // Each section has one column or two equal ones, every example says what
+      // it shows, and none is wider than its frame.
+      for (const group of await page.getByTestId("story-group").all()) {
+        const section = await group.evaluate((node) => {
+          const grid = node.querySelector<HTMLElement>("[data-columns]")!
+          const cards = [...grid.children].map((card) => {
+            const body = card.querySelector("[data-testid=story-body]")!
+            return {
+              width: Math.round(card.getBoundingClientRect().width),
+              label: card.querySelector("[data-testid=story-label]")!
+                .textContent,
+              overflow: body.scrollWidth - body.clientWidth,
+            }
+          })
+          return { columns: Number(grid.dataset.columns), cards }
+        })
+        for (const card of section.cards) {
+          expect(card.width).toBe(section.columns === 2 ? 436 : 896)
+          expect(card.label).not.toBe("")
+          expect(card.overflow, card.label!).toBeLessThanOrEqual(0)
+        }
+      }
       // The import line names what the component really exports.
       const line = page.getByTestId("import-line").locator("pre")
       if (await line.count()) {

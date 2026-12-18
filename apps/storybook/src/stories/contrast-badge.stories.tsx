@@ -25,23 +25,19 @@ type Story = StoryObj<typeof meta>
 
 // --- Each level -----------------------------------------------------------
 
-export const Levels: Story = {
+const levelStory = (foreground: string): Story => ({
   render: () => (
-    <div className="flex flex-col gap-2">
-      {[
-        ["AAA", "oklch(0% 0 0)", "oklch(100% 0 0)"],
-        ["AA", "oklch(45% 0 0)", "oklch(100% 0 0)"],
-        ["AA Large", "oklch(60% 0 0)", "oklch(100% 0 0)"],
-        ["Fail", "oklch(80% 0 0)", "oklch(100% 0 0)"],
-      ].map(([expected, foreground, background]) => (
-        <div key={expected} className="flex items-center gap-3">
-          <ContrastBadge foreground={foreground} background={background} />
-          <span className="text-caption text-muted-foreground">{expected}</span>
-        </div>
-      ))}
-    </div>
+    <ContrastBadge foreground={foreground} background="oklch(100% 0 0)" />
   ),
-}
+})
+
+export const LevelAAA: Story = levelStory("oklch(0% 0 0)")
+
+export const LevelAA: Story = levelStory("oklch(50% 0 0)")
+
+export const LevelAALarge: Story = levelStory("oklch(60% 0 0)")
+
+export const LevelFail: Story = levelStory("oklch(80% 0 0)")
 
 // --- On the colour it describes -------------------------------------------
 

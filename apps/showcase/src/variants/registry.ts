@@ -2,6 +2,7 @@
 // component; nothing is loaded until its page is opened.
 
 import storyGroups from "../../../storybook/src/story-groups.json"
+import storyLabels from "../../../storybook/src/story-labels.json"
 
 export type StoryObject = {
   name?: string
@@ -52,6 +53,8 @@ export const components: ComponentEntry[] = Object.keys(modules)
 export type VariantStory = {
   key: string
   name: string
+  /** The prop, class or part that makes the example what it is. */
+  code?: string
   story: StoryObject | ((args: Record<string, unknown>) => React.ReactNode)
 }
 
@@ -62,10 +65,33 @@ export type LoadedComponent = {
   importLine?: string
   stories: VariantStory[]
   /** The same stories as the page's sections, without the empty ones. */
-  groups: { title: string; stories: VariantStory[] }[]
+  groups: { title: string; columns: 1 | 2; stories: VariantStory[] }[]
 }
 
+// A story under "Storybook" in the file is not shown here: the page has the
+// same example already.
 const GROUPS = ["Variants", "Sizes", "States", "Compositions"] as const
+
+// Every section has two equal columns, except those with an example that needs
+// the whole width. Those have one, for all their examples.
+const ONE_COLUMN: Record<string, readonly (typeof GROUPS)[number][]> = {
+  button: ["Compositions"],
+  calendar: ["Variants"],
+  chart: GROUPS,
+  combobox: ["Compositions"],
+  "data-table": GROUPS,
+  density: GROUPS,
+  empty: GROUPS,
+  field: ["Variants"],
+  "message-scroller": GROUPS,
+  "navigation-menu": GROUPS,
+  pagination: GROUPS,
+  sidebar: GROUPS,
+  "surface-levels": GROUPS,
+  table: GROUPS,
+  "theme-boundary": GROUPS,
+  typeset: GROUPS,
+}
 
 // What to import where the component's name does not say it.
 const IMPORTS: Record<string, string> = {
@@ -124,13 +150,17 @@ export function loadComponent(id: string): Promise<LoadedComponent> {
             (!meta.includeStories || matches(meta.includeStories, key)) &&
             !matches(meta.excludeStories, key)
         )
+        const labels: Partial<
+          Record<string, { label: string; code?: string }>
+        > = storyLabels[id as keyof typeof storyLabels]
         const stories = keys.flatMap((key): VariantStory[] => {
           const story = module[key] as VariantStory["story"] | undefined
           if (typeof story !== "function" && typeof story !== "object")
             return []
           if (!story) return []
           const named = typeof story === "object" ? story.name : undefined
-          return [{ key, name: named ?? humanise(key), story }]
+          const { label, code } = labels[key] ?? {}
+          return [{ key, name: label ?? named ?? humanise(key), code, story }]
         })
         const docs = (meta.parameters?.docs ?? {}) as {
           description?: { component?: string }
@@ -144,7 +174,12 @@ export function loadComponent(id: string): Promise<LoadedComponent> {
           stories,
           groups: GROUPS.map((title) => ({
             title,
-            stories: stories.filter(({ key }) => grouped[title]?.includes(key)),
+            columns: ONE_COLUMN[id]?.includes(title)
+              ? (1 as const)
+              : (2 as const),
+            stories: (grouped[title] ?? []).flatMap(
+              (key) => stories.find((story) => story.key === key) ?? []
+            ),
           })).filter((group) => group.stories.length > 0),
         }
       }

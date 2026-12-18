@@ -9,9 +9,9 @@
 
 import { actionCells } from "./actions"
 import type { Cell } from "./cell"
-import { colorCells } from "./color"
 import { conversationCells } from "./conversation"
 import { dataCells } from "./data"
+import { editorCells } from "./editor"
 import { feedbackCells } from "./feedback"
 import { inputCells } from "./inputs"
 import { layoutCells } from "./layout"
@@ -24,11 +24,11 @@ export type { Cell }
 export const CELL_SECTIONS: { title: string; cells: Cell[] }[] = [
   { title: "Actions", cells: actionCells },
   { title: "Inputs", cells: inputCells },
-  { title: "Color & type", cells: colorCells },
   { title: "Navigation", cells: navigationCells },
   { title: "Overlays", cells: overlayCells },
   { title: "Feedback", cells: feedbackCells },
   { title: "Data display", cells: dataCells },
   { title: "Conversation", cells: conversationCells },
   { title: "Layout", cells: layoutCells },
+  { title: "Editor panels", cells: editorCells },
 ]

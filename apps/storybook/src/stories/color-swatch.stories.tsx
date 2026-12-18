@@ -31,18 +31,15 @@ type Story = StoryObj<typeof meta>
 
 // --- Sizes ----------------------------------------------------------------
 
-export const Sizes: Story = {
-  render: () => (
-    <div className="flex items-end gap-4">
-      {(["xs", "sm", "md"] as const).map((size) => (
-        <div key={size} className="flex flex-col items-center gap-2">
-          <ColorSwatch value="oklch(55% 0.2 260)" size={size} />
-          <span className="text-caption text-muted-foreground">{size}</span>
-        </div>
-      ))}
-    </div>
-  ),
-}
+const sizeStory = (size: "xs" | "sm" | "md"): Story => ({
+  render: () => <ColorSwatch value="oklch(55% 0.2 260)" size={size} />,
+})
+
+export const SizeExtraSmall: Story = sizeStory("xs")
+
+export const SizeSmall: Story = sizeStory("sm")
+
+export const SizeMedium: Story = sizeStory("md")
 
 // --- Any CSS colour -------------------------------------------------------
 

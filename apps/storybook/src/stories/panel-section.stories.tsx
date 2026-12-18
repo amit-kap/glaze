@@ -65,8 +65,8 @@ export const Panel: Story = {
   ),
 }
 
-/** Both panels side by side: the default, and one that sets a larger size
- * and wider padding for everything inside it. */
+/** The default panel, or one that sets a larger size and wider padding for
+ * everything inside it. */
 function Sizes({ larger }: { larger?: boolean }) {
   return (
     <div
@@ -130,19 +130,9 @@ function Sizes({ larger }: { larger?: boolean }) {
   )
 }
 
-export const ControlSize: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Set `data-control-size="md"` on a panel to make every `xs` control inside it (fields, colour and font pickers, the gradient editor, icon buttons) as tall as a default one, or `"lg"` for a large one. `--panel-padding` sets the header\'s inline padding, and content lines up with it through `px-(--panel-padding)`; `--property-row-gap` sets the gaps of property rows and the gradient editor. Left: defaults. Right: `md` (32px) controls, 12px padding, 8px gaps.',
-      },
-    },
-  },
-  render: () => (
-    <div className="flex flex-wrap items-start gap-4">
-      <Sizes />
-      <Sizes larger />
-    </div>
-  ),
-}
+export const ControlSizeDefault: Story = { render: () => <Sizes /> }
+
+// `data-control-size="md"` makes every `xs` control inside the panel as tall as
+// a default one; `"lg"` makes it large. `--panel-padding` and
+// `--property-row-gap` set the padding and the gaps.
+export const ControlSizeMedium: Story = { render: () => <Sizes larger /> }

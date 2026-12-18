@@ -1,4 +1,5 @@
 import * as React from "react"
+import { PlusIcon } from "lucide-react"
 
 import {
   AlignmentGrid,
@@ -8,15 +9,17 @@ import { ColorField } from "@amit-kap/glaze/components/color-field"
 import { ColorPicker } from "@amit-kap/glaze/components/color-picker"
 import { ColorSwatch } from "@amit-kap/glaze/components/color-swatch"
 import { ContrastBadge } from "@amit-kap/glaze/components/contrast-badge"
-import {
-  FontFamilyPicker,
-  FontWeightPicker,
-} from "@amit-kap/glaze/components/font-picker"
+import { FontFamilyPicker } from "@amit-kap/glaze/components/font-picker"
 import {
   GradientEditor,
   gradientCss,
   type GradientEditorValue,
 } from "@amit-kap/glaze/components/gradient-editor"
+
+import { Button } from "@amit-kap/glaze/components/button"
+import { NumberField } from "@amit-kap/glaze/components/number-field"
+import { PanelSection } from "@amit-kap/glaze/components/panel-section"
+import { PropertyRow } from "@amit-kap/glaze/components/property-row"
 
 import type { Cell } from "./cell"
 
@@ -46,31 +49,8 @@ function ColorFieldCell() {
   )
 }
 
-const swatches = [
-  { value: "#171717", label: "Black" },
-  { value: VIOLET, label: "Violet" },
-  { value: "#EC4899", label: "Pink" },
-  { value: "#F59E0B", label: "Amber" },
-  { value: "#10B981", label: "Green" },
-]
-
 function ColorSwatchCell() {
-  const [color, setColor] = React.useState(VIOLET)
-  return (
-    <div className="flex items-center gap-2">
-      {swatches.map(({ value, label }) => (
-        <ColorSwatch
-          key={value}
-          value={value}
-          label={label}
-          render={<button type="button" />}
-          aria-pressed={color === value}
-          onClick={() => setColor(value)}
-          className="cursor-pointer ring-offset-2 ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground"
-        />
-      ))}
-    </div>
-  )
+  return <ColorSwatch value={VIOLET} label="Violet" />
 }
 
 function GradientEditorCell() {
@@ -103,15 +83,11 @@ const families = ["Geist", "Georgia", "Helvetica", "Times New Roman", "Verdana"]
 
 function FontPickerCell() {
   const [family, setFamily] = React.useState("Geist")
-  const [weight, setWeight] = React.useState(500)
   return (
     <div className="flex w-full flex-col gap-2">
       <p
         className="pb-4 text-center text-display"
-        style={{
-          fontFamily: `"${family}", var(--font-sans)`,
-          fontWeight: weight,
-        }}
+        style={{ fontFamily: `"${family}", var(--font-sans)` }}
       >
         Aa
       </p>
@@ -120,18 +96,12 @@ function FontPickerCell() {
         value={family}
         onValueChange={setFamily}
       />
-      <FontWeightPicker value={weight} onValueChange={setWeight} />
     </div>
   )
 }
 
 function ContrastBadgeCell() {
-  return (
-    <div className="flex items-center gap-2">
-      <ContrastBadge foreground="#333333" background="#FFFFFF" />
-      <ContrastBadge foreground="#B2B2B2" background="#FFFFFF" />
-    </div>
-  )
+  return <ContrastBadge foreground="#333333" background="#FFFFFF" />
 }
 
 function AlignmentGridCell() {
@@ -148,7 +118,80 @@ function AlignmentGridCell() {
   )
 }
 
-export const colorCells: Cell[] = [
+function PanelSectionCell() {
+  const [opacity, setOpacity] = React.useState(100)
+  const [blur, setBlur] = React.useState<number | null>(null)
+  return (
+    <PanelSection
+      title="Appearance"
+      divided={false}
+      className="w-full max-w-80"
+      actions={
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Add blur"
+          disabled={blur !== null}
+          onClick={() => setBlur(4)}
+        >
+          <PlusIcon />
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-1 px-(--panel-padding) text-body">
+        <PropertyRow name="opacity">
+          <span className="flex-1 text-muted-foreground">Opacity</span>
+          <NumberField
+            size="xs"
+            aria-label="Opacity"
+            unit="%"
+            min={0}
+            max={100}
+            value={opacity}
+            onValueChange={setOpacity}
+            className="w-16"
+          />
+        </PropertyRow>
+        {blur !== null && (
+          <PropertyRow name="blur" onRemove={() => setBlur(null)}>
+            <span className="flex-1 text-muted-foreground">Blur</span>
+            <NumberField
+              size="xs"
+              aria-label="Blur"
+              unit="px"
+              min={0}
+              value={blur}
+              onValueChange={setBlur}
+              className="w-16"
+            />
+          </PropertyRow>
+        )}
+      </div>
+    </PanelSection>
+  )
+}
+
+function PropertyRowCell() {
+  const [radius, setRadius] = React.useState(10)
+  return (
+    <div className="w-full max-w-80 text-body">
+      <PropertyRow name="radius">
+        <span className="flex-1 text-muted-foreground">Radius</span>
+        <NumberField
+          size="xs"
+          aria-label="Radius"
+          unit="px"
+          min={0}
+          value={radius}
+          onValueChange={setRadius}
+          className="w-16"
+        />
+      </PropertyRow>
+    </div>
+  )
+}
+
+export const editorCells: Cell[] = [
   { id: "color-picker", demo: ColorPickerCell, rows: 2 },
   { id: "color-field", demo: ColorFieldCell },
   { id: "color-swatch", demo: ColorSwatchCell },
@@ -156,4 +199,6 @@ export const colorCells: Cell[] = [
   { id: "font-picker", demo: FontPickerCell, rows: 2 },
   { id: "contrast-badge", demo: ContrastBadgeCell },
   { id: "alignment-grid", demo: AlignmentGridCell },
+  { id: "panel-section", demo: PanelSectionCell, cols: 3 },
+  { id: "property-row", demo: PropertyRowCell, cols: 3 },
 ]

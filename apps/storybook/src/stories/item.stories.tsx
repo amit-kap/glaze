@@ -123,63 +123,49 @@ export const Default: Story = {
 
 // --- Variants -------------------------------------------------------------
 
-export const Variant: Story = {
+const variantStory = (
+  variant: React.ComponentProps<typeof Item>["variant"]
+): Story => ({
   render: () => (
-    <div className="flex w-md flex-col gap-6">
-      {(
-        [
-          [
-            "default",
-            "Default Variant",
-            "Transparent background with no border.",
-          ],
-          [
-            "outline",
-            "Outline Variant",
-            "Outlined style with a visible border.",
-          ],
-          ["muted", "Muted Variant", "Muted background for secondary content."],
-        ] as const
-      ).map(([variant, title, description]) => (
-        <Item key={variant} variant={variant}>
-          <ItemMedia variant="icon">
-            <InboxIcon />
-          </ItemMedia>
-          <ItemContent>
-            <ItemTitle>{title}</ItemTitle>
-            <ItemDescription>{description}</ItemDescription>
-          </ItemContent>
-        </Item>
-      ))}
-    </div>
+    <Item variant={variant} className="w-md">
+      <ItemMedia variant="icon">
+        <InboxIcon />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>Inbox</ItemTitle>
+        <ItemDescription>Three new messages.</ItemDescription>
+      </ItemContent>
+    </Item>
   ),
-}
+})
+
+export const Plain: Story = variantStory("default")
+
+export const Outline: Story = variantStory("outline")
+
+export const Muted: Story = variantStory("muted")
 
 // --- Sizes ----------------------------------------------------------------
 
-export const Size: Story = {
+const sizeStory = (size: React.ComponentProps<typeof Item>["size"]): Story => ({
   render: () => (
-    <div className="flex w-md flex-col gap-6">
-      {(
-        [
-          ["default", "Default Size", "The standard size for most use cases."],
-          ["sm", "Small Size", "A compact size for dense layouts."],
-          ["xs", "Extra Small Size", "The most compact size available."],
-        ] as const
-      ).map(([size, title, description]) => (
-        <Item key={size} variant="outline" size={size}>
-          <ItemMedia variant="icon">
-            <InboxIcon />
-          </ItemMedia>
-          <ItemContent>
-            <ItemTitle>{title}</ItemTitle>
-            <ItemDescription>{description}</ItemDescription>
-          </ItemContent>
-        </Item>
-      ))}
-    </div>
+    <Item variant="outline" size={size} className="w-md">
+      <ItemMedia variant="icon">
+        <InboxIcon />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>Inbox</ItemTitle>
+        <ItemDescription>Three new messages.</ItemDescription>
+      </ItemContent>
+    </Item>
   ),
-}
+})
+
+export const SizeExtraSmall: Story = sizeStory("xs")
+
+export const SizeSmall: Story = sizeStory("sm")
+
+export const SizeDefault: Story = sizeStory("default")
 
 // --- Compositions ---------------------------------------------------------
 

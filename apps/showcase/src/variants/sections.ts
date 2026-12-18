@@ -33,19 +33,6 @@ const sections = [
     ],
   },
   {
-    title: "Color & type",
-    ids: [
-      "color-field",
-      "color-picker",
-      "color-swatch",
-      "contrast-badge",
-      "gradient-editor",
-      "font-picker",
-      "alignment-grid",
-      "typeset",
-    ],
-  },
-  {
     title: "Navigation",
     ids: [
       "breadcrumb",
@@ -94,11 +81,11 @@ const sections = [
       "list-row",
       "kbd",
       "marker",
-      "property-row",
       "code-block",
       "accordion",
       "collapsible",
       "carousel",
+      "typeset",
     ],
   },
   {
@@ -113,13 +100,21 @@ const sections = [
   },
   {
     title: "Layout",
+    ids: ["density", "resizable", "scroll-area", "separator", "surface-levels"],
+  },
+  {
+    // What an app with a side panel of properties needs, like Studio or Duet.
+    title: "Editor panels",
     ids: [
-      "density",
+      "color-field",
+      "color-picker",
+      "color-swatch",
+      "contrast-badge",
+      "gradient-editor",
+      "font-picker",
+      "alignment-grid",
       "panel-section",
-      "resizable",
-      "scroll-area",
-      "separator",
-      "surface-levels",
+      "property-row",
     ],
   },
 ] as const

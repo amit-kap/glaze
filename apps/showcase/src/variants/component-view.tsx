@@ -60,7 +60,7 @@ function Body({ entry }: { entry: ComponentEntry }) {
           </CodeBlock>
         )}
       </div>
-      {loaded.groups.map(({ title, stories }) => (
+      {loaded.groups.map(({ title, columns, stories }) => (
         <section
           key={title}
           data-testid="story-group"
@@ -68,7 +68,10 @@ function Body({ entry }: { entry: ComponentEntry }) {
           className="flex flex-col gap-6 py-10"
         >
           <h2 className="text-title font-strong">{title}</h2>
-          <div className="flex flex-wrap items-start gap-x-12 gap-y-10">
+          <div
+            data-columns={columns}
+            className={cn("grid gap-6", columns === 2 && "md:grid-cols-2")}
+          >
             {stories.map((story) => (
               <StoryExample
                 key={story.key}
@@ -116,7 +119,7 @@ export function ComponentView({ entry }: { entry: ComponentEntry }) {
 
   return (
     <main className="px-4 sm:px-6">
-      <div className="mx-auto max-w-210 pt-10">
+      <div className="mx-auto max-w-224 pt-10">
         <a
           href="#/"
           className="inline-flex h-8 items-center gap-1.5 rounded-item text-body font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"

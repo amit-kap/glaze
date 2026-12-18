@@ -59,36 +59,52 @@ export const Outline: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-export const Size: Story = {
+export const SizeExtraSmall: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
-      <Toggle variant="outline" aria-label="Toggle small" size="xs">
-        Small
-      </Toggle>
-      <Toggle variant="outline" aria-label="Toggle default" size="default">
-        Default
-      </Toggle>
-      <Toggle variant="outline" aria-label="Toggle large" size="lg">
-        Large
-      </Toggle>
-    </div>
+    <Toggle variant="outline" size="xs">
+      Italic
+    </Toggle>
+  ),
+}
+
+export const SizeDefault: Story = {
+  render: () => (
+    <Toggle variant="outline" size="default">
+      Italic
+    </Toggle>
+  ),
+}
+
+export const SizeLarge: Story = {
+  render: () => (
+    <Toggle variant="outline" size="lg">
+      Italic
+    </Toggle>
   ),
 }
 
 // `icon` sizes make a square toggle for one icon, like Button's.
-export const IconSize: Story = {
+export const IconExtraSmall: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
-      <Toggle variant="outline" aria-label="Toggle bold" size="icon-xs">
-        <BoldIcon />
-      </Toggle>
-      <Toggle variant="outline" aria-label="Toggle bold" size="icon">
-        <BoldIcon />
-      </Toggle>
-      <Toggle variant="outline" aria-label="Toggle bold" size="icon-lg">
-        <BoldIcon />
-      </Toggle>
-    </div>
+    <Toggle variant="outline" size="icon-xs" aria-label="Toggle bold">
+      <BoldIcon />
+    </Toggle>
+  ),
+}
+
+export const IconDefault: Story = {
+  render: () => (
+    <Toggle variant="outline" size="icon" aria-label="Toggle bold">
+      <BoldIcon />
+    </Toggle>
+  ),
+}
+
+export const IconLarge: Story = {
+  render: () => (
+    <Toggle variant="outline" size="icon-lg" aria-label="Toggle bold">
+      <BoldIcon />
+    </Toggle>
   ),
 }
 

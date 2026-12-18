@@ -70,35 +70,18 @@ function SpinnerCell() {
   return <Spinner />
 }
 
-// No "busy" dot: it pulses, and on a page of demos that only draws the eye.
-const states = [
-  { state: "active", name: "Active" },
-  { state: "error", name: "Failed" },
-  { state: "waiting", name: "Waiting" },
-] as const
-
+// Not the "busy" dot: it pulses, and on a page of demos that draws the eye.
 function StatusDotCell() {
   return (
-    <ul className="flex flex-col gap-2 text-body">
-      {states.map(({ state, name }) => (
-        <li key={state} className="flex items-center gap-2">
-          <StatusDot state={state} />
-          {name}
-        </li>
-      ))}
-    </ul>
+    <span className="flex items-center gap-2 text-body">
+      <StatusDot state="active" />
+      Active
+    </span>
   )
 }
 
 function BadgeCell() {
-  return (
-    <div className="flex items-center gap-2">
-      <Badge>Paid</Badge>
-      <Badge variant="secondary">Pending</Badge>
-      <Badge variant="destructive">Failed</Badge>
-      <Badge variant="outline">Outline</Badge>
-    </div>
-  )
+  return <Badge>Paid</Badge>
 }
 
 function EmptyCell() {

@@ -39,31 +39,59 @@ export const Default: Story = {
   },
 }
 
-export const Variants: Story = {
+export const Translucent: Story = {
   render: () => (
-    <div className="flex w-56 flex-col gap-2">
+    <div className="w-56">
       <ColorField
         aria-label="Shadow colour"
         value="rgba(0, 0, 0, 0.2)"
         onValueChange={() => {}}
       />
+    </div>
+  ),
+}
+
+export const HideOpacity: Story = {
+  render: () => (
+    <div className="w-56">
       <ColorField
         aria-label="Page background"
         value="#FFFFFF"
         hideOpacity
         onValueChange={() => {}}
       />
+    </div>
+  ),
+}
+
+export const Variable: Story = {
+  render: () => (
+    <div className="w-56">
       <ColorField
         aria-label="Text colour"
         value="var(--foreground)"
         onValueChange={() => {}}
       />
+    </div>
+  ),
+}
+
+export const Mixed: Story = {
+  render: () => (
+    <div className="w-56">
       <ColorField
         aria-label="Mixed colour"
         value={null}
         placeholder="Mixed"
         onValueChange={() => {}}
       />
+    </div>
+  ),
+}
+
+export const Disabled: Story = {
+  render: () => (
+    <div className="w-56">
       <ColorField
         aria-label="Disabled colour"
         value="#F472B6"

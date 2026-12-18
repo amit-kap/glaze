@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronDownIcon, Trash2Icon } from "lucide-react"
+import { ChevronDownIcon } from "lucide-react"
 
 import {
   AlertDialog,
@@ -9,7 +9,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@amit-kap/glaze/components/alert-dialog"
@@ -68,52 +67,26 @@ import {
 
 import type { Cell } from "./cell"
 
-function Row({ children }: { children: React.ReactNode }) {
-  return <div className="flex items-center gap-2">{children}</div>
-}
-
 function AlertDialogCell() {
   return (
-    <Row>
-      <AlertDialog>
-        <AlertDialogTrigger render={<Button variant="outline" />}>
-          Show dialog
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. It permanently deletes your account
-              from our servers.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction>Continue</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog>
-        <AlertDialogTrigger render={<Button variant="destructive" />}>
-          Delete chat
-        </AlertDialogTrigger>
-        <AlertDialogContent size="sm">
-          <AlertDialogHeader>
-            <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20">
-              <Trash2Icon />
-            </AlertDialogMedia>
-            <AlertDialogTitle>Delete chat?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This permanently deletes the conversation.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </Row>
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="outline" />}>
+        Show dialog
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This action cannot be undone. It permanently deletes your account
+            from our servers.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction>Continue</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 
@@ -150,84 +123,48 @@ function ContextMenuCell() {
 function DialogCell() {
   const id = React.useId()
   return (
-    <Row>
-      <Dialog>
-        <DialogTrigger render={<Button variant="outline" />}>
-          Edit profile
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
-            <DialogDescription>
-              Change your name, then save when you&apos;re done.
-            </DialogDescription>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
-            <Input id={`${id}-name`} defaultValue="Ada Lovelace" />
-          </Field>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>
-              Cancel
-            </DialogClose>
-            <DialogClose render={<Button />}>Save changes</DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <Dialog>
-        <DialogTrigger render={<Button variant="outline" />}>
-          Share link
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Share link</DialogTitle>
-            <DialogDescription>
-              Anyone who has this link can view the project.
-            </DialogDescription>
-          </DialogHeader>
-          <Input
-            readOnly
-            aria-label="Link"
-            defaultValue="https://glaze.amitkap.com"
-          />
-          <DialogFooter>
-            <DialogClose render={<Button />}>Done</DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </Row>
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" />}>
+        Edit profile
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit profile</DialogTitle>
+          <DialogDescription>
+            Change your name, then save when you&apos;re done.
+          </DialogDescription>
+        </DialogHeader>
+        <Field>
+          <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
+          <Input id={`${id}-name`} defaultValue="Ada Lovelace" />
+        </Field>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" />}>
+            Cancel
+          </DialogClose>
+          <DialogClose render={<Button />}>Save changes</DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
-const drawers = [
-  { name: "Top", direction: "up" },
-  { name: "Right", direction: "right" },
-  { name: "Bottom", direction: "down" },
-  { name: "Left", direction: "left" },
-] as const
-
 function DrawerCell() {
   return (
-    <Row>
-      {drawers.map(({ name, direction }) => (
-        <Drawer key={name} swipeDirection={direction}>
-          <DrawerTrigger render={<Button variant="outline" />}>
-            {name}
-          </DrawerTrigger>
-          <DrawerContent>
-            <DrawerHeader>
-              <DrawerTitle>Move goal</DrawerTitle>
-              <DrawerDescription>
-                Set your daily activity goal.
-              </DrawerDescription>
-            </DrawerHeader>
-            <DrawerFooter>
-              <DrawerClose render={<Button />}>Done</DrawerClose>
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
-      ))}
-    </Row>
+    <Drawer swipeDirection="right">
+      <DrawerTrigger render={<Button variant="outline" />}>
+        Open drawer
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Move goal</DrawerTitle>
+          <DrawerDescription>Set your daily activity goal.</DrawerDescription>
+        </DrawerHeader>
+        <DrawerFooter>
+          <DrawerClose render={<Button />}>Done</DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   )
 }
 
@@ -277,25 +214,14 @@ function PopoverCell() {
   )
 }
 
-const sides = [
-  { name: "Left", side: "left" },
-  { name: "Top", side: "top" },
-  { name: "Bottom", side: "bottom" },
-  { name: "Right", side: "right" },
-] as const
-
 function TooltipCell() {
   return (
-    <Row>
-      {sides.map(({ name, side }) => (
-        <Tooltip key={name}>
-          <TooltipTrigger render={<Button variant="outline" />}>
-            {name}
-          </TooltipTrigger>
-          <TooltipContent side={side}>Add to library</TooltipContent>
-        </Tooltip>
-      ))}
-    </Row>
+    <Tooltip>
+      <TooltipTrigger render={<Button variant="outline" />}>
+        Hover me
+      </TooltipTrigger>
+      <TooltipContent>Add to library</TooltipContent>
+    </Tooltip>
   )
 }
 

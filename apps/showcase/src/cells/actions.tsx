@@ -2,12 +2,9 @@ import * as React from "react"
 import {
   BoldIcon,
   BookmarkIcon,
-  CopyIcon,
   ItalicIcon,
   MoreHorizontalIcon,
   ShareIcon,
-  StarIcon,
-  Trash2Icon,
   UnderlineIcon,
 } from "lucide-react"
 
@@ -65,15 +62,10 @@ function ButtonGroupCell() {
 
 function ToggleCell() {
   return (
-    <div className="flex items-center gap-2">
-      <Toggle defaultPressed>
-        <BookmarkIcon className="group-aria-pressed/toggle:fill-foreground" />
-        Saved
-      </Toggle>
-      <Toggle size="icon" aria-label="Favorite">
-        <StarIcon className="group-aria-pressed/toggle:fill-foreground" />
-      </Toggle>
-    </div>
+    <Toggle defaultPressed>
+      <BookmarkIcon className="group-aria-pressed/toggle:fill-foreground" />
+      Saved
+    </Toggle>
   )
 }
 
@@ -95,17 +87,9 @@ function ToggleGroupCell() {
 
 function RevealButtonCell() {
   return (
-    <div className="flex items-center gap-1">
-      <RevealButton variant="outline" label="Share">
-        <ShareIcon />
-      </RevealButton>
-      <RevealButton variant="outline" label="Copy">
-        <CopyIcon />
-      </RevealButton>
-      <RevealButton variant="outline" label="Delete">
-        <Trash2Icon />
-      </RevealButton>
-    </div>
+    <RevealButton variant="outline" label="Share">
+      <ShareIcon />
+    </RevealButton>
   )
 }
 

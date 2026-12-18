@@ -14,11 +14,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@amit-kap/glaze/components/accordion"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-} from "@amit-kap/glaze/components/avatar"
+import { Avatar, AvatarFallback } from "@amit-kap/glaze/components/avatar"
 import { Badge } from "@amit-kap/glaze/components/badge"
 import { Button } from "@amit-kap/glaze/components/button"
 import {
@@ -72,10 +68,7 @@ import {
   ListRowLabel,
 } from "@amit-kap/glaze/components/list-row"
 import { Marker, MarkerContent } from "@amit-kap/glaze/components/marker"
-import { NumberField } from "@amit-kap/glaze/components/number-field"
-import { PropertyRow } from "@amit-kap/glaze/components/property-row"
 import { ScrollArea } from "@amit-kap/glaze/components/scroll-area"
-import { Switch } from "@amit-kap/glaze/components/switch"
 import {
   Table,
   TableBody,
@@ -101,7 +94,7 @@ function ChartCell() {
       <BarChart
         accessibilityLayer
         data={visitors}
-        margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
+        margin={{ top: 8, right: 16, bottom: 0, left: 16 }}
       >
         <XAxis
           dataKey="day"
@@ -233,13 +226,9 @@ function CardCell() {
 
 function AvatarCell() {
   return (
-    <AvatarGroup className="-space-x-1">
-      {["AK", "GH", "KJ"].map((initials) => (
-        <Avatar key={initials}>
-          <AvatarFallback>{initials}</AvatarFallback>
-        </Avatar>
-      ))}
-    </AvatarGroup>
+    <Avatar>
+      <AvatarFallback>AK</AvatarFallback>
+    </Avatar>
   )
 }
 
@@ -288,30 +277,6 @@ function MarkerCell() {
     <Marker variant="separator">
       <MarkerContent>Today</MarkerContent>
     </Marker>
-  )
-}
-
-function PropertyRowCell() {
-  const [radius, setRadius] = React.useState(10)
-  return (
-    <div className="flex w-full flex-col gap-2 text-body">
-      <PropertyRow name="radius">
-        <span className="flex-1 text-muted-foreground">Radius</span>
-        <NumberField
-          size="xs"
-          aria-label="Radius"
-          unit="px"
-          min={0}
-          value={radius}
-          onValueChange={setRadius}
-          className="w-16"
-        />
-      </PropertyRow>
-      <PropertyRow name="shadow">
-        <span className="flex-1 text-muted-foreground">Shadow</span>
-        <Switch defaultChecked aria-label="Shadow" />
-      </PropertyRow>
-    </div>
   )
 }
 
@@ -429,8 +394,7 @@ export const dataCells: Cell[] = [
   { id: "kbd", demo: KbdCell },
   { id: "list-row", demo: ListRowCell },
   { id: "marker", demo: MarkerCell },
-  { id: "property-row", demo: PropertyRowCell },
-  { id: "item", demo: ItemCell },
+  { id: "item", demo: ItemCell, cols: 2 },
   { id: "code-block", demo: CodeBlockCell, cols: 2 },
   { id: "carousel", demo: CarouselCell, cols: 2 },
   { id: "accordion", demo: AccordionCell },

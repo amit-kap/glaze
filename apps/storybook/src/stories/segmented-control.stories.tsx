@@ -49,33 +49,19 @@ export const Default: Story = {
 
 // --- Sizes -----------------------------------------------------------------
 
-export const Sizes: Story = {
-  args: { ...Default.args },
-  render: (args) => {
-    const [value, setValue] = useState(args.value)
-    return (
-      <div className="flex flex-col items-center gap-3">
-        <SegmentedControl
-          {...args}
-          size="xs"
-          value={value}
-          onValueChange={setValue}
-        />
-        <SegmentedControl
-          {...args}
-          size="default"
-          value={value}
-          onValueChange={setValue}
-        />
-        <SegmentedControl
-          {...args}
-          size="lg"
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
-    )
-  },
+export const SizeExtraSmall: Story = {
+  args: { ...Default.args, size: "xs" },
+  render: Default.render,
+}
+
+export const SizeDefault: Story = {
+  args: { ...Default.args, size: "default" },
+  render: Default.render,
+}
+
+export const SizeLarge: Story = {
+  args: { ...Default.args, size: "lg" },
+  render: Default.render,
 }
 
 // --- Icons in the label ----------------------------------------------------

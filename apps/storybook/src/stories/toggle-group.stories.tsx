@@ -109,24 +109,14 @@ export const Vertical: Story = {
 // --- Sizes ----------------------------------------------------------------
 
 // `icon` sizes make each item square, for items that hold one icon.
-export const IconSize: Story = {
-  render: () => (
-    <div className="flex flex-col gap-4">
-      {(["icon-xs", "icon", "icon-lg"] as const).map((size) => (
-        <ToggleGroup key={size} size={size} defaultValue={["bold"]}>
-          <ToggleGroupItem value="bold" aria-label="Toggle bold">
-            <BoldIcon />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="italic" aria-label="Toggle italic">
-            <ItalicIcon />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="underline" aria-label="Toggle underline">
-            <UnderlineIcon />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      ))}
-    </div>
-  ),
+export const IconExtraSmall: Story = {
+  args: { variant: "outline", size: "icon-xs" },
+}
+
+export const IconDefault: Story = { args: { variant: "outline", size: "icon" } }
+
+export const IconLarge: Story = {
+  args: { variant: "outline", size: "icon-lg" },
 }
 
 // `fullWidth` fills the container, the items sharing the width equally.
@@ -141,40 +131,21 @@ export const FullWidth: Story = {
   ),
 }
 
-export const Size: Story = {
+const sizeStory = (size: "xs" | "default" | "lg"): Story => ({
   render: () => (
-    <div className="flex flex-col gap-4">
-      <ToggleGroup size="xs" defaultValue={["top"]} variant="outline">
-        <ToggleGroupItem value="top" aria-label="Toggle top">
-          Top
-        </ToggleGroupItem>
-        <ToggleGroupItem value="bottom" aria-label="Toggle bottom">
-          Bottom
-        </ToggleGroupItem>
-        <ToggleGroupItem value="left" aria-label="Toggle left">
-          Left
-        </ToggleGroupItem>
-        <ToggleGroupItem value="right" aria-label="Toggle right">
-          Right
-        </ToggleGroupItem>
-      </ToggleGroup>
-      <ToggleGroup defaultValue={["top"]} variant="outline">
-        <ToggleGroupItem value="top" aria-label="Toggle top">
-          Top
-        </ToggleGroupItem>
-        <ToggleGroupItem value="bottom" aria-label="Toggle bottom">
-          Bottom
-        </ToggleGroupItem>
-        <ToggleGroupItem value="left" aria-label="Toggle left">
-          Left
-        </ToggleGroupItem>
-        <ToggleGroupItem value="right" aria-label="Toggle right">
-          Right
-        </ToggleGroupItem>
-      </ToggleGroup>
-    </div>
+    <ToggleGroup size={size} defaultValue={["top"]} variant="outline">
+      <ToggleGroupItem value="top">Top</ToggleGroupItem>
+      <ToggleGroupItem value="bottom">Bottom</ToggleGroupItem>
+      <ToggleGroupItem value="left">Left</ToggleGroupItem>
+    </ToggleGroup>
   ),
-}
+})
+
+export const SizeExtraSmall: Story = sizeStory("xs")
+
+export const SizeDefault: Story = sizeStory("default")
+
+export const SizeLarge: Story = sizeStory("lg")
 
 // --- States ---------------------------------------------------------------
 

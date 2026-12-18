@@ -165,7 +165,7 @@ function MessageScrollerCell() {
     <MessageScrollerProvider defaultScrollPosition="end">
       <MessageScroller>
         <MessageScrollerViewport>
-          <MessageScrollerContent className="gap-3">
+          <MessageScrollerContent className="gap-5">
             {chat.map(({ mine, text }) => (
               <MessageScrollerItem
                 key={text}

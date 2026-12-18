@@ -45,6 +45,8 @@ test.describe("Cells", () => {
   })
 
   test("the cells fill every row of their section", async ({ page }) => {
+    // Wide enough for six columns beside the side panel.
+    await page.setViewportSize({ width: 1920, height: 900 })
     await open(page)
     const grids = await page.locator("[data-grid]").evaluateAll((nodes) =>
       nodes.map((grid) => {
@@ -63,7 +65,9 @@ test.describe("Cells", () => {
     expect(grids).toHaveLength(SECTIONS.length)
     for (const { columns, empty } of grids) {
       expect(columns).toBe(6)
-      expect(Math.abs(empty)).toBeLessThan(1)
+      // Columns are fractions of a pixel wide, so the sum rounds; one empty
+      // cell would be over 30,000.
+      expect(Math.abs(empty)).toBeLessThan(100)
     }
   })
 
@@ -71,6 +75,9 @@ test.describe("Cells", () => {
     ["light", 1440],
     ["dark", 1440],
     ["light", 1920],
+    // The narrowest six columns, then the narrowest four.
+    ["light", 1800],
+    ["light", 1300],
     ["light", 1280],
   ] as const) {
     test(`every demo fits its cell in ${colorScheme} at ${width}px`, async ({
@@ -190,11 +197,16 @@ test.describe("Cells", () => {
     await cell.scrollIntoViewIfNeeded()
     const top = await page.evaluate(() => window.scrollY)
     expect(top).toBeGreaterThan(500)
+    // At rest the name is grey with no arrow; hover brings both up.
+    const name = cell.getByRole("link", { name: "Avatar", exact: true })
+    const arrow = name.locator("svg")
+    const color = (element: Element) => getComputedStyle(element).color
+    const normal = await page.locator("body").evaluate(color)
+    expect(await name.evaluate(color)).not.toBe(normal)
+    await expect(arrow).toHaveCSS("opacity", "0")
     await cell.hover({ position: { x: 5, y: 140 } })
-    await expect(cell.getByText("Open", { exact: true })).toHaveCSS(
-      "opacity",
-      "1"
-    )
+    await expect(name).toHaveCSS("color", normal)
+    await expect(arrow).toHaveCSS("opacity", "1")
     await cell.click({ position: { x: 5, y: 140 } })
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avatar")
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
@@ -256,12 +268,33 @@ test.describe("Cells", () => {
       await expect(cells).toHaveCount(0)
     }
     // Closed sections stay closed after a visit to a component's page.
-    await page.getByRole("button", { name: /^Actions/ }).click()
+    await page
+      .locator("[data-section=Actions]")
+      .getByRole("button", { name: /^Actions/ })
+      .click()
     await page.locator("[data-cell=toggle] > a").click()
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Toggle")
     await page.goBack()
     await expect(page.locator("[data-cell]")).toHaveCount(6)
   })
+
+  for (const [width, column] of [
+    [1440, { x: 280, width: 1136 }],
+    [1920, { x: 320, width: 1536 }],
+  ] as const) {
+    test(`the grid is one column beside the side panel at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page)
+      expect(
+        await page.locator("[data-column]").evaluate((node) => {
+          const { x, width } = node.getBoundingClientRect()
+          return { x, width }
+        })
+      ).toEqual(column)
+    })
+  }
 
   test("narrow windows never scroll sideways", async ({ page }) => {
     await open(page)
@@ -302,9 +335,9 @@ test.describe("Cells", () => {
     const tracker = await open(page)
     const cell = (id: string) => page.locator(`[data-cell=${id}]`)
 
-    const bluetooth = cell("switch").getByRole("switch", { name: "Bluetooth" })
-    await bluetooth.click()
-    await expect(bluetooth).toBeChecked()
+    const wifi = cell("switch").getByRole("switch")
+    await wifi.click()
+    await expect(wifi).not.toBeChecked()
 
     await cell("select").getByRole("combobox").click()
     await page.getByRole("option", { name: "Apple", exact: true }).click()
@@ -382,10 +415,10 @@ test.describe("Cells", () => {
       await page.context().grantPermissions(["local-network-access"])
       const tracker = await open(page)
       // Hydrated: the demos answer.
-      const bluetooth = page.getByRole("switch", { name: "Bluetooth" })
+      const wifi = page.getByRole("switch", { name: "Wi-Fi" })
       await expect(async () => {
-        await bluetooth.click()
-        await expect(bluetooth).toBeChecked({ timeout: 500 })
+        await wifi.click()
+        await expect(wifi).not.toBeChecked({ timeout: 500 })
       }).toPass()
       tracker.expectNone()
     })

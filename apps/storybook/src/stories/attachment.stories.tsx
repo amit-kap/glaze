@@ -152,112 +152,104 @@ export const Default: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-const sizeRows: {
-  size: "default" | "sm" | "xs"
-  title: string
-  meta?: string
-}[] = [
-  { size: "default", title: "Default attachment", meta: "PDF · 2.4 MB" },
-  { size: "sm", title: "Small attachment", meta: "PDF · 2.4 MB" },
-  { size: "xs", title: "Extra small attachment" },
-]
-
-export const Sizes: Story = {
+const sizeStory = (size: "default" | "sm" | "xs"): Story => ({
   render: () => (
-    <div className="flex flex-col gap-3">
-      {sizeRows.map((row) => (
-        <Attachment key={row.size} size={row.size} className="w-full">
-          <AttachmentMedia>
-            <FileTextIcon />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>{row.title}</AttachmentTitle>
-            {row.meta && (
-              <AttachmentDescription>{row.meta}</AttachmentDescription>
-            )}
-          </AttachmentContent>
-        </Attachment>
-      ))}
-    </div>
+    <Attachment size={size} className="w-full">
+      <AttachmentMedia>
+        <FileTextIcon />
+      </AttachmentMedia>
+      <AttachmentContent>
+        <AttachmentTitle>quarterly-report.pdf</AttachmentTitle>
+        {size !== "xs" && (
+          <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+        )}
+      </AttachmentContent>
+    </Attachment>
   ),
-}
+})
+
+export const SizeExtraSmall: Story = sizeStory("xs")
+
+export const SizeSmall: Story = sizeStory("sm")
+
+export const SizeDefault: Story = sizeStory("default")
 
 // --- States ---------------------------------------------------------------
 
-const stateRows: {
+type StateRow = {
   state: "idle" | "uploading" | "processing" | "error" | "done"
   title: string
   meta: string
   icon: LucideIcon | "spinner"
   removeLabel: string
   retry?: boolean
-}[] = [
-  {
-    state: "idle",
-    title: "selected-file.pdf",
-    meta: "Ready to upload",
-    icon: ClockIcon,
-    removeLabel: "Remove selected-file.pdf",
-  },
-  {
-    state: "uploading",
-    title: "design-system.zip",
-    meta: "Uploading · 64%",
-    icon: "spinner",
-    removeLabel: "Cancel upload",
-  },
-  {
-    state: "processing",
-    title: "market-research.pdf",
-    meta: "Processing document",
-    icon: FileTextIcon,
-    removeLabel: "Remove market-research.pdf",
-  },
-  {
-    state: "error",
-    title: "financial-model.xlsx",
-    meta: "Upload failed. Try again.",
-    icon: FileWarningIcon,
-    removeLabel: "Remove financial-model.xlsx",
-    retry: true,
-  },
-  {
-    state: "done",
-    title: "uploaded-report.pdf",
-    meta: "Uploaded · 1.8 MB",
-    icon: CheckIcon,
-    removeLabel: "Remove uploaded-report.pdf",
-  },
-]
+}
 
 // `state` drives the border, shimmer and error styling.
-export const States: Story = {
+const stateStory = (row: StateRow): Story => ({
   render: () => (
-    <div className="flex flex-col gap-2">
-      {stateRows.map((row) => (
-        <Attachment key={row.state} state={row.state} className="w-full">
-          <AttachmentMedia>
-            {row.icon === "spinner" ? <Spinner /> : <row.icon />}
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>{row.title}</AttachmentTitle>
-            <AttachmentDescription>{row.meta}</AttachmentDescription>
-          </AttachmentContent>
-          <AttachmentActions>
-            {row.retry && (
-              <AttachmentAction aria-label="Retry upload">
-                <RefreshCwIcon />
-              </AttachmentAction>
-            )}
-            <AttachmentAction aria-label={row.removeLabel}>
-              <XIcon />
-            </AttachmentAction>
-          </AttachmentActions>
-        </Attachment>
-      ))}
-    </div>
+    <Attachment state={row.state} className="w-full">
+      <AttachmentMedia>
+        {row.icon === "spinner" ? <Spinner /> : <row.icon />}
+      </AttachmentMedia>
+      <AttachmentContent>
+        <AttachmentTitle>{row.title}</AttachmentTitle>
+        <AttachmentDescription>{row.meta}</AttachmentDescription>
+      </AttachmentContent>
+      <AttachmentActions>
+        {row.retry && (
+          <AttachmentAction aria-label="Retry upload">
+            <RefreshCwIcon />
+          </AttachmentAction>
+        )}
+        <AttachmentAction aria-label={row.removeLabel}>
+          <XIcon />
+        </AttachmentAction>
+      </AttachmentActions>
+    </Attachment>
   ),
-}
+})
+
+export const StateIdle: Story = stateStory({
+  state: "idle",
+  title: "selected-file.pdf",
+  meta: "Ready to upload",
+  icon: ClockIcon,
+  removeLabel: "Remove selected-file.pdf",
+})
+
+export const StateUploading: Story = stateStory({
+  state: "uploading",
+  title: "design-system.zip",
+  meta: "Uploading · 64%",
+  icon: "spinner",
+  removeLabel: "Cancel upload",
+})
+
+export const StateProcessing: Story = stateStory({
+  state: "processing",
+  title: "market-research.pdf",
+  meta: "Processing document",
+  icon: FileTextIcon,
+  removeLabel: "Remove market-research.pdf",
+})
+
+export const StateError: Story = stateStory({
+  state: "error",
+  title: "financial-model.xlsx",
+  meta: "Upload failed. Try again.",
+  icon: FileWarningIcon,
+  removeLabel: "Remove financial-model.xlsx",
+  retry: true,
+})
+
+export const StateDone: Story = stateStory({
+  state: "done",
+  title: "uploaded-report.pdf",
+  meta: "Uploaded · 1.8 MB",
+  icon: CheckIcon,
+  removeLabel: "Remove uploaded-report.pdf",
+})
 
 // --- Compositions ---------------------------------------------------------
 

@@ -4,7 +4,6 @@ import {
   ArchiveIcon,
   ArrowLeftIcon,
   ArrowUpIcon,
-  ArrowUpRightIcon,
   CalendarPlusIcon,
   CircleFadingArrowUpIcon,
   ClockIcon,
@@ -147,29 +146,27 @@ export const Link: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-// Text size paired with its icon counterpart.
-const sizePairs = [
-  { size: "xs", iconSize: "icon-xs", label: "Extra Small" },
-  { size: "default", iconSize: "icon", label: "Default" },
-  { size: "lg", iconSize: "icon-lg", label: "Large" },
-] as const
-
-export const Size: Story = {
+const sizeStory = (size: "xs" | "default" | "lg"): Story => ({
   render: () => (
-    <div className="flex flex-col items-start gap-8 sm:flex-row">
-      {sizePairs.map(({ size, iconSize, label }) => (
-        <div key={size} className="flex items-start gap-2">
-          <Button size={size} variant="outline">
-            {label}
-          </Button>
-          <Button size={iconSize} aria-label="Submit" variant="outline">
-            <ArrowUpRightIcon />
-          </Button>
-        </div>
-      ))}
-    </div>
+    <Button size={size} variant="outline">
+      Button
+    </Button>
   ),
-}
+})
+
+const iconSizeStory = (size: "icon-xs" | "icon" | "icon-lg"): Story => ({
+  render: () => (
+    <Button size={size} variant="outline" aria-label="Upgrade">
+      <CircleFadingArrowUpIcon />
+    </Button>
+  ),
+})
+
+export const SizeExtraSmall: Story = sizeStory("xs")
+
+export const SizeDefault: Story = sizeStory("default")
+
+export const SizeLarge: Story = sizeStory("lg")
 
 // Every control takes the same three sizes, so a row of them lines up: `xs`
 // 24px, `default` 32px and `lg` 40px (24, 28 and 36px in compact density).
@@ -253,13 +250,11 @@ export const AlignedSizes: Story = {
   ),
 }
 
-export const Icon: Story = {
-  render: () => (
-    <Button variant="outline" size="icon" aria-label="Upgrade">
-      <CircleFadingArrowUpIcon />
-    </Button>
-  ),
-}
+export const IconExtraSmall: Story = iconSizeStory("icon-xs")
+
+export const IconDefault: Story = iconSizeStory("icon")
+
+export const IconLarge: Story = iconSizeStory("icon-lg")
 
 export const Rounded: Story = {
   render: () => (

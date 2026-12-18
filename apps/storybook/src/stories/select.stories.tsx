@@ -47,7 +47,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-sm">
+      <div className="flex w-sm flex-col items-center">
         <Story />
       </div>
     ),
@@ -108,6 +108,8 @@ export const ExtraSmall: Story = {
   args: { size: "xs" },
   render: Default.render,
 }
+
+export const SizeDefault: Story = { render: Default.render }
 
 // Glaze-only: the tall trigger, as high as a large button.
 export const Large: Story = {

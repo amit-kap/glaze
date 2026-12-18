@@ -11,9 +11,13 @@ import { components } from "../variants/registry"
 
 const names = new Map(components.map(({ id, name }) => [id, name]))
 
-// Six columns once there is room for them. Narrower, the cells stack in two
-// columns and then one, until phones get their own layout (T67).
-const COLS = { 2: "sm:col-span-2", 3: "sm:col-span-2 xl:col-span-3" }
+// The grid's own width sets its columns, since the side panel takes some of the
+// window: six when a cell gets 248px, else four, two or one. Phones get their
+// own layout later (T67).
+const COLS = {
+  2: "@min-[496px]/grid:col-span-2",
+  3: "@min-[496px]/grid:col-span-2 @min-[1488px]/grid:col-span-3",
+}
 
 // The link covers the whole cell and the demo lies over it: only the demo's
 // own controls take the pointer, so a press anywhere else opens the page.
@@ -25,24 +29,24 @@ function GridCell({ id, demo: Demo, cols, rows }: Cell) {
     <div
       data-cell={id}
       className={cn(
-        "group/cell relative flex min-w-0 flex-col overflow-clip border-e border-b p-3 hover:bg-muted/50",
+        "group/cell relative flex min-w-0 flex-col overflow-clip border-e border-b p-7 hover:bg-muted/50",
         cols && COLS[cols],
-        rows && "row-span-2"
+        rows && "row-span-2",
+        // In four columns this leaves the cells after it no hole to skip.
+        id === "command" &&
+          "@min-[992px]/grid:col-start-3 @min-[1488px]/grid:col-start-auto"
       )}
     >
       <a
         href={`#/${id}`}
-        className="peer flex h-4 shrink-0 items-center text-caption font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+        className="group/name flex h-4 shrink-0 items-center gap-1 text-caption font-medium text-muted-foreground transition-colors duration-(--duration-fade-fast) ease-standard outline-none group-hover/cell:text-foreground after:absolute after:inset-0 focus-visible:text-foreground focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
       >
         {names.get(id)}
+        <ArrowRightIcon
+          aria-hidden="true"
+          className="size-3.5 opacity-0 transition-opacity duration-(--duration-fade-fast) ease-standard group-hover/cell:opacity-100 group-focus-visible/name:opacity-100 rtl:rotate-180"
+        />
       </a>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-e-3 top-3 flex h-4 items-center gap-1 text-caption font-medium opacity-0 transition-opacity duration-(--duration-fade-fast) ease-standard group-hover/cell:opacity-100 peer-focus-visible:opacity-100"
-      >
-        Open
-        <ArrowRightIcon className="size-3.5" />
-      </span>
       <div
         data-preview
         className={cn(
@@ -65,36 +69,47 @@ export function GridPage({
   onToggle: (title: string, open: boolean) => void
 }) {
   return (
-    <main data-testid="overview-grid">
+    <main data-testid="overview-grid" className="px-4 pt-6 pb-20 sm:px-6">
       <h1 className="sr-only">All components</h1>
-      {CELL_SECTIONS.map(({ title, cells }) => (
-        <Collapsible
-          key={title}
-          open={!closed.has(title)}
-          onOpenChange={(open) => onToggle(title, open)}
-          render={<section data-section={title} aria-label={title} />}
-        >
-          <h2>
-            <CollapsibleTrigger className="group/trigger flex h-16 w-full items-center gap-2 border-b bg-muted/50 px-4 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
-              <ChevronDownIcon className="size-4 text-muted-foreground transition-transform duration-(--duration-moderate) group-not-data-panel-open/trigger:-rotate-90 rtl:group-not-data-panel-open/trigger:rotate-90" />
-              <span className="text-title font-strong">{title}</span>
-              <span className="font-mono text-caption text-muted-foreground">
-                {cells.length}
-              </span>
-            </CollapsibleTrigger>
-          </h2>
-          <CollapsibleContent>
-            <div
-              data-grid
-              className="grid grid-flow-dense auto-rows-[--spacing(38)] grid-cols-1 sm:grid-cols-2 xl:grid-cols-6"
+      <div
+        data-column
+        className="@container/grid mx-auto max-w-384 overflow-clip rounded-container border"
+      >
+        {/* The last cells' own lines fall under the frame's. */}
+        <div className="-me-px -mb-px">
+          {CELL_SECTIONS.map(({ title, cells }) => (
+            <Collapsible
+              key={title}
+              open={!closed.has(title)}
+              onOpenChange={(open) => onToggle(title, open)}
+              render={<section data-section={title} aria-label={title} />}
             >
-              {cells.map((cell) => (
-                <GridCell key={cell.id} {...cell} />
-              ))}
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-      ))}
+              <h2>
+                <CollapsibleTrigger className="group/trigger bg-glaze-ink/5 hover:bg-glaze-ink/10 dark:bg-glaze-ink/25 dark:hover:bg-glaze-ink/40 flex h-16 w-full items-center gap-2 border-b px-7 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                  <ChevronDownIcon className="size-4 text-muted-foreground transition-transform duration-(--duration-moderate) group-not-data-panel-open/trigger:-rotate-90 rtl:group-not-data-panel-open/trigger:rotate-90" />
+                  <span className="text-title font-strong">{title}</span>
+                  <span className="font-mono text-caption text-muted-foreground">
+                    {cells.length}
+                  </span>
+                </CollapsibleTrigger>
+              </h2>
+              <CollapsibleContent>
+                {/* The frame's line closes the last row, empty places included. */}
+                <div className="overflow-clip border-b">
+                  <div
+                    data-grid
+                    className="-mb-px grid grid-flow-dense auto-rows-[--spacing(46)] grid-cols-1 @min-[496px]/grid:grid-cols-2 @min-[992px]/grid:grid-cols-4 @min-[1488px]/grid:grid-cols-6"
+                  >
+                    {cells.map((cell) => (
+                      <GridCell key={cell.id} {...cell} />
+                    ))}
+                  </div>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          ))}
+        </div>
+      </div>
     </main>
   )
 }

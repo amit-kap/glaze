@@ -7,6 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@amit-kap/glaze/components/popover"
+import { SidebarTrigger } from "@amit-kap/glaze/components/sidebar"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { useTheme } from "@amit-kap/glaze/theme"
 import { SearchField } from "../search/search-field"
@@ -40,9 +41,12 @@ function InfoButton() {
       <PopoverTrigger
         render={
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon-lg"
-            className={barButton}
+            className={cn(
+              barButton,
+              "border-transparent dark:border-transparent"
+            )}
             aria-label="About Glaze"
           />
         }
@@ -97,22 +101,28 @@ export function TopBar() {
   return (
     <header
       data-testid="top-bar"
-      className="bg-glaze-ink text-glaze-paper sticky top-0 z-sticky flex h-20 shrink-0 items-center gap-4 px-4 sm:px-6"
+      className="bg-glaze-ink text-glaze-paper sticky top-0 z-sticky flex h-20 w-full shrink-0 items-center gap-4 px-4 sm:px-6"
     >
-      <div className="flex flex-1 items-center">
+      <div className="flex flex-1 items-center gap-2">
+        <SidebarTrigger className="text-glaze-paper hover:bg-glaze-paper/12 hover:text-glaze-paper md:hidden" />
         <a
           href={HOME_URL}
           aria-label="Glaze"
           className="focus-visible:ring-glaze-paper flex items-center gap-3 rounded-control outline-none focus-visible:ring-2"
         >
-          <GlazeLogo className="text-glaze-pink size-8" />
-          <span className="font-brand text-wordmark max-sm:hidden">Glaze</span>
+          <GlazeLogo className="text-glaze-pink size-10 shrink-0" />
+          <span className="flex flex-col max-sm:hidden">
+            <span className="font-brand text-wordmark">Glaze</span>
+            <span className="text-glaze-frost text-caption whitespace-nowrap">
+              React component library
+            </span>
+          </span>
         </a>
       </div>
       <SearchField />
       <div className="flex flex-1 items-center justify-end gap-2">
-        <ModeButton />
         <InfoButton />
+        <ModeButton />
         <a
           href={STUDIO_URL}
           target="_blank"

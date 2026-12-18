@@ -5,22 +5,26 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 ## Both pages
 
 - The top bar is 80px high and purple (`#370277`) in light and dark. These are fixed brand colours, because Nova's `--brand` is black or near white.
-- Left: the logo, with a pink mark and a white wordmark. Centre: the search field, 480px wide and 40px high. Right: the mode button, the info button and a pink (`#fe6ccb`) "Customize" button that opens Glaze Studio.
+- Left: the logo, with a pink mark and a white wordmark, and "React component library" small under it. Centre: the search field, 480px wide and 40px high. Right: the info button (ghost), the mode button and a pink (`#fe6ccb`) "Customize" button that opens Glaze Studio.
 - The info button opens a popover: "Glaze" with the package version, a "GitHub" link to the repo, the command `npx @amit-kap/glaze init` with a copy button, and "Prerequisites" with React 19 and Tailwind 4, each with its logo.
-- There is no side panel, theme menu, view options or Tokens tab.
+- A side panel on the left of both pages lists the nine section names, nothing else. Choosing one scrolls the grid to that section, opening it if it is closed; from a component page it goes back to the grid there. The section in view is marked. On phones it is a sheet, opened from the top bar.
+- There is no theme menu, view options or Tokens tab.
 
 ## Grid page
 
-- Full width: 6 columns of 240px at 1440px, rows of 152px. A cell can span columns and rows.
-- All 72 components, in nine sections. A section header is 64px high with a chevron, the name and the count, and opens or closes its section. All start open.
-- A cell has the component's name on top and a small demo below. Hover shows "Open" with an arrow.
+- One framed, centred column beside the side panel, up to 1536px wide, with 24px around it in smaller windows. 6 columns when a cell gets 248px or more (a window of about 1800px), else 4, 2 or 1. Rows of 184px, 80px of space under the last section. A cell can span columns and rows.
+- All 72 components, in nine sections. The last section, "Editor panels", holds the parts for an app with a panel of properties. A section header is 64px high, lightly tinted with the brand purple, with a chevron, the name and the count, and opens or closes its section. All start open.
+- A cell has 28px of padding, the component's name on top, in grey, and a small demo below: one example of the component, never several side by side. On hover or keyboard focus the name takes the normal text colour and an arrow shows right after it.
 - Density, Surface Levels and Typeset are not in the grid, the counts or search. Their pages open by direct link only.
 
 ## Component page
 
-- One scroll in a centred column, 840px wide.
+- One scroll in a centred column, 896px wide.
 - From the top: "All components" back button, the title with previous and next arrow buttons on its right, the description, and the import line with a copy button.
 - Then the sections Variants, Sizes, States and Compositions. Each title sits above its examples. A section with no examples is left out.
+- A section has two equal columns. One with an example that needs the whole width (a chart, a data table) has one column for all its examples. On a phone every section has one.
+- Every example is in its own frame, in the middle. A bar on top of the frame says in words what the example shows ("Extra small, 24px") and, when one prop, class or part makes it so, names that at the end (`size="xs"`).
+- One example shows one size, state or variant.
 
 ## Search
 
@@ -65,18 +69,6 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 | Calendar | Popover, Input |
 | Field | Label, Input, Property Row |
 | Label | Field, Input |
-
-### Color & type
-
-| Component | Similar |
-| --- | --- |
-| Color Picker | Color Field, Color Swatch, Gradient Editor |
-| Color Field | Color Picker, Color Swatch, Input |
-| Color Swatch | Color Field, Color Picker |
-| Contrast Badge | Badge, Color Field |
-| Gradient Editor | Color Picker, Slider |
-| Font Picker | Combobox, Select |
-| Alignment Grid | Segmented Control, Toggle Group |
 
 ### Navigation
 
@@ -127,7 +119,6 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 | Kbd | Badge, Tooltip |
 | List Row | Item, Property Row, Table |
 | Marker | Separator, Badge |
-| Property Row | Field, List Row, Panel Section |
 | Item | List Row, Card, Attachment |
 | Code Block | Kbd, Textarea |
 | Carousel | Scroll Area, Pagination |
@@ -148,7 +139,20 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 
 | Component | Similar |
 | --- | --- |
-| Panel Section | Collapsible, Accordion, Property Row |
 | Resizable | Sidebar, Separator |
 | Scroll Area | Message Scroller, Resizable |
 | Separator | Marker, Resizable |
+
+### Editor panels
+
+| Component | Similar |
+| --- | --- |
+| Color Picker | Color Field, Color Swatch, Gradient Editor |
+| Color Field | Color Picker, Color Swatch, Input |
+| Color Swatch | Color Field, Color Picker |
+| Contrast Badge | Badge, Color Field |
+| Gradient Editor | Color Picker, Slider |
+| Font Picker | Combobox, Select |
+| Alignment Grid | Segmented Control, Toggle Group |
+| Panel Section | Collapsible, Accordion, Property Row |
+| Property Row | Field, List Row, Panel Section |

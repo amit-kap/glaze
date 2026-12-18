@@ -212,34 +212,30 @@ export const Orientation: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-export const Size: Story = {
+const sizeStory = (
+  size: "xs" | "default" | "lg",
+  iconSize: "icon-xs" | "icon" | "icon-lg"
+): Story => ({
   render: () => (
-    <div className="flex flex-col items-start gap-8">
-      {(
-        [
-          ["xs", "icon-xs", "Extra small"],
-          ["default", "icon", "Default"],
-          ["lg", "icon-lg", "Large"],
-        ] as const
-      ).map(([size, iconSize, label]) => (
-        <ButtonGroup key={size}>
-          <Button variant="outline" size={size}>
-            {label}
-          </Button>
-          <Button variant="outline" size={size}>
-            Button
-          </Button>
-          <Button variant="outline" size={size}>
-            Group
-          </Button>
-          <Button variant="outline" size={iconSize} aria-label="Add">
-            <PlusIcon />
-          </Button>
-        </ButtonGroup>
-      ))}
-    </div>
+    <ButtonGroup>
+      <Button variant="outline" size={size}>
+        Archive
+      </Button>
+      <Button variant="outline" size={size}>
+        Report
+      </Button>
+      <Button variant="outline" size={iconSize} aria-label="Add">
+        <PlusIcon />
+      </Button>
+    </ButtonGroup>
   ),
-}
+})
+
+export const SizeExtraSmall: Story = sizeStory("xs", "icon-xs")
+
+export const SizeDefault: Story = sizeStory("default", "icon")
+
+export const SizeLarge: Story = sizeStory("lg", "icon-lg")
 
 // --- Compositions ---------------------------------------------------------
 

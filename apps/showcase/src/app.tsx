@@ -1,7 +1,9 @@
 import * as React from "react"
 
+import { SidebarProvider } from "@amit-kap/glaze/components/sidebar"
 import { Toaster } from "@amit-kap/glaze/components/toast"
 import { GridPage } from "./shell/grid-page"
+import { SidePanel } from "./shell/side-panel"
 import { TopBar } from "./shell/top-bar"
 import { ComponentView } from "./variants/component-view"
 import { components } from "./variants/registry"
@@ -24,6 +26,12 @@ function useRoute() {
   return components.find((c) => c.id === id) ?? null
 }
 
+function scrollToSection(title: string, behavior: ScrollBehavior) {
+  document
+    .querySelector(`[data-section="${title}"]`)
+    ?.scrollIntoView({ behavior })
+}
+
 export function App() {
   const active = useRoute()
 
@@ -39,10 +47,25 @@ export function App() {
       return next
     })
 
+  // A section chosen on a component's page waits here for the grid.
+  const waiting = React.useRef<string | null>(null)
+  const goToSection = (title: string) => {
+    toggle(title, true)
+    if (active) {
+      waiting.current = title
+      window.location.hash = "#/"
+      return
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    scrollToSection(title, still ? "instant" : "smooth")
+  }
+
   React.useLayoutEffect(() => {
     document.title = active ? `${active.name} · Glaze` : "Glaze"
     window.scrollTo(0, active ? 0 : gridTop.current)
     if (active) return
+    if (waiting.current) scrollToSection(waiting.current, "instant")
+    waiting.current = null
     const remember = () => {
       gridTop.current = window.scrollY
     }
@@ -51,15 +74,21 @@ export function App() {
   }, [active])
 
   return (
-    <div className="flex min-h-svh flex-col">
+    // An inset slider or sidebar inside would tint the whole page.
+    <SidebarProvider className="flex-col has-data-[variant=inset]:bg-background">
       <TopBar />
-      {active ? (
-        <ComponentView entry={active} />
-      ) : (
-        <GridPage closed={closed} onToggle={toggle} />
-      )}
+      <div className="flex flex-1">
+        <SidePanel activeId={active?.id ?? null} onSelect={goToSection} />
+        <div className="min-w-0 flex-1">
+          {active ? (
+            <ComponentView entry={active} />
+          ) : (
+            <GridPage closed={closed} onToggle={toggle} />
+          )}
+        </div>
+      </div>
       {/* The toast page mounts its own, so two never show each toast twice. */}
       {active?.id !== "toast" && <Toaster />}
-    </div>
+    </SidebarProvider>
   )
 }

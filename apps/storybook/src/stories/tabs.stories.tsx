@@ -103,21 +103,23 @@ export const Default: Story = {
 
 // The whole list is the control height, so a default list lines up with a
 // default button; the tabs inside are smaller by the padding.
-export const Sizes: Story = {
+const sizeStory = (size: "xs" | "default" | "lg"): Story => ({
   render: () => (
-    <div className="flex flex-col items-start gap-3">
-      {(["xs", "default", "lg"] as const).map((size) => (
-        <Tabs key={size} defaultValue="overview">
-          <TabsList size={size}>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="reports">Reports</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      ))}
-    </div>
+    <Tabs defaultValue="overview">
+      <TabsList size={size}>
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="analytics">Analytics</TabsTrigger>
+        <TabsTrigger value="reports">Reports</TabsTrigger>
+      </TabsList>
+    </Tabs>
   ),
-}
+})
+
+export const SizeExtraSmall: Story = sizeStory("xs")
+
+export const SizeDefault: Story = sizeStory("default")
+
+export const SizeLarge: Story = sizeStory("lg")
 
 // --- Variants -------------------------------------------------------------
 

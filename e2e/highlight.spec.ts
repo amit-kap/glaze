@@ -118,6 +118,8 @@ test.describe("Command highlight", () => {
   test("the layer follows the pointer", async ({ page }) => {
     const { list, current } = await open(page)
     const target = list.getByRole("option", { name: "Billing" })
+    // The pointer reaches only what is in the window.
+    await target.scrollIntoViewIfNeeded()
     const start = await layerOf(list)
     await recordTravel(list)
     const box = (await target.boundingBox())!

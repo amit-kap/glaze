@@ -367,11 +367,21 @@ const channelsConfig = {
 export const Donut: Story = {
   name: "Pie / Donut",
   render: () => (
-    <ChartContainer config={channelsConfig} className="mx-auto min-h-[240px] w-full">
+    <ChartContainer
+      config={channelsConfig}
+      className="mx-auto min-h-[240px] w-full"
+    >
       <PieChart>
-        <ChartTooltip content={<ChartTooltipContent hideLabel nameKey="channel" />} />
+        <ChartTooltip
+          content={<ChartTooltipContent hideLabel nameKey="channel" />}
+        />
         <ChartLegend content={<ChartLegendContent nameKey="channel" />} />
-        <Pie data={channels} dataKey="orders" nameKey="channel" innerRadius="55%" />
+        <Pie
+          data={channels}
+          dataKey="orders"
+          nameKey="channel"
+          innerRadius="55%"
+        />
       </PieChart>
     </ChartContainer>
   ),
@@ -380,7 +390,10 @@ export const Donut: Story = {
 export const Radar_: Story = {
   name: "Radar",
   render: () => (
-    <ChartContainer config={monthsConfig} className="mx-auto min-h-[240px] w-full">
+    <ChartContainer
+      config={monthsConfig}
+      className="mx-auto min-h-[240px] w-full"
+    >
       <RadarChart data={months}>
         <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
         <ChartLegend content={<ChartLegendContent />} />

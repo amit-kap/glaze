@@ -41,75 +41,70 @@ export const Default: Story = {
   ),
 }
 
-export const UnitAndIcon: Story = {
+export const Unit: Story = {
   render: () => (
-    <div className="flex gap-2">
-      <Controlled
-        aria-label="Opacity"
-        unit="%"
-        min={0}
-        max={100}
-        value={80}
-        onValueChange={() => {}}
-      />
-      <Controlled
-        aria-label="Gap"
-        label={<MoveHorizontalIcon />}
-        min={0}
-        value={12}
-        onValueChange={() => {}}
-      />
-      <Controlled
-        aria-label="Rotation"
-        unit="°"
-        value={45}
-        onValueChange={() => {}}
-      />
-    </div>
+    <Controlled
+      aria-label="Opacity"
+      unit="%"
+      min={0}
+      max={100}
+      value={80}
+      onValueChange={() => {}}
+    />
   ),
 }
 
-export const States: Story = {
+export const IconLabel: Story = {
   render: () => (
-    <div className="flex w-40 flex-col gap-2">
-      <NumberField
-        aria-label="Width"
-        label="W"
-        value={null}
-        placeholder="Mixed"
-        onValueChange={() => {}}
-      />
-      <NumberField
-        aria-label="Y position"
-        label="Y"
-        value={64}
-        disabled
-        onValueChange={() => {}}
-      />
-      <NumberField
-        aria-label="Height"
-        label="H"
-        value={900}
-        onValueChange={() => {}}
-      />
-    </div>
+    <Controlled
+      aria-label="Gap"
+      label={<MoveHorizontalIcon />}
+      min={0}
+      value={12}
+      onValueChange={() => {}}
+    />
+  ),
+}
+
+export const Mixed: Story = {
+  render: () => (
+    <Controlled
+      aria-label="Width"
+      label="W"
+      value={null}
+      placeholder="Mixed"
+      onValueChange={() => {}}
+    />
+  ),
+}
+
+export const Disabled: Story = {
+  render: () => (
+    <Controlled
+      aria-label="Y position"
+      label="Y"
+      value={64}
+      disabled
+      onValueChange={() => {}}
+    />
   ),
 }
 
 // The same three heights as Button, Input and Select; `xs` is for side panels.
-export const Sizes: Story = {
+const sizeStory = (size: "xs" | "default" | "lg"): Story => ({
   render: () => (
-    <div className="flex w-40 flex-col gap-2">
-      {(["xs", "default", "lg"] as const).map((size) => (
-        <NumberField
-          key={size}
-          aria-label={`Width, ${size}`}
-          label="W"
-          size={size}
-          value={120}
-          onValueChange={() => {}}
-        />
-      ))}
-    </div>
+    <Controlled
+      aria-label="Width"
+      label="W"
+      size={size}
+      value={120}
+      onValueChange={() => {}}
+    />
   ),
-}
+})
+
+export const SizeExtraSmall: Story = sizeStory("xs")
+
+export const SizeDefault: Story = sizeStory("default")
+
+export const SizeLarge: Story = sizeStory("lg")

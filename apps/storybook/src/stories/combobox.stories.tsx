@@ -217,6 +217,8 @@ export const ExtraSmall: Story = {
   render: Default.render,
 }
 
+export const SizeDefault: Story = { render: Default.render }
+
 // Glaze-only: the tall field, as high as a large button.
 export const Large: Story = {
   args: { size: "lg" },

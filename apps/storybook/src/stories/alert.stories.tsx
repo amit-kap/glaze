@@ -90,7 +90,7 @@ export const Destructive: Story = {
 // Override the border, background and text colors with classes.
 export const CustomColors: Story = {
   render: () => (
-    <Alert className="border-warning/40 bg-warning-subtle text-warning w-md">
+    <Alert className="bg-warning-subtle w-md border-warning/40 text-warning">
       <AlertTriangleIcon />
       <AlertTitle>Your subscription will expire in 3 days.</AlertTitle>
       <AlertDescription>

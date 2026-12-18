@@ -27,24 +27,26 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-export const States: Story = {
-  render: () => (
-    <div className="flex flex-col gap-2 text-body">
-      {(
-        [
-          ["active", "Server running"],
-          ["busy", "Agent working"],
-          ["paused", "Run paused"],
-          ["waiting", "Waiting for review"],
-          ["off", "Server off"],
-          ["error", "Port in use"],
-        ] as const
-      ).map(([state, text]) => (
-        <div key={state} className="flex items-center gap-2">
-          <StatusDot state={state} />
-          {text}
-        </div>
-      ))}
-    </div>
-  ),
+export const Active: Story = {
+  args: { state: "active" },
+}
+
+export const Busy: Story = {
+  args: { state: "busy" },
+}
+
+export const Paused: Story = {
+  args: { state: "paused" },
+}
+
+export const Waiting: Story = {
+  args: { state: "waiting" },
+}
+
+export const Off: Story = {
+  args: { state: "off" },
+}
+
+export const Error: Story = {
+  args: { state: "error" },
 }

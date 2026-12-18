@@ -1,0 +1,2370 @@
+{
+  "accordion": {
+    "Default": {
+      "label": "One item open at a time"
+    },
+    "Multiple": {
+      "label": "Several items open",
+      "code": "multiple"
+    },
+    "Borders": {
+      "label": "In a border"
+    },
+    "Disabled": {
+      "label": "Disabled item",
+      "code": "disabled"
+    },
+    "InCard": {
+      "label": "In a card"
+    }
+  },
+  "alert-dialog": {
+    "Default": {
+      "label": "Plain"
+    },
+    "Media": {
+      "label": "With an icon",
+      "code": "<AlertDialogMedia>"
+    },
+    "Destructive": {
+      "label": "Destructive action",
+      "code": "variant=\"destructive\""
+    },
+    "Small": {
+      "label": "Small",
+      "code": "size=\"sm\""
+    },
+    "SmallWithMedia": {
+      "label": "Small, with an icon",
+      "code": "size=\"sm\""
+    }
+  },
+  "alert": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Destructive": {
+      "label": "Destructive",
+      "code": "variant=\"destructive\""
+    },
+    "CustomColors": {
+      "label": "Custom colors",
+      "code": "className"
+    },
+    "Action": {
+      "label": "With an action",
+      "code": "<AlertAction>"
+    }
+  },
+  "alignment-grid": {
+    "Row": {
+      "label": "Row direction",
+      "code": "direction=\"row\""
+    },
+    "Column": {
+      "label": "Column direction",
+      "code": "direction=\"column\""
+    },
+    "Fill": {
+      "label": "Fills its container",
+      "code": "fill"
+    },
+    "Mixed": {
+      "label": "Mixed values",
+      "code": "value={null}"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    }
+  },
+  "attachment": {
+    "SizeExtraSmall": {
+      "label": "Extra small",
+      "code": "size=\"xs\""
+    },
+    "SizeSmall": {
+      "label": "Small",
+      "code": "size=\"sm\""
+    },
+    "SizeDefault": {
+      "label": "Default",
+      "code": "size=\"default\""
+    },
+    "StateIdle": {
+      "label": "Ready to upload",
+      "code": "state=\"idle\""
+    },
+    "StateUploading": {
+      "label": "Uploading",
+      "code": "state=\"uploading\""
+    },
+    "StateProcessing": {
+      "label": "Processing",
+      "code": "state=\"processing\""
+    },
+    "StateError": {
+      "label": "Failed",
+      "code": "state=\"error\""
+    },
+    "StateDone": {
+      "label": "Uploaded",
+      "code": "state=\"done\""
+    },
+    "Image": {
+      "label": "With image previews",
+      "code": "<AttachmentMedia variant=\"image\">"
+    },
+    "Group": {
+      "label": "Scrolling group",
+      "code": "<AttachmentGroup>"
+    },
+    "Trigger": {
+      "label": "Whole card is clickable",
+      "code": "<AttachmentTrigger>"
+    }
+  },
+  "avatar": {
+    "Basic": {
+      "label": "Image",
+      "code": "<AvatarImage>"
+    },
+    "Badge": {
+      "label": "With a status badge",
+      "code": "<AvatarBadge>"
+    },
+    "BadgeWithIcon": {
+      "label": "With an icon badge",
+      "code": "<AvatarBadge>"
+    },
+    "SizeSmall": {
+      "label": "Small, 24px",
+      "code": "size=\"sm\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "Group": {
+      "label": "Group",
+      "code": "<AvatarGroup>"
+    },
+    "GroupCount": {
+      "label": "Group with a count",
+      "code": "<AvatarGroupCount>"
+    },
+    "GroupWithIcon": {
+      "label": "Group with an icon",
+      "code": "<AvatarGroupCount>"
+    },
+    "WithDropdown": {
+      "label": "Opens a menu"
+    }
+  },
+  "badge": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Secondary": {
+      "label": "Secondary",
+      "code": "variant=\"secondary\""
+    },
+    "Destructive": {
+      "label": "Destructive",
+      "code": "variant=\"destructive\""
+    },
+    "Outline": {
+      "label": "Outline",
+      "code": "variant=\"outline\""
+    },
+    "Ghost": {
+      "label": "Ghost",
+      "code": "variant=\"ghost\""
+    },
+    "Quiet": {
+      "label": "Quiet",
+      "code": "variant=\"quiet\""
+    },
+    "Critical": {
+      "label": "Critical severity",
+      "code": "variant=\"critical\""
+    },
+    "High": {
+      "label": "High severity",
+      "code": "variant=\"high\""
+    },
+    "Medium": {
+      "label": "Medium severity",
+      "code": "variant=\"medium\""
+    },
+    "Low": {
+      "label": "Low severity",
+      "code": "variant=\"low\""
+    },
+    "Success": {
+      "label": "Success",
+      "code": "variant=\"success\""
+    },
+    "Warning": {
+      "label": "Warning",
+      "code": "variant=\"warning\""
+    },
+    "SizeSmall": {
+      "label": "Small, 16px",
+      "code": "size=\"sm\""
+    },
+    "SizeDefault": {
+      "label": "Default, 20px",
+      "code": "size=\"default\""
+    },
+    "StatusNeutral": {
+      "label": "Neutral status",
+      "code": "data-status=\"neutral\""
+    },
+    "StatusInfo": {
+      "label": "Info status",
+      "code": "data-status=\"info\""
+    },
+    "StatusProgress": {
+      "label": "Progress status",
+      "code": "data-status=\"progress\""
+    },
+    "StatusDone": {
+      "label": "Done status",
+      "code": "data-status=\"done\""
+    },
+    "StatusAttention": {
+      "label": "Attention status",
+      "code": "data-status=\"attention\""
+    },
+    "StatusError": {
+      "label": "Error status",
+      "code": "data-status=\"error\""
+    },
+    "WithIcon": {
+      "label": "Icon before or after the text",
+      "code": "data-icon"
+    },
+    "WithSpinner": {
+      "label": "Spinner before or after the text",
+      "code": "<Spinner>"
+    },
+    "AsLink": {
+      "label": "As a link",
+      "code": "render={<a>}"
+    },
+    "InCard": {
+      "label": "In a card"
+    }
+  },
+  "breadcrumb": {
+    "Default": {
+      "label": "Hidden levels in a menu",
+      "code": "<BreadcrumbEllipsis>"
+    },
+    "Basic": {
+      "label": "All levels shown"
+    },
+    "CustomSeparator": {
+      "label": "Custom separator",
+      "code": "<BreadcrumbSeparator>"
+    },
+    "Collapsed": {
+      "label": "Hidden levels",
+      "code": "<BreadcrumbEllipsis>"
+    },
+    "WithDropdown": {
+      "label": "One level as a menu"
+    },
+    "LinkComponent": {
+      "label": "With a router link",
+      "code": "render"
+    }
+  },
+  "bubble": {
+    "Primary": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Secondary": {
+      "label": "Secondary",
+      "code": "variant=\"secondary\""
+    },
+    "Muted": {
+      "label": "Muted",
+      "code": "variant=\"muted\""
+    },
+    "Tinted": {
+      "label": "Tinted",
+      "code": "variant=\"tinted\""
+    },
+    "Outline": {
+      "label": "Outline",
+      "code": "variant=\"outline\""
+    },
+    "Destructive": {
+      "label": "Destructive",
+      "code": "variant=\"destructive\""
+    },
+    "AlignStart": {
+      "label": "Aligned to the start",
+      "code": "align=\"start\""
+    },
+    "AlignEnd": {
+      "label": "Aligned to the end",
+      "code": "align=\"end\""
+    },
+    "Group": {
+      "label": "Grouped messages",
+      "code": "<MessageGroup>"
+    },
+    "LinksAndButtons": {
+      "label": "Quick replies as buttons",
+      "code": "render"
+    },
+    "Reactions": {
+      "label": "With reactions",
+      "code": "<BubbleReactions>"
+    },
+    "ReactionPlacement": {
+      "label": "Reactions on top",
+      "code": "side=\"top\""
+    },
+    "ShowMore": {
+      "label": "Long message, collapsed"
+    },
+    "WithTooltip": {
+      "label": "With a tooltip"
+    },
+    "WithPopover": {
+      "label": "With a popover"
+    }
+  },
+  "button-group": {
+    "Default": {
+      "label": "Horizontal",
+      "code": "orientation=\"horizontal\""
+    },
+    "Orientation": {
+      "label": "Vertical",
+      "code": "orientation=\"vertical\""
+    },
+    "Separator": {
+      "label": "With a separator",
+      "code": "<ButtonGroupSeparator>"
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "Nested": {
+      "label": "Nested groups",
+      "code": "<ButtonGroup>"
+    },
+    "Split": {
+      "label": "Split button"
+    },
+    "WithInput": {
+      "label": "With an input"
+    },
+    "WithInputGroup": {
+      "label": "With an input group"
+    },
+    "WithDropdownMenu": {
+      "label": "With a menu"
+    },
+    "WithSelect": {
+      "label": "With a select"
+    },
+    "WithPopover": {
+      "label": "With a popover"
+    },
+    "WithText": {
+      "label": "With text",
+      "code": "<ButtonGroupText>"
+    }
+  },
+  "button": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Outline": {
+      "label": "Outline",
+      "code": "variant=\"outline\""
+    },
+    "Secondary": {
+      "label": "Secondary",
+      "code": "variant=\"secondary\""
+    },
+    "Ghost": {
+      "label": "Ghost",
+      "code": "variant=\"ghost\""
+    },
+    "GhostOnSurfaces": {
+      "label": "Ghost on every surface",
+      "code": "variant=\"ghost\""
+    },
+    "Destructive": {
+      "label": "Destructive",
+      "code": "variant=\"destructive\""
+    },
+    "Link": {
+      "label": "Link",
+      "code": "variant=\"link\""
+    },
+    "Rounded": {
+      "label": "Fully rounded",
+      "code": "className=\"rounded-pill\""
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "IconExtraSmall": {
+      "label": "Extra small icon, 24px",
+      "code": "size=\"icon-xs\""
+    },
+    "IconDefault": {
+      "label": "Default icon, 32px",
+      "code": "size=\"icon\""
+    },
+    "IconLarge": {
+      "label": "Large icon, 40px",
+      "code": "size=\"icon-lg\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Loading": {
+      "label": "Loading",
+      "code": "<Spinner>"
+    },
+    "WithIcon": {
+      "label": "Icon before or after the text",
+      "code": "data-icon"
+    },
+    "WithButtonGroup": {
+      "label": "In a button group",
+      "code": "<ButtonGroup>"
+    },
+    "AsLink": {
+      "label": "As a link",
+      "code": "buttonVariants()"
+    },
+    "AlignedSizes": {
+      "label": "Lined up with other controls",
+      "code": "size"
+    }
+  },
+  "calendar": {
+    "Default": {
+      "label": "Month and year menus",
+      "code": "captionLayout=\"dropdown\""
+    },
+    "Basic": {
+      "label": "Single date",
+      "code": "mode=\"single\""
+    },
+    "Range": {
+      "label": "Date range",
+      "code": "mode=\"range\""
+    },
+    "WeekNumbers": {
+      "label": "Week numbers",
+      "code": "showWeekNumber"
+    },
+    "CustomCellSize": {
+      "label": "Larger cells",
+      "code": "--cell-size"
+    },
+    "BookedDates": {
+      "label": "Booked dates",
+      "code": "disabled={dates}"
+    },
+    "Presets": {
+      "label": "With preset dates"
+    },
+    "DateAndTimePicker": {
+      "label": "With time fields"
+    }
+  },
+  "card": {
+    "Default": {
+      "label": "Default"
+    },
+    "EdgeToEdge": {
+      "label": "Content to the edges"
+    },
+    "Small": {
+      "label": "Small",
+      "code": "size=\"sm\""
+    },
+    "Spacing": {
+      "label": "Custom spacing",
+      "code": "--card-spacing"
+    },
+    "Image": {
+      "label": "With an image"
+    }
+  },
+  "carousel": {
+    "Default": {
+      "label": "Horizontal",
+      "code": "orientation=\"horizontal\""
+    },
+    "Orientation": {
+      "label": "Vertical",
+      "code": "orientation=\"vertical\""
+    },
+    "Sizes": {
+      "label": "Several slides at a time",
+      "code": "className=\"basis-1/3\""
+    },
+    "Spacing": {
+      "label": "Smaller gap",
+      "code": "className=\"ps-1\""
+    },
+    "Api": {
+      "label": "With a slide counter",
+      "code": "setApi"
+    },
+    "Autoplay": {
+      "label": "Plays by itself",
+      "code": "plugins"
+    }
+  },
+  "chart": {
+    "Default": {
+      "label": "Interactive bar chart"
+    },
+    "FirstChartBars": {
+      "label": "Step 1: bars",
+      "code": "<Bar>"
+    },
+    "FirstChartGrid": {
+      "label": "Step 2: grid lines",
+      "code": "<CartesianGrid>"
+    },
+    "FirstChartAxis": {
+      "label": "Step 3: axis",
+      "code": "<XAxis>"
+    },
+    "FirstChartTooltip": {
+      "label": "Step 4: tooltip",
+      "code": "<ChartTooltip>"
+    },
+    "FirstChartLegend": {
+      "label": "Step 5: legend",
+      "code": "<ChartLegend>"
+    },
+    "Area_": {
+      "label": "Area chart",
+      "code": "<AreaChart>"
+    },
+    "Line_": {
+      "label": "Line chart",
+      "code": "<LineChart>"
+    },
+    "Donut": {
+      "label": "Donut chart",
+      "code": "<PieChart>"
+    },
+    "Radar_": {
+      "label": "Radar chart",
+      "code": "<RadarChart>"
+    }
+  },
+  "checkbox": {
+    "Default": {
+      "label": "Unchecked"
+    },
+    "Checked": {
+      "label": "Checked",
+      "code": "defaultChecked"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "WithLabel": {
+      "label": "With a label"
+    },
+    "WithDescription": {
+      "label": "With a description"
+    },
+    "WithChoiceCard": {
+      "label": "As a choice card"
+    },
+    "WithGroup": {
+      "label": "Group of checkboxes"
+    },
+    "WithTable": {
+      "label": "Row selection in a table"
+    }
+  },
+  "code-block": {
+    "Default": {
+      "label": "One line"
+    },
+    "LongLines": {
+      "label": "Long lines: scroll, wrap, no copy button",
+      "code": "wrap, copyable={false}"
+    },
+    "CustomCopy": {
+      "label": "Custom copy action",
+      "code": "copy"
+    }
+  },
+  "collapsible": {
+    "Default": {
+      "label": "Plain"
+    },
+    "Basic": {
+      "label": "In a card"
+    },
+    "SettingsPanel": {
+      "label": "Settings panel"
+    },
+    "FileTree": {
+      "label": "File tree"
+    }
+  },
+  "color-field": {
+    "Default": {
+      "label": "Color and opacity"
+    },
+    "Translucent": {
+      "label": "Translucent color"
+    },
+    "HideOpacity": {
+      "label": "Without opacity",
+      "code": "hideOpacity"
+    },
+    "Variable": {
+      "label": "CSS variable",
+      "code": "value=\"var(--…)\""
+    },
+    "Format": {
+      "label": "Writes RGB",
+      "code": "format=\"rgb\""
+    },
+    "Mixed": {
+      "label": "Mixed values",
+      "code": "value={null}"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    }
+  },
+  "color-picker": {
+    "Default": {
+      "label": "HEX"
+    },
+    "Rgb": {
+      "label": "RGB",
+      "code": "defaultFormat=\"rgb\""
+    },
+    "Hsl": {
+      "label": "HSL",
+      "code": "defaultFormat=\"hsl\""
+    },
+    "Oklch": {
+      "label": "OKLCH",
+      "code": "defaultFormat=\"oklch\""
+    },
+    "WithOpacity": {
+      "label": "Translucent color"
+    },
+    "Swatches": {
+      "label": "With swatches",
+      "code": "swatches"
+    },
+    "WithoutPreview": {
+      "label": "Without the preview",
+      "code": "hidePreview"
+    },
+    "Controlled": {
+      "label": "Controlled value",
+      "code": "onValueChange"
+    }
+  },
+  "color-swatch": {
+    "Formats": {
+      "label": "HEX, RGB, HSL, OKLCH and an unreadable value",
+      "code": "value"
+    },
+    "Translucent": {
+      "label": "Translucent colors"
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 16px",
+      "code": "size=\"xs\""
+    },
+    "SizeSmall": {
+      "label": "Small, 24px",
+      "code": "size=\"sm\""
+    },
+    "SizeMedium": {
+      "label": "Medium, 36px",
+      "code": "size=\"md\""
+    },
+    "InARow": {
+      "label": "In a list"
+    },
+    "Interactive": {
+      "label": "As a button",
+      "code": "render={<button>}"
+    }
+  },
+  "combobox": {
+    "Default": {
+      "label": "Single choice"
+    },
+    "Scrollable": {
+      "label": "Long list"
+    },
+    "Multiple": {
+      "label": "Several choices",
+      "code": "multiple"
+    },
+    "ClearButton": {
+      "label": "With a clear button",
+      "code": "showClear"
+    },
+    "AutoHighlight": {
+      "label": "Highlights the first match",
+      "code": "autoHighlight"
+    },
+    "Popup": {
+      "label": "Search inside the popup",
+      "code": "<ComboboxTrigger>"
+    },
+    "ExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "Large": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "WithGroups": {
+      "label": "With groups",
+      "code": "<ComboboxGroup>"
+    },
+    "WithCustomItems": {
+      "label": "With custom items"
+    },
+    "WithInputGroup": {
+      "label": "With an icon",
+      "code": "<InputGroupAddon>"
+    },
+    "Sizes": {
+      "label": "Lined up with other controls",
+      "code": "size"
+    }
+  },
+  "command": {
+    "Default": {
+      "label": "In the page"
+    },
+    "Basic": {
+      "label": "In a dialog",
+      "code": "<CommandDialog>"
+    },
+    "Shortcuts": {
+      "label": "With shortcuts",
+      "code": "<CommandShortcut>"
+    },
+    "Groups": {
+      "label": "With groups",
+      "code": "<CommandGroup>"
+    },
+    "Scrollable": {
+      "label": "Long list"
+    }
+  },
+  "context-menu": {
+    "Default": {
+      "label": "Everything together"
+    },
+    "Basic": {
+      "label": "Plain items",
+      "code": "<ContextMenuItem>"
+    },
+    "Submenu": {
+      "label": "With a submenu",
+      "code": "<ContextMenuSub>"
+    },
+    "Shortcuts": {
+      "label": "With shortcuts",
+      "code": "<ContextMenuShortcut>"
+    },
+    "Groups": {
+      "label": "With groups",
+      "code": "<ContextMenuGroup>"
+    },
+    "Icons": {
+      "label": "With icons"
+    },
+    "Checkboxes": {
+      "label": "With checkboxes",
+      "code": "<ContextMenuCheckboxItem>"
+    },
+    "Radio": {
+      "label": "With radio items",
+      "code": "<ContextMenuRadioItem>"
+    },
+    "Destructive": {
+      "label": "With a destructive item",
+      "code": "variant=\"destructive\""
+    },
+    "Sides": {
+      "label": "Opens on each side",
+      "code": "side"
+    }
+  },
+  "contrast-badge": {
+    "LevelAAA": {
+      "label": "AAA, 7:1 or more"
+    },
+    "LevelAA": {
+      "label": "AA, 4.5:1 or more"
+    },
+    "LevelAALarge": {
+      "label": "AA for large text, 3:1 or more"
+    },
+    "LevelFail": {
+      "label": "Fails, under 3:1"
+    },
+    "OnAFill": {
+      "label": "On a colored fill"
+    }
+  },
+  "data-table": {
+    "Basic": {
+      "label": "Plain"
+    },
+    "Sorting": {
+      "label": "Sorting",
+      "code": "<DataTableColumnHeader>"
+    },
+    "Filtering": {
+      "label": "Filtering"
+    },
+    "Pagination": {
+      "label": "Pages"
+    },
+    "RowSelection": {
+      "label": "Row selection"
+    },
+    "ColumnVisibility": {
+      "label": "Column visibility"
+    },
+    "Compact": {
+      "label": "Compact rows",
+      "code": "compact"
+    },
+    "EmptyState": {
+      "label": "No data yet"
+    },
+    "NoMatches": {
+      "label": "No matches for the filter"
+    }
+  },
+  "density": {
+    "CompactAreaOnANormalPage": {
+      "label": "Compact area on a comfortable page",
+      "code": "density=\"compact\""
+    },
+    "ComfortableAreaOnACompactPage": {
+      "label": "Comfortable area on a compact page",
+      "code": "density=\"comfortable\""
+    }
+  },
+  "dialog": {
+    "Default": {
+      "label": "With a form"
+    },
+    "CloseButton": {
+      "label": "With a close button in the footer",
+      "code": "<DialogClose>"
+    },
+    "StickyFooter": {
+      "label": "Footer stays in view"
+    },
+    "ScrollableContent": {
+      "label": "Long content scrolls"
+    }
+  },
+  "direction": {
+    "Default": {
+      "label": "Arabic",
+      "code": "direction=\"rtl\""
+    },
+    "Hebrew": {
+      "label": "Hebrew",
+      "code": "direction=\"rtl\""
+    },
+    "English": {
+      "label": "English",
+      "code": "direction=\"ltr\""
+    },
+    "UseDirection": {
+      "label": "Reading the direction",
+      "code": "useDirection()"
+    }
+  },
+  "drawer": {
+    "Default": {
+      "label": "From the bottom"
+    },
+    "Position": {
+      "label": "From each edge",
+      "code": "swipeDirection"
+    },
+    "SwipeHandle": {
+      "label": "With a swipe handle"
+    },
+    "CloseButton": {
+      "label": "With a close button",
+      "code": "<DrawerClose>"
+    },
+    "NonModal": {
+      "label": "Page stays usable",
+      "code": "modal={false}"
+    },
+    "SnapPoints": {
+      "label": "Stops at several heights",
+      "code": "snapPoints"
+    },
+    "Nested": {
+      "label": "Drawer inside a drawer"
+    },
+    "Responsive": {
+      "label": "Dialog on wide screens"
+    }
+  },
+  "dropdown-menu": {
+    "Default": {
+      "label": "Everything together"
+    },
+    "Basic": {
+      "label": "Plain items",
+      "code": "<DropdownMenuItem>"
+    },
+    "Submenu": {
+      "label": "With a submenu",
+      "code": "<DropdownMenuSub>"
+    },
+    "Shortcuts": {
+      "label": "With shortcuts",
+      "code": "<DropdownMenuShortcut>"
+    },
+    "Icons": {
+      "label": "With icons"
+    },
+    "Checkboxes": {
+      "label": "With checkboxes",
+      "code": "<DropdownMenuCheckboxItem>"
+    },
+    "CheckboxesIcons": {
+      "label": "Checkboxes with icons",
+      "code": "<DropdownMenuCheckboxItem>"
+    },
+    "RadioGroup": {
+      "label": "With radio items",
+      "code": "<DropdownMenuRadioGroup>"
+    },
+    "RadioIcons": {
+      "label": "Radio items with icons",
+      "code": "<DropdownMenuRadioGroup>"
+    },
+    "Destructive": {
+      "label": "With a destructive item",
+      "code": "variant=\"destructive\""
+    },
+    "Scrollable": {
+      "label": "Long list"
+    },
+    "WithAvatar": {
+      "label": "Opens from an avatar"
+    },
+    "Complex": {
+      "label": "Full application menu"
+    }
+  },
+  "empty": {
+    "Default": {
+      "label": "Plain"
+    },
+    "Outline": {
+      "label": "With an outline",
+      "code": "className=\"border\""
+    },
+    "Background": {
+      "label": "With a background",
+      "code": "className=\"bg-muted/30\""
+    },
+    "WithAvatar": {
+      "label": "With an avatar"
+    },
+    "WithAvatarGroup": {
+      "label": "With an avatar group"
+    },
+    "WithInputGroup": {
+      "label": "With a search field"
+    }
+  },
+  "field": {
+    "Default": {
+      "label": "Label above the control",
+      "code": "orientation=\"vertical\""
+    },
+    "Responsive": {
+      "label": "Label beside the control when there is room",
+      "code": "orientation=\"responsive\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "data-disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "data-invalid"
+    },
+    "Demo": {
+      "label": "Full form"
+    },
+    "WithInput": {
+      "label": "With an input"
+    },
+    "WithTextarea": {
+      "label": "With a textarea"
+    },
+    "WithSelect": {
+      "label": "With a select"
+    },
+    "WithSlider": {
+      "label": "With a slider"
+    },
+    "WithFieldset": {
+      "label": "Fields under one title",
+      "code": "<FieldSet>"
+    },
+    "WithCheckbox": {
+      "label": "With checkboxes"
+    },
+    "WithRadio": {
+      "label": "With radio buttons"
+    },
+    "WithSwitch": {
+      "label": "With a switch"
+    },
+    "ChoiceCard": {
+      "label": "As choice cards"
+    },
+    "Group": {
+      "label": "Group of fields",
+      "code": "<FieldGroup>"
+    }
+  },
+  "font-picker": {
+    "Default": {
+      "label": "Family and weight"
+    },
+    "Grouped": {
+      "label": "Families in groups",
+      "code": "groups"
+    },
+    "Mixed": {
+      "label": "Mixed values",
+      "code": "value={null}"
+    }
+  },
+  "gradient-editor": {
+    "Default": {
+      "label": "Default"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    }
+  },
+  "input-group": {
+    "Default": {
+      "label": "Text at the end"
+    },
+    "InlineStart": {
+      "label": "Icon at the start",
+      "code": "align=\"inline-start\""
+    },
+    "InlineEnd": {
+      "label": "Icon at the end",
+      "code": "align=\"inline-end\""
+    },
+    "BlockStart": {
+      "label": "Bar above the field",
+      "code": "align=\"block-start\""
+    },
+    "BlockEnd": {
+      "label": "Bar below the field",
+      "code": "align=\"block-end\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "data-disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "WithIcon": {
+      "label": "With icons",
+      "code": "<InputGroupAddon>"
+    },
+    "WithText": {
+      "label": "With text",
+      "code": "<InputGroupText>"
+    },
+    "WithButton": {
+      "label": "With buttons",
+      "code": "<InputGroupButton>"
+    },
+    "WithKbd": {
+      "label": "With a shortcut",
+      "code": "<Kbd>"
+    },
+    "WithDropdown": {
+      "label": "With a menu"
+    },
+    "WithSpinner": {
+      "label": "With a spinner",
+      "code": "<Spinner>"
+    },
+    "WithTextarea": {
+      "label": "With a textarea",
+      "code": "<InputGroupTextarea>"
+    },
+    "CustomInput": {
+      "label": "With your own input",
+      "code": "data-slot=\"input-group-control\""
+    }
+  },
+  "input-otp": {
+    "Default": {
+      "label": "Six digits",
+      "code": "maxLength={6}"
+    },
+    "Pattern": {
+      "label": "Digits only",
+      "code": "pattern"
+    },
+    "Separator": {
+      "label": "With separators",
+      "code": "<InputOTPSeparator>"
+    },
+    "FourDigits": {
+      "label": "Four digits",
+      "code": "maxLength={4}"
+    },
+    "Alphanumeric": {
+      "label": "Letters and digits",
+      "code": "pattern"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "Controlled": {
+      "label": "Controlled value",
+      "code": "onChange"
+    },
+    "Form": {
+      "label": "In a form"
+    }
+  },
+  "input": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Quiet": {
+      "label": "Quiet",
+      "code": "variant=\"quiet\""
+    },
+    "File": {
+      "label": "File",
+      "code": "type=\"file\""
+    },
+    "ExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "Large": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "Required": {
+      "label": "Required",
+      "code": "required"
+    },
+    "WithField": {
+      "label": "With a label and description",
+      "code": "<Field>"
+    },
+    "WithButton": {
+      "label": "With a button"
+    },
+    "WithButtonGroup": {
+      "label": "In a button group",
+      "code": "<ButtonGroup>"
+    },
+    "WithInputGroup": {
+      "label": "In an input group",
+      "code": "<InputGroup>"
+    },
+    "Form": {
+      "label": "In a form"
+    }
+  },
+  "item": {
+    "Plain": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Outline": {
+      "label": "Outline",
+      "code": "variant=\"outline\""
+    },
+    "Muted": {
+      "label": "Muted",
+      "code": "variant=\"muted\""
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small",
+      "code": "size=\"xs\""
+    },
+    "SizeSmall": {
+      "label": "Small",
+      "code": "size=\"sm\""
+    },
+    "SizeDefault": {
+      "label": "Default",
+      "code": "size=\"default\""
+    },
+    "Icon": {
+      "label": "With an icon",
+      "code": "<ItemMedia variant=\"icon\">"
+    },
+    "WithAvatar": {
+      "label": "With avatars"
+    },
+    "Image": {
+      "label": "With images",
+      "code": "<ItemMedia variant=\"image\">"
+    },
+    "Group": {
+      "label": "Group of items",
+      "code": "<ItemGroup>"
+    },
+    "Header": {
+      "label": "With a header image",
+      "code": "<ItemHeader>"
+    },
+    "Link": {
+      "label": "As a link",
+      "code": "render={<a>}"
+    },
+    "WithDropdown": {
+      "label": "In a menu"
+    }
+  },
+  "kbd": {
+    "Default": {
+      "label": "Keys",
+      "code": "<Kbd>"
+    },
+    "Group": {
+      "label": "In a sentence",
+      "code": "<KbdGroup>"
+    },
+    "InButton": {
+      "label": "In a button"
+    },
+    "InTooltip": {
+      "label": "In a tooltip"
+    },
+    "InInputGroup": {
+      "label": "In an input group"
+    }
+  },
+  "label": {
+    "Default": {
+      "label": "Text only"
+    },
+    "WithCheckbox": {
+      "label": "With a checkbox"
+    },
+    "WithInput": {
+      "label": "With an input"
+    },
+    "InField": {
+      "label": "In a field",
+      "code": "<Field>"
+    },
+    "WithTooltip": {
+      "label": "With a tooltip"
+    }
+  },
+  "list-row": {
+    "Default": {
+      "label": "Tinted hover",
+      "code": "hover=\"tint\""
+    },
+    "SolidHover": {
+      "label": "Solid hover",
+      "code": "hover=\"solid\""
+    },
+    "Indented": {
+      "label": "Indented, as a tree"
+    },
+    "ListGap": {
+      "label": "Gap between rows",
+      "code": "--list-gap"
+    },
+    "RowSmall": {
+      "label": "Small row, 20px",
+      "code": "className=\"h-row-sm\""
+    },
+    "RowMedium": {
+      "label": "Medium row, 22px",
+      "code": "className=\"h-row-md\""
+    },
+    "HighlightsOnSurfaces": {
+      "label": "Rest, hover and selected on each surface",
+      "code": "selected"
+    },
+    "NavList": {
+      "label": "Navigation list"
+    },
+    "WithActions": {
+      "label": "With actions",
+      "code": "<ListRowActions>"
+    }
+  },
+  "marker": {
+    "Plain": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Separator": {
+      "label": "Separator",
+      "code": "variant=\"separator\""
+    },
+    "Border": {
+      "label": "Border",
+      "code": "variant=\"border\""
+    },
+    "Status": {
+      "label": "In progress",
+      "code": "role=\"status\""
+    },
+    "Shimmer": {
+      "label": "Shimmering text",
+      "code": "className=\"shimmer\""
+    },
+    "WithIcon": {
+      "label": "With icons",
+      "code": "<MarkerIcon>"
+    },
+    "LinksAndButtons": {
+      "label": "As a link or a button",
+      "code": "render"
+    }
+  },
+  "menubar": {
+    "Default": {
+      "label": "Plain items"
+    },
+    "Checkbox": {
+      "label": "With checkboxes",
+      "code": "<MenubarCheckboxItem>"
+    },
+    "Radio": {
+      "label": "With radio items",
+      "code": "<MenubarRadioItem>"
+    },
+    "Submenu": {
+      "label": "With a submenu",
+      "code": "<MenubarSub>"
+    },
+    "Scrollable": {
+      "label": "Long list"
+    },
+    "WithIcons": {
+      "label": "With icons"
+    }
+  },
+  "message-scroller": {
+    "Default": {
+      "label": "Default"
+    },
+    "AnchoringTurns": {
+      "label": "New turns start at the top"
+    },
+    "GroupChat": {
+      "label": "Group chat"
+    },
+    "KeepingContextVisible": {
+      "label": "Keeps the last message in view"
+    },
+    "FollowingTheLiveEdge": {
+      "label": "Follows new text"
+    },
+    "OpeningSavedThreads": {
+      "label": "Opens a saved thread"
+    },
+    "LoadingEarlierMessages": {
+      "label": "Loads earlier messages"
+    },
+    "AnimatingNewMessages": {
+      "label": "Animates new messages"
+    },
+    "JumpingToMessages": {
+      "label": "Jumps to a message"
+    },
+    "TrackingReaderPosition": {
+      "label": "Tracks the reader's position"
+    },
+    "ReadingScrollState": {
+      "label": "Reads the scroll state"
+    }
+  },
+  "message": {
+    "Default": {
+      "label": "Conversation"
+    },
+    "WithAvatar": {
+      "label": "With avatars",
+      "code": "<MessageAvatar>"
+    },
+    "Group": {
+      "label": "Grouped messages",
+      "code": "<MessageGroup>"
+    },
+    "HeaderAndFooter": {
+      "label": "With a header and footer",
+      "code": "<MessageHeader>"
+    },
+    "Actions": {
+      "label": "With actions"
+    },
+    "WithAttachment": {
+      "label": "With attachments"
+    }
+  },
+  "navigation-menu": {
+    "Default": {
+      "label": "Default"
+    }
+  },
+  "number-field": {
+    "Default": {
+      "label": "With a letter",
+      "code": "label=\"X\""
+    },
+    "Unit": {
+      "label": "With a unit",
+      "code": "unit=\"%\""
+    },
+    "IconLabel": {
+      "label": "With an icon",
+      "code": "label={<Icon />}"
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "Mixed": {
+      "label": "Mixed values",
+      "code": "value={null}"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    }
+  },
+  "pagination": {
+    "Default": {
+      "label": "Numbers with previous and next",
+      "code": "<PaginationPrevious>"
+    },
+    "Simple": {
+      "label": "Numbers only",
+      "code": "<PaginationLink>"
+    },
+    "IconsOnly": {
+      "label": "Arrows only, with rows per page"
+    }
+  },
+  "panel-section": {
+    "Panel": {
+      "label": "Stacked sections"
+    },
+    "ControlSizeDefault": {
+      "label": "Default controls, 24px"
+    },
+    "ControlSizeMedium": {
+      "label": "Medium controls, 32px",
+      "code": "data-control-size=\"md\""
+    }
+  },
+  "popover": {
+    "Default": {
+      "label": "Default"
+    },
+    "Basic": {
+      "label": "With a title and description",
+      "code": "<PopoverHeader>"
+    },
+    "Align": {
+      "label": "Aligned to start, center or end",
+      "code": "align"
+    },
+    "Sticky": {
+      "label": "Stays in view while scrolling"
+    },
+    "OnHover": {
+      "label": "Opens on hover",
+      "code": "openOnHover"
+    },
+    "OnHoverSides": {
+      "label": "Opens on each side",
+      "code": "side"
+    },
+    "WithForm": {
+      "label": "With a form"
+    }
+  },
+  "portal-container": {
+    "InsideADarkRegion": {
+      "label": "Popups inside a dark area"
+    }
+  },
+  "progress": {
+    "Default": {
+      "label": "Bar only",
+      "code": "value"
+    },
+    "Label": {
+      "label": "With a label and value",
+      "code": "<ProgressLabel>"
+    },
+    "Threshold": {
+      "label": "With a limit",
+      "code": "threshold={80}"
+    },
+    "Controlled": {
+      "label": "Controlled by a slider",
+      "code": "value"
+    }
+  },
+  "property-row": {
+    "Shadows": {
+      "label": "A list of shadows"
+    }
+  },
+  "questionnaire": {
+    "Default": {
+      "label": "One choice"
+    },
+    "MultipleSelection": {
+      "label": "Several choices"
+    },
+    "FreeformAnswer": {
+      "label": "Free text"
+    },
+    "ExplicitSkip": {
+      "label": "With a skip button"
+    },
+    "Shortcuts": {
+      "label": "With number shortcuts"
+    },
+    "CustomValidation": {
+      "label": "Custom validation"
+    },
+    "Controlled": {
+      "label": "Controlled"
+    },
+    "Resume": {
+      "label": "Resumes where it stopped"
+    },
+    "ConditionalItems": {
+      "label": "Questions that depend on answers"
+    },
+    "NavigationState": {
+      "label": "Reads the navigation state"
+    },
+    "CustomProgress": {
+      "label": "Custom progress"
+    },
+    "AnimatedItems": {
+      "label": "Animated questions"
+    },
+    "InCard": {
+      "label": "In a card"
+    },
+    "InDialog": {
+      "label": "In a dialog"
+    }
+  },
+  "radio-group": {
+    "Default": {
+      "label": "Default"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "WithDescription": {
+      "label": "With descriptions"
+    },
+    "WithChoiceCard": {
+      "label": "As choice cards"
+    },
+    "WithFieldset": {
+      "label": "In a fieldset",
+      "code": "<FieldSet>"
+    }
+  },
+  "resizable": {
+    "Default": {
+      "label": "Nested panels"
+    },
+    "Vertical": {
+      "label": "Vertical",
+      "code": "orientation=\"vertical\""
+    },
+    "Handle": {
+      "label": "With a visible handle",
+      "code": "withHandle"
+    }
+  },
+  "reveal-button": {
+    "Primary": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Outline": {
+      "label": "Outline",
+      "code": "variant=\"outline\""
+    },
+    "Secondary": {
+      "label": "Secondary",
+      "code": "variant=\"secondary\""
+    },
+    "Ghost": {
+      "label": "Ghost",
+      "code": "variant=\"ghost\""
+    },
+    "Destructive": {
+      "label": "Destructive",
+      "code": "variant=\"destructive\""
+    },
+    "IconEnd": {
+      "label": "Icon at the end",
+      "code": "iconSide=\"end\""
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "InToolbar": {
+      "label": "In a toolbar"
+    }
+  },
+  "scroll-area": {
+    "Vertical": {
+      "label": "Vertical",
+      "code": "orientation=\"vertical\""
+    },
+    "Horizontal": {
+      "label": "Horizontal",
+      "code": "orientation=\"horizontal\""
+    },
+    "Both": {
+      "label": "Both directions",
+      "code": "orientation=\"both\""
+    },
+    "RightToLeft": {
+      "label": "Right to left",
+      "code": "dir=\"rtl\""
+    },
+    "WithScrollBar": {
+      "label": "With your own scroll bars",
+      "code": "<ScrollBar>"
+    }
+  },
+  "segmented-control": {
+    "Default": {
+      "label": "Text"
+    },
+    "WithIcons": {
+      "label": "Icons as labels"
+    },
+    "IconOnly": {
+      "label": "Icons with hidden labels",
+      "code": "iconOnly"
+    },
+    "Vertical": {
+      "label": "Vertical",
+      "code": "orientation=\"vertical\""
+    },
+    "FullWidth": {
+      "label": "Full width"
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "DisabledOption": {
+      "label": "Disabled option",
+      "code": "disabled"
+    }
+  },
+  "select": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Quiet": {
+      "label": "Quiet",
+      "code": "variant=\"quiet\""
+    },
+    "AlignItemWithTrigger": {
+      "label": "Chosen item over the trigger",
+      "code": "alignItemWithTrigger"
+    },
+    "Scrollable": {
+      "label": "Long list"
+    },
+    "ScrolledToSelection": {
+      "label": "Opens at the chosen item"
+    },
+    "ExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "Large": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "WithoutGroup": {
+      "label": "Without groups",
+      "code": "<SelectItem>"
+    },
+    "WithGroups": {
+      "label": "With groups",
+      "code": "<SelectGroup>"
+    }
+  },
+  "separator": {
+    "Default": {
+      "label": "Horizontal",
+      "code": "orientation=\"horizontal\""
+    },
+    "Vertical": {
+      "label": "Vertical",
+      "code": "orientation=\"vertical\""
+    },
+    "Menu": {
+      "label": "In a menu"
+    },
+    "List": {
+      "label": "In a list"
+    },
+    "WithLabel": {
+      "label": "With a label"
+    }
+  },
+  "sidebar": {
+    "Default": {
+      "label": "Collapses to icons",
+      "code": "collapsible=\"icon\""
+    },
+    "Floating": {
+      "label": "Floating",
+      "code": "variant=\"floating\""
+    },
+    "Inset": {
+      "label": "Inset",
+      "code": "variant=\"inset\""
+    },
+    "Right": {
+      "label": "On the right",
+      "code": "side=\"right\""
+    },
+    "Offcanvas": {
+      "label": "Slides away",
+      "code": "collapsible=\"offcanvas\""
+    },
+    "Scrollable": {
+      "label": "Long menu scrolls",
+      "code": "collapsible=\"none\""
+    },
+    "Sizes": {
+      "label": "Small, default and large menu buttons",
+      "code": "size"
+    },
+    "Contained": {
+      "label": "Inside a part of the page"
+    }
+  },
+  "skeleton": {
+    "Default": {
+      "label": "Avatar with text"
+    },
+    "Avatar": {
+      "label": "Profile row"
+    },
+    "InCard": {
+      "label": "Card"
+    },
+    "Text": {
+      "label": "Text"
+    },
+    "Form": {
+      "label": "Form"
+    },
+    "TableRows": {
+      "label": "Table rows"
+    }
+  },
+  "slider": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Range": {
+      "label": "Range",
+      "code": "defaultValue={[25, 50]}"
+    },
+    "MultipleThumbs": {
+      "label": "Several thumbs",
+      "code": "defaultValue={[10, 20, 70]}"
+    },
+    "Vertical": {
+      "label": "Vertical",
+      "code": "orientation=\"vertical\""
+    },
+    "Inset": {
+      "label": "Inset",
+      "code": "variant=\"inset\""
+    },
+    "InsetRange": {
+      "label": "Inset range",
+      "code": "defaultValue={[…]}"
+    },
+    "InsetTicks": {
+      "label": "Inset with ticks",
+      "code": "ticks"
+    },
+    "InsetMinMax": {
+      "label": "Inset with the limits shown",
+      "code": "showMinMax"
+    },
+    "InsetTicksAndMinMax": {
+      "label": "Inset with ticks and limits",
+      "code": "ticks, showMinMax"
+    },
+    "InsetSmall": {
+      "label": "Inset, small",
+      "code": "size=\"sm\""
+    },
+    "InsetDefault": {
+      "label": "Inset, default",
+      "code": "size=\"default\""
+    },
+    "InsetLarge": {
+      "label": "Inset, large",
+      "code": "size=\"lg\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "InsetDisabled": {
+      "label": "Inset, disabled",
+      "code": "disabled"
+    },
+    "Controlled": {
+      "label": "Controlled value",
+      "code": "onValueChange"
+    },
+    "InsetControlled": {
+      "label": "Inset, controlled value",
+      "code": "onValueChange"
+    }
+  },
+  "spinner": {
+    "Default": {
+      "label": "In an item"
+    },
+    "Label": {
+      "label": "With its own label for screen readers",
+      "code": "label=\"Placing image\""
+    },
+    "Customization": {
+      "label": "Made from another icon",
+      "code": "className=\"animate-loop-spin\""
+    },
+    "Size12": {
+      "label": "12px",
+      "code": "className=\"size-3\""
+    },
+    "Size16": {
+      "label": "16px, the default",
+      "code": "className=\"size-4\""
+    },
+    "Size24": {
+      "label": "24px",
+      "code": "className=\"size-6\""
+    },
+    "Size32": {
+      "label": "32px",
+      "code": "className=\"size-8\""
+    },
+    "Delayed": {
+      "label": "Appears after a short delay",
+      "code": "delayed"
+    },
+    "InButton": {
+      "label": "In a button"
+    },
+    "InBadge": {
+      "label": "In a badge"
+    },
+    "InInputGroup": {
+      "label": "In an input group"
+    },
+    "InEmpty": {
+      "label": "In an empty state"
+    }
+  },
+  "status-dot": {
+    "Active": {
+      "label": "Active",
+      "code": "state=\"active\""
+    },
+    "Busy": {
+      "label": "Busy",
+      "code": "state=\"busy\""
+    },
+    "Paused": {
+      "label": "Paused",
+      "code": "state=\"paused\""
+    },
+    "Waiting": {
+      "label": "Waiting",
+      "code": "state=\"waiting\""
+    },
+    "Off": {
+      "label": "Off",
+      "code": "state=\"off\""
+    },
+    "Error": {
+      "label": "Error",
+      "code": "state=\"error\""
+    }
+  },
+  "surface-levels": {
+    "Nesting": {
+      "label": "Each level opens above the last"
+    },
+    "InADrawer": {
+      "label": "In a drawer"
+    },
+    "InsideARegion": {
+      "label": "Inside a themed area"
+    }
+  },
+  "switch": {
+    "Default": {
+      "label": "Off"
+    },
+    "Checked": {
+      "label": "On",
+      "code": "defaultChecked"
+    },
+    "WithIcons": {
+      "label": "With icons",
+      "code": "icon, checkedIcon"
+    },
+    "SizeSmall": {
+      "label": "Small",
+      "code": "size=\"sm\""
+    },
+    "SizeDefault": {
+      "label": "Default",
+      "code": "size=\"default\""
+    },
+    "IconSmall": {
+      "label": "Small, with icons",
+      "code": "size=\"sm\""
+    },
+    "IconDefault": {
+      "label": "Default, with icons",
+      "code": "size=\"default\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "WithLabel": {
+      "label": "With a label"
+    },
+    "WithDescription": {
+      "label": "With a description"
+    },
+    "WithChoiceCard": {
+      "label": "As a choice card"
+    },
+    "IconControlled": {
+      "label": "Controlled value",
+      "code": "onCheckedChange"
+    },
+    "IconPairs": {
+      "label": "Other icon pairs",
+      "code": "icon, checkedIcon"
+    }
+  },
+  "table": {
+    "Default": {
+      "label": "With a caption and a footer",
+      "code": "<TableFooter>"
+    },
+    "Actions": {
+      "label": "With a menu in each row"
+    }
+  },
+  "tabs": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Line": {
+      "label": "Line",
+      "code": "variant=\"line\""
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "LineExtraSmall": {
+      "label": "Line, extra small",
+      "code": "size=\"xs\""
+    },
+    "Disabled": {
+      "label": "Disabled tab",
+      "code": "disabled"
+    },
+    "Icons": {
+      "label": "With icons"
+    }
+  },
+  "textarea": {
+    "Default": {
+      "label": "Default"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "Invalid": {
+      "label": "Invalid",
+      "code": "aria-invalid"
+    },
+    "WithField": {
+      "label": "With a label and description",
+      "code": "<Field>"
+    },
+    "WithButton": {
+      "label": "With a button"
+    }
+  },
+  "theme-boundary": {
+    "Default": {
+      "label": "Default"
+    }
+  },
+  "toast": {
+    "Default": {
+      "label": "Plain",
+      "code": "toast.add()"
+    },
+    "Types": {
+      "label": "Each type",
+      "code": "type"
+    },
+    "WithPromise": {
+      "label": "Follows a promise",
+      "code": "toast.promise()"
+    },
+    "BottomOffset": {
+      "label": "Raised from the bottom",
+      "code": "bottomOffset"
+    }
+  },
+  "toggle-group": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Outline": {
+      "label": "Outline",
+      "code": "variant=\"outline\""
+    },
+    "Spacing": {
+      "label": "With a gap",
+      "code": "spacing={2}"
+    },
+    "Vertical": {
+      "label": "Vertical",
+      "code": "orientation=\"vertical\""
+    },
+    "FullWidth": {
+      "label": "Full width"
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "IconExtraSmall": {
+      "label": "Extra small icons, 24px",
+      "code": "size=\"icon-xs\""
+    },
+    "IconDefault": {
+      "label": "Default icons, 32px",
+      "code": "size=\"icon\""
+    },
+    "IconLarge": {
+      "label": "Large icons, 40px",
+      "code": "size=\"icon-lg\""
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    }
+  },
+  "toggle": {
+    "Default": {
+      "label": "Default",
+      "code": "variant=\"default\""
+    },
+    "Outline": {
+      "label": "Outline",
+      "code": "variant=\"outline\""
+    },
+    "SizeExtraSmall": {
+      "label": "Extra small, 24px",
+      "code": "size=\"xs\""
+    },
+    "SizeDefault": {
+      "label": "Default, 32px",
+      "code": "size=\"default\""
+    },
+    "SizeLarge": {
+      "label": "Large, 40px",
+      "code": "size=\"lg\""
+    },
+    "IconExtraSmall": {
+      "label": "Extra small icon, 24px",
+      "code": "size=\"icon-xs\""
+    },
+    "IconDefault": {
+      "label": "Default icon, 32px",
+      "code": "size=\"icon\""
+    },
+    "IconLarge": {
+      "label": "Large icon, 40px",
+      "code": "size=\"icon-lg\""
+    },
+    "Pressed": {
+      "label": "Pressed",
+      "code": "defaultPressed"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "WithText": {
+      "label": "With text"
+    }
+  },
+  "tooltip": {
+    "Default": {
+      "label": "Default"
+    },
+    "Side": {
+      "label": "Opens on each side",
+      "code": "side"
+    },
+    "DisabledButton": {
+      "label": "On a disabled button"
+    },
+    "WithKeyboardShortcut": {
+      "label": "With a shortcut",
+      "code": "<Kbd>"
+    }
+  },
+  "typeset": {
+    "Default": {
+      "label": "Default",
+      "code": "className=\"typeset\""
+    },
+    "Compact": {
+      "label": "Compact",
+      "code": "className=\"typeset-compact\""
+    },
+    "RightToLeft": {
+      "label": "Right to left",
+      "code": "dir=\"rtl\""
+    },
+    "OptOut": {
+      "label": "Part left unstyled",
+      "code": "className=\"not-typeset\""
+    },
+    "WideTable": {
+      "label": "Wide table scrolls"
+    },
+    "UnderCompactDensity": {
+      "label": "Under compact density"
+    },
+    "Streaming": {
+      "label": "Streaming text"
+    },
+    "StreamingCompact": {
+      "label": "Streaming text, compact"
+    },
+    "InAMessage": {
+      "label": "In a message"
+    }
+  }
+}

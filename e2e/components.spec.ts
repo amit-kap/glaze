@@ -167,6 +167,10 @@ test.describe("Components", () => {
 
     await area.getByRole("button", { name: "Menu" }).click()
     out.menuRow = await height(page.getByRole("menuitem", { name: "New file" }))
+    // Hovering a menu that is still opening can leave its sub-menu closed.
+    await page.getByRole("menu").evaluate(async (node) => {
+      await Promise.all(node.getAnimations().map((a) => a.finished))
+    })
     await page.getByRole("menuitem", { name: "Share" }).hover()
     out.subRow = await height(page.getByRole("menuitem", { name: "Email" }))
     await page.keyboard.press("Escape")

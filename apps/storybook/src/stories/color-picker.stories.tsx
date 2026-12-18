@@ -42,17 +42,16 @@ export const Default: Story = {}
 
 // --- Variants -------------------------------------------------------------
 
-export const Formats: Story = {
-  render: () => (
-    <div className="flex flex-col gap-6">
-      <ColorPicker defaultValue="rgb(107 151 255)" defaultFormat="rgb" />
-      <ColorPicker defaultValue="hsl(222 100% 71%)" defaultFormat="hsl" />
-      <ColorPicker
-        defaultValue="oklch(69.3% 0.161 265.2)"
-        defaultFormat="oklch"
-      />
-    </div>
-  ),
+export const Rgb: Story = {
+  args: { defaultValue: "rgb(107 151 255)", defaultFormat: "rgb" },
+}
+
+export const Hsl: Story = {
+  args: { defaultValue: "hsl(222 100% 71%)", defaultFormat: "hsl" },
+}
+
+export const Oklch: Story = {
+  args: { defaultValue: "oklch(69.3% 0.161 265.2)", defaultFormat: "oklch" },
 }
 
 export const WithOpacity: Story = {

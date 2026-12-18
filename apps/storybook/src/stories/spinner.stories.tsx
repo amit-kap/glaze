@@ -69,16 +69,13 @@ export const Default: Story = {
 
 // --- Sizes ----------------------------------------------------------------
 
-export const Size: Story = {
-  render: () => (
-    <div className="flex items-center gap-6">
-      <Spinner className="size-3" />
-      <Spinner className="size-4" />
-      <Spinner className="size-6" />
-      <Spinner className="size-8" />
-    </div>
-  ),
-}
+export const Size12: Story = { render: () => <Spinner className="size-3" /> }
+
+export const Size16: Story = { render: () => <Spinner className="size-4" /> }
+
+export const Size24: Story = { render: () => <Spinner className="size-6" /> }
+
+export const Size32: Story = { render: () => <Spinner className="size-8" /> }
 
 // --- Label and delay ------------------------------------------------------
 
