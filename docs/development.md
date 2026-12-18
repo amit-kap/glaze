@@ -99,6 +99,9 @@ stories by group, so a new story appears there once it is in a group. The pages
 live in `apps/showcase/src/variants` and are not part of Studio. Stories start
 closed: put an open one's `defaultOpen` in its args, which the showcase drops.
 
+`apps/showcase/src/search` is the top bar's search. `aliases.ts` holds what other
+libraries call each component.
+
 `apps/showcase/src/cells` holds a smaller demo of every component for the grid
 page ([showcase.md](showcase.md)), with the order and size of its cell. Only
 the showcase uses them. `e2e/cells.spec.ts` checks that every component has one

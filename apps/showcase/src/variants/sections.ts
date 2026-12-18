@@ -1,7 +1,7 @@
 // The showcase's sections, in order. Kept free of imports so the home page can
 // use them without loading any stories.
 
-export const SECTIONS: { title: string; ids: string[] }[] = [
+const sections = [
   {
     title: "Actions",
     ids: [
@@ -122,7 +122,13 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
       "surface-levels",
     ],
   },
-]
+] as const
+
+/** A component in one of the sections: a name that does not exist is an error. */
+export type ComponentId = (typeof sections)[number]["ids"][number]
+
+export const SECTIONS: readonly { title: string; ids: readonly string[] }[] =
+  sections
 
 // Utility wrappers with nothing to look at. Their pages still open by URL, so
 // the render tests cover them, but nothing lists them.

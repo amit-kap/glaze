@@ -9,6 +9,7 @@ import {
 } from "@amit-kap/glaze/components/popover"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { useTheme } from "@amit-kap/glaze/theme"
+import { SearchField } from "../search/search-field"
 import { GITHUB_URL, HOME_URL, STUDIO_URL } from "./links"
 import { GlazeLogo, ReactLogo, TailwindLogo } from "./logos"
 
@@ -108,6 +109,7 @@ export function TopBar() {
           <span className="font-brand text-wordmark max-sm:hidden">Glaze</span>
         </a>
       </div>
+      <SearchField />
       <div className="flex flex-1 items-center justify-end gap-2">
         <ModeButton />
         <InfoButton />

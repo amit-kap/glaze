@@ -13,12 +13,6 @@
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 
-- **T65** `feat` **Search components from the top bar**
-
-  With the side panel gone, search is the quick way to a component. It also finds names people know from other libraries.
-
-  Done when: on both pages, `/` starts a search and it can be finished by keyboard alone, and "modal" finds Dialog.
-
 - **T66** `feat` **Show similar components in search**
 
   It helps someone who does not know the exact name. The lists are in the spec, approved by Amit on 2026-12-18.

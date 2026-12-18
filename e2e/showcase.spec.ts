@@ -200,6 +200,119 @@ test.describe("Showcase", () => {
     await expect(page.getByTestId("overview-grid")).toBeVisible()
   })
 
+  for (const [name, route] of [
+    ["the grid", ""],
+    ["a component page", "#/badge"],
+  ]) {
+    test(`search on ${name} works by keyboard alone`, async ({ page }) => {
+      await page.goto(showcase + route)
+      const field = page.getByRole("combobox", { name: "Search components" })
+      const options = page.locator("search").getByRole("option")
+      const current = page.locator("search [role=option][aria-selected=true]")
+      await expect(field).toBeVisible()
+      await page.keyboard.press("/")
+      await expect(field).toBeFocused()
+      await expect(field).toHaveValue("")
+      await expect(options).toHaveCount(0)
+
+      await page.keyboard.type("but")
+      const names = ["Button", "Button Group", "Reveal Button"]
+      await expect(options).toHaveText(names.map((n) => `${n}Actions`))
+      await expect(current).toHaveText("ButtonActions")
+      await expect(field).toHaveAttribute(
+        "aria-activedescendant",
+        (await current.getAttribute("id"))!
+      )
+      await page.keyboard.press("ArrowUp")
+      await expect(current).toHaveText("Reveal ButtonActions")
+      await page.keyboard.press("ArrowDown")
+      await page.keyboard.press("ArrowDown")
+      await expect(current).toHaveText("Button GroupActions")
+
+      await page.keyboard.press("Escape")
+      await expect(options).toHaveCount(0)
+
+      await page.keyboard.type("modal")
+      await expect(options).toHaveText(["DialogOverlays"])
+      await page.keyboard.press("Enter")
+      await expect(page).toHaveURL(`${showcase}#/dialog`)
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dialog")
+      await expect(options).toHaveCount(0)
+      // The field let go, so a slash starts the next search.
+      await page.keyboard.press("/")
+      await expect(field).toBeFocused()
+      await expect(field).toHaveValue("")
+    })
+  }
+
+  test("search finds other names, says when nothing fits, and opens by click", async ({
+    page,
+  }) => {
+    await page.goto(showcase)
+    const field = page.getByRole("combobox", { name: "Search components" })
+    const names = async (typed: string) => {
+      await field.fill(typed)
+      return page
+        .locator("search")
+        .getByRole("option")
+        .evaluateAll((nodes) => nodes.map((n) => n.firstChild!.textContent))
+    }
+    expect(await names("dropdown")).toEqual(["Dropdown Menu", "Select"])
+    expect(await names("snackbar")).toEqual(["Toast"])
+    expect(await names("snac")).toEqual(["Toast"])
+    expect(await names("radiogroup")).toEqual(["Radio Group"])
+    // Pages that are not in the grid are not found.
+    for (const id of unlisted)
+      expect(await names(id.replace("-", " "))).not.toContain(
+        id.replace(
+          /(^|-)(\w)/g,
+          (_, dash, l) => (dash ? " " : "") + l.toUpperCase()
+        )
+      )
+    expect(await names("zzz")).toEqual([])
+    await expect(page.getByText("No components found")).toBeVisible()
+
+    await names("toggle g")
+    await page
+      .locator("search")
+      .getByRole("option", { name: "Toggle Group" })
+      .click()
+    await expect(page).toHaveURL(`${showcase}#/toggle-group`)
+
+    // A slash typed into another field stays there.
+    await page.goto(`${showcase}#/textarea`)
+    const other = page.getByTestId("story-example").first().getByRole("textbox")
+    await other.click()
+    await page.keyboard.press("/")
+    await expect(other).toHaveValue("/")
+  })
+
+  test("the field and its list sit in the middle of the bar at one width", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(showcase)
+    const field = page.getByRole("combobox", { name: "Search components" })
+    await field.fill("e")
+    expect(
+      await page.locator("search > div").evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x, width } = node.getBoundingClientRect()
+          return { x, width }
+        })
+      )
+    ).toEqual([
+      { x: 480, width: 480 },
+      { x: 480, width: 480 },
+    ])
+    // A long list scrolls inside the window.
+    await page.setViewportSize({ width: 1440, height: 400 })
+    await page.keyboard.press("ArrowUp")
+    await expect(
+      page.locator("search [role=option][aria-selected=true]")
+    ).toBeInViewport({ ratio: 1 })
+  })
+
   test("deep links and back/forward work", async ({ page }) => {
     await page.goto(`${showcase}#/alert-dialog`)
     await expect(page.getByTestId("story-example").first()).toBeVisible()
