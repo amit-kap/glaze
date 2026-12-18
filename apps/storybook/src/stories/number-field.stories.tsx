@@ -43,7 +43,7 @@ export const Default: Story = {
 
 export const UnitAndIcon: Story = {
   render: () => (
-    <div className="flex w-72 gap-2">
+    <div className="flex gap-2">
       <Controlled
         aria-label="Opacity"
         unit="%"

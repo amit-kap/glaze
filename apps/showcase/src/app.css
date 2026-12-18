@@ -18,6 +18,13 @@
   --text-wordmark--line-height: 2rem;
 }
 
+/* What the browser scrolls to stays clear of the bar on top. */
+@layer base {
+  html {
+    @apply scroll-pt-24;
+  }
+}
+
 @utility font-brand {
   font-family: "Figtree Variable", var(--typeface-sans);
   font-weight: 900;

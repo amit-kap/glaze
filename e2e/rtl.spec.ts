@@ -34,7 +34,7 @@ async function measure(page: Page, dir: "ltr" | "rtl") {
   return page.evaluate(() => {
     const out: Record<string, Box> = {}
     document.querySelectorAll("[data-slot]").forEach((el, i) => {
-      // the showcase's own side panel is a Sidebar, which is placed by side
+      // a Sidebar is placed by its `side`, which is physical
       if (el.closest("[data-slot=sidebar-container]")) return
       const s = getComputedStyle(el)
       const r = el.getBoundingClientRect()
@@ -102,11 +102,14 @@ test.describe("RTL", () => {
     const pos = async (sel: string, dir: "ltr" | "rtl") => {
       await page.evaluate((d) => (document.documentElement.dir = d), dir)
       await page.waitForTimeout(500) // let transitions settle
-      return page.locator(sel).first().evaluate((el) => {
-        const r = el.getBoundingClientRect()
-        const p = el.parentElement!.getBoundingClientRect()
-        return (r.left + r.width / 2 - p.left) / p.width
-      })
+      return page
+        .locator(sel)
+        .first()
+        .evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          const p = el.parentElement!.getBoundingClientRect()
+          return (r.left + r.width / 2 - p.left) / p.width
+        })
     }
     await page.waitForSelector("[data-slot=select-icon]")
     expect(await pos("[data-slot=select-icon]", "ltr")).toBeGreaterThan(0.5)

@@ -1,7 +1,7 @@
 // The component list and the story loader. Each Storybook story file is one
 // component; nothing is loaded until its page is opened.
 
-import { HIDDEN, SECTIONS } from "./sections"
+import storyGroups from "../../../storybook/src/story-groups.json"
 
 export type StoryObject = {
   name?: string
@@ -49,24 +49,6 @@ export const components: ComponentEntry[] = Object.keys(modules)
   .map((path) => ({ id: toId(path), name: titleCase(toId(path)) }))
   .sort((a, b) => a.name.localeCompare(b.name))
 
-// The side panel's sections, in order. A component not listed here lands in
-// "Other", so a new story is never hidden from the panel.
-
-export const componentSections: { title: string; items: ComponentEntry[] }[] =
-  (() => {
-    const placed = new Set<string>(HIDDEN)
-    const groups = SECTIONS.map(({ title, ids }) => {
-      const items = components.filter((c) => ids.includes(c.id))
-      items.forEach((c) => placed.add(c.id))
-      return { title, items }
-    })
-    groups.push({
-      title: "Other",
-      items: components.filter((c) => !placed.has(c.id)),
-    })
-    return groups.filter((g) => g.items.length > 0)
-  })()
-
 export type VariantStory = {
   key: string
   name: string
@@ -76,7 +58,36 @@ export type VariantStory = {
 export type LoadedComponent = {
   meta: Meta
   description?: string
+  /** How to import the component; not every page is about one. */
+  importLine?: string
   stories: VariantStory[]
+  /** The same stories as the page's sections, without the empty ones. */
+  groups: { title: string; stories: VariantStory[] }[]
+}
+
+const GROUPS = ["Variants", "Sizes", "States", "Compositions"] as const
+
+// What to import where the component's name does not say it.
+const IMPORTS: Record<string, string> = {
+  "font-picker": "FontFamilyPicker, FontWeightPicker",
+  resizable: "ResizablePanelGroup, ResizablePanel, ResizableHandle",
+  toast: "Toaster, toast",
+}
+
+/** Reads the component's own export from what its stories import. */
+function importLineOf(id: string, source: string) {
+  const path = `@amit-kap/glaze/components/${id}`
+  const names = source
+    .match(new RegExp(`import \\{([^}]*)\\} from "${path}"`))?.[1]
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean)
+  if (!names) return undefined
+  const name =
+    IMPORTS[id] ??
+    names.find((n) => n.toLowerCase() === id.replace(/-/g, "")) ??
+    names[0]
+  return `import { ${name} } from "${path}"`
 }
 
 // "WithIcon" -> "With Icon"
@@ -124,7 +135,18 @@ export function loadComponent(id: string): Promise<LoadedComponent> {
         const docs = (meta.parameters?.docs ?? {}) as {
           description?: { component?: string }
         }
-        return { meta, description: docs.description?.component, stories }
+        const grouped: Partial<Record<string, string[]>> =
+          storyGroups[id as keyof typeof storyGroups]
+        return {
+          meta,
+          description: docs.description?.component,
+          importLine: importLineOf(id, source),
+          stories,
+          groups: GROUPS.map((title) => ({
+            title,
+            stories: stories.filter(({ key }) => grouped[title]?.includes(key)),
+          })).filter((group) => group.stories.length > 0),
+        }
       }
     )
     cache.set(id, pending)

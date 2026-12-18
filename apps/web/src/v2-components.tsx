@@ -6,7 +6,7 @@ import { Spinner } from "@amit-kap/glaze/components/spinner"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { loadComponent } from "@showcase/variants/registry"
 import { HIDDEN } from "@showcase/variants/sections"
-import { StoryPreview } from "@showcase/variants/story-card"
+import { StoryPreview } from "@showcase/variants/story-example"
 import { links } from "./links"
 import { previews } from "./v2-previews"
 

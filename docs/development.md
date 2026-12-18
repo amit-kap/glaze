@@ -60,7 +60,7 @@ classes. Convert it to Glaze tokens by hand (radius, text size, shadow and
 motion each have a Glaze utility, and colours come from the system tokens),
 then run `npm run check:tokens`, which names every class the contract forbids.
 A value no token covers becomes a component token. Every new component also
-needs a `<component>.stories.tsx` (the showcase renders each story as a card on the component's page) a cell for the showcase's grid (a small demo in `apps/showcase/src/cells`) and a tile in `apps/showcase/src/tiles.tsx` for Studio's Components tab.
+needs a `<component>.stories.tsx` (the showcase shows each story on the component's page), a cell for the showcase's grid (a small demo in `apps/showcase/src/cells`) and a tile in `apps/showcase/src/tiles.tsx` for Studio's Components tab.
 
 ## Motion
 
@@ -95,9 +95,9 @@ Rules:
 `apps/showcase` opens on a grid of every component. `apps/showcase/src/tiles.tsx`
 holds larger tiles, built from `apps/showcase/src/demos`, which only Studio's
 Components tab shows. Each component's page (`#/button`) renders its Storybook
-stories, one card per story, so a new story appears there without further work.
-The pages live in
-`apps/showcase/src/variants` and are not part of Studio.
+stories by group, so a new story appears there once it is in a group. The pages
+live in `apps/showcase/src/variants` and are not part of Studio. Stories start
+closed: put an open one's `defaultOpen` in its args, which the showcase drops.
 
 `apps/showcase/src/cells` holds a smaller demo of every component for the grid
 page ([showcase.md](showcase.md)), with the order and size of its cell. Only

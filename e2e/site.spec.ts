@@ -19,7 +19,7 @@ test.describe("One site", () => {
     await page.goto(`${site}/showcase/`)
     await expect(page.getByTestId("overview-grid")).toBeVisible()
     await page.goto(`${site}/showcase/#/button`)
-    await expect(page.getByTestId("variant-card").first()).toBeVisible()
+    await expect(page.getByTestId("story-example").first()).toBeVisible()
     tracked.expectNone()
   })
 

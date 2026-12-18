@@ -13,12 +13,6 @@
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 
-- **T64** `ux` **Make the component page one scroll**
-
-  A centred column with a back button, previous and next arrows, the import line and the story groups as sections. The side panel goes away here.
-
-  Done when: every component page uses the new layout, the arrows reach all 72, and the side panel is gone.
-
 - **T65** `feat` **Search components from the top bar**
 
   With the side panel gone, search is the quick way to a component. It also finds names people know from other libraries.

@@ -2,12 +2,15 @@ import { readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { expect, test } from "@playwright/test"
 
+import { SECTIONS } from "../apps/showcase/src/variants/sections"
+
+import storyGroups from "../apps/storybook/src/story-groups.json" with { type: "json" }
 import { ports } from "../playwright.config"
 import { trackErrors } from "./helpers"
 
 const showcase = `http://localhost:${ports.showcase}/`
 
-// Every component has one story file; the side panel must list them all.
+// Every component has one story file, and so a page.
 const components = readdirSync(
   resolve(process.cwd(), "apps/storybook/src/stories")
 )
@@ -15,8 +18,15 @@ const components = readdirSync(
   .map((file) => file.replace(".stories.tsx", ""))
   .sort()
 
-// Utility wrappers the side panel leaves out (HIDDEN in the registry).
-const hidden = ["direction", "portal-container", "theme-boundary"]
+// Pages that open by direct link only (docs/showcase.md).
+const unlisted = [
+  "density",
+  "direction",
+  "portal-container",
+  "surface-levels",
+  "theme-boundary",
+  "typeset",
+]
 
 test.describe("Showcase", () => {
   test("Nova renders in Geist and loads no Inter", async ({ page }) => {
@@ -107,61 +117,99 @@ test.describe("Showcase", () => {
     }
   })
 
-  test("the side panel lists every component but the utilities", async ({
+  test("the arrows go through every component in the grid's order", async ({
     page,
   }) => {
-    // The side panel is on the component pages; a hidden one opens no section.
-    await page.goto(`${showcase}#/direction`)
-    // Sections start closed; open each one.
-    const sections = page.getByTestId("nav-section")
-    for (let i = 0; i < (await sections.count()); i++) {
-      await sections.nth(i).click()
-    }
-    const items = page
-      .getByTestId("component-nav")
-      .locator('[data-testid="nav-item"][data-component]')
-    await expect(items).toHaveCount(components.length - hidden.length)
-    const listed = await items.evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute("data-component")).sort()
+    test.setTimeout(90_000)
+    await page.goto(showcase)
+    const grid = await page
+      .locator("[data-cell]")
+      .evaluateAll((cells) =>
+        cells.map((cell) => cell.getAttribute("data-cell"))
+      )
+    expect([...grid].sort()).toEqual(
+      components.filter((id) => !unlisted.includes(id))
     )
-    expect(listed).toEqual(components.filter((c) => !hidden.includes(c)))
+    expect(grid).toHaveLength(72)
+
+    await page.goto(`${showcase}#/${grid[0]}`)
+    const title = page.getByRole("heading", { level: 1 })
+    const seen: string[] = []
+    for (const id of [...grid.slice(1), grid[0]]) {
+      const next = page.getByRole("link", { name: /^Next: / })
+      const name = (await next.getAttribute("aria-label"))!.slice(6)
+      await next.click()
+      await expect(page).toHaveURL(`${showcase}#/${id}`)
+      await expect(title).toHaveText(name)
+      seen.push(name)
+    }
+    expect(new Set(seen).size).toBe(72)
+    // And back round the start, by keyboard.
+    await page.getByRole("link", { name: /^Previous: / }).press("Enter")
+    await expect(page).toHaveURL(`${showcase}#/${grid.at(-1)}`)
   })
 
-  test("clicking a component shows each variant in its own card", async ({
+  test("a page that is not in the grid has no arrows", async ({ page }) => {
+    for (const id of unlisted) {
+      await page.goto(`${showcase}#/${id}`)
+      await expect(page.getByTestId("story-example").first()).toBeVisible()
+      await expect(page.getByRole("link", { name: /^Next: / })).toHaveCount(0)
+    }
+  })
+
+  test("a component page is one centred column, with its stories in groups", async ({
     page,
   }) => {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(showcase)
     await page.locator("[data-cell=button] > a").click()
     await expect(page).toHaveURL(/#\/button$/)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Button")
-    const cards = page.getByTestId("variant-grid").getByTestId("variant-card")
-    await expect(cards.first()).toBeVisible()
-    expect(await cards.count()).toBeGreaterThan(3)
-    const names = await cards.evaluateAll((nodes) =>
+    await expect(page.locator("[data-testid=story-group] > h2")).toHaveText([
+      "Variants",
+      "Sizes",
+      "States",
+      "Compositions",
+    ])
+    for (const group of await page.getByTestId("story-group").all())
+      expect(await group.boundingBox()).toMatchObject({ x: 300, width: 840 })
+
+    const examples = page.getByTestId("story-example")
+    const names = await examples.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute("data-story"))
     )
-    expect(new Set(names).size).toBe(names.length)
-    // The cards hold the real component.
-    await expect(cards.first().getByRole("button").first()).toBeVisible()
-    await expect(
-      page.locator('[data-testid="nav-item"][data-component="button"]')
-    ).toHaveAttribute("aria-current", "page")
+    expect([...names].sort()).toEqual(
+      Object.values(storyGroups.button).flat().sort()
+    )
+    // The examples hold the real component.
+    await expect(examples.first().getByRole("button").first()).toBeVisible()
+
+    await page.getByRole("button", { name: "Copy the import" }).click()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'import { Button } from "@amit-kap/glaze/components/button"'
+    )
+
+    // A group with no stories is left out.
+    await page.goto(`${showcase}#/pagination`)
+    await expect(page.locator("[data-testid=story-group] > h2")).toHaveText([
+      "Variants",
+    ])
+
+    await page.getByRole("link", { name: "All components" }).click()
+    await expect(page.getByTestId("overview-grid")).toBeVisible()
   })
 
   test("deep links and back/forward work", async ({ page }) => {
     await page.goto(`${showcase}#/alert-dialog`)
-    await expect(page.getByTestId("variant-card").first()).toBeVisible()
+    await expect(page.getByTestId("story-example").first()).toBeVisible()
     // Nothing opens by itself and covers the page.
     await expect(page.getByRole("alertdialog")).toHaveCount(0)
-    await page
-      .getByTestId("nav-section")
-      .filter({ hasText: "Feedback" })
-      .click()
-    await page
-      .locator('[data-testid="nav-item"][data-component="badge"]')
-      .click()
+    await page.getByRole("link", { name: "All components" }).click()
+    await page.locator("[data-cell=badge] > a").click()
     await expect(page).toHaveURL(/#\/badge$/)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Badge")
+    await page.goBack()
     await page.goBack()
     await expect(page).toHaveURL(/#\/alert-dialog$/)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -172,24 +220,12 @@ test.describe("Showcase", () => {
   test("a variant's trigger still opens its dialog", async ({ page }) => {
     await page.goto(`${showcase}#/alert-dialog`)
     await page
-      .getByTestId("variant-card")
+      .getByTestId("story-example")
       .first()
       .getByRole("button")
       .first()
       .click()
     await expect(page.getByRole("alertdialog")).toBeVisible()
-  })
-
-  test("the filter narrows the list", async ({ page }) => {
-    await page.goto(`${showcase}#/direction`)
-    await page.getByLabel("Filter components").fill("butt")
-    const items = page.locator('[data-testid="nav-item"][data-component]')
-    await expect(items).toHaveCount(3)
-    expect(
-      await items.evaluateAll((nodes) =>
-        nodes.map((node) => node.getAttribute("data-component"))
-      )
-    ).toEqual(["button", "button-group", "reveal-button"])
   })
 
   // The whole library: every component renders its variants without an error.
@@ -198,8 +234,29 @@ test.describe("Showcase", () => {
       const pageErrors: string[] = []
       page.on("pageerror", (error) => pageErrors.push(error.message))
       await page.goto(`${showcase}#/${component}`)
-      await expect(page.getByTestId("variant-card").first()).toBeVisible()
+      await expect(page.getByTestId("story-example").first()).toBeVisible()
       await expect(page.getByTestId("variant-error")).toHaveCount(0)
+      // Every story is there, under its group.
+      const groups = Object.entries(
+        storyGroups[component as keyof typeof storyGroups]
+      )
+      await expect(page.locator("[data-testid=story-group] > h2")).toHaveText(
+        groups.map(([title]) => title)
+      )
+      await expect(page.getByTestId("story-example")).toHaveCount(
+        groups.flatMap(([, stories]) => stories).length
+      )
+      // The import line names what the component really exports.
+      const line = page.getByTestId("import-line").locator("pre")
+      if (await line.count()) {
+        const names = (await line.innerText()).match(/\{ (.*) \}/)![1]
+        const source = readFileSync(
+          resolve(process.cwd(), `packages/ui/src/components/${component}.tsx`),
+          "utf8"
+        )
+        for (const name of names.split(", "))
+          expect(source).toMatch(new RegExp(`export[^]*\\b${name}\\b`))
+      }
       expect(pageErrors, pageErrors.join("\n")).toEqual([])
     })
   }

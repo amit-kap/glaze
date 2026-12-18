@@ -92,14 +92,13 @@ function InfoButton() {
 }
 
 /** The bar on top of both pages. */
-export function TopBar({ start }: { start?: React.ReactNode }) {
+export function TopBar() {
   return (
     <header
       data-testid="top-bar"
       className="bg-glaze-ink text-glaze-paper sticky top-0 z-sticky flex h-20 shrink-0 items-center gap-4 px-4 sm:px-6"
     >
-      <div className="flex flex-1 items-center gap-3">
-        {start}
+      <div className="flex flex-1 items-center">
         <a
           href={HOME_URL}
           aria-label="Glaze"

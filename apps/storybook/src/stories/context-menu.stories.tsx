@@ -72,20 +72,18 @@ function Area({ label = "here" }: { label?: string }) {
   )
 }
 
-// Shows the menu already open, anchored to an invisible point that stands in
-// for the right-click target.
-function StaticMenu({
+// An area that opens the menu given as its content.
+function AreaMenu({
   children,
+  label,
 }: {
-  children: React.ReactElement<{
-    anchor?: React.RefObject<Element | null>
-  }>
+  children: React.ReactNode
+  label?: string
 }) {
-  const anchor = React.useRef<HTMLDivElement>(null)
   return (
-    <ContextMenu open>
-      <div ref={anchor} className="size-0" />
-      {React.cloneElement(children, { anchor })}
+    <ContextMenu>
+      <Area label={label} />
+      {children}
     </ContextMenu>
   )
 }
@@ -176,7 +174,7 @@ export const Default: Story = {
 
 export const Basic: Story = {
   render: () => (
-    <StaticMenu>
+    <AreaMenu>
       <ContextMenuContent>
         <ContextMenuGroup>
           <ContextMenuItem>Back</ContextMenuItem>
@@ -184,7 +182,7 @@ export const Basic: Story = {
           <ContextMenuItem>Reload</ContextMenuItem>
         </ContextMenuGroup>
       </ContextMenuContent>
-    </StaticMenu>
+    </AreaMenu>
   ),
 }
 
@@ -192,7 +190,7 @@ export const Basic: Story = {
 
 export const Submenu: Story = {
   render: () => (
-    <StaticMenu>
+    <AreaMenu>
       <ContextMenuContent>
         <ContextMenuGroup>
           <ShortcutItem label="Copy" keys="⌘C" />
@@ -200,13 +198,13 @@ export const Submenu: Story = {
         </ContextMenuGroup>
         <MoreToolsSub />
       </ContextMenuContent>
-    </StaticMenu>
+    </AreaMenu>
   ),
 }
 
 export const Shortcuts: Story = {
   render: () => (
-    <StaticMenu>
+    <AreaMenu>
       <ContextMenuContent>
         <ContextMenuGroup>
           <ShortcutItem label="Back" keys="⌘[" />
@@ -219,7 +217,7 @@ export const Shortcuts: Story = {
           <ShortcutItem label="Save As..." keys="⇧⌘S" />
         </ContextMenuGroup>
       </ContextMenuContent>
-    </StaticMenu>
+    </AreaMenu>
   ),
 }
 
@@ -254,7 +252,7 @@ const menuGroups: {
 
 export const Groups: Story = {
   render: () => (
-    <StaticMenu>
+    <AreaMenu>
       <ContextMenuContent>
         {menuGroups.map((group, i) => (
           <React.Fragment key={group.label ?? i}>
@@ -270,13 +268,13 @@ export const Groups: Story = {
           </React.Fragment>
         ))}
       </ContextMenuContent>
-    </StaticMenu>
+    </AreaMenu>
   ),
 }
 
 export const Icons: Story = {
   render: () => (
-    <StaticMenu>
+    <AreaMenu>
       <ContextMenuContent>
         <ContextMenuGroup>
           <ContextMenuItem>
@@ -300,13 +298,13 @@ export const Icons: Story = {
           </ContextMenuItem>
         </ContextMenuGroup>
       </ContextMenuContent>
-    </StaticMenu>
+    </AreaMenu>
   ),
 }
 
 export const Checkboxes: Story = {
   render: () => (
-    <StaticMenu>
+    <AreaMenu>
       <ContextMenuContent>
         <ContextMenuGroup>
           <ContextMenuCheckboxItem defaultChecked>
@@ -318,7 +316,7 @@ export const Checkboxes: Story = {
           </ContextMenuCheckboxItem>
         </ContextMenuGroup>
       </ContextMenuContent>
-    </StaticMenu>
+    </AreaMenu>
   ),
 }
 
@@ -328,7 +326,7 @@ export const Radio: Story = {
     const [theme, setTheme] = React.useState("light")
 
     return (
-      <StaticMenu>
+      <AreaMenu>
         <ContextMenuContent>
           <ContextMenuGroup>
             <ContextMenuLabel>People</ContextMenuLabel>
@@ -351,14 +349,14 @@ export const Radio: Story = {
             </ContextMenuRadioGroup>
           </ContextMenuGroup>
         </ContextMenuContent>
-      </StaticMenu>
+      </AreaMenu>
     )
   },
 }
 
 export const Destructive: Story = {
   render: () => (
-    <StaticMenu>
+    <AreaMenu>
       <ContextMenuContent>
         <ContextMenuGroup>
           <ContextMenuItem>
@@ -378,7 +376,7 @@ export const Destructive: Story = {
           </ContextMenuItem>
         </ContextMenuGroup>
       </ContextMenuContent>
-    </StaticMenu>
+    </AreaMenu>
   ),
 }
 
@@ -389,7 +387,7 @@ export const Sides: Story = {
   render: () => (
     <div className="grid w-2xl grid-cols-2 gap-4">
       {SIDES.map((side) => (
-        <StaticMenu key={side}>
+        <AreaMenu key={side} label={`for ${side}`}>
           <ContextMenuContent side={side}>
             <ContextMenuGroup>
               <ContextMenuItem>Back</ContextMenuItem>
@@ -397,7 +395,7 @@ export const Sides: Story = {
               <ContextMenuItem>Reload</ContextMenuItem>
             </ContextMenuGroup>
           </ContextMenuContent>
-        </StaticMenu>
+        </AreaMenu>
       ))}
     </div>
   ),

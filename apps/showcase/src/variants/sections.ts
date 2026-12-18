@@ -1,5 +1,5 @@
-// The showcase's side-panel sections, in order. Kept free of imports so the
-// home page can list components the same way without loading any stories.
+// The showcase's sections, in order. Kept free of imports so the home page can
+// use them without loading any stories.
 
 export const SECTIONS: { title: string; ids: string[] }[] = [
   {
@@ -125,5 +125,5 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
 ]
 
 // Utility wrappers with nothing to look at. Their pages still open by URL, so
-// the render tests cover them, but the side panel leaves them out.
+// the render tests cover them, but nothing lists them.
 export const HIDDEN = ["direction", "portal-container", "theme-boundary"]

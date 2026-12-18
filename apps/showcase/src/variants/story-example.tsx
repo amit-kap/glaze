@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { DemoTile } from "../tiles"
+import { cn } from "@amit-kap/glaze/lib/utils"
 import type { Decorator, LoadedComponent, VariantStory } from "./registry"
 
 type Args = Record<string, unknown>
@@ -50,7 +50,7 @@ function StoryBody({
   const isFn = typeof story === "function"
   const [value] = React.useState(() => {
     // A story that starts open (an alert dialog, say) would cover the whole
-    // page here, so every card starts closed and opens from its trigger.
+    // page here, so every example starts closed and opens from its trigger.
     // The key is removed, not set to undefined: stories spread their args, and
     // an undefined `defaultOpen` would still reach DOM elements as a prop.
     const args: Args = { ...meta.args, ...(isFn ? {} : story.args) }
@@ -115,13 +115,33 @@ class StoryBoundary extends React.Component<
   }
 }
 
-// Wrapper that keeps fixed and absolutely placed content (the sidebar, drawers
-// laid out in a frame) inside the card: a transform makes it the containing
-// block, and the height replaces the window's.
-const FRAME =
-  "justify-start relative h-136 overflow-hidden transform-gpu [&>*]:w-full [&_[data-slot=sidebar-wrapper]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0 [&_[data-slot=sidebar-container]]:h-full"
+// Components whose examples take the whole column, besides those that ask for
+// `layout: "fullscreen"` or "padded".
+const WIDE = new Set([
+  "carousel",
+  "chart",
+  "data-table",
+  "menubar",
+  "message-scroller",
+  "navigation-menu",
+  "pagination",
+  "questionnaire",
+  "resizable",
+  "sidebar",
+  "table",
+])
 
-/** One story, rendered live with its own error boundary and no card. */
+// Keeps fixed and absolutely placed content (the sidebar, drawers laid out in a
+// frame) inside the example: a transform makes it the containing block, and
+// the height replaces the window's.
+const FRAME =
+  "relative flex h-136 transform-gpu overflow-auto rounded-container border [&>*]:w-full [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0"
+
+// One wider than the column scrolls by itself. The padding leaves room for
+// shadows and focus rings, which scrolling would cut off.
+const SCROLL = "-mx-4 -my-6 flex items-start overflow-auto px-4 py-6"
+
+/** One story, rendered live with its own error boundary and nothing round it. */
 export function StoryPreview(props: {
   id: string
   entry: VariantStory
@@ -134,42 +154,51 @@ export function StoryPreview(props: {
   )
 }
 
-export function StoryCard({
+/** One story, live, under its name. */
+export function StoryExample({
   id,
   entry,
   loaded,
-  wide,
 }: {
   id: string
   entry: VariantStory
   loaded: LoadedComponent
-  wide: boolean
 }) {
+  const nameId = React.useId()
   const story = entry.story
   const layout =
     (typeof story === "object" ? story.parameters?.layout : undefined) ??
     loaded.meta.parameters?.layout ??
     "centered"
-  const fullscreen = layout === "fullscreen"
 
   return (
-    <DemoTile
-      name={entry.name}
-      className={wide || fullscreen ? "xl:col-span-2" : undefined}
-      contentClassName={
-        fullscreen
-          ? FRAME
-          : layout === "padded"
-            ? "items-stretch justify-start overflow-auto [&>*]:w-full"
-            : "justify-start overflow-auto [&>*]:m-auto"
-      }
-      bleed={fullscreen}
-      data-testid="variant-card"
+    <div
+      role="group"
+      aria-labelledby={nameId}
+      data-testid="story-example"
       data-story={entry.key}
+      className={cn(
+        "flex max-w-full min-w-0 flex-col gap-3",
+        (layout !== "centered" || WIDE.has(id)) && "w-full"
+      )}
     >
-      <StoryBoundary>
-        <StoryBody id={id} entry={entry} loaded={loaded} />
-      </StoryBoundary>
-    </DemoTile>
+      <div id={nameId} className="text-caption text-muted-foreground">
+        {entry.name}
+      </div>
+      <div
+        className={
+          layout === "fullscreen"
+            ? FRAME
+            : cn(
+                SCROLL,
+                layout === "padded" && "[&>*]:w-full",
+                // Its previous button sits outside its start edge.
+                id === "carousel" && "ps-12"
+              )
+        }
+      >
+        <StoryPreview id={id} entry={entry} loaded={loaded} />
+      </div>
+    </div>
   )
 }

@@ -542,7 +542,10 @@ export const Scrollable: Story = {
               <SidebarMenu>
                 {Array.from({ length: 30 }, (_, i) => (
                   <SidebarMenuItem key={i}>
-                    <SidebarMenuButton>
+                    <SidebarMenuButton
+                      isActive={i === 0}
+                      aria-current={i === 0 ? "page" : undefined}
+                    >
                       <HomeIcon />
                       <span>Page {i + 1}</span>
                     </SidebarMenuButton>

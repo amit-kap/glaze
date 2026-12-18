@@ -157,20 +157,12 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// Shows the menu already open, anchored to an invisible point that stands in
-// for the trigger button.
-function StaticMenu({
-  children,
-}: {
-  children: React.ReactElement<{
-    anchor?: React.RefObject<Element | null>
-  }>
-}) {
-  const anchor = React.useRef<HTMLDivElement>(null)
+// A button that opens the menu given as its content.
+function ButtonMenu({ children }: { children: React.ReactNode }) {
   return (
-    <DropdownMenu open>
-      <div ref={anchor} className="size-0" />
-      {React.cloneElement(children, { anchor })}
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<MenuButton />}>Open</DropdownMenuTrigger>
+      {children}
     </DropdownMenu>
   )
 }
@@ -181,7 +173,7 @@ export const Default: Story = {}
 
 export const Basic: Story = {
   render: () => (
-    <StaticMenu>
+    <ButtonMenu>
       <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
@@ -194,7 +186,7 @@ export const Basic: Story = {
         <DropdownMenuItem>Support</DropdownMenuItem>
         <DropdownMenuItem disabled>API</DropdownMenuItem>
       </DropdownMenuContent>
-    </StaticMenu>
+    </ButtonMenu>
   ),
 }
 
@@ -202,7 +194,7 @@ export const Basic: Story = {
 
 export const Submenu: Story = {
   render: () => (
-    <StaticMenu>
+    <ButtonMenu>
       <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuItem>Team</DropdownMenuItem>
@@ -234,13 +226,13 @@ export const Submenu: Story = {
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
-    </StaticMenu>
+    </ButtonMenu>
   ),
 }
 
 export const Shortcuts: Story = {
   render: () => (
-    <StaticMenu>
+    <ButtonMenu>
       <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
@@ -263,13 +255,13 @@ export const Shortcuts: Story = {
           <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
         </DropdownMenuItem>
       </DropdownMenuContent>
-    </StaticMenu>
+    </ButtonMenu>
   ),
 }
 
 export const Icons: Story = {
   render: () => (
-    <StaticMenu>
+    <ButtonMenu>
       <DropdownMenuContent>
         <DropdownMenuItem>
           <UserIcon />
@@ -289,7 +281,7 @@ export const Icons: Story = {
           Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
-    </StaticMenu>
+    </ButtonMenu>
   ),
 }
 
@@ -300,7 +292,7 @@ export const Checkboxes: Story = {
     const [showPanel, setShowPanel] = React.useState(false)
 
     return (
-      <StaticMenu>
+      <ButtonMenu>
         <DropdownMenuContent className="w-40">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Appearance</DropdownMenuLabel>
@@ -325,7 +317,7 @@ export const Checkboxes: Story = {
             </DropdownMenuCheckboxItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
-      </StaticMenu>
+      </ButtonMenu>
     )
   },
 }
@@ -339,7 +331,7 @@ export const CheckboxesIcons: Story = {
     })
 
     return (
-      <StaticMenu>
+      <ButtonMenu>
         <DropdownMenuContent className="w-48">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Notification Preferences</DropdownMenuLabel>
@@ -372,7 +364,7 @@ export const CheckboxesIcons: Story = {
             </DropdownMenuCheckboxItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
-      </StaticMenu>
+      </ButtonMenu>
     )
   },
 }
@@ -382,7 +374,7 @@ export const RadioGroup: Story = {
     const [position, setPosition] = React.useState("bottom")
 
     return (
-      <StaticMenu>
+      <ButtonMenu>
         <DropdownMenuContent className="w-32">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
@@ -398,7 +390,7 @@ export const RadioGroup: Story = {
             </DropdownMenuRadioGroup>
           </DropdownMenuGroup>
         </DropdownMenuContent>
-      </StaticMenu>
+      </ButtonMenu>
     )
   },
 }
@@ -408,7 +400,7 @@ export const RadioIcons: Story = {
     const [paymentMethod, setPaymentMethod] = React.useState("card")
 
     return (
-      <StaticMenu>
+      <ButtonMenu>
         <DropdownMenuContent className="min-w-56">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Select Payment Method</DropdownMenuLabel>
@@ -431,14 +423,14 @@ export const RadioIcons: Story = {
             </DropdownMenuRadioGroup>
           </DropdownMenuGroup>
         </DropdownMenuContent>
-      </StaticMenu>
+      </ButtonMenu>
     )
   },
 }
 
 export const Destructive: Story = {
   render: () => (
-    <StaticMenu>
+    <ButtonMenu>
       <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuItem>
@@ -458,7 +450,7 @@ export const Destructive: Story = {
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
-    </StaticMenu>
+    </ButtonMenu>
   ),
 }
 
@@ -466,7 +458,7 @@ export const Destructive: Story = {
 
 export const WithAvatar: Story = {
   render: () => (
-    <StaticMenu>
+    <ButtonMenu>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuItem>
@@ -488,7 +480,7 @@ export const WithAvatar: Story = {
           Sign Out
         </DropdownMenuItem>
       </DropdownMenuContent>
-    </StaticMenu>
+    </ButtonMenu>
   ),
 }
 
@@ -757,7 +749,7 @@ export const Complex: Story = {
     const [theme, setTheme] = React.useState("light")
 
     return (
-      <StaticMenu>
+      <ButtonMenu>
         <DropdownMenuContent className="w-44">
           <FileMenuGroup />
           <DropdownMenuSeparator />
@@ -792,7 +784,7 @@ export const Complex: Story = {
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
-      </StaticMenu>
+      </ButtonMenu>
     )
   },
 }

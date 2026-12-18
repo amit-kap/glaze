@@ -204,18 +204,17 @@ test.describe("Command highlight", () => {
 })
 
 test.describe("Sidebar highlight", () => {
-  // The showcase's side panel is a real Sidebar with a current page.
+  // A story with a current page and more rows than fit.
   async function open(page: Page) {
-    await page.goto(`${showcase}#/button`)
-    const section = page
-      .getByTestId("nav-section")
-      .filter({ hasText: "Actions" })
-    const items = page.locator('[data-testid="nav-item"]')
-    if (!(await items.first().isVisible())) await section.click()
-    const scope = page.locator("[data-slot=sidebar-content]")
-    const active = scope.locator('[data-testid="nav-item"][data-active]')
+    await page.goto(`${showcase}#/sidebar`)
+    const scope = page.locator(
+      "[data-story=Scrollable] [data-slot=sidebar-content]"
+    )
+    await scope.evaluate((node) => node.scrollIntoView({ block: "center" }))
+    const row = "[data-slot=sidebar-menu-button]"
+    const active = scope.locator(`${row}[data-active]`)
     await expect(active).toHaveAttribute("aria-current", "page")
-    const others = scope.locator('[data-testid="nav-item"]:not([data-active])')
+    const others = scope.locator(`${row}:not([data-active])`)
     await expect(others.nth(2)).toBeVisible()
     await page.waitForTimeout(500)
     return { scope, active, others }
@@ -261,7 +260,7 @@ test.describe("Sidebar highlight", () => {
     expect((await boxOf(active)).background).toBe(fill)
 
     // Leaving the panel clears it, and parks it so it adds no scroll height.
-    await page.mouse.move(700, 400)
+    await page.mouse.move(5, 400)
     await page.waitForTimeout(400)
     const gone = await layerOf(scope)
     expect(gone.opacity).toBe(0)
@@ -269,14 +268,7 @@ test.describe("Sidebar highlight", () => {
   })
 
   test("the layer scrolls with the rows", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 420 })
     const { scope, others } = await open(page)
-    // Open every section so the panel is longer than the window.
-    const sections = page.getByTestId("nav-section")
-    for (let i = 0; i < (await sections.count()); i++) {
-      const open = await sections.nth(i).getAttribute("data-panel-open")
-      if (open === null) await sections.nth(i).click()
-    }
     await expect
       .poll(() => scope.evaluate((n) => n.scrollHeight - n.clientHeight))
       .toBeGreaterThan(100)
