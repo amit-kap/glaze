@@ -36,6 +36,12 @@
 
   Done when: in compact, each icon in the collapsed rail is in the middle of its button, checked by `e2e/sidebar-rail.spec.ts`.
 
+- **T74** `ux` **Remove the empty row under Combobox chips**
+
+  When the chips nearly fill a line, the empty text input wraps to a line of its own, so the box shows a blank row under the chips.
+
+  Done when: a Combobox with several chips shows no blank row while nothing is typed, at all three sizes, and typing still has room.
+
 ---
 
 ## Open items
