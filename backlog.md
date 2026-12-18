@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T50** `bug` **Mark eight more components as client components**
-
-  alert-dialog, chart, popover, navigation-menu, input-otp, combobox, toggle-group and carousel use hooks or context but have no `"use client"` line, and the package build keeps directives without adding them. Importing one into a Next.js server component would likely fail.
-
-  Done when: every component that uses hooks, context or event handlers starts with `"use client"`, and `npm run check:tokens` (or another check) fails when one is missing.
-
 - **T54** `bug` **Make Studio's CSS export win over Nova**
 
   The CSS export writes the theme on `:root` and `.dark`, but ThemeProvider sets `data-theme="nova"`, whose rules win, so a pasted export can lose to Nova's values.

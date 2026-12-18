@@ -228,8 +228,34 @@ for (const file of typographyScopes.flatMap((d) => filesIn(d, (p) => /\.(tsx?|cs
   visit(sf)
 }
 
+// Client components: a published file that calls a React hook, creates a
+// context or sets an event handler must start with "use client", or importing
+// it into a server component (Next.js) fails. useRender is exempt: Base UI
+// skips its own hooks on the server, so a file that only calls it (badge,
+// button-group, ...) renders in a server component and stays unmarked, which
+// also keeps its exported cva helpers (buttonVariants) callable from the server.
+const clientScopes = ["components", "lib", "hooks", "theme"].map((d) => join(root, "packages/ui/src", d))
+const clientHint = 'add "use client" as the first line (it uses hooks, context or event handlers)'
+const serverSafeHooks = new Set(["useRender"])
+for (const file of clientScopes.flatMap((d) => filesIn(d, (p) => /\.tsx?$/.test(p) && !p.endsWith(".d.ts") && !/\.(stories|test)\./.test(p))).sort()) {
+  const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true)
+  const first = sf.statements[0]
+  if (first && ts.isExpressionStatement(first) && ts.isStringLiteral(first.expression) && first.expression.text === "use client") continue
+  let found
+  const visit = (node) => {
+    if (found) return
+    if (ts.isCallExpression(node)) {
+      const name = node.expression.getText().replace(/^React\./, "")
+      if ((/^use[A-Z]\w*$/.test(name) && !serverSafeHooks.has(name)) || name === "createContext") found = [node, name]
+    } else if (ts.isJsxAttribute(node) && /^on[A-Z]/.test(node.name.getText())) found = [node, node.name.getText()]
+    if (!found) ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  if (found) report(file, sf.getLineAndCharacterOfPosition(found[0].getStart()).line + 1, found[1], clientHint)
+}
+
 if (problems) {
-  console.error(`\n${problems} forbidden class(es) or style(s). See the spec's "Writing components".`)
+  console.error(`\n${problems} problem(s): forbidden class or style (see the spec's "Writing components") or a missing "use client".`)
   process.exit(1)
 }
 console.log("Token check passed.")

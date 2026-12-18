@@ -47,6 +47,7 @@
 - **T38** `chore` Write and check the typography rules: `docs/architecture.md` says what the six sizes and three weights are for, and `check:tokens` fails on faded text, uppercase and letter-spacing other than on shortcut hints.
 - **T39** `feat` Add markdown text styles: a `typeset` class (and `typeset-compact`, and `not-typeset` to leave a part alone) styles plain rendered HTML in the type tokens, headings to tables and to-dos, in comfortable, compact and right-to-left, and a reply that is still streaming never moves what is already on screen.
 - **T35** `ux` Offer Inter as a second font: Studio loads Inter with its optical size axis (`@fontsource-variable/inter/opsz.css`), an exported theme imports the font and the dialog says what to install, and the package README has a "Use Inter" section; Nova stays on Geist with no Inter in its bundle.
+- **T50** `bug` Mark eight more components as client components: components that use hooks, context or event handlers (`AlertDialog`, `Carousel`, `Chart`, `Combobox`, `Field`, `InputOTP`, `NavigationMenu`, `Popover`, `ToggleGroup`) start with `"use client"`, so a Next.js server component can import them, and `check:tokens` fails when one is missing.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.
