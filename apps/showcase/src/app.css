@@ -16,9 +16,6 @@
   --color-glaze-pink: #fe6ccb;
   --color-glaze-frost: #febeeb;
   --color-glaze-paper: #ffffff;
-
-  --text-wordmark: 1.75rem;
-  --text-wordmark--line-height: 2rem;
 }
 
 /* What the browser scrolls to stays clear of the bar on top. */
@@ -28,8 +25,7 @@
   }
 }
 
-@utility font-brand {
-  font-family: "Figtree Variable", var(--typeface-sans);
-  font-weight: 900;
-  letter-spacing: -0.045em;
+/* The home page's wordmark weight. */
+@utility font-wordmark {
+  font-weight: 700;
 }

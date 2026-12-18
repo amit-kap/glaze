@@ -1,6 +1,5 @@
 import { StrictMode } from "react"
 
-import "@fontsource-variable/figtree"
 import "./app.css"
 import { ThemeProvider } from "@amit-kap/glaze/theme"
 import { TooltipProvider } from "@amit-kap/glaze/components/tooltip"

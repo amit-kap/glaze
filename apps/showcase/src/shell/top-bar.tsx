@@ -108,11 +108,11 @@ export function TopBar() {
         <a
           href={HOME_URL}
           aria-label="Glaze"
-          className="focus-visible:ring-glaze-paper flex items-center gap-3 rounded-control outline-none focus-visible:ring-2"
+          className="focus-visible:ring-glaze-paper flex items-center gap-2 rounded-control outline-none focus-visible:ring-2"
         >
-          <GlazeLogo className="text-glaze-pink size-10 shrink-0" />
+          <GlazeLogo className="text-glaze-pink size-8 shrink-0" />
           <span className="flex flex-col max-sm:hidden">
-            <span className="font-brand text-wordmark">Glaze</span>
+            <span className="font-wordmark text-title">Glaze</span>
             <span className="text-glaze-frost text-caption whitespace-nowrap">
               React component library
             </span>

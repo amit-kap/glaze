@@ -87,7 +87,6 @@ const trackingHint = typography[3][1]
 // forbidden inside Glaze. Matched by file and exact value, nothing looser.
 const letterSpacingExceptions = [
   ["apps/studio/src/app.css", "-0.045em"],
-  ["apps/showcase/src/app.css", "-0.045em"],
   ["packages/ui/src/styles/base.css", "var(--tracking-heading)"],
 ]
 
