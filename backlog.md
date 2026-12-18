@@ -34,12 +34,6 @@
 
 ## Open items
 
-- **T57** `bug` **Line up icons in the Sidebar's icon rail**
-
-  When the Sidebar collapses to icons, the icons of `sm` and `lg` rows sit at a different x than default rows.
-
-  Done when: every row's icon has the same centre in the collapsed rail, checked by a test.
-
 - **T56** `ux` **Show hover on dark outline Buttons**
 
   In dark mode an outline Button placed on a light fill changes lightness by about 0.006 on hover, which cannot be seen.

@@ -598,7 +598,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-item p-2 text-start text-body outline-hidden transition-[width,height,padding] duration-(--duration-moderate) group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-control-md! group-data-[collapsible=icon]:p-2! group-data-[state=collapsed]:duration-(--duration-close-moderate) hover:text-sidebar-accent-foreground not-in-data-sidebar-scope:hover:bg-hover-fill focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid active:text-sidebar-accent-foreground not-in-data-sidebar-scope:active:bg-hover-fill disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled data-open:hover:text-sidebar-accent-foreground not-in-data-sidebar-scope:data-open:hover:bg-hover-fill data-active:bg-selected-fill data-active:font-medium data-active:text-sidebar-accent-foreground data-active:hover:bg-selected-fill data-active:active:bg-selected-fill [&_svg]:size-(--icon-size) [&_svg]:shrink-0 [&>span:last-child]:truncate",
+  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-item p-2 text-start text-body outline-hidden transition-[width,height,padding] duration-(--duration-moderate) group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-control-md! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:has-[>svg:first-child]:ps-[calc(var(--space)*4-var(--icon-size)/2)]! group-data-[state=collapsed]:duration-(--duration-close-moderate) hover:text-sidebar-accent-foreground not-in-data-sidebar-scope:hover:bg-hover-fill focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid active:text-sidebar-accent-foreground not-in-data-sidebar-scope:active:bg-hover-fill disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled data-open:hover:text-sidebar-accent-foreground not-in-data-sidebar-scope:data-open:hover:bg-hover-fill data-active:bg-selected-fill data-active:font-medium data-active:text-sidebar-accent-foreground data-active:hover:bg-selected-fill data-active:active:bg-selected-fill [&_svg]:size-(--icon-size) [&_svg]:shrink-0 [&>:first-child:not(:last-child)]:shrink-0 [&>span:last-child]:truncate [&>span:last-child]:transition-opacity [&>span:last-child]:duration-(--duration-moderate) group-data-[collapsible=icon]:[&>span:last-child:not(:first-child)]:opacity-0 group-data-[state=collapsed]:[&>span:last-child]:duration-(--duration-close-moderate)",
   {
     variants: {
       variant: {
@@ -609,7 +609,7 @@ const sidebarMenuButtonVariants = cva(
       size: {
         default: "h-control-md text-body",
         sm: "h-row-lg text-caption",
-        lg: "h-[calc(var(--control-lg)+var(--space)*2)] text-body group-data-[collapsible=icon]:p-0!",
+        lg: "h-[calc(var(--control-lg)+var(--space)*2)] text-body",
       },
     },
     defaultVariants: {
