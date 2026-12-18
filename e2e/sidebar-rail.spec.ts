@@ -13,7 +13,7 @@ const variants = ["sidebar", "floating", "inset"] as const
 const densities = ["comfortable", "compact"] as const
 const dirs = ["ltr", "rtl"] as const
 
-// Rows led by a plain icon, which keep their place when the rail collapses.
+// Rows led by a plain icon.
 const iconRows = [
   "default",
   "sm",
@@ -32,7 +32,8 @@ function centres(page: Page) {
       .querySelector("[data-slot=sidebar-container]")!
       .getBoundingClientRect()
     const rtl = document.dir === "rtl"
-    const out: Record<string, { centre: number; button: number }> = {}
+    const out: Record<string, { centre: number; button: number; off: number }> =
+      {}
     for (const row of document.querySelectorAll<HTMLElement>("[data-row]")) {
       const lead = row.querySelector("[data-lead]")!.getBoundingClientRect()
       const button = row.getBoundingClientRect()
@@ -40,6 +41,8 @@ function centres(page: Page) {
       out[row.dataset.row!] = {
         centre: from(lead.left + lead.width / 2),
         button: button.width,
+        // how far the element's centre is from its button's
+        off: lead.left + lead.width / 2 - (button.left + button.width / 2),
       }
     }
     return out
@@ -74,17 +77,22 @@ for (const variant of variants) {
             Math.abs(collapsed[name].centre - anchor),
             `${name} centre ${collapsed[name].centre}, default ${anchor}`
           ).toBeLessThanOrEqual(0.5)
+          // and sits in the middle of its button
+          expect(Math.abs(collapsed[name].off), `${name} off`).toBeLessThan(0.5)
           // each row is one control wide, so nothing is cut off
           expect(collapsed[name].button).toBe(collapsed.default.button)
         }
 
-        // an icon does not slide when the rail collapses; the small row's
-        // icon is 4px narrower, so its centre may move by 2px, no more
+        // How far an icon slides when the rail collapses: none at normal
+        // density, and the 2px that centre it in the narrower compact button.
+        // The small row's icon is 4px narrower, so it is the other way round.
         for (const name of iconRows) {
+          const slide = (density === "compact") === (name === "sm") ? 0 : 2
+          const moved = Math.abs(collapsed[name].centre - expanded[name].centre)
           expect(
-            Math.abs(collapsed[name].centre - expanded[name].centre),
-            `${name} moved`
-          ).toBeLessThanOrEqual(name === "sm" ? 2.5 : 0.5)
+            Math.abs(moved - slide),
+            `${name} moved ${moved}, not ${slide}`
+          ).toBeLessThanOrEqual(0.5)
         }
         tracker.expectNone()
       })

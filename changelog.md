@@ -59,6 +59,7 @@
 - **T69** `bug` Keep light chart colours out of dark: a chart colour changed only for light stays out of dark, on a dark page and in a dark area of a light one; Nova's own charts look the same.
 - **T68** `bug` Name the format in Studio's CSS export: CSS exported from Studio starts with the same line as the CLI's, naming the theme format and the Glaze version it was made for.
 - **T74** `ux` Remove the empty row under Combobox chips: the empty text entry stays on the last chip's line, so no blank row shows at any width or size; it grows with what is typed and takes its own line only when the text needs one.
+- **T73** `ux` Centre the icon rail in compact: in compact, every icon, avatar and logo in the collapsed Sidebar sits in the middle of its button; normal density is unchanged.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

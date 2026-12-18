@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T73** `ux` **Centre the icon rail in compact**
-
-  In compact density the collapsed Sidebar's buttons are 28px wide, but their icons keep the place they have at 32px, so every icon sits about 2px off the middle of its button.
-
-  Done when: in compact, each icon in the collapsed rail is in the middle of its button, checked by `e2e/sidebar-rail.spec.ts`.
-
 - **T71** `bug` **Stop Studio's top bar overlapping**
 
   At 800px wide, "Reset all" covers the end of the theme name field and its chevron.
