@@ -342,7 +342,7 @@ function CarouselCell() {
   return (
     <Carousel
       opts={{ align: "start" }}
-      className="w-full max-w-84"
+      className="w-full max-w-80"
       aria-label="Numbers"
     >
       <CarouselContent className="-ms-2">

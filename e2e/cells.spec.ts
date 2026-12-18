@@ -1,17 +1,14 @@
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { expect, test, type Page } from "@playwright/test"
-import { createElement, type ComponentType } from "react"
-import { renderToString } from "react-dom/server"
 import { createServer } from "vite"
 
 import { SECTIONS } from "../apps/showcase/src/variants/sections"
 import { ports } from "../playwright.config"
 import { trackErrors } from "./helpers"
 
-// The small demos of the grid page (apps/showcase/src/cells), on the
-// showcase's dev-only cells.html, which lays them out at the drawn sizes.
-const url = `http://localhost:${ports.showcase}/cells.html`
+// The grid page: every component's small demo (apps/showcase/src/cells).
+const url = `http://localhost:${ports.showcase}/`
 
 // Components that are left out of the grid (docs/showcase.md).
 const notInGrid = ["density", "surface-levels", "typeset"]
@@ -49,23 +46,20 @@ test.describe("Cells", () => {
 
   test("the cells fill every row of their section", async ({ page }) => {
     await open(page)
-    const grids = await page
-      .locator("[data-section] > div")
-      .evaluateAll((nodes) =>
-        nodes.map((grid) => {
-          const area = (element: Element) => {
-            const { width, height } = element.getBoundingClientRect()
-            return width * height
-          }
-          return {
-            columns:
-              getComputedStyle(grid).gridTemplateColumns.split(" ").length,
-            empty:
-              area(grid) -
-              [...grid.children].reduce((sum, cell) => sum + area(cell), 0),
-          }
-        })
-      )
+    const grids = await page.locator("[data-grid]").evaluateAll((nodes) =>
+      nodes.map((grid) => {
+        const area = (element: Element) => {
+          const { width, height } = element.getBoundingClientRect()
+          return width * height
+        }
+        return {
+          columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+          empty:
+            area(grid) -
+            [...grid.children].reduce((sum, cell) => sum + area(cell), 0),
+        }
+      })
+    )
     expect(grids).toHaveLength(SECTIONS.length)
     for (const { columns, empty } of grids) {
       expect(columns).toBe(6)
@@ -73,8 +67,16 @@ test.describe("Cells", () => {
     }
   })
 
-  for (const colorScheme of ["light", "dark"] as const) {
-    test(`every demo fits its cell in ${colorScheme}`, async ({ page }) => {
+  for (const [colorScheme, width] of [
+    ["light", 1440],
+    ["dark", 1440],
+    ["light", 1920],
+    ["light", 1280],
+  ] as const) {
+    test(`every demo fits its cell in ${colorScheme} at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ colorScheme })
       const tracker = await open(page)
       await expect(page.locator("html")).toHaveClass(
@@ -84,7 +86,7 @@ test.describe("Cells", () => {
         const found: string[] = []
         // Parts that are meant to scroll or slide: what they hide is their job.
         const scrollers =
-          "[data-slot=message-scroller], [data-slot=scroll-area-viewport], [data-slot=carousel-content]"
+          "[data-slot=message-scroller], [data-slot=scroll-area-viewport], [data-slot=carousel-content], [data-slot=code-block-text]"
         for (const preview of document.querySelectorAll("[data-preview]")) {
           const id = preview.parentElement!.dataset.cell
           const box = preview.getBoundingClientRect()
@@ -132,7 +134,12 @@ test.describe("Cells", () => {
   }) => {
     const remote: string[] = []
     page.on("request", (request) => {
-      if (!/^(http:\/\/localhost|data:|blob:)/.test(request.url()))
+      // The visitor counter is the page's own, not a demo's.
+      if (
+        !/^(http:\/\/localhost|data:|blob:|https:\/\/cloud\.umami\.is)/.test(
+          request.url()
+        )
+      )
         remote.push(request.url())
     })
     // Shorter than the page, so scrolling a demo into view would show.
@@ -153,6 +160,121 @@ test.describe("Cells", () => {
     ).toEqual({ focused: "BODY", scrolled: 0, popups: 0, duplicates: [] })
     expect(remote).toEqual([])
     tracker.expectNone()
+  })
+
+  test("each cell opens its page, and back returns to the same place", async ({
+    page,
+  }) => {
+    await open(page)
+    const links = await page.locator("[data-cell]").evaluateAll((cells) =>
+      cells.map((cell) => ({
+        id: cell.getAttribute("data-cell"),
+        href: cell.querySelector("a")!.getAttribute("href"),
+        // The cell's corner is empty in every demo, so the link is on top.
+        corner: (() => {
+          cell.scrollIntoView({ block: "center" })
+          const { left, bottom } = cell.getBoundingClientRect()
+          return document
+            .elementFromPoint(left + 4, bottom - 5)
+            ?.closest("a")
+            ?.getAttribute("href")
+        })(),
+      }))
+    )
+    for (const { id, href, corner } of links) {
+      expect(href).toBe(`#/${id}`)
+      expect(corner, id!).toBe(`#/${id}`)
+    }
+
+    const cell = page.locator("[data-cell=avatar]")
+    await cell.scrollIntoViewIfNeeded()
+    const top = await page.evaluate(() => window.scrollY)
+    expect(top).toBeGreaterThan(500)
+    await cell.hover({ position: { x: 5, y: 140 } })
+    await expect(cell.getByText("Open", { exact: true })).toHaveCSS(
+      "opacity",
+      "1"
+    )
+    await cell.click({ position: { x: 5, y: 140 } })
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avatar")
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await page.goBack()
+    await expect(cell).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top)
+  })
+
+  test("a demo's controls take the pointer, not the cell's link", async ({
+    page,
+  }) => {
+    await open(page)
+    const covered = await page.locator("[data-preview]").evaluateAll((nodes) =>
+      nodes.flatMap((preview) =>
+        [
+          ...preview.querySelectorAll<HTMLElement>(
+            "a, button, textarea, input:not([type=range], [aria-hidden]), [tabindex='0'], [role=slider], [role=separator][tabindex], [data-slot=slider-thumb]"
+          ),
+        ].flatMap((control) => {
+          control.scrollIntoView({ block: "center", inline: "nearest" })
+          const { left, top, width, height } = control.getBoundingClientRect()
+          const style = getComputedStyle(control)
+          if (width <= 1 || height <= 1 || style.opacity === "0") return []
+          const hit = document.elementFromPoint(
+            left + width / 2,
+            top + height / 2
+          )
+          return hit && preview.contains(hit)
+            ? []
+            : [
+                `${preview.parentElement!.dataset.cell}: ${control.outerHTML.slice(0, 80)}`,
+              ]
+        })
+      )
+    )
+    expect(covered).toEqual([])
+  })
+
+  test("every section closes and opens by mouse and keyboard", async ({
+    page,
+  }) => {
+    await open(page)
+    for (const { title, ids } of SECTIONS) {
+      const section = page.locator(`[data-section="${title}"]`)
+      const count = ids.filter((id) => !notInGrid.includes(id)).length
+      const trigger = section.getByRole("button", {
+        name: `${title} ${count}`,
+        exact: true,
+      })
+      const cells = section.locator("[data-cell]")
+      expect((await trigger.boundingBox())!.height).toBe(64)
+      await expect(trigger).toHaveAttribute("aria-expanded", "true")
+      await trigger.click()
+      await expect(cells).toHaveCount(0)
+      await trigger.press("Enter")
+      await expect(cells).toHaveCount(count)
+      await trigger.press("Space")
+      await expect(trigger).toHaveAttribute("aria-expanded", "false")
+      await expect(cells).toHaveCount(0)
+    }
+    // Closed sections stay closed after a visit to a component's page.
+    await page.getByRole("button", { name: /^Actions/ }).click()
+    await page.locator("[data-cell=toggle] > a").click()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Toggle")
+    await page.goBack()
+    await expect(page.locator("[data-cell]")).toHaveCount(6)
+  })
+
+  test("narrow windows never scroll sideways", async ({ page }) => {
+    await open(page)
+    for (const width of [1279, 900, 640, 375]) {
+      await page.setViewportSize({ width, height: 800 })
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth
+        ),
+        `at ${width}px`
+      ).toBeLessThanOrEqual(0)
+      await expect(page.locator("[data-cell]")).toHaveCount(72)
+    }
   })
 
   test("every control has a name", async ({ page }) => {
@@ -234,10 +356,10 @@ test.describe("Cells", () => {
       })
       let markup: string
       try {
-        const { CellsPage } = (await vite.ssrLoadModule(
-          "/src/cells-page.tsx"
-        )) as { CellsPage: ComponentType }
-        markup = renderToString(createElement(CellsPage))
+        const { render } = (await vite.ssrLoadModule("/src/server.tsx")) as {
+          render: () => string
+        }
+        markup = render()
       } finally {
         await vite.close()
       }

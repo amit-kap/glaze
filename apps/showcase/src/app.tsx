@@ -22,8 +22,8 @@ import {
   SidebarTrigger,
 } from "@amit-kap/glaze/components/sidebar"
 import { Toaster } from "@amit-kap/glaze/components/toast"
+import { GridPage } from "./shell/grid-page"
 import { TopBar } from "./shell/top-bar"
-import { DemoTile, tiles } from "./tiles"
 import { ComponentView } from "./variants/component-view"
 import { components, componentSections } from "./variants/registry"
 
@@ -165,69 +165,53 @@ function AppSidebar({ activeId }: { activeId: string | null }) {
   )
 }
 
-// The overview shows a hand-picked few; the side panel lists everything.
-// Studio's Components tab still shows every tile.
-const FEATURED = [
-  "Button",
-  "Input",
-  "Select",
-  "Switch",
-  "Slider",
-  "Tabs",
-  "Chart",
-  "Card",
-  "Dialog",
-  "Badge",
-  "Avatar",
-  "Color Picker",
-  "Properties Panel",
-  "Message",
-]
-const featuredTiles = FEATURED.flatMap((name) =>
-  tiles.filter((tile) => tile.name === name)
-)
-
-function Overview() {
-  return (
-    <>
-      <h1 className="sr-only">All components</h1>
-      <div
-        data-testid="overview-grid"
-        className="grid grid-flow-dense grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
-      >
-        {featuredTiles.map(({ name, demo: Demo, wide }) => (
-          <DemoTile key={name} name={name} wide={wide}>
-            <Demo />
-          </DemoTile>
-        ))}
-      </div>
-    </>
-  )
-}
-
 export function App() {
   const active = useRoute()
 
-  React.useEffect(() => {
+  // The grid keeps its place and its closed sections while a component's page
+  // is open, so going back lands where you left.
+  const [closed, setClosed] = React.useState<ReadonlySet<string>>(new Set())
+  const gridTop = React.useRef(0)
+  const toggle = (title: string, open: boolean) =>
+    setClosed((prev) => {
+      const next = new Set(prev)
+      if (open) next.delete(title)
+      else next.add(title)
+      return next
+    })
+
+  React.useLayoutEffect(() => {
     document.title = active ? `${active.name} · Glaze` : "Glaze"
-    window.scrollTo(0, 0)
+    window.scrollTo(0, active ? 0 : gridTop.current)
+    if (active) return
+    const remember = () => {
+      gridTop.current = window.scrollY
+    }
+    window.addEventListener("scroll", remember, { passive: true })
+    return () => window.removeEventListener("scroll", remember)
   }, [active])
 
   return (
     <SidebarProvider className="flex-col">
       <TopBar
         start={
-          <SidebarTrigger className="text-glaze-paper hover:bg-glaze-paper/12 hover:text-glaze-paper md:hidden" />
+          active && (
+            <SidebarTrigger className="text-glaze-paper hover:bg-glaze-paper/12 hover:text-glaze-paper md:hidden" />
+          )
         }
       />
-      <div className="flex flex-1">
-        <AppSidebar activeId={active?.id ?? null} />
-        <SidebarInset className="min-w-0">
-          <main className="px-3 py-6 sm:px-6 sm:py-8">
-            {active ? <ComponentView entry={active} /> : <Overview />}
-          </main>
-        </SidebarInset>
-      </div>
+      {active ? (
+        <div className="flex flex-1">
+          <AppSidebar activeId={active.id} />
+          <SidebarInset className="min-w-0">
+            <main className="px-3 py-6 sm:px-6 sm:py-8">
+              <ComponentView entry={active} />
+            </main>
+          </SidebarInset>
+        </div>
+      ) : (
+        <GridPage closed={closed} onToggle={toggle} />
+      )}
       {/* The toast page mounts its own, so two never show each toast twice. */}
       {active?.id !== "toast" && <Toaster />}
     </SidebarProvider>

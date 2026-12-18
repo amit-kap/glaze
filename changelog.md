@@ -64,6 +64,7 @@
 - **T72** `bug` Show in-between weights in Advanced: a weight between the hundreds, which Tone makes (450, 550, 650), shows as its own chosen option.
 - **T60** `ux` Add the purple top bar: every showcase page has the new purple bar, with the logo, the light or dark button, an info popover that copies the install command, and Customize, which opens Studio.
 - **T61** `feat` Give every component a small demo: each of the 72 components has a small live demo, sized for its place in the new showcase grid; the overview shows them from T62.
+- **T62** `ux` Show all components in one grid: the showcase opens on all 72 components as live demos in nine sections that open and close; each cell opens its page, and going back returns to the same place.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

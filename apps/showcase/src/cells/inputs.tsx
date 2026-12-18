@@ -84,6 +84,9 @@ function InputGroupCell() {
   )
 }
 
+// The six columns are narrower than drawn between 1280 and 1440px.
+const narrowSlot = "xl:max-[1440px]:w-7"
+
 function InputOTPCell() {
   const [code, setCode] = React.useState("427")
   return (
@@ -94,15 +97,15 @@ function InputOTPCell() {
       aria-label="One-time code"
     >
       <InputOTPGroup>
-        <InputOTPSlot index={0} />
-        <InputOTPSlot index={1} />
-        <InputOTPSlot index={2} />
+        <InputOTPSlot index={0} className={narrowSlot} />
+        <InputOTPSlot index={1} className={narrowSlot} />
+        <InputOTPSlot index={2} className={narrowSlot} />
       </InputOTPGroup>
       <InputOTPSeparator />
       <InputOTPGroup>
-        <InputOTPSlot index={3} />
-        <InputOTPSlot index={4} />
-        <InputOTPSlot index={5} />
+        <InputOTPSlot index={3} className={narrowSlot} />
+        <InputOTPSlot index={4} className={narrowSlot} />
+        <InputOTPSlot index={5} className={narrowSlot} />
       </InputOTPGroup>
     </InputOTP>
   )
@@ -252,7 +255,7 @@ function CalendarCell() {
       defaultMonth={day}
       selected={date}
       onSelect={setDate}
-      className="p-0"
+      className="p-0 xl:max-[1440px]:[--cell-size:--spacing(6.5)]"
       // Tighter rows, so a month of six weeks fits too.
       classNames={{ week: "mt-1 flex w-full" }}
     />

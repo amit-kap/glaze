@@ -13,12 +13,6 @@
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 
-- **T62** `ux` **Show all components in one grid**
-
-  The overview shows a hand-picked few; it becomes nine sections that open and close, holding all 72. Below desktop width the cells stack until T67.
-
-  Done when: all 72 show, each cell opens its page, every section closes and opens by mouse and keyboard, and the page is still pre-rendered.
-
 - **T63** `chore` **Sort the stories into groups**
 
   The component page needs to know which stories are Variants, Sizes, States or Compositions, and the stories do not say so today.

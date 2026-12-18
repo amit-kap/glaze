@@ -110,7 +110,8 @@ test.describe("Showcase", () => {
   test("the side panel lists every component but the utilities", async ({
     page,
   }) => {
-    await page.goto(showcase)
+    // The side panel is on the component pages; a hidden one opens no section.
+    await page.goto(`${showcase}#/direction`)
     // Sections start closed; open each one.
     const sections = page.getByTestId("nav-section")
     for (let i = 0; i < (await sections.count()); i++) {
@@ -130,10 +131,7 @@ test.describe("Showcase", () => {
     page,
   }) => {
     await page.goto(showcase)
-    await page.getByTestId("nav-section").filter({ hasText: "Actions" }).click()
-    await page
-      .locator('[data-testid="nav-item"][data-component="button"]')
-      .click()
+    await page.locator("[data-cell=button] > a").click()
     await expect(page).toHaveURL(/#\/button$/)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Button")
     const cards = page.getByTestId("variant-grid").getByTestId("variant-card")
@@ -183,7 +181,7 @@ test.describe("Showcase", () => {
   })
 
   test("the filter narrows the list", async ({ page }) => {
-    await page.goto(showcase)
+    await page.goto(`${showcase}#/direction`)
     await page.getByLabel("Filter components").fill("butt")
     const items = page.locator('[data-testid="nav-item"][data-component]')
     await expect(items).toHaveCount(3)

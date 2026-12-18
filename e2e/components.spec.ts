@@ -336,12 +336,17 @@ test.describe("Components", () => {
   }) => {
     const pages = [
       ["card", "card-title"],
-      ["", "dialog-title"], // the overview shows the Dialog tile
+      ["", "dialog-title"], // the grid's Dialog cell, opened below
       ["questionnaire", "questionnaire-title"],
     ] as const
     for (const leading of [1.5, 2]) {
       for (const [route, slot] of pages) {
         await page.goto(`${showcase}#/${route}`)
+        if (slot === "dialog-title")
+          await page
+            .locator("[data-cell=dialog]")
+            .getByRole("button", { name: "Edit profile" })
+            .click()
         await page
           .locator(`[data-slot="${slot}"]`)
           .first()

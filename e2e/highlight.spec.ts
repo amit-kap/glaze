@@ -350,18 +350,19 @@ test.describe("Outline Button hover", () => {
     }) => {
       await page.goto(`${showcase}#/button`)
       await page.waitForFunction(() =>
-        [...document.querySelectorAll("[data-slot=button]")].some((b) =>
+        [...document.querySelectorAll("main [data-slot=button]")].some((b) =>
           b.className.includes("tint-hover")
         )
       )
       await page.evaluate((mode) => {
         document.documentElement.classList.toggle("dark", mode === "dark")
       }, mode)
-      // One outline Button per surface and state, cloned from the page's own.
+      // One outline Button per surface and state, cloned from the page's own
+      // (in main: the top bar's buttons wear the brand's colours).
       await page.evaluate(
         ({ surfaces, inner }) => {
           const source = [
-            ...document.querySelectorAll("[data-slot=button]"),
+            ...document.querySelectorAll("main [data-slot=button]"),
           ].find((b) => b.className.includes("tint-hover"))!
           const host = document.createElement("div")
           host.id = "outline-fixture"
