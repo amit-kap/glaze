@@ -1,4 +1,8 @@
-import { parseConfig, type GlazeConfigInput } from "@amit-kap/glaze/lib/config"
+import {
+  glazeBaseline,
+  parseConfig,
+  type GlazeConfigInput,
+} from "@amit-kap/glaze/lib/config"
 
 import { toneComponentVars } from "./dials"
 import type { Stored } from "./draft"
@@ -156,6 +160,9 @@ export const exportSelectors = {
   dark: `.dark${ownTheme}`,
 }
 
+/** The theme format both exports are written in. */
+const formatVersion = 1
+
 /** The theme as CSS on top of Nova: changed values only, shared and per mode. */
 export function themeCss(stored: Stored, name: string) {
   const m = model(stored)
@@ -164,7 +171,9 @@ export function themeCss(stored: Stored, name: string) {
     return body && `${selector} {\n${body}\n}`
   }
   return [
-    `/* ${name || "Untitled theme"} — Glaze theme, based on Nova */`,
+    // The same first line the CLI writes, so either file says what it is for.
+    `/* Glaze theme v${formatVersion} · baseline @amit-kap/glaze ${glazeBaseline} */`,
+    `/* ${(name || "Untitled theme").replaceAll("*/", "* /")}, based on Nova */`,
     ...m.fontImports.map((stylesheet) => `@import "${stylesheet}";`),
     ...m.fontUrls.map((url) => `@import url("${url}");`),
     rule(exportSelectors.shared, m.shared, m.components),
@@ -213,7 +222,7 @@ const isColorInput = (key: string, value: string) =>
 export function themeConfig(stored: Stored, name: string): GlazeConfigInput {
   const m = model(stored)
   const config: GlazeConfigInput = {
-    version: 1,
+    version: formatVersion,
     name: slug(name),
     extends: "nova",
   }

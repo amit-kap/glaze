@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T68** `bug` **Name the format in Studio's CSS export**
-
-  Studio's CSS export starts with a comment that has only the theme's name. Acceptance criterion 12 in `docs/prd.md` asks for the theme format and the Glaze baseline, and only the CLI's CSS has them.
-
-  Done when: CSS exported from Studio starts with a comment naming the theme format and the Glaze baseline, checked by a test.
-
 - **T74** `ux` **Remove the empty row under Combobox chips**
 
   When the chips nearly fill a line, the empty text input wraps to a line of its own, so the box shows a blank row under the chips.

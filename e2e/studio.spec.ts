@@ -1043,6 +1043,47 @@ test.describe("Studio Advanced panel", () => {
     expect(out.oldRetired).toEqual(only({ light: severity }))
   })
 
+  test("exported CSS starts with the theme format and the Glaze baseline", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    const ui = join(__dirname, "../packages/ui/src")
+    const out = await page.evaluate(
+      async ({ generate, nova }) => {
+        const { fresh } = await import("/src/draft.ts")
+        const { themeConfig, themeCss } = await import("/src/export.ts")
+        const { glazeBaseline, parseConfig } = await import(
+          /* @vite-ignore */ generate.config
+        )
+        const { generateThemeCss } = await import(
+          /* @vite-ignore */ generate.css
+        )
+        const first = (css: string) => css.split("\n")[0]
+        return {
+          glazeBaseline,
+          studio: first(themeCss(fresh(), "t")),
+          odd: themeCss(fresh(), "a */ b {"),
+          cli: first(
+            generateThemeCss(parseConfig(themeConfig(fresh(), "t")), nova)
+          ),
+        }
+      },
+      {
+        generate: {
+          config: `/@fs${ui}/lib/config.ts`,
+          css: `/@fs${ui}/lib/generate.ts`,
+        },
+        nova: readFileSync(join(ui, "styles/themes/nova.css"), "utf8"),
+      }
+    )
+    expect(out.studio).toBe(
+      `/* Glaze theme v1 · baseline @amit-kap/glaze ${out.glazeBaseline} */`
+    )
+    expect(out.studio).toBe(out.cli)
+    // A name can't end its comment and spill into the CSS.
+    expect(out.odd.replace(/\/\*[\s\S]*?\*\//g, "").trim()).toBe("")
+  })
+
   test("a config's light chart colour leaves dark alone", async ({ page }) => {
     await page.goto(studio)
     const ui = join(__dirname, "../packages/ui/src")
