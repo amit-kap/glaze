@@ -70,6 +70,8 @@ const colorInputs = [
   "severity-high",
   "severity-medium",
   "severity-low",
+  "success",
+  "warning",
 ] as const
 
 // Inputs that take one value for both modes, by group.
@@ -250,8 +252,6 @@ const legacyNames: Record<string, string> = {
   "ink-muted": "muted-foreground",
   line: "border",
   danger: "destructive",
-  warning: "severity-medium",
-  success: "severity-low",
   caution: "severity-high",
   "sidebar-brand": "brand",
   "sidebar-brand-ink": "brand-ink",
@@ -260,11 +260,43 @@ const legacyNames: Record<string, string> = {
 /** Colour names that no longer have a value to move to. */
 const retiredNames = ["info"]
 
+/**
+ * Up to 0.3.0 Low and Medium severity were set by these names. They are
+ * colours of their own since 0.6.0, so they move only in a file that
+ * `isOldFile` recognises. Why: decision 63 in `docs/decisions.md`.
+ */
+const oldSeverityNames: Record<string, string> = {
+  warning: "severity-medium",
+  success: "severity-low",
+}
+
+const colorGroups = ["color", "system"] as const
+
+/** A file from before 0.4.0: it names a retired theme or an old colour. */
+function isOldFile(config: Record<string, unknown>) {
+  if (retiredThemes.includes(config.extends as string)) return true
+  const oldNames = [...Object.keys(legacyNames), ...retiredNames]
+  return colorGroups.some((group) => {
+    const blocks = config[group] as Record<string, unknown> | undefined
+    return ["light", "dark"].some((mode) => {
+      const block = blocks?.[mode]
+      return (
+        !!block &&
+        typeof block === "object" &&
+        oldNames.some((name) => name in block)
+      )
+    })
+  })
+}
+
 function migrateNames(value: unknown): unknown {
   if (!value || typeof value !== "object") return value
   const config = value as Record<string, unknown>
   let changed = false
   const next = { ...config }
+  const renames = isOldFile(config)
+    ? { ...legacyNames, ...oldSeverityNames }
+    : legacyNames
   if (
     typeof config.extends === "string" &&
     retiredThemes.includes(config.extends)
@@ -272,7 +304,7 @@ function migrateNames(value: unknown): unknown {
     next.extends = "nova"
     changed = true
   }
-  for (const group of ["color", "system"] as const) {
+  for (const group of colorGroups) {
     const blocks = config[group]
     if (!blocks || typeof blocks !== "object") continue
     const nextBlocks = { ...(blocks as Record<string, unknown>) }
@@ -282,7 +314,7 @@ function migrateNames(value: unknown): unknown {
       if (!block || typeof block !== "object") continue
       const values = { ...(block as Record<string, unknown>) }
       let moved = false
-      for (const [oldName, newName] of Object.entries(legacyNames)) {
+      for (const [oldName, newName] of Object.entries(renames)) {
         if (!(oldName in values)) continue
         if (values[newName] === undefined) values[newName] = values[oldName]
         delete values[oldName]

@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T70** `bug` **Keep Success and Warning in config exports**
-
-  The library still reads the names Success and Warning as old names for Low and Medium severity (`legacyNames` in `packages/ui/src/lib/config.ts`). A Success edited in Studio and exported as a config changes Low and leaves Success alone; the CSS export is correct.
-
-  Done when: Success and Warning set in a config change those two colours and nothing else, old configs still load, and a test checks both.
-
 - **T69** `bug` **Keep light chart colours out of dark**
 
   Nova has no dark chart colours, so a chart colour edited only for light also shows in a dark area of a light page. CSS made from a config file probably does the same on a whole dark page; that part is not tested.

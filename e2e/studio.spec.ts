@@ -944,6 +944,104 @@ test.describe("Studio Advanced panel", () => {
     expect(result.written).toEqual(result.all)
   })
 
+  test("a config's Success and Warning change those two colours only", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    const ui = join(__dirname, "../packages/ui/src")
+    const out = await page.evaluate(
+      async ({ config, generate, nova }) => {
+        const { fresh } = await import("/src/draft.ts")
+        const { themeConfig } = await import("/src/export.ts")
+        const { parseConfig } = await import(/* @vite-ignore */ config)
+        const { generateThemeCss, readThemeCss } = await import(
+          /* @vite-ignore */ generate
+        )
+
+        type Blocks = Record<string, Map<string, string>>
+        const read = (value: unknown): Blocks =>
+          readThemeCss(generateThemeCss(parseConfig(value), nova))
+        /** What a config's CSS sets that an empty config's does not. */
+        const base = read({ version: 1, name: "t" })
+        const diff = (value: unknown) => {
+          const css = read(value)
+          return Object.fromEntries(
+            ["light", "dark", "pins"].map((kind) => [
+              kind,
+              Object.fromEntries(
+                [...css[kind]].filter(([k, v]) => base[kind].get(k) !== v)
+              ),
+            ])
+          )
+        }
+        const file = (rest: object) => ({ version: 1, name: "t", ...rest })
+
+        // Each colour edited in Studio in one mode, then through the file.
+        const edits: Record<string, unknown> = {}
+        for (const token of ["success", "warning", "severity-low"])
+          for (const mode of ["light", "dark"] as const) {
+            const draft = structuredClone(fresh())
+            draft.theme[mode][token] = "oklch(0.6 0.2 300)"
+            const exported = JSON.stringify(themeConfig(draft, "t"))
+            edits[`${token} ${mode}`] = diff(JSON.parse(exported))
+          }
+
+        const colors = { success: "#111111", warning: "#222222" }
+        return {
+          edits,
+          // Written by hand, with the defaults the example config has.
+          byHand: diff(
+            file({
+              defaults: { mode: "system", density: "compact" },
+              color: { light: { ...colors, "severity-low": "#333333" } },
+            })
+          ),
+          pinned: diff(file({ system: { light: colors, dark: colors } })),
+          // Before 0.4.0: an old colour name or a retired theme, anywhere.
+          oldName: diff(
+            file({ color: { light: { canvas: "#fafafa" }, dark: colors } })
+          ),
+          oldTheme: diff(file({ extends: "vega", color: { light: colors } })),
+          oldRetired: diff(
+            file({ color: { light: { ...colors, info: "#444444" } } })
+          ),
+        }
+      },
+      {
+        config: `/@fs${ui}/lib/config.ts`,
+        generate: `/@fs${ui}/lib/generate.ts`,
+        nova: readFileSync(join(ui, "styles/themes/nova.css"), "utf8"),
+      }
+    )
+
+    const only = (changes: object) => ({
+      light: {},
+      dark: {},
+      pins: {},
+      ...changes,
+    })
+    for (const token of ["success", "warning", "severity-low"])
+      for (const mode of ["light", "dark"])
+        expect(out.edits[`${token} ${mode}`], `${token} ${mode}`).toEqual(
+          only({ [mode]: { [`--${token}`]: "oklch(0.6 0.2 300)" } })
+        )
+    const feedback = { "--success": "#111111", "--warning": "#222222" }
+    expect(out.byHand).toEqual(
+      only({ light: { ...feedback, "--severity-low": "#333333" } })
+    )
+    expect(out.pinned).toEqual(only({ pins: feedback, dark: feedback }))
+
+    const severity = {
+      "--severity-low": "#111111",
+      "--severity-medium": "#222222",
+    }
+    expect(out.oldName).toEqual(
+      only({ light: { "--background": "#fafafa" }, dark: severity })
+    )
+    expect(out.oldTheme).toEqual(only({ light: severity }))
+    expect(out.oldRetired).toEqual(only({ light: severity }))
+  })
+
   test("resetting a Google body font forgets the weights it had", async ({
     page,
   }) => {

@@ -55,6 +55,7 @@
 - **T55** `ux` Give NavigationMenu a token shadow: the `NavigationMenu` popup has the same floating shadow as every other popup, so a theme changes it too, its unused classes are gone, and `check:tokens` fails on a bare `shadow`.
 - **T52** `feat` Give Combobox a control size: `ComboboxInput` and `ComboboxChips` take `size` (`xs`, `default` or `lg`) like `Select`, and their chips and buttons shrink to fit; in compact the default chips box is 28px like the other controls, not 31px, and its text is 16px on touch.
 - **T58** `chore` Give the looping animations a token: the Spinner, Skeleton, InputOTP caret and toast loading icon take their speed from the theme's ambient motion setting, the same in Nova as before; under reduced motion the Spinner pulses instead of turning.
+- **T70** `bug` Keep Success and Warning in config exports: Success and Warning set in a config change those two colours, not Low and Medium severity, and configs from 0.3.0 or earlier still load; a file Studio already exported comes out right after the project updates Glaze.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.
