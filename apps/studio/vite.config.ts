@@ -41,6 +41,10 @@ const unreleased = published
       .map((file) => file.replace(/\.tsx$/, ""))
       .filter((name) => !existsSync(`${published}/components/${name}.js`))
   : []
+// Styles that are classes, not components: a release without the file has no
+// such class, so its tile is hidden too.
+if (published && !existsSync(`${published}/styles/typeset.css`))
+  unreleased.push("typeset")
 
 function unreleasedComponents(): Plugin {
   const prefix = "\0glaze-unreleased:"

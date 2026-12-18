@@ -42,6 +42,7 @@ export const SECTIONS: { title: string; ids: string[] }[] = [
       "gradient-editor",
       "font-picker",
       "alignment-grid",
+      "typeset",
     ],
   },
   {

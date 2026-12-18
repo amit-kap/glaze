@@ -41,6 +41,7 @@ import {
   TableDemo,
   TabsDemo,
   TooltipDemo,
+  TypesetDemo,
 } from "./demos"
 
 // One tile per component, showing its variants, with the component's name in
@@ -88,6 +89,7 @@ export const tiles: {
   { name: "Table", demo: TableDemo, wide: true },
   { name: "Tabs", demo: TabsDemo },
   { name: "Tooltip", demo: TooltipDemo },
+  { name: "Typeset", demo: TypesetDemo, wide: true },
 ]
 
 // One demo in a card, with the component's name in the footer strip. `bleed`

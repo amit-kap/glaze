@@ -113,6 +113,21 @@ They also work on any element, to theme just part of a page:
 <section data-theme="my-theme">…</section>
 ```
 
+## Markdown text
+
+Add `typeset` to the element that holds rendered markdown (a chat reply, a release note) and its headings, paragraphs, lists, to-dos, quotes, code, tables and rules take Glaze's type tokens, with no classes on them. The class ships in `base.css` and `globals.css`.
+
+```html
+<div class="typeset">…rendered markdown…</div>
+<div class="typeset-compact">…in a panel or sidebar…</div>
+<div class="typeset">
+  <p>Plain text, then a real component:</p>
+  <div class="not-typeset"><!-- Glaze components, left alone --></div>
+</div>
+```
+
+Space goes only above a block and lines wrap plainly, so text that is still streaming in never moves what is already on screen. A table scrolls sideways inside its own box and its columns are equal, taken from its first row. A Tailwind class on an element inside (`text-caption`) wins over `typeset`.
+
 ## Themes
 
 Nova is the only built-in theme: a shadcn-based appearance with Geist, 32px controls and 10px corners, in light and dark. Everything else is a saved theme on top of it.

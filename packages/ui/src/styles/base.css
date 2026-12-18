@@ -3,6 +3,7 @@
 @import "./shadcn.css";
 @import "./tokens.css";
 @import "./themes/nova.css";
+@import "./typeset.css";
 
 @custom-variant dark (&:is(.dark *):not(.light, .light *));
 @source "../../../apps/**/*.{ts,tsx}";

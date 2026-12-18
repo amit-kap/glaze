@@ -41,6 +41,7 @@ writeFileSync(
 )
 cpSync(join(src, "styles/themes"), join(dist, "styles/themes"), { recursive: true })
 cpSync(join(src, "styles/shadcn.css"), join(dist, "styles/shadcn.css"))
+cpSync(join(src, "styles/typeset.css"), join(dist, "styles/typeset.css"))
 cpSync(join(src, "styles/globals.css"), join(dist, "styles/globals.css"))
 const base = readFileSync(join(src, "styles/base.css"), "utf8")
   .split("\n")
