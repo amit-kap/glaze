@@ -216,14 +216,15 @@ Sync across machines, hosted theme libraries and accounts are out of scope until
 
 ### Delivery
 
-A project uses one theme, so exported CSS is written where the library's defaults already live:
+A project uses one theme, so exported CSS is written for the whole page, in up to three rules (`exportSelectors` in `apps/studio/src/export.ts`):
 
-```css
-:root { … }
-.dark { … }
-```
+| Rule   | Holds                                                          | Reaches                         |
+| ------ | -------------------------------------------------------------- | ------------------------------- |
+| Shared | Type, shape, motion, component tokens and the light elevations | The page, `.light` and `.dark`  |
+| Light  | Light colours                                                  | The page in light, and `.light` |
+| Dark   | Dark colours and elevations                                    | `.dark`, on the page or a part  |
 
-Import it after the library's styles. It outranks Nova's zero-specificity defaults by specificity, so import order does not matter, and the app needs no attribute, provider or runtime code.
+Every selector outranks Nova's heaviest one (`[data-theme="nova"].dark`, which `ThemeProvider` puts on the page), so import order does not matter, and the app needs no attribute, provider or runtime code. An element inside the page with its own `data-theme`, and everything in it, is left out and keeps the theme it names.
 
 Studio applies the same declarations to its preview by writing them into a style element. Preview and export are therefore the same CSS; only the mounting point differs.
 

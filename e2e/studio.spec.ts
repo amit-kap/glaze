@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { expect, test, type Page } from "@playwright/test"
 
 import { ports } from "../playwright.config"
@@ -427,7 +430,8 @@ test.describe("Studio saved themes", () => {
     await page.goto(studio)
     const out = await page.evaluate(async () => {
       const { fresh, sanitize } = await import("/src/draft.ts")
-      const { themeCss, themeConfig } = await import("/src/export.ts")
+      const { exportSelectors, themeCss, themeConfig } =
+        await import("/src/export.ts")
       const { previewVars } = await import("/src/scope.ts")
       const { shapeDefaults, shadowDarkDefaults } =
         await import("/src/shape.ts")
@@ -449,7 +453,7 @@ test.describe("Studio saved themes", () => {
         >
 
       // Only the light shadow edited: dark gets its own value written, or the
-      // light one would leak into dark through :root.
+      // light one would leak into dark through the shared rule.
       const lightOnly = make()
       lightOnly.shape["elevation-raised"] = light
       // Both edited, differently.
@@ -468,28 +472,31 @@ test.describe("Studio saved themes", () => {
       const oldPlain = make()
       delete oldPlain.shapeDark
 
-      const rule = (css: string, selector: string) =>
-        css.match(new RegExp(`${selector} \\{[^}]*\\}`))?.[0] ?? ""
+      const rule = (css: string, selector: string) => {
+        const start = css.indexOf(`\n${selector} {`)
+        return start === -1 ? "" : css.slice(start, css.indexOf("}", start))
+      }
       return {
+        selectors: exportSelectors,
         defaults: {
           light: shapeDefaults["elevation-raised"],
           dark: shadowDarkDefaults["elevation-raised"],
         },
         lightOnly: {
-          root: rule(themeCss(lightOnly, "t"), ":root"),
-          dark: rule(themeCss(lightOnly, "t"), "\\.dark"),
+          root: rule(themeCss(lightOnly, "t"), exportSelectors.shared),
+          dark: rule(themeCss(lightOnly, "t"), exportSelectors.dark),
           config: themeConfig(lightOnly, "t").elevation,
         },
         both: {
-          root: rule(themeCss(both, "t"), ":root"),
-          dark: rule(themeCss(both, "t"), "\\.dark"),
+          root: rule(themeCss(both, "t"), exportSelectors.shared),
+          dark: rule(themeCss(both, "t"), exportSelectors.dark),
           config: themeConfig(both, "t").elevation,
           previewLight: vars(both, "light")["--elevation-raised"],
           previewDark: vars(both, "dark")["--elevation-raised"],
         },
         darkOnly: {
-          root: rule(themeCss(darkOnly, "t"), ":root"),
-          dark: rule(themeCss(darkOnly, "t"), "\\.dark"),
+          root: rule(themeCss(darkOnly, "t"), exportSelectors.shared),
+          dark: rule(themeCss(darkOnly, "t"), exportSelectors.dark),
           config: themeConfig(darkOnly, "t").elevation,
         },
         old: {
@@ -513,7 +520,7 @@ test.describe("Studio saved themes", () => {
     })
     const { light, dark } = out
 
-    // Light on :root, dark on .dark, written separately.
+    // Light in the shared rule, dark in the dark one, written separately.
     expect(out.both.root).toContain(`--elevation-raised: ${light}`)
     expect(out.both.dark).toContain(`--elevation-raised: ${dark}`)
     expect(out.both.config).toEqual({
@@ -541,8 +548,12 @@ test.describe("Studio saved themes", () => {
     // exports the single value as one set.
     expect(out.old.shape).toBe(light)
     expect(out.old.shapeDark).toBe(light)
-    expect(out.old.css).toContain(`:root {\n  --elevation-raised: ${light}`)
-    expect(out.old.css).toContain(`.dark {\n  --elevation-raised: ${light}`)
+    expect(out.old.css).toContain(
+      `\n${out.selectors.shared} {\n  --elevation-raised: ${light}`
+    )
+    expect(out.old.css).toContain(
+      `\n${out.selectors.dark} {\n  --elevation-raised: ${light}`
+    )
     expect(out.old.config).toEqual({ "elevation-raised": light })
 
     // An old draft that never edited shadows, and an untouched one, export none.
@@ -551,6 +562,161 @@ test.describe("Studio saved themes", () => {
     expect(out.oldPlain.config).toBeNull()
     expect(out.untouched.css).not.toContain("elevation")
     expect(out.untouched.config).toBeNull()
+    tracked.expectNone()
+  })
+
+  test("the exported CSS wins over Nova, with or without ThemeProvider", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.goto(studio)
+    const styles = join(__dirname, "../packages/ui/src/styles")
+    const glaze = ["tokens.css", "themes/nova.css"]
+      .map((file) => readFileSync(join(styles, file), "utf8"))
+      .join("\n")
+    const result = await page.evaluate(async (glaze) => {
+      const { fresh } = await import("/src/draft.ts")
+      const { themeCss } = await import("/src/export.ts")
+      const { previewVars } = await import("/src/scope.ts")
+      const { toneComponentVars } = await import("/src/dials.ts")
+      const { templates } = await import("/src/templates.ts")
+      type Mode = "light" | "dark"
+
+      // A theme that edits light only: dark has to stay Nova's.
+      const lightOnly = structuredClone(fresh())
+      lightOnly.theme.light.primary = "oklch(0.6 0.2 20)"
+      lightOnly.theme.light.border = "oklch(0.7 0.1 20)"
+      lightOnly.shape["shape-item"] = "2px"
+      lightOnly.shape["elevation-raised"] = "0 2px 4px 0 rgb(0 0 0 / 0.3)"
+      const themes = [
+        ...templates.slice(1),
+        { name: "Light only", data: lightOnly },
+      ]
+
+      /** A page of its own with these styles, set up as a project would be. */
+      const open = (css: string, mode: Mode, provider: boolean) => {
+        const frame = document.createElement("iframe")
+        document.body.append(frame)
+        const doc = frame.contentDocument!
+        const root = doc.documentElement
+        doc.head.append(
+          Object.assign(doc.createElement("style"), { textContent: css })
+        )
+        // What ThemeProvider puts on <html>.
+        if (provider) root.setAttribute("data-theme", "nova")
+        root.classList.toggle("dark", mode === "dark")
+        const add = (className: string, theme?: string, parent = doc.body) => {
+          const el = doc.createElement("div")
+          el.className = className
+          if (theme) el.setAttribute("data-theme", theme)
+          parent.append(el)
+          return el
+        }
+        return { frame, root, add }
+      }
+
+      const read = (el: Element, tokens: string[]) => {
+        const style = el.ownerDocument.defaultView!.getComputedStyle(el)
+        return tokens.map((token) =>
+          style.getPropertyValue(token).trim().replace(/\s+/g, " ")
+        )
+      }
+
+      const wrong: string[] = []
+      let compared = 0
+      for (const { name, data } of themes) {
+        // Fonts are a project's packages; only the rules matter here.
+        const exported = themeCss(data, name).replace(/^@import.*$/gm, "")
+        const extraVars = toneComponentVars(data.dials.tone)
+        const vars = (mode: Mode) =>
+          previewVars({ ...data, mode, extraVars }) as Record<string, string>
+        const tokens = [
+          // Nova leaves this one unset and the preview spells out its default;
+          // the height it makes, --control-md, is compared below.
+          ...Object.keys(vars("light")).filter(
+            (token) => token !== "--control-height"
+          ),
+          "--shape-control",
+          "--duration-base",
+          "--control-md",
+          "--ring",
+        ]
+
+        // The preview: a frame that wears every value itself, as Studio's does.
+        const expected = (mode: Mode) => {
+          const { frame, add } = open(glaze, mode, false)
+          const el = add(mode, "nova")
+          for (const [token, value] of Object.entries(vars(mode)))
+            el.style.setProperty(token, value)
+          const values = read(el, tokens)
+          frame.remove()
+          return values
+        }
+        const preview = { light: expected("light"), dark: expected("dark") }
+        const nova = (mode: Mode) => {
+          const { frame, root } = open(glaze, mode, true)
+          const values = read(root, tokens)
+          frame.remove()
+          return values
+        }
+        const plain = { light: nova("light"), dark: nova("dark") }
+
+        // Studio writes a colour its own way; compare what it paints.
+        const canvas = document.createElement("canvas").getContext("2d")!
+        const same = (a: string, b: string) => {
+          if (a === b) return true
+          if (!CSS.supports("color", a) || !CSS.supports("color", b))
+            return false
+          const paint = (color: string) => {
+            canvas.clearRect(0, 0, 1, 1)
+            canvas.fillStyle = color
+            canvas.fillRect(0, 0, 1, 1)
+            return canvas.getImageData(0, 0, 1, 1).data
+          }
+          const [x, y] = [paint(a), paint(b)]
+          return x.every((channel, index) => Math.abs(channel - y[index]) <= 3)
+        }
+        const compare = (
+          where: string,
+          el: Element,
+          want: string[],
+          include = (_index: number) => true
+        ) =>
+          read(el, tokens).forEach((value, index) => {
+            if (!include(index)) return
+            compared++
+            if (!same(value, want[index]))
+              wrong.push(
+                `${name}, ${where}: ${tokens[index]} is ${value}, not ${want[index]}`
+              )
+          })
+
+        for (const order of ["after", "before"])
+          for (const provider of [true, false])
+            for (const mode of ["light", "dark"] as const) {
+              const css = [glaze, exported]
+              if (order === "before") css.reverse()
+              const { frame, root, add } = open(css.join("\n"), mode, provider)
+              const at = `${order} Glaze, ${provider ? "with" : "without"} ThemeProvider, ${mode}`
+              compare(at, root, preview[mode])
+              // Part of the page forced to the other mode.
+              const other = mode === "light" ? "dark" : "light"
+              compare(`${at}, .${other} area`, add(other), preview[other])
+              // A section that names its own theme keeps it: Nova's dark
+              // values, where Nova has one of its own for dark.
+              compare(
+                `${at}, Nova section`,
+                add("dark", "nova"),
+                plain.dark,
+                (index) => plain.dark[index] !== plain.light[index]
+              )
+              frame.remove()
+            }
+      }
+      return { wrong, compared }
+    }, glaze)
+    expect(result.compared).toBeGreaterThan(1000)
+    expect(result.wrong).toEqual([])
     tracked.expectNone()
   })
 })

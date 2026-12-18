@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T54** `bug` **Make Studio's CSS export win over Nova**
-
-  The CSS export writes the theme on `:root` and `.dark`, but ThemeProvider sets `data-theme="nova"`, whose rules win, so a pasted export can lose to Nova's values.
-
-  Done when: a theme exported from Studio and pasted into a project that uses ThemeProvider shows the theme's values, checked in a test project.
-
 - **T53** `bug` **Make Studio's Advanced panel reachable**
 
   Studio has an Advanced panel (it holds the shadow editor, among others) that nothing in the interface opens, so those settings cannot be edited.

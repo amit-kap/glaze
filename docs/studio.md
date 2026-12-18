@@ -88,11 +88,12 @@ opens it yet.
 
 The three shadows (raised, floating, modal) are kept per mode in the draft
 (`shape` holds light, `shapeDark` dark). The Shape panel edits the mode the
-preview shows, and the export writes light on `:root` and dark on `.dark`, and
-in the config `elevation` as one set when the two match or `{ light, dark }`
-when not. A saved draft without `shapeDark` reads its one value as both modes.
-Nothing opens the Advanced panel, so a person using Studio today cannot edit a
-shadow; the draft, the preview and the export are ready for when it opens.
+preview shows, and the export writes light in its shared rule and dark in its
+dark one ("Delivery" in `docs/architecture.md`), and in the config `elevation`
+as one set when the two match or `{ light, dark }` when not. A saved draft
+without `shapeDark` reads its one value as both modes. Nothing opens the
+Advanced panel, so a person using Studio today cannot edit a shadow; the draft,
+the preview and the export are ready for when it opens.
 
 ## Running and deploying
 

@@ -90,7 +90,7 @@ These hold for every change.
 7. `npx turbo lint typecheck build` passes before a change lands on `main`.
 8. Every component works in light and dark and in both densities.
 9. Under reduced motion, fades keep running and movement stops.
-10. Exported CSS reproduces the Studio preview and needs no runtime code, provider or attribute.
+10. Exported CSS reproduces the Studio preview and needs no runtime code, provider or attribute. It wins over Nova's values imported before or after Glaze, with or without `ThemeProvider`, in light and dark.
 11. Action colours read `--primary`; only brand-identity surfaces read `--brand`.
 12. Exported CSS starts with a comment naming the theme format and the Glaze baseline.
 13. A theme can be saved, exported as a file and reopened in Studio with the same result.

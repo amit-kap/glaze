@@ -78,8 +78,8 @@ function model(stored: Stored): Model {
   ])
 
   // The elevations have a dark value of their own. Once the light one is set
-  // (written on `:root`, which also reaches dark), dark needs a value of its
-  // own too, even if it is Nova's, or the light shadow would leak into it.
+  // (written with the shared values, which also reach dark), dark needs a value
+  // of its own too, even if it is Nova's, or the light shadow would leak into it.
   const shadowDark = stored.shapeDark ?? shadowDarkDefaults
   const darkShadows = Object.fromEntries(
     modeShadowTokens
@@ -141,25 +141,35 @@ const declarations = (values: Record<string, string>) =>
     .map(([token, value]) => `  --${token}: ${value};`)
     .join("\n")
 
-/** The theme as CSS on top of Nova: `:root` and `.dark`, changed values only. */
+// Nova's rules weigh up to two classes (`[data-theme="nova"].dark`, which is
+// what ThemeProvider puts on the page), so each selector here weighs at least
+// three and wins in any import order, with or without the attribute. The
+// `:not()` adds that weight and leaves alone a section that names its own theme
+// with `data-theme`. `.light` and `.dark` also force a mode on part of a page.
+const ownTheme = ":not(:root [data-theme], :root [data-theme] *)"
+
+/** The selectors of the exported rules, in the order they are written. */
+export const exportSelectors = {
+  shared: `:is(:root, .light, .dark)${ownTheme}`,
+  /** Light mode only, so a light edit never reaches an untouched dark value. */
+  light: `:is(:root:not(.dark), .light)${ownTheme}`,
+  dark: `.dark${ownTheme}`,
+}
+
+/** The theme as CSS on top of Nova: changed values only, shared and per mode. */
 export function themeCss(stored: Stored, name: string) {
   const m = model(stored)
-  const light = [
-    declarations(m.light),
-    declarations(m.shared),
-    declarations(m.components),
-  ]
-    .filter(Boolean)
-    .join("\n")
-  const dark = [declarations(m.dark), declarations(m.darkShadows)]
-    .filter(Boolean)
-    .join("\n")
+  const rule = (selector: string, ...values: Record<string, string>[]) => {
+    const body = values.map(declarations).filter(Boolean).join("\n")
+    return body && `${selector} {\n${body}\n}`
+  }
   return [
     `/* ${name || "Untitled theme"} — Glaze theme, based on Nova */`,
     ...m.fontImports.map((stylesheet) => `@import "${stylesheet}";`),
     ...m.fontUrls.map((url) => `@import url("${url}");`),
-    light && `:root {\n${light}\n}`,
-    dark && `.dark {\n${dark}\n}`,
+    rule(exportSelectors.shared, m.shared, m.components),
+    rule(exportSelectors.light, m.light),
+    rule(exportSelectors.dark, m.dark, m.darkShadows),
   ]
     .filter(Boolean)
     .join("\n\n")
