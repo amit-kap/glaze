@@ -21,7 +21,7 @@ import { NumberField } from "@amit-kap/glaze/components/number-field"
 import { PanelSection } from "@amit-kap/glaze/components/panel-section"
 import { PropertyRow } from "@amit-kap/glaze/components/property-row"
 
-import type { Cell } from "./cell"
+import type { Cells } from "./cell"
 
 const VIOLET = "#7C3AED"
 
@@ -191,14 +191,14 @@ function PropertyRowCell() {
   )
 }
 
-export const editorCells: Cell[] = [
-  { id: "color-picker", demo: ColorPickerCell, rows: 2 },
-  { id: "color-field", demo: ColorFieldCell },
-  { id: "color-swatch", demo: ColorSwatchCell },
-  { id: "gradient-editor", demo: GradientEditorCell, cols: 2, rows: 2 },
-  { id: "font-picker", demo: FontPickerCell, rows: 2 },
-  { id: "contrast-badge", demo: ContrastBadgeCell },
-  { id: "alignment-grid", demo: AlignmentGridCell },
-  { id: "panel-section", demo: PanelSectionCell, cols: 3 },
-  { id: "property-row", demo: PropertyRowCell, cols: 3 },
-]
+export const editorCells = {
+  "color-picker": { demo: ColorPickerCell, rows: 2 },
+  "color-field": { demo: ColorFieldCell },
+  "color-swatch": { demo: ColorSwatchCell },
+  "gradient-editor": { demo: GradientEditorCell, cols: 2, rows: 2 },
+  "font-picker": { demo: FontPickerCell, rows: 2 },
+  "contrast-badge": { demo: ContrastBadgeCell },
+  "alignment-grid": { demo: AlignmentGridCell },
+  "panel-section": { demo: PanelSectionCell, cols: 3 },
+  "property-row": { demo: PropertyRowCell, cols: 3 },
+} satisfies Cells

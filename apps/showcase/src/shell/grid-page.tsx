@@ -6,10 +6,8 @@ import {
   CollapsibleTrigger,
 } from "@amit-kap/glaze/components/collapsible"
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { CELL_SECTIONS, type Cell } from "../cells"
-import { components } from "../variants/registry"
-
-const names = new Map(components.map(({ id, name }) => [id, name]))
+import { CELLS } from "../cells"
+import { GRID, SECTIONS, type GridComponent } from "../variants/sections"
 
 // The grid's own width sets its columns, since the side panel takes some of the
 // window: six when a cell gets 248px, else four, two or one. Phones get their
@@ -24,7 +22,8 @@ const COLS = {
 const controls =
   "pointer-events-none [&_:is(a,button,input,textarea,label,[tabindex],[cmdk-root],[data-slot=slider],[data-slot=chart],[data-slot=context-menu-trigger],[data-slot=carousel-content])]:pointer-events-auto"
 
-function GridCell({ id, demo: Demo, cols, rows }: Cell) {
+function GridCell({ id, name }: GridComponent) {
+  const { demo: Demo, cols, rows } = CELLS[id]
   return (
     <div
       data-cell={id}
@@ -41,7 +40,7 @@ function GridCell({ id, demo: Demo, cols, rows }: Cell) {
         href={`#/${id}`}
         className="group/name flex h-4 shrink-0 items-center gap-1 text-caption font-medium text-muted-foreground transition-colors duration-(--duration-fade-fast) ease-standard outline-none group-hover/cell:text-foreground after:absolute after:inset-0 focus-visible:text-foreground focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
       >
-        {names.get(id)}
+        {name}
         <ArrowRightIcon
           aria-hidden="true"
           className="size-3.5 opacity-0 transition-opacity duration-(--duration-fade-fast) ease-standard group-hover/cell:opacity-100 group-focus-visible/name:opacity-100 rtl:rotate-180"
@@ -77,7 +76,7 @@ export function GridPage({
       >
         {/* The last cells' own lines fall under the frame's. */}
         <div className="-me-px -mb-px">
-          {CELL_SECTIONS.map(({ title, cells }) => (
+          {SECTIONS.map(({ title, ids }) => (
             <Collapsible
               key={title}
               open={!closed.has(title)}
@@ -89,7 +88,7 @@ export function GridPage({
                   <ChevronDownIcon className="size-4 text-muted-foreground transition-transform duration-(--duration-moderate) group-not-data-panel-open/trigger:-rotate-90 rtl:group-not-data-panel-open/trigger:rotate-90" />
                   <span className="text-title font-strong">{title}</span>
                   <span className="font-mono text-caption text-muted-foreground">
-                    {cells.length}
+                    {ids.length}
                   </span>
                 </CollapsibleTrigger>
               </h2>
@@ -100,9 +99,11 @@ export function GridPage({
                     data-grid
                     className="-mb-px grid grid-flow-dense auto-rows-[--spacing(46)] grid-cols-1 @min-[496px]/grid:grid-cols-2 @min-[992px]/grid:grid-cols-4 @min-[1488px]/grid:grid-cols-6"
                   >
-                    {cells.map((cell) => (
-                      <GridCell key={cell.id} {...cell} />
-                    ))}
+                    {GRID.filter(({ section }) => section === title).map(
+                      (component) => (
+                        <GridCell key={component.id} {...component} />
+                      )
+                    )}
                   </div>
                 </div>
               </CollapsibleContent>

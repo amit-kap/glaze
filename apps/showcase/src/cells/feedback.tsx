@@ -20,7 +20,7 @@ import { Spinner } from "@amit-kap/glaze/components/spinner"
 import { StatusDot } from "@amit-kap/glaze/components/status-dot"
 import { toast } from "@amit-kap/glaze/components/toast"
 
-import type { Cell } from "./cell"
+import type { Cells } from "./cell"
 
 function AlertCell() {
   return (
@@ -99,13 +99,13 @@ function EmptyCell() {
   )
 }
 
-export const feedbackCells: Cell[] = [
-  { id: "alert", demo: AlertCell, cols: 2 },
-  { id: "toast", demo: ToastCell },
-  { id: "progress", demo: ProgressCell },
-  { id: "skeleton", demo: SkeletonCell, cols: 2 },
-  { id: "spinner", demo: SpinnerCell },
-  { id: "status-dot", demo: StatusDotCell },
-  { id: "badge", demo: BadgeCell, cols: 2 },
-  { id: "empty", demo: EmptyCell, cols: 2 },
-]
+export const feedbackCells = {
+  alert: { demo: AlertCell, cols: 2 },
+  toast: { demo: ToastCell },
+  progress: { demo: ProgressCell },
+  skeleton: { demo: SkeletonCell, cols: 2 },
+  spinner: { demo: SpinnerCell },
+  "status-dot": { demo: StatusDotCell },
+  badge: { demo: BadgeCell, cols: 2 },
+  empty: { demo: EmptyCell, cols: 2 },
+} satisfies Cells

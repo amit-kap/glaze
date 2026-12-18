@@ -1,17 +1,12 @@
-import * as React from "react"
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
-  BoldIcon,
-  BookmarkIcon,
   CopyIcon,
-  ItalicIcon,
   MoreHorizontalIcon,
   PlusIcon,
   SearchIcon,
   ShareIcon,
   Trash2Icon,
-  UnderlineIcon,
 } from "lucide-react"
 
 import { Badge } from "@amit-kap/glaze/components/badge"
@@ -27,12 +22,6 @@ import {
   DropdownMenuTrigger,
 } from "@amit-kap/glaze/components/dropdown-menu"
 import { toast } from "@amit-kap/glaze/components/toast"
-import { Toggle } from "@amit-kap/glaze/components/toggle"
-import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@amit-kap/glaze/components/toggle-group"
 
 import { Row } from "./layout"
 
@@ -168,71 +157,6 @@ export function BadgeDemo() {
         <Badge variant="medium">Medium</Badge>
         <Badge variant="low">Low</Badge>
       </Row>
-    </div>
-  )
-}
-
-// Stories: Default, Outline, Size.
-export function ToggleDemo() {
-  return (
-    <div className="flex flex-col items-center gap-3">
-      <Toggle aria-label="Toggle bookmark" size="xs" variant="outline">
-        <BookmarkIcon className="group-aria-pressed/toggle:fill-foreground" />
-        Bookmark
-      </Toggle>
-      <Row>
-        <Toggle variant="outline" aria-label="Toggle italic">
-          <ItalicIcon />
-          Italic
-        </Toggle>
-        <Toggle variant="outline" aria-label="Toggle bold">
-          <BoldIcon />
-          Bold
-        </Toggle>
-      </Row>
-      <Row>
-        <Toggle variant="outline" aria-label="Toggle small" size="xs">
-          Small
-        </Toggle>
-        <Toggle variant="outline" aria-label="Toggle default" size="default">
-          Default
-        </Toggle>
-        <Toggle variant="outline" aria-label="Toggle large" size="lg">
-          Large
-        </Toggle>
-      </Row>
-    </div>
-  )
-}
-
-// Stories: Default, Outline.
-export function ToggleGroupDemo() {
-  const [filter, setFilter] = React.useState("all")
-  return (
-    <div className="flex flex-col items-center gap-3">
-      <ToggleGroup variant="outline">
-        <ToggleGroupItem value="bold" aria-label="Toggle bold">
-          <BoldIcon />
-        </ToggleGroupItem>
-        <ToggleGroupItem value="italic" aria-label="Toggle italic">
-          <ItalicIcon />
-        </ToggleGroupItem>
-        <ToggleGroupItem
-          value="strikethrough"
-          aria-label="Toggle strikethrough"
-        >
-          <UnderlineIcon />
-        </ToggleGroupItem>
-      </ToggleGroup>
-      <SegmentedControl
-        label="Filter"
-        value={filter}
-        onValueChange={setFilter}
-        options={[
-          { value: "all", label: "All" },
-          { value: "missed", label: "Missed" },
-        ]}
-      />
     </div>
   )
 }

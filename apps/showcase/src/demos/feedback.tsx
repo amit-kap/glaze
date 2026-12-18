@@ -11,22 +11,11 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@amit-kap/glaze/components/alert"
-import { Button } from "@amit-kap/glaze/components/button"
-import {
-  Item,
-  ItemContent,
-  ItemMedia,
-  ItemTitle,
-} from "@amit-kap/glaze/components/item"
 import {
   Progress,
   ProgressLabel,
   ProgressValue,
 } from "@amit-kap/glaze/components/progress"
-import { Skeleton } from "@amit-kap/glaze/components/skeleton"
-import { Spinner } from "@amit-kap/glaze/components/spinner"
-
-import { Row } from "./layout"
 
 // Stories: Default, Destructive.
 export function AlertDemo() {
@@ -82,52 +71,6 @@ export function ProgressDemo() {
         <ProgressLabel>Upload progress</ProgressLabel>
         <ProgressValue />
       </Progress>
-    </div>
-  )
-}
-
-// Stories: Default, In Button.
-export function SpinnerDemo() {
-  return (
-    <div className="flex w-full max-w-xs flex-col items-center gap-4">
-      <Item variant="muted" className="w-full">
-        <ItemMedia>
-          <Spinner />
-        </ItemMedia>
-        <ItemContent>
-          <ItemTitle className="line-clamp-1">Processing payment...</ItemTitle>
-        </ItemContent>
-        <ItemContent className="flex-none justify-end">
-          <span className="text-body tabular-nums">$100.00</span>
-        </ItemContent>
-      </Item>
-      <Row>
-        <Button disabled size="xs">
-          <Spinner data-icon="inline-start" />
-          Loading...
-        </Button>
-        <Button variant="outline" disabled size="xs">
-          <Spinner data-icon="inline-start" />
-          Please wait
-        </Button>
-        <Button variant="secondary" disabled size="xs">
-          <Spinner data-icon="inline-start" />
-          Processing
-        </Button>
-      </Row>
-    </div>
-  )
-}
-
-// Story: Default.
-export function SkeletonDemo() {
-  return (
-    <div className="flex items-center gap-4">
-      <Skeleton className="size-12 rounded-pill" />
-      <div className="space-y-2">
-        <Skeleton className="h-4 w-[250px]" />
-        <Skeleton className="h-4 w-[200px]" />
-      </div>
     </div>
   )
 }

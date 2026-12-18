@@ -5,14 +5,10 @@ import { buttonVariants } from "@amit-kap/glaze/components/button"
 import { CodeBlock } from "@amit-kap/glaze/components/code-block"
 import { Skeleton } from "@amit-kap/glaze/components/skeleton"
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { CELL_SECTIONS } from "../cells"
-import { components, loadComponent, type ComponentEntry } from "./registry"
+import { ErrorBoundary } from "./error-boundary"
+import { loadComponent } from "./registry"
+import { GRID, type Component } from "./sections"
 import { StoryExample } from "./story-example"
-
-// The arrows follow the grid, and go round at both ends.
-const order = CELL_SECTIONS.flatMap(({ cells }) =>
-  cells.map(({ id }) => components.find((c) => c.id === id)!)
-)
 
 // Descriptions are Markdown-lite: only `code` spans and [links](url) occur.
 function Description({ text }: { text: string }) {
@@ -44,12 +40,13 @@ function Description({ text }: { text: string }) {
   )
 }
 
-function Body({ entry }: { entry: ComponentEntry }) {
+function Body({ entry }: { entry: Component }) {
   const loaded = React.use(loadComponent(entry.id))
+  const description = loaded.meta.parameters?.docs?.description?.component
   return (
     <div className="divide-y">
       <div className="mt-3 flex flex-col items-start gap-4 pb-10">
-        {loaded.description && <Description text={loaded.description} />}
+        {description && <Description text={description} />}
         {loaded.importLine && (
           <CodeBlock
             data-testid="import-line"
@@ -77,7 +74,7 @@ function Body({ entry }: { entry: ComponentEntry }) {
                 key={story.key}
                 id={entry.id}
                 entry={story}
-                loaded={loaded}
+                meta={loaded.meta}
               />
             ))}
           </div>
@@ -87,35 +84,15 @@ function Body({ entry }: { entry: ComponentEntry }) {
   )
 }
 
-class LoadBoundary extends React.Component<
-  { children: React.ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  render() {
-    if (this.state.failed)
-      return (
-        <p
-          data-testid="variant-error"
-          className="mt-8 text-body text-muted-foreground"
-        >
-          Couldn&apos;t load this component.
-        </p>
-      )
-    return this.props.children
-  }
-}
-
+// `cn` settles the classes that the variants set twice.
 const arrow = cn(buttonVariants({ variant: "outline", size: "icon" }))
 
-export function ComponentView({ entry }: { entry: ComponentEntry }) {
+export function ComponentView({ entry }: { entry: Component }) {
   // The few pages that are not in the grid have nothing on either side.
-  const index = order.indexOf(entry)
-  const previous = order.at(index - 1)!
-  const next = order[(index + 1) % order.length]
+  const index = GRID.findIndex(({ id }) => id === entry.id)
+  // The arrows follow the grid, and go round at both ends.
+  const previous = GRID.at(index - 1)!
+  const next = GRID[(index + 1) % GRID.length]
 
   return (
     <main className="px-4 sm:px-6">
@@ -148,11 +125,15 @@ export function ComponentView({ entry }: { entry: ComponentEntry }) {
             </div>
           )}
         </div>
-        <LoadBoundary key={entry.id}>
+        <ErrorBoundary
+          key={entry.id}
+          message="Couldn't load this component."
+          className="mt-8"
+        >
           <React.Suspense fallback={<Skeleton className="mt-4 h-72" />}>
             <Body entry={entry} />
           </React.Suspense>
-        </LoadBoundary>
+        </ErrorBoundary>
       </div>
     </main>
   )

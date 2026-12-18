@@ -47,7 +47,7 @@ import { Slider } from "@amit-kap/glaze/components/slider"
 import { Switch } from "@amit-kap/glaze/components/switch"
 import { Textarea } from "@amit-kap/glaze/components/textarea"
 
-import type { Cell } from "./cell"
+import type { Cells } from "./cell"
 
 function InputCell() {
   return (
@@ -269,19 +269,19 @@ function LabelCell() {
   )
 }
 
-export const inputCells: Cell[] = [
-  { id: "input", demo: InputCell },
-  { id: "textarea", demo: TextareaCell },
-  { id: "input-group", demo: InputGroupCell },
-  { id: "input-otp", demo: InputOTPCell },
-  { id: "number-field", demo: NumberFieldCell },
-  { id: "calendar", demo: CalendarCell, rows: 2 },
-  { id: "select", demo: SelectCell },
-  { id: "combobox", demo: ComboboxCell, cols: 2 },
-  { id: "checkbox", demo: CheckboxCell },
-  { id: "radio-group", demo: RadioGroupCell },
-  { id: "switch", demo: SwitchCell },
-  { id: "slider", demo: SliderCell, cols: 2 },
-  { id: "field", demo: FieldCell, cols: 2 },
-  { id: "label", demo: LabelCell },
-]
+export const inputCells = {
+  input: { demo: InputCell },
+  textarea: { demo: TextareaCell },
+  "input-group": { demo: InputGroupCell },
+  "input-otp": { demo: InputOTPCell },
+  "number-field": { demo: NumberFieldCell },
+  calendar: { demo: CalendarCell, rows: 2 },
+  select: { demo: SelectCell },
+  combobox: { demo: ComboboxCell, cols: 2 },
+  checkbox: { demo: CheckboxCell },
+  "radio-group": { demo: RadioGroupCell },
+  switch: { demo: SwitchCell },
+  slider: { demo: SliderCell, cols: 2 },
+  field: { demo: FieldCell, cols: 2 },
+  label: { demo: LabelCell },
+} satisfies Cells

@@ -2,6 +2,9 @@
 
 /* The component pages render the Storybook stories, so scan them for classes. */
 @source "../../storybook/src";
+/* Only Studio and the home page render these, with their own styles. */
+@source not "./demos";
+@source not "./tiles.tsx";
 
 /*
  * The Glaze brand, for the top bar: fixed colours, the same in light and dark,

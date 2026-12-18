@@ -99,12 +99,22 @@ stories by group, so a new story appears there once it is in a group. The pages
 live in `apps/showcase/src/variants` and are not part of Studio. Stories start
 closed: put an open one's `defaultOpen` in its args, which the showcase drops.
 
+`apps/showcase/src/variants/sections.ts` is the one list of components: the
+grid, the side panel, the arrows and search all take their sections and order
+from it. A new component goes there first, and the type check then asks for its
+cell. A page finds its story file by the component's id, and its sections,
+order and labels in the two JSON files below.
+
+The chart cell loads by itself, because its library is a quarter of the page's
+script. What nearly every component uses goes into one file, `base`
+(`vite.config.ts`).
+
 `apps/showcase/src/search` is the top bar's search. `aliases.ts` holds what other
 libraries call each component, and `similar.ts` what to show under "Similar"; a
 name that does not exist fails the type check.
 
 `apps/showcase/src/cells` holds a smaller demo of every component for the grid
-page ([showcase.md](showcase.md)), with the order and size of its cell. Only
+page ([showcase.md](showcase.md)), with the size of its cell. Only
 the showcase uses them. `e2e/cells.spec.ts` checks that every component has one
 and that each one fits its cell.
 

@@ -89,10 +89,9 @@ const total = __COMPONENTS__.filter((id) => !HIDDEN.includes(id)).length
 /** The component's first story, live. Its stories load on first hover. */
 function Story({ id, story }: { id: string; story?: string }) {
   const loaded = React.use(loadComponent(id))
-  const entry =
-    loaded.stories.find((entry) => entry.key === story) ?? loaded.stories[0]
-  if (!entry) return null
-  return <StoryPreview id={id} entry={entry} loaded={loaded} />
+  const stories = loaded.groups.flatMap((group) => group.stories)
+  const entry = stories.find(({ key }) => key === story) ?? stories[0]
+  return <StoryPreview entry={entry} meta={loaded.meta} />
 }
 
 type Shown = { index: number; from: "start" | "end" | null }

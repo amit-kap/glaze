@@ -25,7 +25,7 @@ import {
   ToggleGroupItem,
 } from "@amit-kap/glaze/components/toggle-group"
 
-import type { Cell } from "./cell"
+import type { Cells } from "./cell"
 
 function ButtonCell() {
   return (
@@ -109,11 +109,11 @@ function SegmentedControlCell() {
   )
 }
 
-export const actionCells: Cell[] = [
-  { id: "button", demo: ButtonCell },
-  { id: "button-group", demo: ButtonGroupCell },
-  { id: "toggle", demo: ToggleCell },
-  { id: "toggle-group", demo: ToggleGroupCell },
-  { id: "reveal-button", demo: RevealButtonCell },
-  { id: "segmented-control", demo: SegmentedControlCell },
-]
+export const actionCells = {
+  button: { demo: ButtonCell },
+  "button-group": { demo: ButtonGroupCell },
+  toggle: { demo: ToggleCell },
+  "toggle-group": { demo: ToggleGroupCell },
+  "reveal-button": { demo: RevealButtonCell },
+  "segmented-control": { demo: SegmentedControlCell },
+} satisfies Cells

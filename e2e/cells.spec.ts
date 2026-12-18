@@ -10,14 +10,15 @@ import { trackErrors } from "./helpers"
 // The grid page: every component's small demo (apps/showcase/src/cells).
 const url = `http://localhost:${ports.showcase}/`
 
-// Components that are left out of the grid (docs/showcase.md).
-const notInGrid = ["density", "surface-levels", "typeset"]
-
 /** Opens the page and fails on any error, at load or after `check`. */
 async function open(page: Page) {
   const tracker = trackErrors(page)
   await page.goto(url)
   await expect(page.locator("[data-cell]").first()).toBeVisible()
+  // The chart loads by itself, after the page.
+  await expect(
+    page.locator("[data-cell=chart] [data-slot=chart] svg").first()
+  ).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   return tracker
 }
@@ -38,7 +39,7 @@ test.describe("Cells", () => {
     expect(sections).toEqual(
       SECTIONS.map(({ title, ids }) => ({
         title,
-        ids: ids.filter((id) => !notInGrid.includes(id)).sort(),
+        ids: [...ids].sort(),
       }))
     )
     expect(sections.flatMap(({ ids }) => ids)).toHaveLength(72)
@@ -251,9 +252,8 @@ test.describe("Cells", () => {
     await open(page)
     for (const { title, ids } of SECTIONS) {
       const section = page.locator(`[data-section="${title}"]`)
-      const count = ids.filter((id) => !notInGrid.includes(id)).length
       const trigger = section.getByRole("button", {
-        name: `${title} ${count}`,
+        name: `${title} ${ids.length}`,
         exact: true,
       })
       const cells = section.locator("[data-cell]")
@@ -262,7 +262,7 @@ test.describe("Cells", () => {
       await trigger.click()
       await expect(cells).toHaveCount(0)
       await trigger.press("Enter")
-      await expect(cells).toHaveCount(count)
+      await expect(cells).toHaveCount(ids.length)
       await trigger.press("Space")
       await expect(trigger).toHaveAttribute("aria-expanded", "false")
       await expect(cells).toHaveCount(0)
@@ -397,8 +397,7 @@ test.describe("Cells", () => {
         await vite.close()
       }
       for (const id of SECTIONS.flatMap(({ ids }) => ids))
-        if (!notInGrid.includes(id))
-          expect(markup).toContain(`data-cell="${id}"`)
+        expect(markup).toContain(`data-cell="${id}"`)
 
       await page.route(url, async (route) => {
         const response = await route.fetch()

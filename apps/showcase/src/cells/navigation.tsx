@@ -63,7 +63,7 @@ import {
 } from "@amit-kap/glaze/components/sidebar"
 import { Tabs, TabsList, TabsTrigger } from "@amit-kap/glaze/components/tabs"
 
-import { stay, type Cell } from "./cell"
+import { stay, type Cells } from "./cell"
 
 const platform = [
   { name: "Playground", icon: SquareTerminalIcon },
@@ -285,12 +285,12 @@ function PaginationCell() {
   )
 }
 
-export const navigationCells: Cell[] = [
-  { id: "sidebar", demo: SidebarCell, rows: 2 },
-  { id: "breadcrumb", demo: BreadcrumbCell },
-  { id: "tabs", demo: TabsCell },
-  { id: "menubar", demo: MenubarCell },
-  { id: "command", demo: CommandCell, cols: 2, rows: 2 },
-  { id: "navigation-menu", demo: NavigationMenuCell },
-  { id: "pagination", demo: PaginationCell, cols: 2 },
-]
+export const navigationCells = {
+  sidebar: { demo: SidebarCell, rows: 2 },
+  breadcrumb: { demo: BreadcrumbCell },
+  tabs: { demo: TabsCell },
+  menubar: { demo: MenubarCell },
+  command: { demo: CommandCell, cols: 2, rows: 2 },
+  "navigation-menu": { demo: NavigationMenuCell },
+  pagination: { demo: PaginationCell, cols: 2 },
+} satisfies Cells

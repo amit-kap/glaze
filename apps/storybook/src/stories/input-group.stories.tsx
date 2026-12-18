@@ -525,13 +525,6 @@ export const WithSpinner: Story = {
 }
 
 export const WithTextarea: Story = {
-  decorators: [
-    (Story) => (
-      <div className="w-md">
-        <Story />
-      </div>
-    ),
-  ],
   render: () => (
     <InputGroup>
       <InputGroupTextarea

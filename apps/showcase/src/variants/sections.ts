@@ -1,5 +1,6 @@
-// The showcase's sections, in order. Kept free of imports so the home page can
-// use them without loading any stories.
+// Every component, by section, in the order of the grid, the side panel, the
+// arrows and search. Kept free of imports, so the home page and the tests can
+// read it without loading any component.
 
 const sections = [
   {
@@ -21,13 +22,13 @@ const sections = [
       "input-group",
       "input-otp",
       "number-field",
+      "calendar",
       "select",
       "combobox",
       "checkbox",
       "radio-group",
       "switch",
       "slider",
-      "calendar",
       "field",
       "label",
     ],
@@ -35,13 +36,13 @@ const sections = [
   {
     title: "Navigation",
     ids: [
+      "sidebar",
       "breadcrumb",
+      "tabs",
       "menubar",
+      "command",
       "navigation-menu",
       "pagination",
-      "tabs",
-      "sidebar",
-      "command",
     ],
   },
   {
@@ -72,46 +73,45 @@ const sections = [
   {
     title: "Data display",
     ids: [
-      "avatar",
-      "card",
       "chart",
       "data-table",
       "table",
-      "item",
-      "list-row",
+      "card",
+      "avatar",
       "kbd",
+      "list-row",
       "marker",
+      "item",
       "code-block",
+      "carousel",
       "accordion",
       "collapsible",
-      "carousel",
-      "typeset",
     ],
   },
   {
     title: "Conversation",
     ids: [
+      "questionnaire",
+      "message-scroller",
+      "message",
       "attachment",
       "bubble",
-      "message",
-      "message-scroller",
-      "questionnaire",
     ],
   },
   {
     title: "Layout",
-    ids: ["density", "resizable", "scroll-area", "separator", "surface-levels"],
+    ids: ["resizable", "scroll-area", "separator"],
   },
   {
     // What an app with a side panel of properties needs, like Studio or Duet.
     title: "Editor panels",
     ids: [
-      "color-field",
       "color-picker",
+      "color-field",
       "color-swatch",
-      "contrast-badge",
       "gradient-editor",
       "font-picker",
+      "contrast-badge",
       "alignment-grid",
       "panel-section",
       "property-row",
@@ -119,12 +119,40 @@ const sections = [
   },
 ] as const
 
-/** A component in one of the sections: a name that does not exist is an error. */
+/** A component of the grid: a name that does not exist is a type error. */
 export type ComponentId = (typeof sections)[number]["ids"][number]
 
-export const SECTIONS: readonly { title: string; ids: readonly string[] }[] =
-  sections
+export const SECTIONS: readonly {
+  title: string
+  ids: readonly ComponentId[]
+}[] = sections
 
-// Utility wrappers with nothing to look at. Their pages still open by URL, so
-// the render tests cover them, but nothing lists them.
+/** Utility wrappers with nothing to look at. */
 export const HIDDEN = ["direction", "portal-container", "theme-boundary"]
+
+// Their pages open by direct link only: nothing lists them.
+const LINK_ONLY = ["density", "surface-levels", "typeset", ...HIDDEN]
+
+export type Component = { id: string; name: string }
+export type GridComponent = { id: ComponentId; name: string; section: string }
+
+// "input-otp" -> "Input OTP"
+const nameOf = (id: string) =>
+  id
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
+    .replace("Otp", "OTP")
+
+/** The components of the grid, in its order. */
+export const GRID: readonly GridComponent[] = SECTIONS.flatMap(
+  ({ title, ids }) =>
+    ids.map((id) => ({ id, name: nameOf(id), section: title }))
+)
+
+const pages = new Map<string, Component>([
+  ...LINK_ONLY.map((id) => [id, { id, name: nameOf(id) }] as const),
+  ...GRID.map((component) => [component.id, component] as const),
+])
+
+/** The component whose page has this id, if there is one. */
+export const findPage = (id: string) => pages.get(id) ?? null

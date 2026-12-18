@@ -3,7 +3,6 @@ import {
   EyeIcon,
   MoonIcon,
   PencilIcon,
-  SearchIcon,
   SunIcon,
   UserIcon,
 } from "lucide-react"
@@ -20,13 +19,6 @@ import {
 } from "@amit-kap/glaze/components/field"
 import { Input } from "@amit-kap/glaze/components/input"
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-  InputGroupTextarea,
-} from "@amit-kap/glaze/components/input-group"
-import {
   RadioGroup,
   RadioGroupItem,
 } from "@amit-kap/glaze/components/radio-group"
@@ -41,7 +33,6 @@ import {
 } from "@amit-kap/glaze/components/select"
 import { Slider } from "@amit-kap/glaze/components/slider"
 import { Switch } from "@amit-kap/glaze/components/switch"
-import { Textarea } from "@amit-kap/glaze/components/textarea"
 
 import { Row, Stack } from "./layout"
 
@@ -62,63 +53,6 @@ export function InputDemo() {
           This field contains validation errors.
         </FieldDescription>
       </Field>
-    </Stack>
-  )
-}
-
-// Story: Default.
-export function TextareaDemo() {
-  return (
-    <Stack>
-      <Textarea placeholder="Type your message here." aria-label="Message" />
-    </Stack>
-  )
-}
-
-// Stories: Default, With Text.
-export function InputGroupDemo() {
-  return (
-    <Stack>
-      <InputGroup>
-        <InputGroupInput placeholder="Search..." aria-label="Search" />
-        <InputGroupAddon>
-          <SearchIcon />
-        </InputGroupAddon>
-        <InputGroupAddon align="inline-end">12 results</InputGroupAddon>
-      </InputGroup>
-      <InputGroup>
-        <InputGroupAddon>
-          <InputGroupText>$</InputGroupText>
-        </InputGroupAddon>
-        <InputGroupInput placeholder="0.00" aria-label="Amount" />
-        <InputGroupAddon align="inline-end">
-          <InputGroupText>USD</InputGroupText>
-        </InputGroupAddon>
-      </InputGroup>
-      <InputGroup>
-        <InputGroupAddon>
-          <InputGroupText>https://</InputGroupText>
-        </InputGroupAddon>
-        <InputGroupInput
-          placeholder="example.com"
-          className="ps-0.5!"
-          aria-label="Website"
-        />
-        <InputGroupAddon align="inline-end">
-          <InputGroupText>.com</InputGroupText>
-        </InputGroupAddon>
-      </InputGroup>
-      <InputGroup>
-        <InputGroupTextarea
-          placeholder="Enter your message"
-          aria-label="Message"
-        />
-        <InputGroupAddon align="block-end">
-          <InputGroupText className="text-muted-foreground">
-            120 characters left
-          </InputGroupText>
-        </InputGroupAddon>
-      </InputGroup>
     </Stack>
   )
 }

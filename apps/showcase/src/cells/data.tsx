@@ -6,7 +6,6 @@ import {
   FileTextIcon,
   MoreHorizontalIcon,
 } from "lucide-react"
-import { Bar, BarChart, XAxis, YAxis } from "recharts"
 
 import {
   Accordion,
@@ -30,11 +29,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@amit-kap/glaze/components/carousel"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@amit-kap/glaze/components/chart"
 import { CodeBlock } from "@amit-kap/glaze/components/code-block"
 import {
   Collapsible,
@@ -78,42 +72,16 @@ import {
   TableRow,
 } from "@amit-kap/glaze/components/table"
 
-import { stay, type Cell } from "./cell"
+import { stay, type Cells } from "./cell"
 
-const visitors = [
-  222, 97, 167, 242, 373, 301, 245, 409, 59, 261, 327, 292, 342, 137, 120, 138,
-  446, 364, 243, 89, 137, 224, 138, 387,
-].map((count, index) => ({ day: `Apr ${index + 1}`, visitors: count }))
+// The chart library is a quarter of the page's script, so it loads by itself.
+const Chart = React.lazy(() => import("./chart"))
 
 function ChartCell() {
   return (
-    <ChartContainer
-      config={{ visitors: { label: "Visitors", color: "var(--chart-3)" } }}
-      className="aspect-auto size-full"
-    >
-      <BarChart
-        accessibilityLayer
-        data={visitors}
-        margin={{ top: 8, right: 16, bottom: 0, left: 16 }}
-      >
-        <XAxis
-          dataKey="day"
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          ticks={["Apr 1", "Apr 7", "Apr 13", "Apr 19", "Apr 24"]}
-          interval={0}
-        />
-        <YAxis hide domain={[0, "dataMax"]} />
-        <ChartTooltip content={<ChartTooltipContent className="w-36" />} />
-        <Bar
-          dataKey="visitors"
-          fill="var(--color-visitors)"
-          radius={[4, 4, 0, 0]}
-          isAnimationActive={false}
-        />
-      </BarChart>
-    </ChartContainer>
+    <React.Suspense>
+      <Chart />
+    </React.Suspense>
   )
 }
 
@@ -385,18 +353,18 @@ function CollapsibleCell() {
   )
 }
 
-export const dataCells: Cell[] = [
-  { id: "chart", demo: ChartCell, cols: 3, rows: 2 },
-  { id: "data-table", demo: DataTableCell, cols: 3, rows: 2 },
-  { id: "table", demo: TableCell, cols: 2, rows: 2 },
-  { id: "card", demo: CardCell, rows: 2 },
-  { id: "avatar", demo: AvatarCell },
-  { id: "kbd", demo: KbdCell },
-  { id: "list-row", demo: ListRowCell },
-  { id: "marker", demo: MarkerCell },
-  { id: "item", demo: ItemCell, cols: 2 },
-  { id: "code-block", demo: CodeBlockCell, cols: 2 },
-  { id: "carousel", demo: CarouselCell, cols: 2 },
-  { id: "accordion", demo: AccordionCell },
-  { id: "collapsible", demo: CollapsibleCell },
-]
+export const dataCells = {
+  chart: { demo: ChartCell, cols: 3, rows: 2 },
+  "data-table": { demo: DataTableCell, cols: 3, rows: 2 },
+  table: { demo: TableCell, cols: 2, rows: 2 },
+  card: { demo: CardCell, rows: 2 },
+  avatar: { demo: AvatarCell },
+  kbd: { demo: KbdCell },
+  "list-row": { demo: ListRowCell },
+  marker: { demo: MarkerCell },
+  item: { demo: ItemCell, cols: 2 },
+  "code-block": { demo: CodeBlockCell, cols: 2 },
+  carousel: { demo: CarouselCell, cols: 2 },
+  accordion: { demo: AccordionCell },
+  collapsible: { demo: CollapsibleCell },
+} satisfies Cells

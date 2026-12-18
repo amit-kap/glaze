@@ -6,7 +6,6 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from "@amit-kap/glaze/components/avatar"
-import { Kbd, KbdGroup } from "@amit-kap/glaze/components/kbd"
 
 const people = [
   { handle: "shadcn", initials: "CN" },
@@ -56,33 +55,6 @@ export function AvatarDemo() {
           </Avatar>
         ))}
       </div>
-    </div>
-  )
-}
-
-// Stories: Default, Group.
-export function KbdDemo() {
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <KbdGroup>
-        <Kbd>⌘</Kbd>
-        <Kbd>⇧</Kbd>
-        <Kbd>⌥</Kbd>
-        <Kbd>⌃</Kbd>
-      </KbdGroup>
-      <KbdGroup>
-        <Kbd>Ctrl</Kbd>
-        <span>+</span>
-        <Kbd>B</Kbd>
-      </KbdGroup>
-      <p className="text-body text-muted-foreground">
-        Use{" "}
-        <KbdGroup>
-          <Kbd>Ctrl + B</Kbd>
-          <Kbd>Ctrl + K</Kbd>
-        </KbdGroup>{" "}
-        to open the command palette
-      </p>
     </div>
   )
 }

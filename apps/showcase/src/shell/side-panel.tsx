@@ -10,9 +10,9 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@amit-kap/glaze/components/sidebar"
-import { CELL_SECTIONS } from "../cells"
+import { GRID, SECTIONS } from "../variants/sections"
 
-const first = CELL_SECTIONS[0].title
+const first = SECTIONS[0].title
 
 /** The section under the top bar, or the last one at the end of the page. */
 function sectionInView() {
@@ -63,8 +63,7 @@ export function SidePanel({
 
   // On a component's page, the section it belongs to.
   const marked = activeId
-    ? CELL_SECTIONS.find(({ cells }) => cells.some(({ id }) => id === activeId))
-        ?.title
+    ? GRID.find(({ id }) => id === activeId)?.section
     : current
 
   return (
@@ -73,7 +72,7 @@ export function SidePanel({
         <SidebarGroup className="pt-6">
           <SidebarGroupContent>
             <SidebarMenu>
-              {CELL_SECTIONS.map(({ title }) => (
+              {SECTIONS.map(({ title }) => (
                 <SidebarMenuItem key={title}>
                   <SidebarMenuButton
                     isActive={title === marked}

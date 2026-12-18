@@ -6,7 +6,7 @@ import {
 import { ScrollArea } from "@amit-kap/glaze/components/scroll-area"
 import { Separator } from "@amit-kap/glaze/components/separator"
 
-import type { Cell } from "./cell"
+import type { Cells } from "./cell"
 
 function ResizableCell() {
   return (
@@ -48,8 +48,8 @@ function SeparatorCell() {
   )
 }
 
-export const layoutCells: Cell[] = [
-  { id: "resizable", demo: ResizableCell, cols: 2 },
-  { id: "scroll-area", demo: ScrollAreaCell, cols: 2 },
-  { id: "separator", demo: SeparatorCell, cols: 2 },
-]
+export const layoutCells = {
+  resizable: { demo: ResizableCell, cols: 2 },
+  "scroll-area": { demo: ScrollAreaCell, cols: 2 },
+  separator: { demo: SeparatorCell, cols: 2 },
+} satisfies Cells

@@ -1,23 +1,11 @@
-import { CELL_SECTIONS } from "../cells"
-import { components } from "../variants/registry"
-import type { ComponentId } from "../variants/sections"
+import { GRID, type GridComponent } from "../variants/sections"
 import { ALIASES } from "./aliases"
 import { SIMILAR } from "./similar"
 
-export type Result = {
-  id: string
-  name: string
-  section: string
+export type Result = GridComponent & {
   /** Where the typed letters are in the name; none when another name matched. */
   match?: [start: number, end: number]
 }
-
-const names = new Map(components.map(({ id, name }) => [id, name]))
-
-// The components of the grid, in its order.
-const all: Result[] = CELL_SECTIONS.flatMap(({ title, cells }) =>
-  cells.map(({ id }) => ({ id, name: names.get(id)!, section: title }))
-)
 
 const wordStart = (text: string, query: string) =>
   ` ${text}`.includes(` ${query}`)
@@ -36,9 +24,9 @@ export function findComponents(typed: string): Result[] {
   if (!query) return []
   const found: Result[][] = [[], [], [], []]
   const partly: Result[] = []
-  for (const item of all) {
+  for (const item of GRID) {
     const name = item.name.toLowerCase()
-    const aliases = ALIASES[item.id as ComponentId] ?? []
+    const aliases = ALIASES[item.id] ?? []
     const at = wordStart(name, query)
       ? ` ${name}`.indexOf(` ${query}`)
       : name.indexOf(query)
@@ -59,13 +47,13 @@ export function findComponents(typed: string): Result[] {
 /** Up to three components close to the matches, when there are few of those. */
 export function similarTo(matches: Result[]): Result[] {
   if (matches.length < 1 || matches.length > 3) return []
-  const ids = new Set<string>(
+  const ids = new Set(
     matches.flatMap(
       ({ id, section }) =>
-        SIMILAR[id as ComponentId] ??
-        all.filter((item) => item.section === section).map((item) => item.id)
+        SIMILAR[id] ??
+        GRID.filter((item) => item.section === section).map((item) => item.id)
     )
   )
   for (const { id } of matches) ids.delete(id)
-  return [...ids].slice(0, 3).map((id) => all.find((item) => item.id === id)!)
+  return [...ids].slice(0, 3).map((id) => GRID.find((item) => item.id === id)!)
 }

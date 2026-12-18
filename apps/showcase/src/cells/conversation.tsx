@@ -48,7 +48,7 @@ import {
 } from "@amit-kap/glaze/components/questionnaire"
 import { toast } from "@amit-kap/glaze/components/toast"
 
-import type { Cell } from "./cell"
+import type { Cells } from "./cell"
 
 const questions = [
   {
@@ -239,10 +239,10 @@ function BubbleCell() {
   )
 }
 
-export const conversationCells: Cell[] = [
-  { id: "questionnaire", demo: QuestionnaireCell, cols: 2, rows: 2 },
-  { id: "message-scroller", demo: MessageScrollerCell, cols: 2, rows: 2 },
-  { id: "message", demo: MessageCell, cols: 2 },
-  { id: "attachment", demo: AttachmentCell },
-  { id: "bubble", demo: BubbleCell },
-]
+export const conversationCells = {
+  questionnaire: { demo: QuestionnaireCell, cols: 2, rows: 2 },
+  "message-scroller": { demo: MessageScrollerCell, cols: 2, rows: 2 },
+  message: { demo: MessageCell, cols: 2 },
+  attachment: { demo: AttachmentCell },
+  bubble: { demo: BubbleCell },
+} satisfies Cells

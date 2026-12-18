@@ -70,6 +70,7 @@
 - **T65** `feat` Search components from the top bar: search in the top bar of both pages: `/` starts it, the arrows and Enter finish it, and other libraries' names work too ("modal" finds Dialog).
 - **T66** `feat` Show similar components in search: when a search finds one to three components, up to three close ones show under "Similar" in the same list.
 - **T80** `ux` Refine the showcase pages: the grid sits in one framed column with one example per cell, a side panel jumps to each section, and "Editor panels" replaces "Color & type" at the end; on a component page every section has one or two equal columns, and each example is in a frame with a label that says what it shows and the prop that does it.
+- **T83** `chore` Clean up and speed up the showcase: one list of components feeds the grid, the side panel, the arrows and search; unused demos, packages and code are gone; the chart library loads by itself, and shared code comes in far fewer files.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

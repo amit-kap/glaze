@@ -6,7 +6,7 @@ import { GridPage } from "./shell/grid-page"
 import { SidePanel } from "./shell/side-panel"
 import { TopBar } from "./shell/top-bar"
 import { ComponentView } from "./variants/component-view"
-import { components } from "./variants/registry"
+import { findPage } from "./variants/sections"
 
 // Hash routes, so the static site needs no server rules: #/ is the overview,
 // #/button is the Button page.
@@ -22,8 +22,7 @@ function useRoute() {
     // The build pre-renders the overview (scripts/prerender.mjs).
     () => ""
   )
-  const id = hash.replace(/^#\/?/, "").split("/")[0]
-  return components.find((c) => c.id === id) ?? null
+  return findPage(hash.replace(/^#\/?/, "").split("/")[0])
 }
 
 function scrollToSection(title: string, behavior: ScrollBehavior) {

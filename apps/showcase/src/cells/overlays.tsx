@@ -65,7 +65,7 @@ import {
   TooltipTrigger,
 } from "@amit-kap/glaze/components/tooltip"
 
-import type { Cell } from "./cell"
+import type { Cells } from "./cell"
 
 function AlertDialogCell() {
   return (
@@ -225,12 +225,12 @@ function TooltipCell() {
   )
 }
 
-export const overlayCells: Cell[] = [
-  { id: "alert-dialog", demo: AlertDialogCell, cols: 2 },
-  { id: "context-menu", demo: ContextMenuCell, cols: 2 },
-  { id: "dialog", demo: DialogCell, cols: 2 },
-  { id: "drawer", demo: DrawerCell, cols: 2 },
-  { id: "dropdown-menu", demo: DropdownMenuCell },
-  { id: "popover", demo: PopoverCell },
-  { id: "tooltip", demo: TooltipCell, cols: 2 },
-]
+export const overlayCells = {
+  "alert-dialog": { demo: AlertDialogCell, cols: 2 },
+  "context-menu": { demo: ContextMenuCell, cols: 2 },
+  dialog: { demo: DialogCell, cols: 2 },
+  drawer: { demo: DrawerCell, cols: 2 },
+  "dropdown-menu": { demo: DropdownMenuCell },
+  popover: { demo: PopoverCell },
+  tooltip: { demo: TooltipCell, cols: 2 },
+} satisfies Cells
