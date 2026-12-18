@@ -1,10 +1,20 @@
 ## Inbox
 
-- **T68** `bug` **Name the format in Studio's CSS export**
+---
 
-  Studio's CSS export starts with a comment that has only the theme's name. Acceptance criterion 12 in `docs/prd.md` asks for the theme format and the Glaze baseline, and only the CLI's CSS has them.
+## Open items
 
-  Done when: CSS exported from Studio starts with a comment naming the theme format and the Glaze baseline, checked by a test.
+- **T58** `chore` **Give the looping animations a token**
+
+  The InputOTP caret blinks at tw-animate's fixed 1.25s, and Spinner and Skeleton use Tailwind's `animate-spin` and `animate-pulse`; none follows the theme's motion inputs or a token.
+
+  Done when: each loop takes its timing from a token, and reduced motion is handled the same way for all three.
+
+- **T70** `bug` **Keep Success and Warning in config exports**
+
+  The library still reads the names Success and Warning as old names for Low and Medium severity (`legacyNames` in `packages/ui/src/lib/config.ts`). A Success edited in Studio and exported as a config changes Low and leaves Success alone; the CSS export is correct.
+
+  Done when: Success and Warning set in a config change those two colours and nothing else, old configs still load, and a test checks both.
 
 - **T69** `bug` **Keep light chart colours out of dark**
 
@@ -12,11 +22,23 @@
 
   Done when: a chart colour edited only for light leaves dark unchanged, in Studio's export and in CSS made from a config, checked by a test.
 
-- **T70** `bug` **Keep Success and Warning in config exports**
+- **T68** `bug` **Name the format in Studio's CSS export**
 
-  The library still reads the names Success and Warning as old names for Low and Medium severity (`legacyNames` in `packages/ui/src/lib/config.ts`). A Success edited in Studio and exported as a config changes Low and leaves Success alone; the CSS export is correct.
+  Studio's CSS export starts with a comment that has only the theme's name. Acceptance criterion 12 in `docs/prd.md` asks for the theme format and the Glaze baseline, and only the CLI's CSS has them.
 
-  Done when: Success and Warning set in a config change those two colours and nothing else, old configs still load, and a test checks both.
+  Done when: CSS exported from Studio starts with a comment naming the theme format and the Glaze baseline, checked by a test.
+
+- **T74** `ux` **Remove the empty row under Combobox chips**
+
+  When the chips nearly fill a line, the empty text input wraps to a line of its own, so the box shows a blank row under the chips.
+
+  Done when: a Combobox with several chips shows no blank row while nothing is typed, at all three sizes, and typing still has room.
+
+- **T73** `ux` **Centre the icon rail in compact**
+
+  In compact density the collapsed Sidebar's buttons are 28px wide, but their icons keep the place they have at 32px, so every icon sits about 2px off the middle of its button.
+
+  Done when: in compact, each icon in the collapsed rail is in the middle of its button, checked by `e2e/sidebar-rail.spec.ts`.
 
 - **T71** `bug` **Stop Studio's top bar overlapping**
 
@@ -29,28 +51,6 @@
   The Tone slider can make weights like 450 or 550, and Advanced's Weights control seems to have no option for them, so nothing would show as chosen. Found by reading the code, not tested.
 
   Done when: with Tone moved to any step, the Weights control shows the weight in use.
-
-- **T73** `ux` **Centre the icon rail in compact**
-
-  In compact density the collapsed Sidebar's buttons are 28px wide, but their icons keep the place they have at 32px, so every icon sits about 2px off the middle of its button.
-
-  Done when: in compact, each icon in the collapsed rail is in the middle of its button, checked by `e2e/sidebar-rail.spec.ts`.
-
-- **T74** `ux` **Remove the empty row under Combobox chips**
-
-  When the chips nearly fill a line, the empty text input wraps to a line of its own, so the box shows a blank row under the chips.
-
-  Done when: a Combobox with several chips shows no blank row while nothing is typed, at all three sizes, and typing still has room.
-
----
-
-## Open items
-
-- **T58** `chore` **Give the looping animations a token**
-
-  The InputOTP caret blinks at tw-animate's fixed 1.25s, and Spinner and Skeleton use Tailwind's `animate-spin` and `animate-pulse`; none follows the theme's motion inputs or a token.
-
-  Done when: each loop takes its timing from a token, and reduced motion is handled the same way for all three.
 
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
