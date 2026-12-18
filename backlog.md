@@ -16,12 +16,6 @@
 
 ## Open items
 
-- **T53** `bug` **Make Studio's Advanced panel reachable**
-
-  Studio has an Advanced panel (it holds the shadow editor, among others) that nothing in the interface opens, so those settings cannot be edited.
-
-  Done when: the Advanced panel opens from Studio's interface and its settings change the preview.
-
 - **T57** `bug` **Line up icons in the Sidebar's icon rail**
 
   When the Sidebar collapses to icons, the icons of `sm` and `lg` rows sit at a different x than default rows.

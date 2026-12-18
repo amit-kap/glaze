@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronLeftIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { Button } from "@amit-kap/glaze/components/button"
 import {
@@ -136,8 +136,20 @@ export function Editor({
             className="min-h-0"
           >
             {level === "simple" ? (
-              <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-sidebar p-5">
-                <SimplePanel draft={draft} mode={mode} />
+              <div className="flex h-full min-h-0 flex-col bg-sidebar">
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5">
+                  <SimplePanel draft={draft} mode={mode} />
+                </div>
+                <div className="flex h-12 shrink-0 items-center justify-end border-t px-2">
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => setLevel("advanced")}
+                  >
+                    Advanced
+                    <ChevronRightIcon />
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="flex h-full min-h-0 flex-col bg-sidebar">

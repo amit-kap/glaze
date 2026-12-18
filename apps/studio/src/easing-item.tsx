@@ -257,6 +257,22 @@ export function EasingItem({
   const easing = parseEasing(value)
   const p = easing.kind === "bezier" ? easing.p : null
 
+  // Also there for a curve without handles: a preset gives it some.
+  const presetRow = (
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-caption text-muted-foreground">Preset</span>
+      <ChoiceSelect
+        label={`${label} preset`}
+        items={[...presets, custom]}
+        value={(p && matchPreset(p)?.value) ?? custom.value}
+        onChange={(next) => {
+          const preset = presets.find((item) => item.value === next)
+          if (preset) onChange(formatBezier(preset.p))
+        }}
+      />
+    </div>
+  )
+
   const play = () => {
     if (!track.current || !dot.current) return
     const travel = track.current.clientWidth - dot.current.clientWidth
@@ -294,18 +310,7 @@ export function EasingItem({
             onChange={(next) => onChange(formatBezier(next))}
           />
 
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-caption text-muted-foreground">Preset</span>
-            <ChoiceSelect
-              label={`${label} preset`}
-              items={[...presets, custom]}
-              value={matchPreset(p)?.value ?? custom.value}
-              onChange={(next) => {
-                const preset = presets.find((item) => item.value === next)
-                if (preset) onChange(formatBezier(preset.p))
-              }}
-            />
-          </div>
+          {presetRow}
 
           <div className="grid grid-cols-4 gap-1.5">
             {fields.map(([name, hint, min, max], index) => (
@@ -330,22 +335,25 @@ export function EasingItem({
           </div>
         </>
       ) : (
-        <div className="flex items-center gap-3">
-          <svg
-            aria-hidden
-            width={64}
-            height={64}
-            viewBox="0 0 64 64"
-            className="shrink-0 text-foreground"
-          >
-            <Curve easing={value} width={64} />
-          </svg>
-          <p className="text-micro text-muted-foreground">
-            {easing.kind === "points"
-              ? "This curve is a list of points, so it has no handles to drag. Reset restores it."
-              : "Studio can't draw this curve, so it has no handles to drag. Reset restores it."}
-          </p>
-        </div>
+        <>
+          <div className="flex items-center gap-3">
+            <svg
+              aria-hidden
+              width={64}
+              height={64}
+              viewBox="0 0 64 64"
+              className="shrink-0 text-foreground"
+            >
+              <Curve easing={value} width={64} />
+            </svg>
+            <p className="text-micro text-muted-foreground">
+              {easing.kind === "points"
+                ? "This curve is a list of points, so it has no handles to drag."
+                : "Studio can't draw this curve, so it has no handles to drag."}
+            </p>
+          </div>
+          {presetRow}
+        </>
       )}
 
       <div className="flex items-center gap-3">

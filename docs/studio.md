@@ -31,6 +31,11 @@ components and exports it. It lives in `apps/studio` and is deployed at
   previewed; shown when the package has the setting), Scale (comfortable to
   compact), Tone (quiet to bold) and Motion (Default, Subtle, Edgy, with a live
   preview).
+- **Advanced.** The button at the foot of the side panel opens every setting on
+  its own, in four tools: Colors, Type, Shape (corners, spacing, shadows) and
+  Motion. Back returns to the side panel. Colours and the three shared shadows
+  are edited for the mode being previewed, the rest for both. Density and
+  Reduce motion only change the preview; they are not saved or exported.
 - **Preview.** The stage shows Dashboard, Data table, Checkout, Harness,
   Landing and Components (the showcase tiles), in light or dark and at three
   widths. Only the framed preview wears the draft theme; the toolbar and panel
@@ -82,18 +87,20 @@ Themes belong to one browser and one address. Use the theme file to move them.
 | `library.ts`                                      | The saved-theme store                                       |
 | `dashboard.tsx` and the other screens             | The preview screens                                         |
 
-The Advanced panel (`panel.tsx`, `rail.tsx`, `colors.tsx`, `type.tsx`,
-`shape-panel.tsx`, `motion-panel.tsx` and their helpers) is kept but nothing
-opens it yet.
+The Advanced panel is `panel.tsx` (the active tool), `rail.tsx` (the tool
+buttons), `colors.tsx`, `type.tsx`, `shape-panel.tsx`, `motion-panel.tsx` and
+their helpers. `editor.tsx` switches between it and the side panel.
 
 The three shadows (raised, floating, modal) are kept per mode in the draft
 (`shape` holds light, `shapeDark` dark). The Shape panel edits the mode the
 preview shows, and the export writes light in its shared rule and dark in its
 dark one ("Delivery" in `docs/architecture.md`), and in the config `elevation`
 as one set when the two match or `{ light, dark }` when not. A saved draft
-without `shapeDark` reads its one value as both modes. Nothing opens the
-Advanced panel, so a person using Studio today cannot edit a shadow; the draft,
-the preview and the export are ready for when it opens.
+without `shapeDark` reads its one value as both modes.
+
+The config has no input for the Micro size and its line height, the Linear and
+Spring curves or the exit ratio; `export.ts` writes them with the component
+tokens, which take any name.
 
 ## Running and deploying
 

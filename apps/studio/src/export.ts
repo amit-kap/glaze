@@ -196,19 +196,18 @@ const groupOf = (key: string) =>
             ? "motion"
             : "components"
 
-/** Whether the config schema takes this as a colour input. */
-const isColorInput = (key: string, value: string) => {
+/** Whether the config schema takes these values. */
+const accepts = (values: Partial<GlazeConfigInput>) => {
   try {
-    parseConfig({
-      version: 1,
-      name: "probe",
-      color: { light: { [key]: value } },
-    })
+    parseConfig({ version: 1, name: "probe", ...values })
     return true
   } catch {
     return false
   }
 }
+
+const isColorInput = (key: string, value: string) =>
+  accepts({ color: { light: { [key]: value } } })
 
 /** The theme as a `glaze.config.json` the Glaze CLI can generate CSS from. */
 export function themeConfig(stored: Stored, name: string): GlazeConfigInput {
@@ -221,8 +220,13 @@ export function themeConfig(stored: Stored, name: string): GlazeConfigInput {
   const groups: Record<string, Record<string, string>> = {}
   const add = (group: string, key: string, value: string) =>
     ((groups[group] ??= {})[key] = value)
-  for (const [key, value] of Object.entries(m.shared))
-    add(groupOf(key), key, value)
+  // A setting its group has no input for (the micro size, the exit ratio) goes
+  // with the component tokens, which take any name.
+  for (const [key, value] of Object.entries(m.shared)) {
+    const group = groupOf(key)
+    const known = accepts({ [group]: { [key]: value } })
+    add(known ? group : "components", key, value)
+  }
   for (const [key, value] of Object.entries(m.components))
     add("components", key, value)
   // Elevations: one set when light and dark are the same, else one per mode.

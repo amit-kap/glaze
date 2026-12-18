@@ -100,6 +100,14 @@ export const fontOptions: Record<string, FontOption[]> = {
   ],
 }
 
+/** A font row's choices, with the current font added when it is another one. */
+export function fontChoices(token: string, value: string): FontOption[] {
+  const options = fontOptions[token]
+  if (options.some((option) => option.value === value)) return options
+  const name = value.match(/^"([^"]+?)(?: Variable)?"/)?.[1] ?? value
+  return [{ label: name, value }, ...options]
+}
+
 // --- Numbers ---------------------------------------------------------------
 
 export const weightOptions = [

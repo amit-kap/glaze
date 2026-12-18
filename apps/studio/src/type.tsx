@@ -4,7 +4,7 @@ import { ChoiceSelect, NumberField, SettingItem } from "./controls"
 import type { Draft } from "./draft"
 import { PanelSection } from "./section"
 import {
-  fontOptions,
+  fontChoices,
   toCss,
   toNumber,
   typeChanged,
@@ -47,7 +47,7 @@ export function Type({ draft }: { draft: Draft }) {
                 {row.kind === "font" ? (
                   <ChoiceSelect
                     label={row.label}
-                    items={fontOptions[row.token]}
+                    items={fontChoices(row.token, type[row.token])}
                     value={type[row.token]}
                     onChange={(value) => setType(row.token, value)}
                   />

@@ -41,6 +41,7 @@ import {
   migrateShadowDark,
   sameShape,
   shadowDarkDefaults,
+  shadowDefault,
   shapeDefaults,
   shapeTokens,
   type ShadowValues,
@@ -453,15 +454,14 @@ export function useThemeDraft() {
     [setTypeface]
   )
 
-  const resetType = React.useCallback((tokens: string[]) => {
-    setDraft((current) => ({
-      ...current,
-      type: {
-        ...current.type,
-        ...Object.fromEntries(tokens.map((t) => [t, typeDefaults[t]])),
-      },
-    }))
-  }, [])
+  // The body font goes back through setType, so the weights a Google font
+  // brought with it go too.
+  const resetType = React.useCallback(
+    (tokens: string[]) => {
+      for (const token of tokens) setType(token, typeDefaults[token])
+    },
+    [setType]
+  )
 
   // An elevation is kept per mode: an edit made while previewing dark goes to
   // the dark value, any other to the light (shared) one.
@@ -481,29 +481,10 @@ export function useThemeDraft() {
 
   const resetShape = React.useCallback(
     (tokens: string[], mode: Mode = "light") => {
-      setDraft((current) =>
-        mode === "dark"
-          ? {
-              ...current,
-              shapeDark: {
-                ...current.shapeDark!,
-                ...Object.fromEntries(
-                  tokens
-                    .filter(isModeShadow)
-                    .map((t) => [t, shadowDarkDefaults[t]])
-                ),
-              },
-            }
-          : {
-              ...current,
-              shape: {
-                ...current.shape,
-                ...Object.fromEntries(tokens.map((t) => [t, shapeDefaults[t]])),
-              },
-            }
-      )
+      for (const token of tokens)
+        setShape(token, shadowDefault(token, mode), mode)
     },
-    []
+    [setShape]
   )
 
   const setMotion = React.useCallback((token: string, value: string) => {

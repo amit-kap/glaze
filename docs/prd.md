@@ -55,7 +55,7 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 - Dense row heights `--row-md` (22px at the 4px spacing unit) and `--row-sm` (20px), derived from the spacing unit and scaled by density in whole pixels, with `h-row-md` and `h-row-sm` utilities. They are separate from the control heights; no component uses them yet.
 - Scoped theming: a custom theme can apply to one section of a page.
 - Nova, the one built-in theme.
-- Glaze Studio: files page, templates (Nova, Folio, Volt), Archive, side panel, preview screens, theme library, Reset all and Export.
+- Glaze Studio: files page, templates (Nova, Folio, Volt), Archive, side panel, Advanced panel (every colour, type, shape, shadow and motion setting), preview screens, theme library, Reset all and Export.
 - A settings catalog in `packages/ui/src/theme/catalog.ts` that Studio, Storybook and the CSS export all read.
 - A showcase with one tile per component, and Storybook with a story for every component.
 - The CLI: `npx @amit-kap/glaze init`, with `--mode`, `--density`, `--config`, `--css` and `--entry`.
@@ -70,7 +70,6 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 - No switching between several themes inside a running app.
 - No import of arbitrary CSS into Studio.
 - No named themes beyond Nova; a saved theme that named another one opens against Nova.
-- Studio's Advanced panel is kept but nothing opens it yet.
 
 ## Later
 
@@ -106,5 +105,5 @@ No users, adoption numbers or case studies exist yet, so none are claimed.
 ## Open
 
 1. Decided 2026-12-12 (Amit): Glaze is already 1.0, because the library, Studio and the showcase all exist.
-2. OPEN: is Studio's unused Advanced panel part of 1.0, or dropped?
+2. Decided 2026-12-18 (Amit): Studio's Advanced panel stays, and opens from the side panel.
 3. Decided 2026-12-12 (Amit): none. v1 is what exists, so `M1` is closed.

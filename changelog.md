@@ -49,6 +49,7 @@
 - **T35** `ux` Offer Inter as a second font: Studio loads Inter with its optical size axis (`@fontsource-variable/inter/opsz.css`), an exported theme imports the font and the dialog says what to install, and the package README has a "Use Inter" section; Nova stays on Geist with no Inter in its bundle.
 - **T50** `bug` Mark eight more components as client components: components that use hooks, context or event handlers (`AlertDialog`, `Carousel`, `Chart`, `Combobox`, `Field`, `InputOTP`, `NavigationMenu`, `Popover`, `ToggleGroup`) start with `"use client"`, so a Next.js server component can import them, and `check:tokens` fails when one is missing.
 - **T54** `bug` Make Studio's CSS export win over Nova: a theme exported from Studio as CSS shows its own values in a project that uses `ThemeProvider`, in light and dark, whether it is imported before or after Glaze; an override written after the export now needs a selector as heavy, not a plain `:root`.
+- **T53** `bug` Make Studio's Advanced panel reachable: Studio's side panel has an Advanced button that opens every colour, type, shape, shadow and motion setting, and the ones there that could not be edited, reset or exported to a config now can; Success and Warning still go wrong in the config (T70).
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

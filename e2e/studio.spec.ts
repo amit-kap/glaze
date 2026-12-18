@@ -788,3 +788,182 @@ test.describe("Studio Inter", () => {
     tracked.expectNone()
   })
 })
+
+test.describe("Studio Advanced panel", () => {
+  /** The frame that wears the draft theme. */
+  const preview = (page: Page) =>
+    page.getByTestId("studio-editor").locator("[data-theme][data-density]")
+
+  async function openTool(page: Page, tool: string, section?: string) {
+    await page.getByRole("button", { name: "Advanced", exact: true }).click()
+    await page
+      .getByRole("navigation", { name: "Tools" })
+      .getByRole("button", { name: tool })
+      .click()
+    if (section)
+      await page.getByRole("button", { name: section, exact: true }).click()
+  }
+
+  const setMode = (page: Page, mode: "Light" | "Dark") =>
+    page
+      .getByRole("radiogroup", { name: "Mode being previewed" })
+      .getByRole("radio", { name: mode })
+      .click()
+
+  test("opens from the side panel, and a shadow edit changes the preview", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    // Wide enough for the Harness to show its side panel, with the tabs.
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(studio)
+    await page.getByTestId("new-theme").click()
+    await page.getByRole("tab", { name: "Harness" }).click()
+    // The raised shadow, as a real part of the preview draws it.
+    const raised = preview(page).locator("[data-slot=tabs-indicator]").first()
+    await expect(raised).not.toHaveCSS("box-shadow", /4[01]px/)
+    await openTool(page, "Shape", "Shadows")
+
+    const blur = (mode: string) =>
+      page.getByRole("spinbutton", {
+        name: `Raised (${mode}), layer 1 Blur (px)`,
+      })
+    await page
+      .getByRole("button", { name: "Raised (light)", exact: true })
+      .click()
+    await blur("light").fill("40")
+    await expect(raised).toHaveCSS("box-shadow", /40px/)
+
+    // Dark has its own value, edited while the preview shows dark.
+    await setMode(page, "Dark")
+    await expect(raised).not.toHaveCSS("box-shadow", /40px/)
+    await page
+      .getByRole("button", { name: "Raised (dark)", exact: true })
+      .click()
+    await blur("dark").fill("41")
+    await expect(raised).toHaveCSS("box-shadow", /41px/)
+    await setMode(page, "Light")
+    await expect(raised).toHaveCSS("box-shadow", /40px/)
+
+    // Both survive a reload, and Reset puts Nova's back.
+    await page.reload()
+    await page.getByRole("tab", { name: "Harness" }).click()
+    await expect(raised).toHaveCSS("box-shadow", /40px/)
+    await openTool(page, "Shape", "Shadows")
+    await page.getByRole("button", { name: "Reset Raised (light)" }).click()
+    await expect(raised).not.toHaveCSS("box-shadow", /40px/)
+
+    // The panel's own Back; the Harness screen has one too.
+    await page
+      .getByRole("button", { name: "Back", exact: true })
+      .first()
+      .click()
+    await expect(
+      page.getByRole("radiogroup", { name: "Brand color", exact: true })
+    ).toBeVisible()
+    tracked.expectNone()
+  })
+
+  test("the card shadow, shared by both modes, resets in dark", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    await page.getByTestId("new-theme").click()
+    await setMode(page, "Dark")
+    await openTool(page, "Shape", "Shadows")
+    const card = preview(page).locator("[data-slot=card]").first()
+    await page.getByRole("button", { name: "Card shadow", exact: true }).click()
+    await page
+      .getByRole("spinbutton", { name: "Card shadow Blur (px)" })
+      .fill("40")
+    await expect(card).toHaveCSS("box-shadow", /40px/)
+    await page.getByRole("button", { name: "Reset Card shadow" }).click()
+    await expect(card).not.toHaveCSS("box-shadow", /40px/)
+  })
+
+  test("the spring curve takes a preset, and Reset brings it back", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    await page.getByTestId("new-theme").click()
+    await openTool(page, "Motion", "Easing")
+    const spring = () =>
+      preview(page).evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("--motion-ease-spring")
+      )
+    const nova = await spring()
+    await page.getByRole("button", { name: "Spring", exact: true }).click()
+    await page.getByRole("combobox", { name: "Spring preset" }).click()
+    await page.getByRole("option", { name: "Ease out" }).click()
+    await expect.poll(spring).toBe("cubic-bezier(0, 0, 0.58, 1)")
+    await page.getByRole("button", { name: "Reset Spring" }).click()
+    await expect.poll(spring).toBe(nova)
+  })
+
+  test("the config takes every type, shape and motion setting", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    const result = await page.evaluate(
+      async (lib) => {
+        const { fresh } = await import("/src/draft.ts")
+        const { themeConfig } = await import("/src/export.ts")
+        const { msToCss } = await import("/src/motion.ts")
+        const { parseConfig } = await import(/* @vite-ignore */ lib)
+        const draft = structuredClone(fresh())
+        // Another value for each: the text ones only have to differ.
+        for (const token in draft.type)
+          draft.type[token] = token.startsWith("typeface")
+            ? '"Inter Variable", sans-serif'
+            : token.startsWith("type-") && !token.endsWith("-leading")
+              ? "3rem"
+              : token.startsWith("weight")
+                ? "300"
+                : "2.5"
+        for (const token in draft.shape)
+          draft.shape[token] = /shadow|elevation/.test(token)
+            ? "0 2px 4px 0 rgb(0 0 0 / 0.3)"
+            : "1.25rem"
+        for (const token in draft.motion)
+          draft.motion[token] = token.includes("ease")
+            ? "cubic-bezier(0.1, 0.2, 0.3, 0.4)"
+            : token === "motion-exit-scale"
+              ? "0.5"
+              : msToCss(990)
+        const config = parseConfig(themeConfig(draft, "All"))
+        const written = ["shape", "space", "type", "motion", "components"]
+          .flatMap((group) => Object.keys(config[group] ?? {}))
+          .concat(Object.keys(config.elevation.light))
+        const all = [draft.type, draft.shape, draft.motion].flatMap((values) =>
+          Object.keys(values)
+        )
+        return { written: written.sort(), all: all.sort() }
+      },
+      `/@fs${join(__dirname, "../packages/ui/src/lib/config.ts")}`
+    )
+    expect(result.written).toEqual(result.all)
+  })
+
+  test("resetting a Google body font forgets the weights it had", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    await page.evaluate(async (key) => {
+      const { fresh } = await import("/src/draft.ts")
+      const draft = structuredClone(fresh())
+      draft.type["typeface-sans"] = '"Lobster", sans-serif'
+      draft.dials.weights = [400]
+      localStorage.setItem(key, JSON.stringify(draft))
+    }, draftKey)
+    await page.goto(`${studio}#/edit`)
+    await page.reload()
+    await openTool(page, "Type")
+    await expect(page.getByRole("combobox", { name: "Body & UI" })).toHaveText(
+      "Lobster"
+    )
+    await page.getByRole("button", { name: "Reset Body & UI" }).click()
+    await expect
+      .poll(async () => JSON.parse((await draft(page))!).dials.weights)
+      .toBeNull()
+  })
+})
