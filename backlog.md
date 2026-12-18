@@ -12,6 +12,24 @@
 
   Done when: a chart colour edited only for light leaves dark unchanged, in Studio's export and in CSS made from a config, checked by a test.
 
+- **T70** `bug` **Keep Success and Warning in config exports**
+
+  The library still reads the names Success and Warning as old names for Low and Medium severity (`legacyNames` in `packages/ui/src/lib/config.ts`). A Success edited in Studio and exported as a config changes Low and leaves Success alone; the CSS export is correct.
+
+  Done when: Success and Warning set in a config change those two colours and nothing else, old configs still load, and a test checks both.
+
+- **T71** `bug` **Stop Studio's top bar overlapping**
+
+  At 800px wide, "Reset all" covers the end of the theme name field and its chevron.
+
+  Done when: nothing in the top bar overlaps at 800px and wider, checked by a test.
+
+- **T72** `bug` **Show in-between weights in Advanced**
+
+  The Tone slider can make weights like 450 or 550, and Advanced's Weights control seems to have no option for them, so nothing would show as chosen. Found by reading the code, not tested.
+
+  Done when: with Tone moved to any step, the Weights control shows the weight in use.
+
 ---
 
 ## Open items
