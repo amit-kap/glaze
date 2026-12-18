@@ -30,6 +30,18 @@
 
   Done when: Pagination's links have the link role and look the same.
 
+- **T81** `bug` **Make Contrast Badge readable on fills**
+
+  Contrast Badge draws its text in the page's text colour with no background of its own, so on a dark fill such as primary it is black on black. Its own "on a fill" example shows it.
+
+  Done when: the badge's text reaches 4.5:1 on the primary and destructive fills, in light and dark.
+
+- **T82** `chore` **Update packages with security alerts**
+
+  GitHub reports 8 alerts in `package-lock.json`: cross-spawn (1 critical, 2 high, on Windows), vite (1 critical, when the dev server is open to the network), glob (2 moderate) and minimatch (2 moderate). They come in through the tools that build and check Glaze, not through what the published package depends on.
+
+  Done when: GitHub shows no open alert for Glaze, and the checks and the full test suite pass.
+
 ---
 
 ## Open items
