@@ -13,12 +13,6 @@
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 
-- **T63** `chore` **Sort the stories into groups**
-
-  The component page needs to know which stories are Variants, Sizes, States or Compositions, and the stories do not say so today.
-
-  Done when: every story shown in the showcase belongs to one group, and a check fails when one does not.
-
 - **T64** `ux` **Make the component page one scroll**
 
   A centred column with a back button, previous and next arrows, the import line and the story groups as sections. The side panel goes away here.

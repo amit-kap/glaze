@@ -1,0 +1,574 @@
+{
+  "accordion": {
+    "Variants": ["Default", "Basic", "Multiple", "Borders"],
+    "States": ["Disabled"],
+    "Compositions": ["InCard"]
+  },
+  "alert-dialog": {
+    "Variants": ["Default", "Media", "SmallWithMedia", "Destructive"],
+    "Sizes": ["Small"],
+    "States": ["Open"]
+  },
+  "alert": {
+    "Variants": ["Default", "Basic", "Destructive", "CustomColors"],
+    "Compositions": ["Action"]
+  },
+  "alignment-grid": {
+    "Variants": ["Row", "Column", "Fill"],
+    "States": ["States"]
+  },
+  "attachment": {
+    "Variants": ["Default"],
+    "Sizes": ["Sizes"],
+    "States": ["States"],
+    "Compositions": ["Image", "Group", "Trigger"]
+  },
+  "avatar": {
+    "Variants": ["Default", "Basic", "Badge", "BadgeWithIcon"],
+    "Sizes": ["Sizes"],
+    "Compositions": ["Group", "GroupCount", "GroupWithIcon", "WithDropdown"]
+  },
+  "badge": {
+    "Variants": ["Default", "Variants", "Quiet", "Severity"],
+    "States": ["WorkStates"],
+    "Compositions": ["Feedback", "WithIcon", "WithSpinner", "AsLink"]
+  },
+  "breadcrumb": {
+    "Variants": ["Default", "Basic", "CustomSeparator", "Collapsed"],
+    "Compositions": ["WithDropdown", "LinkComponent"]
+  },
+  "bubble": {
+    "Variants": ["Default", "Variants", "Alignment"],
+    "Compositions": [
+      "Group",
+      "LinksAndButtons",
+      "Reactions",
+      "ReactionPlacement",
+      "ShowMore",
+      "WithTooltip",
+      "WithPopover"
+    ]
+  },
+  "button-group": {
+    "Variants": ["Default", "Orientation", "Separator"],
+    "Sizes": ["Size"],
+    "Compositions": [
+      "Nested",
+      "Split",
+      "WithInput",
+      "WithInputGroup",
+      "WithDropdownMenu",
+      "WithSelect",
+      "WithPopover",
+      "WithText"
+    ]
+  },
+  "button": {
+    "Variants": [
+      "Default",
+      "Outline",
+      "Secondary",
+      "Ghost",
+      "GhostOnSurfaces",
+      "Destructive",
+      "Link"
+    ],
+    "Sizes": ["Size", "AlignedSizes", "Icon", "Rounded"],
+    "States": ["Disabled", "Loading"],
+    "Compositions": ["WithIcon", "WithButtonGroup", "AsLink"]
+  },
+  "calendar": {
+    "Variants": [
+      "Default",
+      "Basic",
+      "Range",
+      "MonthAndYearSelector",
+      "WeekNumbers"
+    ],
+    "Sizes": ["CustomCellSize"],
+    "States": ["BookedDates"],
+    "Compositions": ["Presets", "DateAndTimePicker"]
+  },
+  "card": {
+    "Variants": ["Default", "EdgeToEdge"],
+    "Sizes": ["Small", "Spacing"],
+    "Compositions": ["Image"]
+  },
+  "carousel": {
+    "Variants": ["Default", "Orientation"],
+    "Sizes": ["Sizes", "Spacing"],
+    "Compositions": ["Api", "Autoplay"]
+  },
+  "chart": {
+    "Variants": [
+      "Default",
+      "FirstChartBars",
+      "FirstChartGrid",
+      "FirstChartAxis",
+      "FirstChartTooltip",
+      "FirstChartLegend",
+      "Area_",
+      "Line_",
+      "Donut",
+      "Radar_"
+    ]
+  },
+  "checkbox": {
+    "Variants": ["Default"],
+    "States": ["Checked", "Disabled", "Invalid"],
+    "Compositions": [
+      "WithLabel",
+      "WithDescription",
+      "WithChoiceCard",
+      "WithGroup",
+      "WithTable"
+    ]
+  },
+  "code-block": {
+    "Variants": ["Default", "LongLines", "CustomCopy"]
+  },
+  "collapsible": {
+    "Variants": ["Default", "Basic"],
+    "Compositions": ["SettingsPanel", "FileTree"]
+  },
+  "color-field": {
+    "Variants": ["Default", "Variants", "Format"]
+  },
+  "color-picker": {
+    "Variants": [
+      "Default",
+      "Formats",
+      "WithOpacity",
+      "Swatches",
+      "WithoutPreview"
+    ],
+    "Compositions": ["Controlled"]
+  },
+  "color-swatch": {
+    "Variants": ["Formats", "Translucent"],
+    "Sizes": ["Sizes"],
+    "Compositions": ["InARow", "Interactive"]
+  },
+  "combobox": {
+    "Variants": [
+      "Default",
+      "Scrollable",
+      "Multiple",
+      "ClearButton",
+      "AutoHighlight",
+      "Popup"
+    ],
+    "Sizes": ["ExtraSmall", "Large", "Sizes"],
+    "States": ["Disabled", "Invalid"],
+    "Compositions": ["WithGroups", "WithCustomItems", "WithInputGroup"]
+  },
+  "command": {
+    "Variants": ["Default", "Basic", "Shortcuts", "Groups", "Scrollable"]
+  },
+  "context-menu": {
+    "Variants": [
+      "Default",
+      "Basic",
+      "Submenu",
+      "Shortcuts",
+      "Groups",
+      "Icons",
+      "Checkboxes",
+      "Radio",
+      "Destructive",
+      "Sides"
+    ]
+  },
+  "contrast-badge": {
+    "Variants": ["Levels"],
+    "Compositions": ["OnAFill"]
+  },
+  "data-table": {
+    "Variants": [
+      "Basic",
+      "Sorting",
+      "Filtering",
+      "Pagination",
+      "RowSelection",
+      "ColumnVisibility"
+    ],
+    "Sizes": ["Compact"],
+    "States": ["EmptyState", "NoMatches"]
+  },
+  "density": {
+    "Variants": ["CompactAreaOnANormalPage", "ComfortableAreaOnACompactPage"]
+  },
+  "dialog": {
+    "Variants": ["Default", "CloseButton"],
+    "States": ["Open"],
+    "Compositions": ["StickyFooter", "ScrollableContent"]
+  },
+  "direction": {
+    "Variants": ["Default", "Hebrew", "English"],
+    "Compositions": ["UseDirection"]
+  },
+  "drawer": {
+    "Variants": [
+      "Default",
+      "Position",
+      "SwipeHandle",
+      "CloseButton",
+      "NonModal",
+      "SnapPoints"
+    ],
+    "Compositions": ["Nested", "Responsive"]
+  },
+  "dropdown-menu": {
+    "Variants": [
+      "Default",
+      "Basic",
+      "Submenu",
+      "Shortcuts",
+      "Icons",
+      "Checkboxes",
+      "CheckboxesIcons",
+      "RadioGroup",
+      "RadioIcons",
+      "Destructive",
+      "Scrollable"
+    ],
+    "Compositions": ["WithAvatar", "Complex"]
+  },
+  "empty": {
+    "Variants": ["Default", "Outline", "Background"],
+    "Compositions": ["WithAvatar", "WithAvatarGroup", "WithInputGroup"]
+  },
+  "field": {
+    "Variants": ["Default", "Responsive"],
+    "States": ["Disabled", "Invalid"],
+    "Compositions": [
+      "Demo",
+      "WithInput",
+      "WithTextarea",
+      "WithSelect",
+      "WithSlider",
+      "WithFieldset",
+      "WithCheckbox",
+      "WithRadio",
+      "WithSwitch",
+      "ChoiceCard",
+      "Group"
+    ]
+  },
+  "font-picker": {
+    "Variants": ["Default", "Grouped"],
+    "States": ["Mixed"]
+  },
+  "gradient-editor": {
+    "Variants": ["Default"],
+    "States": ["Disabled"]
+  },
+  "input-group": {
+    "Variants": [
+      "Default",
+      "InlineStart",
+      "InlineEnd",
+      "BlockStart",
+      "BlockEnd"
+    ],
+    "States": ["Disabled", "Invalid"],
+    "Compositions": [
+      "WithIcon",
+      "WithText",
+      "WithButton",
+      "WithKbd",
+      "WithDropdown",
+      "WithSpinner",
+      "WithTextarea",
+      "CustomInput"
+    ]
+  },
+  "input-otp": {
+    "Variants": [
+      "Default",
+      "Pattern",
+      "Separator",
+      "FourDigits",
+      "Alphanumeric"
+    ],
+    "States": ["Disabled", "Invalid"],
+    "Compositions": ["Controlled", "Form"]
+  },
+  "input": {
+    "Variants": ["Default", "Quiet", "File"],
+    "Sizes": ["ExtraSmall", "Large"],
+    "States": ["Disabled", "Invalid", "Required"],
+    "Compositions": [
+      "WithField",
+      "WithButton",
+      "WithButtonGroup",
+      "WithInputGroup",
+      "Form"
+    ]
+  },
+  "item": {
+    "Variants": ["Default", "Variant"],
+    "Sizes": ["Size"],
+    "Compositions": [
+      "Icon",
+      "WithAvatar",
+      "Image",
+      "Group",
+      "Header",
+      "Link",
+      "WithDropdown"
+    ]
+  },
+  "kbd": {
+    "Variants": ["Default", "Group"],
+    "Compositions": ["InButton", "InTooltip", "InInputGroup"]
+  },
+  "label": {
+    "Variants": ["Default"],
+    "Compositions": ["WithCheckbox", "WithInput", "InField", "WithTooltip"]
+  },
+  "list-row": {
+    "Variants": ["Default", "Indented", "SolidHover"],
+    "Sizes": ["ListGap", "DenseRows"],
+    "States": ["HighlightsOnSurfaces"],
+    "Compositions": ["NavList", "WithActions"]
+  },
+  "marker": {
+    "Variants": ["Default", "Variants", "Separator", "Border"],
+    "States": ["Status", "Shimmer"],
+    "Compositions": ["WithIcon", "LinksAndButtons"]
+  },
+  "menubar": {
+    "Variants": ["Default", "Checkbox", "Radio", "Submenu", "Scrollable"],
+    "Compositions": ["WithIcons"]
+  },
+  "message-scroller": {
+    "Variants": [
+      "Default",
+      "AnchoringTurns",
+      "GroupChat",
+      "KeepingContextVisible",
+      "FollowingTheLiveEdge",
+      "OpeningSavedThreads"
+    ],
+    "Compositions": [
+      "LoadingEarlierMessages",
+      "AnimatingNewMessages",
+      "JumpingToMessages",
+      "TrackingReaderPosition",
+      "ReadingScrollState"
+    ]
+  },
+  "message": {
+    "Variants": ["Default"],
+    "Compositions": [
+      "WithAvatar",
+      "Group",
+      "HeaderAndFooter",
+      "Actions",
+      "WithAttachment"
+    ]
+  },
+  "navigation-menu": {
+    "Variants": ["Default"]
+  },
+  "number-field": {
+    "Variants": ["Default", "UnitAndIcon"],
+    "Sizes": ["Sizes"],
+    "States": ["States"]
+  },
+  "pagination": {
+    "Variants": ["Default", "Simple", "IconsOnly"]
+  },
+  "panel-section": {
+    "Variants": ["Panel"],
+    "Sizes": ["ControlSize"]
+  },
+  "popover": {
+    "Variants": [
+      "Default",
+      "Basic",
+      "Align",
+      "Sticky",
+      "OnHover",
+      "OnHoverSides"
+    ],
+    "Compositions": ["WithForm"]
+  },
+  "portal-container": {
+    "Variants": ["InsideADarkRegion"]
+  },
+  "progress": {
+    "Variants": ["Default", "Label", "Threshold"],
+    "Compositions": ["Controlled"]
+  },
+  "property-row": {
+    "Variants": ["Shadows"]
+  },
+  "questionnaire": {
+    "Variants": [
+      "Default",
+      "MultipleSelection",
+      "FreeformAnswer",
+      "ExplicitSkip",
+      "Shortcuts"
+    ],
+    "States": [
+      "CustomValidation",
+      "Controlled",
+      "Resume",
+      "ConditionalItems",
+      "NavigationState"
+    ],
+    "Compositions": ["CustomProgress", "AnimatedItems", "InCard", "InDialog"]
+  },
+  "radio-group": {
+    "Variants": ["Default"],
+    "States": ["Disabled", "Invalid"],
+    "Compositions": ["WithDescription", "WithChoiceCard", "WithFieldset"]
+  },
+  "resizable": {
+    "Variants": ["Default", "Vertical", "Handle"]
+  },
+  "reveal-button": {
+    "Variants": ["Default", "Variants", "IconEnd"],
+    "Sizes": ["Sizes"],
+    "Compositions": ["InToolbar"]
+  },
+  "scroll-area": {
+    "Variants": [
+      "Vertical",
+      "Horizontal",
+      "Both",
+      "RightToLeft",
+      "WithScrollBar"
+    ]
+  },
+  "segmented-control": {
+    "Variants": ["Default", "WithIcons", "IconOnly", "Vertical"],
+    "Sizes": ["Sizes", "FullWidth"],
+    "States": ["DisabledOption"]
+  },
+  "select": {
+    "Variants": [
+      "Default",
+      "Quiet",
+      "AlignItemWithTrigger",
+      "Scrollable",
+      "ScrolledToSelection"
+    ],
+    "Sizes": ["ExtraSmall", "Large"],
+    "States": ["Disabled", "Invalid"],
+    "Compositions": ["WithoutGroup", "WithGroups"]
+  },
+  "separator": {
+    "Variants": ["Default", "Vertical"],
+    "Compositions": ["Menu", "List", "WithLabel"]
+  },
+  "sidebar": {
+    "Variants": [
+      "Default",
+      "Floating",
+      "Inset",
+      "Right",
+      "Offcanvas",
+      "Scrollable"
+    ],
+    "Sizes": ["Sizes"],
+    "Compositions": ["Contained"]
+  },
+  "skeleton": {
+    "Variants": ["Default"],
+    "Compositions": ["Avatar", "InCard", "Text", "Form", "TableRows"]
+  },
+  "slider": {
+    "Variants": [
+      "Default",
+      "Range",
+      "MultipleThumbs",
+      "Vertical",
+      "Inset",
+      "InsetRange",
+      "InsetTicks",
+      "InsetMinMax",
+      "InsetTicksAndMinMax"
+    ],
+    "Sizes": ["InsetSizes"],
+    "States": ["Disabled", "InsetDisabled"],
+    "Compositions": ["Controlled", "InsetControlled"]
+  },
+  "spinner": {
+    "Variants": ["Default", "Label", "Customization"],
+    "Sizes": ["Size"],
+    "States": ["Delayed"],
+    "Compositions": ["InButton", "InBadge", "InInputGroup", "InEmpty"]
+  },
+  "status-dot": {
+    "Variants": ["Default"],
+    "States": ["States"]
+  },
+  "surface-levels": {
+    "Variants": ["Nesting", "InADrawer", "InsideARegion"]
+  },
+  "switch": {
+    "Variants": ["Default", "WithIcons"],
+    "Sizes": ["Size", "IconSizes"],
+    "States": ["Checked", "Disabled", "Invalid"],
+    "Compositions": [
+      "WithLabel",
+      "WithDescription",
+      "WithChoiceCard",
+      "IconControlled",
+      "IconPairs"
+    ]
+  },
+  "table": {
+    "Variants": ["Default"],
+    "Compositions": ["Footer", "Actions"]
+  },
+  "tabs": {
+    "Variants": ["Default", "Line"],
+    "Sizes": ["Sizes", "LineExtraSmall"],
+    "States": ["Disabled"],
+    "Compositions": ["Icons"]
+  },
+  "textarea": {
+    "Variants": ["Default"],
+    "States": ["Disabled", "Invalid"],
+    "Compositions": ["WithField", "WithButton"]
+  },
+  "theme-boundary": {
+    "Variants": ["Default"]
+  },
+  "toast": {
+    "Variants": ["Default", "Types", "WithPromise", "BottomOffset"]
+  },
+  "toggle-group": {
+    "Variants": ["Default", "Outline", "Spacing", "Vertical"],
+    "Sizes": ["IconSize", "FullWidth", "Size"],
+    "States": ["Disabled"]
+  },
+  "toggle": {
+    "Variants": ["Default", "Outline"],
+    "Sizes": ["Size", "IconSize"],
+    "States": ["Pressed", "Disabled"],
+    "Compositions": ["WithText"]
+  },
+  "tooltip": {
+    "Variants": ["Default", "Side"],
+    "States": ["DisabledButton"],
+    "Compositions": ["WithKeyboardShortcut"]
+  },
+  "typeset": {
+    "Variants": [
+      "Default",
+      "Compact",
+      "RightToLeft",
+      "OptOut",
+      "WideTable",
+      "UnderCompactDensity"
+    ],
+    "States": ["Streaming", "StreamingCompact"],
+    "Compositions": ["InAMessage"]
+  }
+}

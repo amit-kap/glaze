@@ -105,6 +105,9 @@ the showcase uses them. `e2e/cells.spec.ts` checks that every component has one
 and that each one fits its cell.
 
 Every component in `packages/ui` has a story in `apps/storybook/src/stories`.
+Every story is in one group in `apps/storybook/src/story-groups.json`: Variants,
+Sizes, States or Compositions (with other components, or a worked example). The
+showcase uses the groups; `npm run lint` fails when a story has none.
 The toolbar has the **Mode** and **Density** switches; link to a state with
 `&globals=mode:dark;density:compact`.
 
