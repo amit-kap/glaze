@@ -2,7 +2,9 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import "./app.css"
-import "@fontsource-variable/inter"
+// opsz.css is the same "Inter Variable" family plus its optical size axis, so
+// large titles and small labels are each drawn for their size.
+import "@fontsource-variable/inter/opsz.css"
 import "@fontsource-variable/figtree"
 import "@fontsource-variable/noto-sans"
 import "@fontsource-variable/playfair-display"

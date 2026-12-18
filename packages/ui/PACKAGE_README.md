@@ -132,6 +132,21 @@ Space goes only above a block and lines wrap plainly, so text that is still stre
 
 Nova is the only built-in theme: a shadcn-based appearance with Geist, 32px controls and 10px corners, in light and dark. Everything else is a saved theme on top of it.
 
+## Use Inter
+
+Nova uses Geist. Inter is the supported second choice. It installs with Glaze; import its optical size stylesheet, so large titles and small labels are each drawn for their size, and point the typeface tokens at it:
+
+```css
+@import "@amit-kap/glaze/globals.css";
+@import "@fontsource-variable/inter/opsz.css";
+
+:root {
+  --typeface-sans: "Inter Variable", sans-serif;
+}
+```
+
+`--typeface-heading` follows `--typeface-sans`, so one line changes both. If your package manager does not let your project import Glaze's own dependencies (pnpm in strict mode), run `npm install @fontsource-variable/inter` first. A theme exported from Glaze Studio with Inter already carries the import and the token. Projects that never pick Inter do not load it.
+
 ## Your own theme
 
 The quickest way is a config: start from Nova and change only what you need. Make one in [Glaze Studio](https://glaze.amitkap.com/studio) (Export, then Config), or write it:

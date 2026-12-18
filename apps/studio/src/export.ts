@@ -29,7 +29,25 @@ type Model = {
   components: Record<string, string>
   /** Google fonts the theme uses, as stylesheet URLs. */
   fontUrls: string[]
+  /** Bundled fonts the theme uses, as the Fontsource stylesheets to import. */
+  fontImports: string[]
 }
+
+/**
+ * The Fontsource stylesheet that defines a bundled face ("Inter Variable").
+ * Geist is Nova's own and comes with `globals.css`. Inter takes the optical
+ * size file, the same family with its `opsz` axis.
+ */
+export function fontImportOf(css: string | undefined): string | null {
+  const match = css?.trim().match(/^"([^"]+) Variable"/)
+  if (!match || match[1] === "Geist") return null
+  const pkg = `@fontsource-variable/${match[1].toLowerCase().replace(/ /g, "-")}`
+  return match[1] === "Inter" ? `${pkg}/opsz.css` : pkg
+}
+
+/** The package to install for a font stylesheet: `pkg` or `pkg/file.css`. */
+export const fontPackage = (stylesheet: string) =>
+  stylesheet.split("/").slice(0, 2).join("/")
 
 function model(stored: Stored): Model {
   // A changed colour also carries the derived colours Nova writes as
@@ -84,6 +102,19 @@ function model(stored: Stored): Model {
     ),
   ]
 
+  const fontImports = [
+    ...new Set(
+      ["typeface-sans", "typeface-heading", "typeface-mono"].flatMap(
+        (token) => {
+          const stylesheet = fontImportOf(stored.type[token])
+          return stylesheet && typeChanged(token, stored.type[token])
+            ? [stylesheet]
+            : []
+        }
+      )
+    ),
+  ]
+
   return {
     light: colors("light"),
     dark: colors("dark"),
@@ -96,8 +127,14 @@ function model(stored: Stored): Model {
       ])
     ),
     fontUrls,
+    fontImports,
   }
 }
+
+/** The packages a theme's bundled fonts need installed, for the export dialog. */
+export const fontPackages = (stored: Stored) => [
+  ...new Set(model(stored).fontImports.map(fontPackage)),
+]
 
 const declarations = (values: Record<string, string>) =>
   Object.entries(values)
@@ -119,6 +156,7 @@ export function themeCss(stored: Stored, name: string) {
     .join("\n")
   return [
     `/* ${name || "Untitled theme"} — Glaze theme, based on Nova */`,
+    ...m.fontImports.map((stylesheet) => `@import "${stylesheet}";`),
     ...m.fontUrls.map((url) => `@import url("${url}");`),
     light && `:root {\n${light}\n}`,
     dark && `.dark {\n${dark}\n}`,
@@ -218,5 +256,6 @@ export function themeConfig(stored: Stored, name: string): GlazeConfigInput {
       dark: some(dark.system) ? dark.system : undefined,
     }
   // The Glaze CLI @imports fonts by package; Google fonts ride in the CSS.
+  if (m.fontImports.length) config.fonts = m.fontImports
   return config
 }

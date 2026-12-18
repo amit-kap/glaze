@@ -11,7 +11,7 @@ import {
 } from "@amit-kap/glaze/components/dialog"
 
 import type { Stored } from "./draft"
-import { slug, themeConfig, themeCss } from "./export"
+import { fontPackages, slug, themeConfig, themeCss } from "./export"
 import { download, themeFile } from "./theme-file"
 
 export function ExportDialog({
@@ -28,6 +28,7 @@ export function ExportDialog({
   const [copied, setCopied] = React.useState(false)
   const css = React.useMemo(() => themeCss(stored, name), [stored, name])
   const file = slug(name)
+  const fonts = React.useMemo(() => fontPackages(stored), [stored])
 
   const copy = async () => {
     try {
@@ -56,6 +57,13 @@ export function ExportDialog({
         >
           {css}
         </pre>
+
+        {fonts.length > 0 && (
+          <p className="text-caption text-muted-foreground">
+            The fonts come from Fontsource. Install them in your project:{" "}
+            <code className="font-mono">npm install {fonts.join(" ")}</code>
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           <Button onClick={copy}>

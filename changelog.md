@@ -46,6 +46,7 @@
 - **T37** `ux` Replace faded text with muted: inactive Tabs and SegmentedControl options and the Sidebar group label use `text-muted-foreground`, error text in Alert and Attachment is solid `text-destructive`, and Nova's light muted text darkens from .556 to .54 so it reads at 4.5:1 on the tab track.
 - **T38** `chore` Write and check the typography rules: `docs/architecture.md` says what the six sizes and three weights are for, and `check:tokens` fails on faded text, uppercase and letter-spacing other than on shortcut hints.
 - **T39** `feat` Add markdown text styles: a `typeset` class (and `typeset-compact`, and `not-typeset` to leave a part alone) styles plain rendered HTML in the type tokens, headings to tables and to-dos, in comfortable, compact and right-to-left, and a reply that is still streaming never moves what is already on screen.
+- **T35** `ux` Offer Inter as a second font: Studio loads Inter with its optical size axis (`@fontsource-variable/inter/opsz.css`), an exported theme imports the font and the dialog says what to install, and the package README has a "Use Inter" section; Nova stays on Geist with no Inter in its bundle.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

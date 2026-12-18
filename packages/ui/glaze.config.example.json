@@ -3,7 +3,7 @@
   "name": "acme",
   "extends": "nova",
   "defaults": { "mode": "system", "density": "compact" },
-  "fonts": ["@fontsource-variable/inter"],
+  "fonts": ["@fontsource-variable/inter/opsz.css"],
   "color": {
     "light": {
       "brand": "oklch(0.51 0.23 277)",

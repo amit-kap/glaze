@@ -19,6 +19,32 @@ const components = readdirSync(
 const hidden = ["direction", "portal-container", "theme-boundary"]
 
 test.describe("Showcase", () => {
+  test("Nova renders in Geist and loads no Inter", async ({ page }) => {
+    const tracked = trackErrors(page)
+    const files: string[] = []
+    page.on("response", (response) => {
+      if (/\.woff2/.test(response.url()))
+        files.push(response.url().split("/").pop()!)
+    })
+    await page.goto(showcase)
+    await expect(page.getByTestId("overview-grid")).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    expect(
+      await page.evaluate(() => getComputedStyle(document.body).fontFamily)
+    ).toContain("Geist Variable")
+    expect(files.some((file) => file.startsWith("geist-"))).toBe(true)
+    expect(files.filter((file) => /inter/i.test(file))).toEqual([])
+    expect(
+      await page.evaluate(
+        () =>
+          [...document.fonts].filter(
+            (face) => face.family.includes("Inter") && face.status === "loaded"
+          ).length
+      )
+    ).toBe(0)
+    tracked.expectNone()
+  })
+
   test("opens on the overview grid", async ({ page }) => {
     const tracked = trackErrors(page)
     await page.goto(showcase)

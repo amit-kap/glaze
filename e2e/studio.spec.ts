@@ -554,3 +554,71 @@ test.describe("Studio saved themes", () => {
     tracked.expectNone()
   })
 })
+
+test.describe("Studio Inter", () => {
+  test("Inter loads with its optical size axis and exports its own import", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    const files: string[] = []
+    page.on("response", (response) => {
+      if (/inter-.*\.woff2/.test(response.url()))
+        files.push(response.url().split("/").pop()!)
+    })
+    await page.goto(studio)
+    await page.getByTestId("new-theme").click()
+    await discardIfAsked(page)
+    await page
+      .getByRole("listbox", { name: "Typeface" })
+      .getByText("Inter", { exact: true })
+      .click()
+
+    // The preview uses Inter, drawn with optical sizes.
+    const heading = page.locator(".font-heading").first()
+    await expect
+      .poll(() => heading.evaluate((el) => getComputedStyle(el).fontFamily))
+      .toContain("Inter Variable")
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            [...document.fonts].filter(
+              (face) =>
+                face.family.includes("Inter") && face.status === "loaded"
+            ).length
+        )
+      )
+      .toBeGreaterThan(0)
+    expect(files.length).toBeGreaterThan(0)
+    expect(files.every((file) => file.includes("-opsz-"))).toBe(true)
+    expect(
+      await heading.evaluate((el) => getComputedStyle(el).fontOpticalSizing)
+    ).toBe("auto")
+    // The axis is live: a display size is drawn narrower than the text size.
+    const widths = await page.evaluate(() => {
+      const width = (settings: string) => {
+        const span = document.createElement("span")
+        span.textContent = "Rag Gy 1234"
+        span.style.cssText = `font:72px "Inter Variable";font-variation-settings:${settings};position:absolute;white-space:nowrap`
+        document.body.append(span)
+        const w = span.getBoundingClientRect().width
+        span.remove()
+        return w
+      }
+      return { display: width('"opsz" 72'), text: width('"opsz" 14') }
+    })
+    expect(widths.display).toBeLessThan(widths.text - 5)
+
+    // The export imports the same stylesheet and says what to install.
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Export" })
+      .click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog.locator("pre")).toContainText(
+      '@import "@fontsource-variable/inter/opsz.css";'
+    )
+    await expect(dialog).toContainText("npm install @fontsource-variable/inter")
+    tracked.expectNone()
+  })
+})
