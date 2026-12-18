@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T72** `bug` **Show in-between weights in Advanced**
-
-  The Tone slider can make weights like 450 or 550, and Advanced's Weights control seems to have no option for them, so nothing would show as chosen. Found by reading the code, not tested.
-
-  Done when: with Tone moved to any step, the Weights control shows the weight in use.
-
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 

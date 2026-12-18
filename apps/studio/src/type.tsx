@@ -9,7 +9,7 @@ import {
   toNumber,
   typeChanged,
   typeGroups,
-  weightOptions,
+  weightChoices,
   type TypeRow,
 } from "./typography"
 
@@ -54,7 +54,7 @@ export function Type({ draft }: { draft: Draft }) {
                 ) : (
                   <SegmentedControl
                     label={row.label}
-                    options={weightOptions}
+                    options={weightChoices(String(toNumber(type[row.token])))}
                     value={String(toNumber(type[row.token]))}
                     onValueChange={(value) => setType(row.token, value)}
                   />

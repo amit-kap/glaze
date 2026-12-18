@@ -110,13 +110,25 @@ export function fontChoices(token: string, value: string): FontOption[] {
 
 // --- Numbers ---------------------------------------------------------------
 
-export const weightOptions = [
+const weightOptions = [
   { label: "300", value: "300" },
   { label: "400", value: "400" },
   { label: "500", value: "500" },
   { label: "600", value: "600" },
   { label: "700", value: "700" },
 ]
+
+/**
+ * A weight row's choices, with the current weight added in its place when it is
+ * another one: Tone moves in steps of 50, and a font may have its own weights.
+ */
+export function weightChoices(value: string) {
+  if (weightOptions.some((option) => option.value === value))
+    return weightOptions
+  return [...weightOptions, { label: value, value }].sort(
+    (a, b) => Number(a.value) - Number(b.value)
+  )
+}
 
 const REM = 16
 

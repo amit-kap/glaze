@@ -914,6 +914,50 @@ test.describe("Studio Advanced panel", () => {
     tracked.expectNone()
   })
 
+  test("Weights shows the weight in use at every Tone step", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(studio)
+    await page.getByTestId("new-theme").click()
+    const tone = page
+      .getByRole("group", { name: "Tone, quiet to bold" })
+      .getByRole("slider")
+    const seen = new Set<string>()
+    for (let step = 0; step <= 10; step++) {
+      await tone.focus()
+      await page.keyboard.press("Home")
+      for (let i = 0; i < step; i++) await page.keyboard.press("ArrowRight")
+      const wanted = await preview(page)
+        .first()
+        .evaluate((el) => {
+          const css = getComputedStyle(el)
+          return ["normal", "medium", "strong"].map((name) =>
+            css.getPropertyValue(`--weight-${name}`).trim()
+          )
+        })
+      await openTool(page, "Type", "Weights")
+      for (const [i, name] of ["Normal", "Medium", "Strong"].entries()) {
+        const group = page.getByRole("radiogroup", { name, exact: true })
+        await expect(
+          group.getByRole("radio", { name: wanted[i], exact: true }),
+          `${name} at step ${step}`
+        ).toBeChecked({ timeout: 2000 })
+        // The extra option fits the panel.
+        expect(
+          await group.evaluate((el) => el.scrollWidth - el.clientWidth)
+        ).toBeLessThanOrEqual(0)
+        seen.add(wanted[i])
+      }
+      await page
+        .getByRole("button", { name: "Back", exact: true })
+        .first()
+        .click()
+    }
+    // Tone does make weights between the hundreds.
+    expect([...seen]).toContain("450")
+  })
+
   test("the card shadow, shared by both modes, resets in dark", async ({
     page,
   }) => {

@@ -61,6 +61,7 @@
 - **T74** `ux` Remove the empty row under Combobox chips: the empty text entry stays on the last chip's line, so no blank row shows at any width or size; it grows with what is typed and takes its own line only when the text needs one.
 - **T73** `ux` Centre the icon rail in compact: in compact, every icon, avatar and logo in the collapsed Sidebar sits in the middle of its button; normal density is unchanged.
 - **T71** `bug` Stop Studio's top bar overlapping: nothing in the top bar overlaps from 800px up: the theme name field gives way first, and the ⌘S hint hides below 1024px.
+- **T72** `bug` Show in-between weights in Advanced: a weight between the hundreds, which Tone makes (450, 550, 650), shows as its own chosen option.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.
