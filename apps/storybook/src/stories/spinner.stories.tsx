@@ -111,13 +111,13 @@ function CustomSpinner({ className, ...props }: React.ComponentProps<"svg">) {
     <LoaderIcon
       role="status"
       aria-label="Loading"
-      className={cn("size-4 animate-spin", className)}
+      className={cn("size-4 animate-loop-spin", className)}
       {...props}
     />
   )
 }
 
-// Build your own spinner from any icon with `animate-spin`.
+// Build your own spinner from any icon with `animate-loop-spin`.
 export const Customization: Story = {
   render: () => (
     <div className="flex items-center gap-4">

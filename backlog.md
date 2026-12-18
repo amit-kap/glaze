@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T58** `chore` **Give the looping animations a token**
-
-  The InputOTP caret blinks at tw-animate's fixed 1.25s, and Spinner and Skeleton use Tailwind's `animate-spin` and `animate-pulse`; none follows the theme's motion inputs or a token.
-
-  Done when: each loop takes its timing from a token, and reduced motion is handled the same way for all three.
-
 - **T70** `bug` **Keep Success and Warning in config exports**
 
   The library still reads the names Success and Warning as old names for Low and Medium severity (`legacyNames` in `packages/ui/src/lib/config.ts`). A Success edited in Studio and exported as a config changes Low and leaves Success alone; the CSS export is correct.

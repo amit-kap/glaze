@@ -177,6 +177,54 @@
 }
 
 /*
+ * animate-loop-spin / -pulse / -blink: the looping marks (Spinner, Skeleton,
+ * the InputOTP caret, the toast's loading icon). Each takes its cycle from
+ * --loop-*-duration, so it follows the theme's --motion-ambient. Reduced
+ * motion is handled the same way for all three: movement stops and fades keep
+ * running (--motion-scale and --fade-scale in tokens.css). A spin is the only
+ * movement, so under reduced motion it becomes the pulse fade at the pulse
+ * duration, which still shows that something is loading. Nova's cycles equal
+ * Tailwind's animate-spin (1s) and animate-pulse (2s) and tw-animate's
+ * caret-blink (1.25s).
+ */
+@utility animate-loop-spin {
+  animation: loop-spin var(--loop-spin-duration) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: loop-pulse var(--loop-pulse-duration)
+      cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+@utility animate-loop-pulse {
+  animation: loop-pulse var(--loop-pulse-duration) cubic-bezier(0.4, 0, 0.6, 1)
+    infinite;
+}
+@utility animate-loop-blink {
+  animation: loop-blink var(--loop-blink-duration) ease-out infinite;
+}
+@keyframes loop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loop-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes loop-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  50% {
+    opacity: 0;
+  }
+}
+
+/*
  * loading-delay: stays invisible for --delay-loading, then fades in, so a
  * loading mark only shows when the wait is long. Done as a transition from
  * @starting-style, so it leaves the element's own animation (a spin) alone;

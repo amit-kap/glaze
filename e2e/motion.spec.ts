@@ -70,6 +70,44 @@ const resolve = (page: Page, token: string, scope = "body") =>
     [token, scope]
   )
 
+/** The name and duration (ms) of the infinite animation running on the first match. */
+const loop = (page: Page, selector: string) =>
+  page.evaluate((selector) => {
+    const el = document.querySelector(selector)!
+    const a = el
+      .getAnimations()
+      .find((a) => a.effect!.getComputedTiming().iterations === Infinity)
+    if (!a) return null
+    return {
+      name: (a as CSSAnimation).animationName,
+      ms: Math.round(Number(a.effect!.getTiming().duration) * 100) / 100,
+    }
+  }, selector)
+
+const caret = "[data-slot=input-otp-slot] .animate-loop-blink"
+const loops = {
+  spinner: { route: "spinner", selector: "[data-slot=spinner]" },
+  skeleton: { route: "skeleton", selector: "[data-slot=skeleton]" },
+  caret: { route: "input-otp", selector: caret },
+}
+
+/** Open a loop's story and make it visible (the caret shows in a focused slot). */
+async function openLoop(page: Page, name: keyof typeof loops) {
+  await open(page, loops[name].route)
+  if (name === "caret") {
+    // The default story is full: clear the last digit so a slot is waiting
+    await story(page).locator("input").first().focus()
+    await page.keyboard.press("Backspace")
+  }
+  await expect(page.locator(loops[name].selector).first()).toBeVisible()
+}
+
+const loopTokens = {
+  spinner: "--loop-spin-duration",
+  skeleton: "--loop-pulse-duration",
+  caret: "--loop-blink-duration",
+} as const
+
 const story = (page: Page, name = "Default") =>
   page.locator(`[data-story="${name}"]`)
 
@@ -265,8 +303,47 @@ test.describe("Motion", () => {
     expect(await resolve(page, "--drawer-duration")).toBe(450)
   })
 
+  test("the looping marks take their cycle from a token", async ({ page }) => {
+    // Nova's cycles equal what Tailwind and tw-animate used to hard-code.
+    const nova = { spinner: 1000, skeleton: 2000, caret: 1250 }
+    for (const name of Object.keys(loops) as (keyof typeof loops)[]) {
+      await openLoop(page, name)
+      const sel = loops[name].selector
+      expect((await loop(page, sel))?.ms).toBe(nova[name])
+      expect(await resolve(page, loopTokens[name])).toBe(nova[name])
+      // The token follows the theme's ambient cycle.
+      await page.evaluate(() =>
+        document.documentElement.style.setProperty("--motion-ambient", "3200ms")
+      )
+      expect((await loop(page, sel))?.ms).toBe(nova[name] * 2)
+    }
+  })
+
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" })
+
+    test("handles the looping marks alike: movement stops, fades keep running", async ({
+      page,
+    }) => {
+      // A spin is movement, so it gives way to the pulse fade (still a sign
+      // of loading); the pulse and the blink are fades and run as usual.
+      await openLoop(page, "spinner")
+      expect(await loop(page, loops.spinner.selector)).toEqual({
+        name: "loop-pulse",
+        ms: 2000,
+      })
+      expect(await resolve(page, loopTokens.spinner)).toBe(0)
+      await openLoop(page, "skeleton")
+      expect(await loop(page, loops.skeleton.selector)).toEqual({
+        name: "loop-pulse",
+        ms: 2000,
+      })
+      await openLoop(page, "caret")
+      expect(await loop(page, loops.caret.selector)).toEqual({
+        name: "loop-blink",
+        ms: 1250,
+      })
+    })
 
     test("keeps the fades and drops the movement", async ({ page }) => {
       await open(page, "dialog")

@@ -149,6 +149,18 @@
   --duration-slow: calc(var(--motion-slow) * var(--motion-scale));
   /* loops: a continuous cycle, so reduced motion stops it */
   --duration-ambient: calc(var(--motion-ambient) * var(--motion-scale));
+  /* looping marks, each a share of --motion-ambient (1000, 2000 and 1250ms in
+     Nova). A spin is movement, so reduced motion stops it; a pulse and a
+     blink are fades, so they keep running (see the loop-* utilities) */
+  --loop-spin-duration: calc(
+    var(--motion-ambient) * 5 / 8 * var(--motion-scale)
+  );
+  --loop-pulse-duration: calc(
+    var(--motion-ambient) * 5 / 4 * var(--fade-scale)
+  );
+  --loop-blink-duration: calc(
+    var(--motion-ambient) * 25 / 32 * var(--fade-scale)
+  );
   /* fades: opacity-only motion, which reduced motion keeps */
   --duration-fade-fast: calc(var(--motion-fast) * var(--fade-scale));
   --duration-fade-base: calc(var(--motion-base) * var(--fade-scale));

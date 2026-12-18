@@ -29,7 +29,7 @@ function Spinner({
       role="status"
       aria-label={label}
       className={cn(
-        "size-4 animate-spin",
+        "size-4 animate-loop-spin",
         delayed &&
           "transition-opacity duration-(--duration-fade-fast) ease-standard starting:opacity-0",
         className

@@ -46,6 +46,7 @@ const libraryOnly = [
   [`(?:[a-z-]+:)*cursor-not-allowed`, "the base layer sets the disabled cursor"],
   [`(?:[a-z-]+:)*(?:aria-invalid|user-invalid):(?:border|ring)-destructive(?:/\\d+)?`, "use the control state tokens (lib/control-styles)"],
   [`opacity-50`, "use opacity-disabled"],
+  [`animate-(?:spin|pulse|caret-blink)`, "use animate-loop-spin / -pulse / -blink: their cycle is a token and reduced motion is handled"],
   [`(?:[whpm][trblxyse]?|size|min-[wh]|max-[wh]|gap(?:-[xy])?|inset(?:-[xyse])?|top|bottom|translate-[xy]|border|ring|outline)-\\[-?[0-9.]+(?:px|rem|em)\\]`, "literal size: use the spacing scale or a size token"],
   [`(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-\\[(?:#|rgba?\\(|hsla?\\(|oklch\\()[^\\]]*\\]`, "literal colour: use a colour token"],
   [`(?:bg|text)-\\[(?:Canvas|CanvasText)\\]`, "use colour system tokens"],
@@ -54,7 +55,6 @@ const libraryOnly = [
 // Deliberate exceptions, each with its reason. Matched against the whole
 // class, variants included.
 const exceptions = [
-  [/duration-1000/, "input-otp caret blink: a fixed cursor rhythm, not a theme decision"],
   [/(?:side|swipe-direction)=(?:left|right)/, "tied to a physical side prop (sheet, sidebar, drawer, tooltip)"],
   [/(?:^|:)left-1\/2$/, "centring with -translate-x-1/2, which has no logical form"],
   [/^-(?:left|right)-12$/, "carousel arrows: placed beside physical arrow icons"],
