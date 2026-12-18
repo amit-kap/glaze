@@ -24,6 +24,12 @@
 
   Done when: a pre-rendered page with a Color Picker hydrates with no error.
 
+- **T79** `bug` **Announce Pagination links as links**
+
+  Pagination draws its links through Button, which gives each one a button role, so a screen reader calls a link a button.
+
+  Done when: Pagination's links have the link role and look the same.
+
 ---
 
 ## Open items
