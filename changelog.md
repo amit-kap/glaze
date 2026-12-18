@@ -58,6 +58,7 @@
 - **T70** `bug` Keep Success and Warning in config exports: Success and Warning set in a config change those two colours, not Low and Medium severity, and configs from 0.3.0 or earlier still load; a file Studio already exported comes out right after the project updates Glaze.
 - **T69** `bug` Keep light chart colours out of dark: a chart colour changed only for light stays out of dark, on a dark page and in a dark area of a light one; Nova's own charts look the same.
 - **T68** `bug` Name the format in Studio's CSS export: CSS exported from Studio starts with the same line as the CLI's, naming the theme format and the Glaze version it was made for.
+- **T74** `ux` Remove the empty row under Combobox chips: the empty text entry stays on the last chip's line, so no blank row shows at any width or size; it grows with what is typed and takes its own line only when the text needs one.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

@@ -317,7 +317,12 @@ function ComboboxChipsInput({
       data-slot="combobox-chip-input"
       className={cn(
         textControl,
-        "min-w-16 flex-1 outline-none group-data-[size=xs]/combobox-chips:h-5 group-data-[size=xs]/combobox-chips:text-caption pointer-coarse:group-data-[size=xs]/combobox-chips:text-[length:max(1rem,var(--type-body))]",
+        "min-w-16 flex-1 outline-none",
+        // As wide as its text, so it takes a line of its own only when the
+        // text needs one. The margin cancels the gap and the least width: an
+        // empty one adds nothing to a line the chips fill.
+        "supports-[field-sizing:content]:-me-[calc(--spacing(1)+1px)] supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:min-w-px supports-[field-sizing:content]:flex-auto",
+        "group-data-[size=xs]/combobox-chips:h-5 group-data-[size=xs]/combobox-chips:text-caption pointer-coarse:group-data-[size=xs]/combobox-chips:text-[length:max(1rem,var(--type-body))]",
         className
       )}
       {...props}

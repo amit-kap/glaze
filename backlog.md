@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T74** `ux` **Remove the empty row under Combobox chips**
-
-  When the chips nearly fill a line, the empty text input wraps to a line of its own, so the box shows a blank row under the chips.
-
-  Done when: a Combobox with several chips shows no blank row while nothing is typed, at all three sizes, and typing still has room.
-
 - **T73** `ux` **Centre the icon rail in compact**
 
   In compact density the collapsed Sidebar's buttons are 28px wide, but their icons keep the place they have at 32px, so every icon sits about 2px off the middle of its button.

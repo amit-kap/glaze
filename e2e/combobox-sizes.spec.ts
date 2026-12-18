@@ -83,3 +83,86 @@ test("Combobox text entry is 16px on touch at every size", async ({
   }
   await context.close()
 })
+
+// At every width from all chips on one line down to one chip a line, the empty
+// text entry stays on the last chip's line, so no blank row shows under them.
+for (const density of ["comfortable", "compact"] as const) {
+  test(`Combobox chips leave no blank row, ${density}`, async ({ page }) => {
+    await page.goto(`${showcase}#/combobox`)
+    await page.evaluate(
+      (d) => document.documentElement.setAttribute("data-density", d),
+      density
+    )
+    await expect(page.getByTestId("sizes-xs")).toBeVisible()
+    for (const size of sizes) {
+      const row = page.getByTestId(`sizes-${size}`)
+      const result = await row.evaluate((el) => {
+        const boxes = [
+          ...el.querySelectorAll<HTMLElement>('[data-slot="combobox-chips"]'),
+        ]
+        const box = boxes[2]
+        const input = box.querySelector("input")!
+        const chips = [...box.querySelectorAll('[data-slot="combobox-chip"]')]
+        const blank: number[] = []
+        const outside: number[] = []
+        const lines = new Set<number>()
+        box.style.flex = "none"
+        for (let width = 420; width >= 120; width--) {
+          box.style.width = `${width}px`
+          const last = chips.at(-1)!.getBoundingClientRect()
+          const entry = input.getBoundingClientRect()
+          const frame = box.getBoundingClientRect()
+          const middle = (entry.top + entry.bottom) / 2
+          if (middle > last.bottom) blank.push(width)
+          if (entry.right > frame.right) outside.push(width)
+          lines.add(
+            new Set(chips.map((c) => c.getBoundingClientRect().top)).size
+          )
+        }
+        return { blank, outside, chips: chips.length, lines: lines.size }
+      })
+      // The widths tried do wrap the chips in more than one way.
+      expect(result.chips, size).toBeGreaterThan(1)
+      expect(result.lines, size).toBeGreaterThan(1)
+      expect(result.blank, `blank row ${size}`).toEqual([])
+      expect(result.outside, `entry outside ${size}`).toEqual([])
+    }
+  })
+}
+
+test("Combobox chips entry makes room for what is typed", async ({ page }) => {
+  await page.goto(`${showcase}#/combobox`)
+  for (const size of sizes) {
+    const box = page
+      .getByTestId(`sizes-${size}`)
+      .locator('[data-slot="combobox-chips"]')
+      .nth(2)
+    // As narrow as the chips allow, so the empty entry has almost no width.
+    await box.evaluate((el) => {
+      el.style.flex = "none"
+      const last = [...el.querySelectorAll('[data-slot="combobox-chip"]')].at(
+        -1
+      )!
+      const height = el.getBoundingClientRect().height
+      let width = 420
+      const top = () => last.getBoundingClientRect().top
+      el.style.width = `${width}px`
+      const start = top()
+      while (top() === start && width > 120) el.style.width = `${--width}px`
+      el.style.width = `${width + 1}px`
+      return height
+    })
+    // A click on the box still reaches it.
+    await box.click({ position: { x: 3, y: 3 } })
+    const input = box.locator("input")
+    await expect(input).toBeFocused()
+    await page.keyboard.type("framework name")
+    const room = await input.evaluate((el: HTMLInputElement) => ({
+      hidden: el.scrollWidth - el.clientWidth,
+      width: el.clientWidth,
+    }))
+    expect(room.hidden, size).toBeLessThanOrEqual(1)
+    expect(room.width, size).toBeGreaterThan(60)
+    await page.keyboard.press("Escape")
+  }
+})
