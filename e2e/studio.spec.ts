@@ -381,6 +381,55 @@ test.describe("Studio home", () => {
     await expect(page.getByLabel("Theme name")).toHaveValue("Folio")
   })
 
+  test("nothing in the editor's top bar overlaps from 800px up", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    await page.getByTestId("new-theme").click()
+    const bar = page.locator("header").filter({
+      has: page.getByRole("button", { name: /^Reset all/ }),
+    })
+    // The widest the bar gets: a long name and a three-digit count.
+    await bar.getByLabel("Theme name").fill("A theme with quite a long name")
+    await bar
+      .locator("[data-slot=badge]")
+      .last()
+      .evaluate((el) => {
+        el.textContent = "188"
+      })
+    for (const width of [800, 840, 900, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      const problems = await bar.evaluate((header) => {
+        const out: string[] = []
+        const frame = header.getBoundingClientRect()
+        const items = [
+          ...header.querySelectorAll("a, button, input:not([hidden]), span"),
+        ]
+          .filter((el) => !el.parentElement!.closest("a, button, span"))
+          .map((el) => ({
+            name: el.getAttribute("aria-label") ?? el.textContent!.trim(),
+            rect: el.getBoundingClientRect(),
+          }))
+          .filter(({ rect }) => rect.width > 0)
+        items.forEach(({ name, rect }, i) => {
+          if (rect.left < frame.left || rect.right > frame.right)
+            out.push(`${name} is cut off`)
+          for (const next of items.slice(i + 1))
+            if (
+              rect.right > next.rect.left + 0.5 &&
+              next.rect.right > rect.left + 0.5
+            )
+              out.push(`${name} overlaps ${next.name}`)
+        })
+        return items.length < 7 ? ["items not found"] : out
+      })
+      expect(problems, `at ${width}px`).toEqual([])
+      const field = await bar.getByLabel("Theme name").boundingBox()
+      expect(field!.width, `name field at ${width}px`).toBeGreaterThan(100)
+      if (width >= 1024) expect(field!.width).toBe(240)
+    }
+  })
+
   test("on a phone the side panel is a sheet that closes on a pick", async ({
     page,
   }) => {

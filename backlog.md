@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T71** `bug` **Stop Studio's top bar overlapping**
-
-  At 800px wide, "Reset all" covers the end of the theme name field and its chevron.
-
-  Done when: nothing in the top bar overlaps at 800px and wider, checked by a test.
-
 - **T72** `bug` **Show in-between weights in Advanced**
 
   The Tone slider can make weights like 450 or 550, and Advanced's Weights control seems to have no option for them, so nothing would show as chosen. Found by reading the code, not tested.

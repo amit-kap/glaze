@@ -19,7 +19,7 @@ export function BrandMark({ homeHref }: { homeHref?: string }) {
     </>
   )
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex shrink-0 items-center gap-2.5">
       {homeHref ? (
         <a
           href={homeHref}

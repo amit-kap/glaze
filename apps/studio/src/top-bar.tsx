@@ -55,16 +55,17 @@ export function TopBar({
 }) {
   const fileInput = React.useRef<HTMLInputElement>(null)
   return (
-    <header className="flex h-15 shrink-0 items-center gap-3.5 px-8">
-      <div className="flex items-center gap-4">
+    <header className="flex h-15 shrink-0 items-center gap-3.5 px-8 max-lg:px-4">
+      {/* The name field is the one part that gives way on a narrow window. */}
+      <div className="flex min-w-0 items-center gap-4">
         <BrandMark homeHref="#/" />
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           <Input
             value={name}
             onChange={(event) => onNameChange(event.target.value)}
             placeholder="ThemeName"
             aria-label="Theme name"
-            className="h-7 w-60 rounded-control border-input bg-background px-2.5"
+            className="h-7 w-60 min-w-0 rounded-control border-input bg-background px-2.5"
           />
           <input
             ref={fileInput}
@@ -153,7 +154,7 @@ export function TopBar({
         </div>
       </div>
 
-      <div className="ms-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+      <div className="ms-auto flex shrink-0 items-center gap-2">
         <Button
           variant="outline"
           disabled={changes === 0}
@@ -168,7 +169,7 @@ export function TopBar({
 
         <Button variant="outline" onClick={onSave}>
           {saved ? "Saved" : "Save"}
-          <Kbd>⌘S</Kbd>
+          <Kbd className="max-lg:hidden">⌘S</Kbd>
         </Button>
         <Button onClick={onExport}>
           <DownloadIcon />
