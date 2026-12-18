@@ -586,6 +586,7 @@ test.describe("Studio saved themes", () => {
       const lightOnly = structuredClone(fresh())
       lightOnly.theme.light.primary = "oklch(0.6 0.2 20)"
       lightOnly.theme.light.border = "oklch(0.7 0.1 20)"
+      lightOnly.theme.light["chart-1"] = "oklch(0.6 0.2 140)"
       lightOnly.shape["shape-item"] = "2px"
       lightOnly.shape["elevation-raised"] = "0 2px 4px 0 rgb(0 0 0 / 0.3)"
       const themes = [
@@ -1040,6 +1041,57 @@ test.describe("Studio Advanced panel", () => {
     )
     expect(out.oldTheme).toEqual(only({ light: severity }))
     expect(out.oldRetired).toEqual(only({ light: severity }))
+  })
+
+  test("a config's light chart colour leaves dark alone", async ({ page }) => {
+    await page.goto(studio)
+    const ui = join(__dirname, "../packages/ui/src")
+    const out = await page.evaluate(
+      async ({ config, generate, nova }) => {
+        const { parseConfig } = await import(/* @vite-ignore */ config)
+        const { generateThemeCss } = await import(/* @vite-ignore */ generate)
+        const edited = "oklch(0.6 0.2 140)"
+        const css = generateThemeCss(
+          parseConfig({
+            version: 1,
+            name: "t",
+            color: { light: { "chart-1": edited } },
+          }),
+          nova
+        )
+        const style = document.createElement("style")
+        style.textContent = css
+        document.head.append(style)
+        const chart = (theme: string, className = "", inner = "") => {
+          const outer = document.createElement("div")
+          outer.dataset.theme = theme
+          outer.className = className
+          const el = document.createElement("div")
+          el.className = inner
+          outer.append(el)
+          document.body.append(outer)
+          const value = getComputedStyle(el).getPropertyValue("--chart-1")
+          outer.remove()
+          return value.trim()
+        }
+        return {
+          edited,
+          nova: chart("nova", "dark"),
+          light: chart("t"),
+          dark: chart("t", "dark"),
+          darkArea: chart("t", "", "dark"),
+        }
+      },
+      {
+        config: `/@fs${ui}/lib/config.ts`,
+        generate: `/@fs${ui}/lib/generate.ts`,
+        nova: readFileSync(join(ui, "styles/themes/nova.css"), "utf8"),
+      }
+    )
+    expect(out.light).toBe(out.edited)
+    expect(out.nova).not.toBe(out.edited)
+    expect(out.dark).toBe(out.nova)
+    expect(out.darkArea).toBe(out.nova)
   })
 
   test("resetting a Google body font forgets the weights it had", async ({

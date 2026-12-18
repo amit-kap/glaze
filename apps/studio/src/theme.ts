@@ -155,8 +155,8 @@ export const groups: Group[] = Object.entries(groupMeta)
 /** Every token a colour row can write, in panel order. */
 export const tokens = groups.flatMap((group) => group.rows.map((r) => r.token))
 
-// Nova repeats most colours in the dark block, but inherits the rest from
-// `:root` (charts, for one), so dark is built on top of light. Only the rows
+// Nova sets every colour in the dark block too, except the charts up to 0.7.0,
+// which dark inherits from light, so dark is built on top of light. Only the rows
 // exist here: Nova also sets shape, type and motion, which other sections own.
 export const defaults: Theme = {
   light: Object.fromEntries(

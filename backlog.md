@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T69** `bug` **Keep light chart colours out of dark**
-
-  Nova has no dark chart colours, so a chart colour edited only for light also shows in a dark area of a light page. CSS made from a config file probably does the same on a whole dark page; that part is not tested.
-
-  Done when: a chart colour edited only for light leaves dark unchanged, in Studio's export and in CSS made from a config, checked by a test.
-
 - **T68** `bug` **Name the format in Studio's CSS export**
 
   Studio's CSS export starts with a comment that has only the theme's name. Acceptance criterion 12 in `docs/prd.md` asks for the theme format and the Glaze baseline, and only the CLI's CSS has them.

@@ -59,6 +59,7 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 - A settings catalog in `packages/ui/src/theme/catalog.ts` that Studio, Storybook and the CSS export all read.
 - A showcase with one tile per component, and Storybook with a story for every component.
 - The CLI: `npx @amit-kap/glaze init`, with `--mode`, `--density`, `--config`, `--css` and `--entry`.
+- Colours are per mode: one changed only for light leaves dark as it was, charts included, on a whole dark page and in a dark area of a light one.
 - A config sets Success and Warning as colours of their own, apart from Low and Medium severity. A config from 0.3.0 or earlier, which set severity through those two names, still loads (decision 63 in `docs/decisions.md`).
 - A home page for the whole site at https://glaze.amitkap.com.
 - The home page and the Showcase overview are pre-rendered HTML, readable without JavaScript, and the site serves `llms.txt` and `llms-full.txt` (every component: import, variants, parts and a short example) for agents.

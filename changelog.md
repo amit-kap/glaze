@@ -56,6 +56,7 @@
 - **T52** `feat` Give Combobox a control size: `ComboboxInput` and `ComboboxChips` take `size` (`xs`, `default` or `lg`) like `Select`, and their chips and buttons shrink to fit; in compact the default chips box is 28px like the other controls, not 31px, and its text is 16px on touch.
 - **T58** `chore` Give the looping animations a token: the Spinner, Skeleton, InputOTP caret and toast loading icon take their speed from the theme's ambient motion setting, the same in Nova as before; under reduced motion the Spinner pulses instead of turning.
 - **T70** `bug` Keep Success and Warning in config exports: Success and Warning set in a config change those two colours, not Low and Medium severity, and configs from 0.3.0 or earlier still load; a file Studio already exported comes out right after the project updates Glaze.
+- **T69** `bug` Keep light chart colours out of dark: a chart colour changed only for light stays out of dark, on a dark page and in a dark area of a light one; Nova's own charts look the same.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.
