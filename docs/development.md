@@ -40,7 +40,8 @@ The home page and the showcase build twice: `build` for the browser, then their 
 
 Layers, the theme model, the settings and the component rules are in
 [architecture.md](architecture.md). Read it before changing components, tokens
-or themes.
+or themes. The rules for text sizes, weights and colours are in its
+[Typography](architecture.md#typography) section; `check:tokens` enforces them.
 
 The settings catalog is `packages/ui/src/theme/catalog.ts`. Storybook, Studio
 and the CSS export read it, so a new or renamed setting is added there first.

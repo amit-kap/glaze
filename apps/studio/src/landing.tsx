@@ -83,7 +83,7 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 // every heading. Large type is derived from the display token (read raw, as
 // the section sets it) rather than fixed, so a Studio type edit reaches it.
 
-const display = "font-heading font-medium tracking-tight text-balance"
+const display = "font-heading font-medium text-balance"
 const h1 = cn(
   display,
   "text-[length:calc(var(--type-display)*1.4)] leading-[1.1] @min-[700px]:text-[length:calc(var(--type-display)*1.9)]"

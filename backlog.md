@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T38** `chore` **Write and check the typography rules**
-
-  Glaze has type tokens but no rules for when to use which. Write one short section: what each of the six sizes and three weights is for, two text colors, no uppercase, no letter-spacing on text, balanced titles and pretty paragraphs. Shortcut hints keep their spacing as the one exception.
-
-  Done when: the section is in `docs/architecture.md`, `npm run check:tokens` fails on faded text, uppercase and new letter-spacing, and the library, stories, showcase and Studio pass it.
-
 - **T39** `feat` **Add markdown text styles**
 
   Chat replies and other rendered markdown have no Glaze styles. Add a `typeset` class that sets headings, paragraphs, lists, to-dos, quotes, code, tables and rules in the same type tokens, with a compact version and a way to opt a part out. Space goes only above a block and lines wrap plainly, so streamed text never moves what is already on screen.

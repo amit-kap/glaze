@@ -56,7 +56,7 @@ A Vite monorepo:
 
 - [docs/development.md](development.md): commands, adding components, motion, releasing
 - [docs/studio.md](studio.md): what Studio does and how it is deployed
-- [docs/architecture.md](architecture.md): the design and the rules components follow
+- [docs/architecture.md](architecture.md): the design and the rules components follow, including [typography](architecture.md#typography)
 
 ## License
 

@@ -21,12 +21,10 @@ export function Page({
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-10 px-5 py-8 sm:gap-12 sm:px-10 sm:py-14">
         <header className="flex flex-col gap-3">
-          <div className="font-mono text-caption tracking-[0.16em] text-muted-foreground uppercase">
+          <div className="font-mono text-caption text-muted-foreground">
             Theme
           </div>
-          <h1 className="text-display font-strong tracking-[-0.02em]">
-            {title}
-          </h1>
+          <h1 className="text-display font-strong">{title}</h1>
           <p className="max-w-[64ch] text-body text-muted-foreground">{lead}</p>
         </header>
         {children}

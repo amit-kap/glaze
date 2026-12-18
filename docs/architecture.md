@@ -111,6 +111,35 @@ A component or application surface uses Brand only when explicitly designed to d
 
 Preserve existing variable names where practical. If the foreground name changes from `--brand-ink` to another name, provide an explicit migration rather than silently breaking themes.
 
+## Typography
+
+Text uses six sizes and three weights. Every one is a token, so a theme's Typography section moves all of them; a component never sets a size, weight or line height of its own.
+
+| Size      | Class          | Nova | What it is for                                                                                                                                          |
+| --------- | -------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `micro`   | `text-micro`   | 10px | A single key cap inside a control (the Questionnaire shortcut). Nothing that has to be read.                                                            |
+| `caption` | `text-caption` | 12px | Text subordinate to the line next to it: badges, tooltips, keyboard hints, calendar days, dense (`xs`) controls, secondary lines in messages and lists. |
+| `body`    | `text-body`    | 14px | The default. Controls, labels, menu and table rows, paragraphs, descriptions, field text.                                                               |
+| `title`   | `text-title`   | 16px | The title of a surface: Dialog, AlertDialog, Drawer, Card and Questionnaire titles, and a Field legend.                                                 |
+| `heading` | `text-heading` | 20px | A heading inside a page or a panel, above the surfaces that carry a title. Not used inside a component.                                                 |
+| `display` | `text-display` | 24px | The headline of a page or a hero, and big figures.                                                                                                      |
+
+| Weight   | Class         | Nova | What it is for                                                                                           |
+| -------- | ------------- | ---- | -------------------------------------------------------------------------------------------------------- |
+| `normal` | `font-normal` | 400  | Reading text: descriptions, helper and error text, the current breadcrumb page.                          |
+| `medium` | `font-medium` | 500  | Anything you act on or that names something: buttons, labels, titles, badges, tabs, menu item names.     |
+| `strong` | `font-strong` | 600  | The one selected or emphasised item: the active tab and segmented option, page headings and big figures. |
+
+The rules:
+
+1. **Two text colours.** `text-foreground` for text you read, `text-muted-foreground` for text that supports it. Status, destructive, link and on-fill colours (`text-destructive`, `text-primary-foreground` and the like) are tokens of their own. Text never fades with an opacity step: no `text-foreground/60`, whatever the variant.
+2. **No uppercase.** Write sentence case. Size, weight and the muted colour carry the hierarchy, not a case change.
+3. **No letter-spacing on text.** Each size has the right spacing already. The one exception is keyboard shortcut hints, which use `tracking-shortcut`.
+4. **Titles are balanced, paragraphs are pretty.** A title has `text-balance` so its lines break evenly; a paragraph that can wrap has `text-pretty` so it does not end on a single word.
+5. **Line height comes from the size.** `text-body` and its siblings carry their line height from the theme's `--type-*-leading`, so a theme's leading moves every text at that size. Do not add `leading-*` to a title or a paragraph; `leading-none` is for a one-line label inside a fixed-height box.
+
+`npm run check:tokens` fails on faded text colours, `uppercase`, and any `tracking-*` or `letter-spacing` other than `tracking-shortcut`, in the library, the stories, the showcase and Studio. The one exception outside the shortcut hints is the Glaze wordmark's spacing in Studio's `font-brand` utility, because the wordmark is a drawing, not text. The home page (`apps/web`) has its own art direction and is not checked.
+
 ## Studio editing sections
 
 | Section           | Purpose                                                        |

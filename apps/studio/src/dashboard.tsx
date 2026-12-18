@@ -472,7 +472,7 @@ function PipelineChart() {
             <p className="text-heading font-medium tabular-nums">
               {key === "orders" ? "3,980" : "$94.7K"}
             </p>
-            <p className="mt-1 text-micro text-muted-foreground uppercase">
+            <p className="mt-1 text-caption text-muted-foreground">
               Total {key}
             </p>
             <ChartContainer

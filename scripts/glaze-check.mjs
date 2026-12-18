@@ -2,6 +2,10 @@
 // forbids (spec: "Writing components"). Components listed in ALLOWLIST are
 // not converted yet; the list only shrinks.
 //
+// The typography rules (docs/architecture.md, "Typography") also cover the
+// stories, the showcase and Studio, and CSS and style objects, not only class
+// strings; the home page (apps/web) has its own art direction and is left out.
+//
 // Stories and the showcase are held to the same contract, since they are the
 // code people copy into real UIs. There only class strings are checked
 // (className values and cn/cva/clsx arguments), so prose is ignored.
@@ -42,7 +46,6 @@ const libraryOnly = [
   [`(?:[a-z-]+:)*cursor-not-allowed`, "the base layer sets the disabled cursor"],
   [`(?:[a-z-]+:)*(?:aria-invalid|user-invalid):(?:border|ring)-destructive(?:/\\d+)?`, "use the control state tokens (lib/control-styles)"],
   [`opacity-50`, "use opacity-disabled"],
-  [`tracking-(?:tighter|tight|wide|wider|widest)`, "use a tracking token (tracking-shortcut)"],
   [`(?:[whpm][trblxyse]?|size|min-[wh]|max-[wh]|gap(?:-[xy])?|inset(?:-[xyse])?|top|bottom|translate-[xy]|border|ring|outline)-\\[-?[0-9.]+(?:px|rem|em)\\]`, "literal size: use the spacing scale or a size token"],
   [`(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-\\[(?:#|rgba?\\(|hsla?\\(|oklch\\()[^\\]]*\\]`, "literal colour: use a colour token"],
   [`(?:bg|text)-\\[(?:Canvas|CanvasText)\\]`, "use colour system tokens"],
@@ -59,6 +62,46 @@ const exceptions = [
   [/offcanvas.*left-full/, "sidebar rail: follows the physical sidebar side"],
   [/(?:^|:)bg-black\/\d+$/, "photo scrim: darkens an image the same way in every theme"],
 ]
+
+// Typography rules (docs/architecture.md, "Typography"): two text colours, no
+// uppercase, no letter-spacing on text. A size with a line-height modifier
+// (text-body/5) is a leading override, not a colour, so it is not matched here.
+const sizes = "micro|caption|body|title|heading|display|poster|wordmark|ribbon|xs|sm|base|lg|xl|[2-9]xl"
+const typography = [
+  [`text-(?!(?:${sizes})/)[a-z][a-z0-9-]*/(?:\\d+(?:\\.\\d+)?|\\[[^\\]]*\\])`, "faded text: use text-foreground or text-muted-foreground (a status colour is its own token, never an opacity step)"],
+  [`uppercase`, "no uppercase: write sentence case and let size, weight and text-muted-foreground carry the hierarchy"],
+  [`\\[text-transform:uppercase\\]`, "no uppercase: write sentence case and let size, weight and text-muted-foreground carry the hierarchy"],
+  [`tracking-(?!shortcut(?:$|[\\s"'!]))[^\\s"'!]+`, "no letter-spacing on text: delete it (only keyboard shortcut hints use tracking-shortcut)"],
+  [`\\[letter-spacing:[^\\]]*\\]`, "no letter-spacing on text: delete it (only keyboard shortcut hints use tracking-shortcut)"],
+].map(([re, hint]) => [new RegExp(`${B}${re}${E}`, "g"), hint])
+const uppercaseHint = typography[1][1]
+const trackingHint = typography[3][1]
+
+// The one place letter-spacing is kept: the Glaze wordmark is a drawing set in
+// the brand face, and its tight spacing is part of the drawing (without it the
+// letters visibly open up). The library's tracking-heading utility stays
+// defined because it shipped in 0.5.0 and apps may use it; the class itself is
+// forbidden inside Glaze. Matched by file and exact value, nothing looser.
+const letterSpacingExceptions = [
+  ["apps/studio/src/app.css", "-0.045em"],
+  ["packages/ui/src/styles/base.css", "var(--tracking-heading)"],
+]
+
+const typographyScopes = [
+  "packages/ui/src/components",
+  "packages/ui/src/lib",
+  "packages/ui/src/styles",
+  "apps/storybook/src",
+  "apps/storybook/.storybook",
+  "apps/showcase/src",
+  "apps/studio/src",
+].map((d) => join(root, d))
+
+const filesIn = (d, test) =>
+  readdirSync(d).flatMap((f) => {
+    const p = join(d, f)
+    return statSync(p).isDirectory() ? filesIn(p, test) : test(p) ? [p] : []
+  })
 
 let problems = 0
 for (const file of readdirSync(dir).filter((f) => f.endsWith(".tsx")).sort()) {
@@ -82,11 +125,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".tsx")).sort()) {
   })
 }
 
-const tsxFiles = (d) =>
-  readdirSync(d).flatMap((f) => {
-    const p = join(d, f)
-    return statSync(p).isDirectory() ? tsxFiles(p) : p.endsWith(".tsx") ? [p] : []
-  })
+const tsxFiles = (d) => filesIn(d, (p) => p.endsWith(".tsx"))
 
 // String literals that hold classes: a className value, or any argument of
 // cn/cva/clsx/cx, including strings nested in their objects and conditionals.
@@ -123,8 +162,74 @@ for (const file of consumers.flatMap(tsxFiles).sort()) {
   }
 }
 
+// Typography: class strings, style objects, and CSS. Besides the strings that
+// are plainly classes (above), any other string that reads like a class list
+// counts (a shared `const display = "font-medium tracking-tight"`, the
+// *-styles.ts files); prose that merely says "uppercase" does not.
+const looksLikeClasses = (text) => {
+  const tokens = text.trim().split(/\s+/)
+  if (tokens.some((t) => /[.,;?]$/.test(t))) return false
+  return tokens.filter((t) => /[-:[/]/.test(t)).length * 2 >= tokens.length
+}
+const typographyStrings = (sf) => {
+  const nodes = new Set(classStrings(sf))
+  const visit = (node) => {
+    if (ts.isStringLiteralLike(node) && looksLikeClasses(node.text)) nodes.add(node)
+    else if (ts.isTemplateExpression(node)) [node.head, ...node.templateSpans.map((x) => x.literal)].forEach((n) => looksLikeClasses(n.text) && nodes.add(n))
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return nodes
+}
+const report = (file, line, found, hint) => {
+  console.log(`${relative(root, file)}:${line}  ${found}  → ${hint}`)
+  problems++
+}
+const styleProp = { letterSpacing: "letter-spacing", "letter-spacing": "letter-spacing", textTransform: "text-transform", "text-transform": "text-transform" }
+const strip = (code) => code.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "))
+const lineAt = (text, index) => text.slice(0, index).split("\n").length
+
+for (const file of typographyScopes.flatMap((d) => filesIn(d, (p) => /\.(tsx?|css)$/.test(p) && !p.endsWith(".d.ts"))).sort()) {
+  const code = readFileSync(file, "utf8")
+  if (file.endsWith(".css")) {
+    const css = strip(code)
+    for (const m of css.matchAll(/letter-spacing\s*:\s*([^;}]+)/g)) {
+      const value = m[1].trim()
+      if (value.includes("--tracking-shortcut")) continue
+      if (letterSpacingExceptions.some(([f, v]) => relative(root, file) === f && value === v)) continue
+      report(file, lineAt(css, m.index), `letter-spacing: ${value}`, trackingHint)
+    }
+    for (const m of css.matchAll(/text-transform\s*:\s*uppercase/g)) report(file, lineAt(css, m.index), m[0], uppercaseHint)
+    for (const apply of css.matchAll(/@apply\s[^;]*/g))
+      for (const [re, hint] of typography)
+        for (const m of apply[0].matchAll(re)) report(file, lineAt(css, apply.index), m[0], hint)
+    continue
+  }
+  const sf = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true)
+  for (const node of typographyStrings(sf)) {
+    const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1
+    for (const [re, hint] of typography)
+      for (const m of node.text.matchAll(re)) {
+        const cls = node.text.slice(0, m.index).match(/[^\s]*$/)[0] + m[0]
+        if (exceptions.some(([ex]) => ex.test(cls))) continue
+        report(file, line, m[0], hint)
+      }
+  }
+  const visit = (node) => {
+    const name = (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node) || ts.isJsxAttribute(node)) && styleProp[node.name.getText().replace(/['"]/g, "")]
+    if (name) {
+      const value = (node.initializer?.getText() ?? "").replace(/['"{}\s]/g, "")
+      const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1
+      if (name === "letter-spacing" && !value.includes("--tracking-shortcut")) report(file, line, node.getText(), trackingHint)
+      if (name === "text-transform" && value === "uppercase") report(file, line, node.getText(), uppercaseHint)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+}
+
 if (problems) {
-  console.error(`\n${problems} forbidden class(es). See the spec's "Writing components".`)
+  console.error(`\n${problems} forbidden class(es) or style(s). See the spec's "Writing components".`)
   process.exit(1)
 }
 console.log("Token check passed.")

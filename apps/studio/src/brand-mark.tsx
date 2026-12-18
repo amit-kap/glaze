@@ -34,7 +34,7 @@ export function BrandMark({ homeHref }: { homeHref?: string }) {
       )}
       <Badge
         variant="outline"
-        className="h-auto px-1.5 py-0.5 text-[10px] leading-none uppercase"
+        className="h-auto px-1.5 py-0.5 text-caption leading-none"
         style={{ color: logoPink, borderColor: logoPink }}
       >
         Alpha
