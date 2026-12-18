@@ -320,3 +320,164 @@ test.describe("Sidebar highlight", () => {
     expectOn(end, await boxOf(others.nth(2)))
   })
 })
+
+// An outline Button's hover and open tint must show on every surface, in light
+// and dark, including a fill whose own text colour is set against it (T56: a
+// tint of --foreground, light in dark mode, changed a light fill by 0.006).
+// Painted lightness is read by painting the layers behind the button onto a
+// canvas in order, then converting the pixel to OKLab.
+test.describe("Outline Button hover", () => {
+  const surfaces: [string, string, string?][] = [
+    ["page", "background:var(--background)"],
+    ["card", "background:var(--card)"],
+    ["popup", "background:var(--popover)", "2"],
+    ["popup in a popup", "background:var(--popover)", "3"],
+    ["hover fill", "background:var(--background)", undefined],
+    ["selected fill", "background:var(--background)", undefined],
+    ["muted", "background:var(--muted)"],
+    ["secondary", "background:var(--secondary)"],
+    ["light fill", "background:oklch(0.9 0 0);color:oklch(0.205 0 0)"],
+    ["primary", "background:var(--primary);color:var(--primary-foreground)"],
+  ]
+  const inner: Record<string, string> = {
+    "hover fill": "background:var(--hover-fill)",
+    "selected fill": "background:var(--selected-fill)",
+  }
+
+  for (const mode of ["light", "dark"] as const) {
+    test(`changes lightness by at least 0.02 on hover and open, and keeps 4.5:1 text, on every surface (${mode})`, async ({
+      page,
+    }) => {
+      await page.goto(`${showcase}#/button`)
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll("[data-slot=button]")].some((b) =>
+          b.className.includes("tint-hover")
+        )
+      )
+      await page.evaluate((mode) => {
+        document.documentElement.classList.toggle("dark", mode === "dark")
+      }, mode)
+      // One outline Button per surface and state, cloned from the page's own.
+      await page.evaluate(
+        ({ surfaces, inner }) => {
+          const source = [
+            ...document.querySelectorAll("[data-slot=button]"),
+          ].find((b) => b.className.includes("tint-hover"))!
+          const host = document.createElement("div")
+          host.id = "outline-fixture"
+          host.style.cssText =
+            "position:fixed;inset:0;z-index:99999;overflow:auto;padding:12px;background:var(--background);display:grid;grid-template-columns:repeat(3,1fr);gap:8px"
+          for (const [name, style, level] of surfaces) {
+            const wrap = document.createElement("div")
+            wrap.dataset.surface_name = name
+            wrap.style.cssText = `${style};padding:12px;display:flex;flex-direction:column;gap:8px`
+            if (level) wrap.setAttribute("data-surface", level)
+            const body = document.createElement("div")
+            body.style.cssText = `${inner[name] ?? ""};padding:8px;display:flex;flex-direction:column;gap:8px`
+            for (const state of ["rest", "hover", "open"]) {
+              const button = source.cloneNode(true) as HTMLButtonElement
+              button.dataset.state = state
+              button.textContent = `Outline ${state}`
+              if (state === "open") button.setAttribute("aria-expanded", "true")
+              body.append(button)
+            }
+            wrap.append(body)
+            host.append(wrap)
+          }
+          document.body.append(host)
+        },
+        { surfaces, inner }
+      )
+
+      const read = (name: string, state: string) =>
+        page.evaluate(
+          ({ name, state }) => {
+            const node = document.querySelector<HTMLElement>(
+              `#outline-fixture [data-surface_name="${name}"] [data-state=${state}]`
+            )!
+            const canvas = document.createElement("canvas")
+            canvas.width = canvas.height = 1
+            const g = canvas.getContext("2d", {
+              colorSpace: "srgb",
+              willReadFrequently: true,
+            })!
+            const paint = (css: string) => {
+              g.fillStyle = css
+              g.fillRect(0, 0, 1, 1)
+            }
+            const pixel = () => [...g.getImageData(0, 0, 1, 1).data]
+            g.fillStyle = "#fff"
+            g.fillRect(0, 0, 1, 1)
+            const chain: HTMLElement[] = []
+            for (let e: HTMLElement | null = node; e; e = e.parentElement)
+              chain.unshift(e)
+            for (const e of chain) {
+              const style = getComputedStyle(e)
+              if (style.backgroundColor !== "rgba(0, 0, 0, 0)")
+                paint(style.backgroundColor)
+              if (e === node) {
+                const tint = style.backgroundImage.match(
+                  /(?:color|rgba?|oklab|oklch)\((?:[^()]|\([^()]*\))*\)/
+                )
+                if (tint) paint(tint[0])
+              }
+            }
+            const behind = pixel()
+            paint(getComputedStyle(node).color)
+            const text = pixel()
+            const channel = (v: number) => {
+              const c = v / 255
+              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+            }
+            const luminance = ([r, gr, b]: number[]) =>
+              0.2126 * channel(r) + 0.7152 * channel(gr) + 0.0722 * channel(b)
+            const [r, gr, b] = behind.map(channel)
+            const l = Math.cbrt(
+              0.4122214708 * r + 0.5363325363 * gr + 0.0514459929 * b
+            )
+            const m = Math.cbrt(
+              0.2119034982 * r + 0.6806995451 * gr + 0.1073969566 * b
+            )
+            const s = Math.cbrt(
+              0.0883024619 * r + 0.2817188376 * gr + 0.6299787005 * b
+            )
+            const [hi, lo] = [luminance(text), luminance(behind)].sort(
+              (x, y) => y - x
+            )
+            return {
+              lightness: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+              contrast: (hi + 0.05) / (lo + 0.05),
+            }
+          },
+          { name, state }
+        )
+
+      for (const [name] of surfaces) {
+        await page.mouse.move(0, 0)
+        const target = page.locator(
+          `#outline-fixture [data-surface_name="${name}"] [data-state=hover]`
+        )
+        await page.waitForTimeout(350)
+        const rest = await read(name, "rest")
+        const open = await read(name, "open")
+        await target.hover()
+        // Past the colour transition.
+        await page.waitForTimeout(450)
+        const hover = await read(name, "hover")
+        const label = `${name} (${mode})`
+        expect(
+          Math.abs(hover.lightness - rest.lightness),
+          `${label} hover`
+        ).toBeGreaterThanOrEqual(0.02)
+        expect(
+          Math.abs(open.lightness - rest.lightness),
+          `${label} open`
+        ).toBeGreaterThanOrEqual(0.02)
+        expect(hover.contrast, `${label} hover text`).toBeGreaterThanOrEqual(
+          4.5
+        )
+        expect(open.contrast, `${label} open text`).toBeGreaterThanOrEqual(4.5)
+      }
+    })
+  }
+})

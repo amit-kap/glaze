@@ -96,6 +96,12 @@
      a persistent choice (decisions 4 and 29) */
   --hover-fill: color-mix(in oklab, var(--foreground) 6%, transparent);
   --selected-fill: color-mix(in oklab, var(--foreground) 10%, transparent);
+  /* --hover-fill taken from the text colour where it is used, not from
+     --foreground, for a control that can sit on an inverted fill and keeps
+     the text colour it inherits (an outline Button; decision 60) */
+  --hover-fill-ink: color-mix(in oklab, currentColor 6%, transparent);
+  /* the text that goes with it: currentColor in dark keeps the inherited one */
+  --hover-ink: var(--foreground);
   /* the scrollbar thumb: a thin mark has to be stronger than a fill to read
      (decision 37) */
   --scrollbar-thumb: color-mix(in oklab, var(--foreground) 24%, transparent);
@@ -285,6 +291,8 @@
   --sunken: color-mix(in oklab, var(--background), black 16%);
   --hover-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
   --selected-fill: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --hover-fill-ink: color-mix(in oklab, currentColor 8%, transparent);
+  --hover-ink: currentColor;
   --scrollbar-thumb: color-mix(in oklab, var(--foreground) 30%, transparent);
   --scrollbar-thumb-hover: color-mix(
     in oklab,

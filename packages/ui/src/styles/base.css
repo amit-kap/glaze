@@ -284,6 +284,15 @@
   background-image: linear-gradient(var(--hover-fill), var(--hover-fill));
 }
 
+/* tint-hover, but a share of the element's own text colour, so it shows on a
+   fill the text colour was set against, light or dark */
+@utility tint-hover-ink {
+  background-image: linear-gradient(
+    var(--hover-fill-ink),
+    var(--hover-fill-ink)
+  );
+}
+
 /*
  * One highlight per list. A single ::after layer moves to the current row
  * instead of each row switching its own background, so the highlight

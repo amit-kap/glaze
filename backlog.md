@@ -40,12 +40,6 @@
 
 ## Open items
 
-- **T56** `ux` **Show hover on dark outline Buttons**
-
-  In dark mode an outline Button placed on a light fill changes lightness by about 0.006 on hover, which cannot be seen.
-
-  Done when: the hover change is visible in light and dark on every surface level, measured.
-
 - **T55** `ux` **Give NavigationMenu a token shadow**
 
   The NavigationMenu popup uses a bare Tailwind `shadow`, not one of the elevation tokens (probably `shadow-floating`, like the other popups), and still carries dead classes for `viewport={false}`.
