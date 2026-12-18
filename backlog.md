@@ -64,9 +64,64 @@
 
 ## Open items
 
+### M2 Showcase redesign
+Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
+
+- **T60** `ux` **Add the purple top bar**
+
+  Logo, mode button, info popover and a Customize button that opens Studio, on both pages. The side panel stays until T64, without the mode button and Studio link that moved up.
+
+  Done when: the bar matches the drawing in light and dark on both pages, and the install command copies.
+
+- **T61** `feat` **Give every component a small demo**
+
+  Many components have no tile today, so the grid would have holes. Studio's Components tab shares these tiles and must keep working.
+
+  Done when: all 72 components have a demo that fits its cell in the drawing, and Studio's Components tab still builds and shows its tiles.
+
+- **T62** `ux` **Show all components in one grid**
+
+  The overview shows a hand-picked few; it becomes nine sections that open and close, holding all 72. Below desktop width the cells stack until T67.
+
+  Done when: all 72 show, each cell opens its page, every section closes and opens by mouse and keyboard, and the page is still pre-rendered.
+
+- **T63** `chore` **Sort the stories into groups**
+
+  The component page needs to know which stories are Variants, Sizes, States or Compositions, and the stories do not say so today.
+
+  Done when: every story shown in the showcase belongs to one group, and a check fails when one does not.
+
+- **T64** `ux` **Make the component page one scroll**
+
+  A centred column with a back button, previous and next arrows, the import line and the story groups as sections. The side panel goes away here.
+
+  Done when: every component page uses the new layout, the arrows reach all 72, and the side panel is gone.
+
+- **T65** `feat` **Search components from the top bar**
+
+  With the side panel gone, search is the quick way to a component. It also finds names people know from other libraries.
+
+  Done when: on both pages, `/` starts a search and it can be finished by keyboard alone, and "modal" finds Dialog.
+
+- **T66** `feat` **Show similar components in search**
+
+  It helps someone who does not know the exact name. The lists are in the spec, approved by Amit on 2026-12-18.
+
+  Done when: "but" shows Toggle, Toggle Group and Segmented Control under Similar, and a check fails when a list names a component that does not exist.
+
 ---
 
 ## Needs input
+
+- **T67** `ux` **Fit the showcase to phones**
+
+  The grid page, component page and search are drawn for desktop only.
+
+  Done when: both pages and search match the approved phone drawing at 375px, with no sideways scroll.
+
+  Question: the phone layout is not drawn yet. Approve a drawing in Duet first.
+
+  Milestone: M2
 
 ---
 
