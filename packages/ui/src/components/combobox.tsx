@@ -2,7 +2,10 @@
 
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
-import { fieldWithinState } from "@amit-kap/glaze/lib/control-styles"
+import {
+  fieldWithinState,
+  textControl,
+} from "@amit-kap/glaze/lib/control-styles"
 import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
@@ -19,6 +22,14 @@ import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
 import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
 
 const Combobox = ComboboxPrimitive.Root
+
+/** The same three sizes as Select, Input and Button. */
+type ComboboxSize = "xs" | "default" | "lg"
+
+// The icon buttons inside the field follow its size: a step under the field at
+// `xs` (so they sit inside its border), a default button at `lg`.
+const fieldButtonSize =
+  "group-data-[size=xs]/input-group:size-[calc(var(--control-xs)-var(--space))] group-data-[size=lg]/input-group:size-control-md"
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
@@ -39,7 +50,7 @@ function ComboboxTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground group-data-[size=xs]/input-group:size-3.5" />
     </ComboboxPrimitive.Trigger>
   )
 }
@@ -49,10 +60,10 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
-      className={cn(className)}
+      className={cn(fieldButtonSize, className)}
       {...props}
     >
-      <XIcon className="pointer-events-none" />
+      <XIcon className="pointer-events-none size-(--icon-size) group-data-[size=xs]/input-group:size-3" />
     </ComboboxPrimitive.Clear>
   )
 }
@@ -63,13 +74,16 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  size = "default",
   ...props
-}: ComboboxPrimitive.Input.Props & {
+}: Omit<ComboboxPrimitive.Input.Props, "size"> & {
   showTrigger?: boolean
   showClear?: boolean
+  /** The height of the field, like Select's: `xs`, `default` or `lg`. */
+  size?: ComboboxSize
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup size={size} className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
         {...props}
@@ -81,7 +95,10 @@ function ComboboxInput({
             variant="ghost"
             render={<ComboboxTrigger />}
             data-slot="input-group-button"
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+            className={cn(
+              fieldButtonSize,
+              "group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+            )}
             disabled={disabled}
           />
         )}
@@ -237,14 +254,19 @@ function ComboboxSeparator({
 
 function ComboboxChips({
   className,
+  size = "default",
   ...props
 }: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
-  ComboboxPrimitive.Chips.Props) {
+  ComboboxPrimitive.Chips.Props & {
+    /** The least height of the field, like Select's: `xs`, `default` or `lg`. */
+    size?: ComboboxSize
+  }) {
   return (
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
+      data-size={size}
       className={cn(
-        "flex min-h-control-md flex-wrap items-center gap-1 rounded-control border border-input bg-(--input-fill) bg-clip-padding px-2.5 py-1 text-body has-data-[slot=combobox-chip]:px-1 dark:bg-input/30",
+        "group/combobox-chips flex min-h-control-md flex-wrap items-center gap-1 rounded-control border border-input bg-(--input-fill) bg-clip-padding px-2.5 py-[min(--spacing(1),calc((var(--control-md)---spacing(6))/2))] text-body has-data-[slot=combobox-chip]:px-1 data-[size=lg]:min-h-control-lg data-[size=xs]:min-h-control-xs data-[size=xs]:rounded-(--button-radius-xs) data-[size=xs]:px-2 data-[size=xs]:py-px data-[size=xs]:text-caption data-[size=xs]:has-data-[slot=combobox-chip]:px-1 dark:bg-input/30",
         fieldWithinState,
         // A chip can hold the focus too.
         "focus-within:border-ring",
@@ -267,7 +289,7 @@ function ComboboxChip({
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "flex h-5.25 w-fit items-center justify-center gap-1 rounded-item-sm bg-muted px-1.5 text-caption font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-data-[slot=combobox-chip-remove]:pe-0",
+        "flex h-5.25 w-fit items-center justify-center gap-1 rounded-item-sm bg-muted px-1.5 text-caption font-medium whitespace-nowrap text-foreground group-data-[size=xs]/combobox-chips:h-5 has-disabled:pointer-events-none has-data-[slot=combobox-chip-remove]:pe-0",
         className
       )}
       {...props}
@@ -276,7 +298,7 @@ function ComboboxChip({
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
-          className="-ms-1 opacity-disabled hover:opacity-100"
+          className="-ms-1 opacity-disabled group-data-[size=xs]/combobox-chips:size-5 hover:opacity-100"
           data-slot="combobox-chip-remove"
         >
           <XIcon className="pointer-events-none" />
@@ -293,7 +315,11 @@ function ComboboxChipsInput({
   return (
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
-      className={cn("min-w-16 flex-1 outline-none", className)}
+      className={cn(
+        textControl,
+        "min-w-16 flex-1 outline-none group-data-[size=xs]/combobox-chips:h-5 group-data-[size=xs]/combobox-chips:text-caption pointer-coarse:group-data-[size=xs]/combobox-chips:text-[length:max(1rem,var(--type-body))]",
+        className
+      )}
       {...props}
     />
   )

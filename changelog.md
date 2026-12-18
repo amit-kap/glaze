@@ -53,6 +53,7 @@
 - **T57** `bug` Line up icons in the Sidebar's icon rail: in the collapsed Sidebar the icons of small, default and large rows share one centre, an avatar or logo in a large row keeps its full size, and labels fade out instead of being cut off.
 - **T56** `ux` Show hover on dark outline Buttons: on a light fill in dark mode, an outline `Button` shows its hover and open states and keeps its text readable; elsewhere it looks the same.
 - **T55** `ux` Give NavigationMenu a token shadow: the `NavigationMenu` popup has the same floating shadow as every other popup, so a theme changes it too, its unused classes are gone, and `check:tokens` fails on a bare `shadow`.
+- **T52** `feat` Give Combobox a control size: `ComboboxInput` and `ComboboxChips` take `size` (`xs`, `default` or `lg`) like `Select`, and their chips and buttons shrink to fit; in compact the default chips box is 28px like the other controls, not 31px, and its text is 16px on touch.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

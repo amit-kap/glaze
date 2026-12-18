@@ -40,12 +40,6 @@
 
 ## Open items
 
-- **T52** `feat` **Give Combobox a control size**
-
-  Input, Select and Button take `xs`, `default` and `lg` since T43; Combobox has no size prop, so it cannot sit in a row of small controls.
-
-  Done when: Combobox takes `size` like Select, with a story and a showcase variant for all three.
-
 - **T58** `chore` **Give the looping animations a token**
 
   The InputOTP caret blinks at tw-animate's fixed 1.25s, and Spinner and Skeleton use Tailwind's `animate-spin` and `animate-pulse`; none follows the theme's motion inputs or a token.

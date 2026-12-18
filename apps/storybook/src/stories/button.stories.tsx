@@ -19,6 +19,13 @@ import {
 import { Button, buttonVariants } from "@amit-kap/glaze/components/button"
 import { ButtonGroup } from "@amit-kap/glaze/components/button-group"
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@amit-kap/glaze/components/combobox"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -199,6 +206,22 @@ export const AlignedSizes: Story = {
               ))}
             </SelectContent>
           </Select>
+          <Combobox items={alignedItems.map((item) => item.label)}>
+            <ComboboxInput
+              size={size}
+              className="w-32"
+              placeholder="Combobox"
+            />
+            <ComboboxContent>
+              <ComboboxList>
+                {(item: string) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
           <Tabs defaultValue="one">
             <TabsList size={size}>
               <TabsTrigger value="one">One</TabsTrigger>

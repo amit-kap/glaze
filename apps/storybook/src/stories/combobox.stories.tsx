@@ -20,6 +20,13 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "@amit-kap/glaze/components/combobox"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amit-kap/glaze/components/select"
 import { InputGroupAddon } from "@amit-kap/glaze/components/input-group"
 import {
   Item,
@@ -62,6 +69,7 @@ const meta = {
     showClear: { control: "boolean" },
     showTrigger: { control: "boolean" },
     disabled: { control: "boolean" },
+    size: { control: "select", options: ["xs", "default", "lg"] },
   },
 } satisfies Meta<typeof ComboboxInput>
 
@@ -199,6 +207,97 @@ export const Default: Story = {
       <StringList />
     </Combobox>
   ),
+}
+
+// --- Sizes ----------------------------------------------------------------
+
+// Glaze-only: the compact field for toolbars and panel headers.
+export const ExtraSmall: Story = {
+  args: { size: "xs" },
+  render: Default.render,
+}
+
+// Glaze-only: the tall field, as high as a large button.
+export const Large: Story = {
+  args: { size: "lg" },
+  render: Default.render,
+}
+
+// Glaze-only: all three sizes, with and without chips, beside a Select of the
+// same size. A row of them lines up: the field is 24, 32 or 40px high (24, 28
+// or 36px in compact density), and chips make it grow once they wrap (the last
+// field).
+export const Sizes: Story = {
+  parameters: { layout: "padded" },
+  render: function Render() {
+    const sizes = ["xs", "default", "lg"] as const
+    return (
+      <div className="flex flex-col gap-4">
+        {sizes.map((size) => (
+          <div
+            key={size}
+            data-testid={`sizes-${size}`}
+            className="flex flex-wrap items-center gap-3"
+          >
+            <Button size={size} variant="outline">
+              Button
+            </Button>
+            <Select defaultValue={frameworks[0]}>
+              <SelectTrigger size={size} className="w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {frameworks.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {item}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Combobox items={frameworks} defaultValue={frameworks[0]}>
+              <ComboboxInput
+                size={size}
+                showClear
+                aria-label="Framework"
+                className="w-32"
+              />
+              <StringList />
+            </Combobox>
+            <SizedChips size={size} values={[frameworks[0]]} />
+            <SizedChips size={size} values={[]} />
+            <SizedChips size={size} values={frameworks.slice(0, 4)} />
+          </div>
+        ))}
+      </div>
+    )
+  },
+}
+
+function SizedChips({
+  size,
+  values,
+}: {
+  size: "xs" | "default" | "lg"
+  values: string[]
+}) {
+  const anchor = useComboboxAnchor()
+  return (
+    <Combobox multiple items={frameworks} defaultValue={values}>
+      <ComboboxChips ref={anchor} size={size} className="w-48">
+        <ComboboxValue>
+          {(chosen: string[]) => (
+            <React.Fragment>
+              {chosen.map((value) => (
+                <ComboboxChip key={value}>{value}</ComboboxChip>
+              ))}
+              <ComboboxChipsInput aria-label="Frameworks" />
+            </React.Fragment>
+          )}
+        </ComboboxValue>
+      </ComboboxChips>
+      <StringList anchor={anchor} />
+    </Combobox>
+  )
 }
 
 // A list taller than the popup fades at the edge that has more rows and is
