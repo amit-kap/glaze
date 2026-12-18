@@ -13,12 +13,6 @@
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 
-- **T61** `feat` **Give every component a small demo**
-
-  Many components have no tile today, so the grid would have holes. Studio's Components tab shares these tiles and must keep working.
-
-  Done when: all 72 components have a demo that fits its cell in the drawing, and Studio's Components tab still builds and shows its tiles.
-
 - **T62** `ux` **Show all components in one grid**
 
   The overview shows a hand-picked few; it becomes nine sections that open and close, holding all 72. Below desktop width the cells stack until T67.

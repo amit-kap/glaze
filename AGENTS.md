@@ -11,7 +11,7 @@ Verify: `npm run check:tokens && npm run check:catalog && npx turbo lint typeche
 4. A new or renamed setting goes in `packages/ui/src/theme/catalog.ts` first; `npm run check:catalog` verifies it.
 5. A new public import path (like `theme/catalog`) must be added to the exports in `scripts/glaze-build.mjs`, or the published package can't be imported.
 6. Studio's preview frame is the only themed area; its toolbar and panel are not. Studio follows the published package when deployed, so it must not use anything that is not in the latest release.
-7. Every new component has a `<component>.stories.tsx` and a tile in `apps/showcase/src/tiles.tsx`. The other acceptance criteria in `docs/prd.md` hold for every change.
+7. Every new component has a `<component>.stories.tsx`, a tile in `apps/showcase/src/tiles.tsx` and a cell in `apps/showcase/src/cells`. The other acceptance criteria in `docs/prd.md` hold for every change.
 8. Releases happen by bumping `version` in `packages/ui/package.json` and `glazeBaseline` in `packages/ui/src/lib/config.ts`, and merging to `main` (`docs/development.md`). Never publish by hand.
 9. A change in behaviour updates `docs/prd.md` in the same change. A choice that `docs/prd.md` and `docs/architecture.md` do not settle goes in `docs/decisions.md`.
 10. Items from other projects start their body with `(from <Project>)`. Longer detail (what, where, why, suggested API) goes in `docs/requests/<project>.md`. Never read `docs/requests/` whole; search it for the item you need.

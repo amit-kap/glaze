@@ -60,7 +60,7 @@ classes. Convert it to Glaze tokens by hand (radius, text size, shadow and
 motion each have a Glaze utility, and colours come from the system tokens),
 then run `npm run check:tokens`, which names every class the contract forbids.
 A value no token covers becomes a component token. Every new component also
-needs a `<component>.stories.tsx` (the showcase renders each story as a card on the component's page) and a tile in `apps/showcase/src/tiles.tsx` for the overview.
+needs a `<component>.stories.tsx` (the showcase renders each story as a card on the component's page) and a tile in `apps/showcase/src/tiles.tsx` for the overview. It also needs a cell: a small demo in `apps/showcase/src/cells`.
 
 ## Motion
 
@@ -98,6 +98,11 @@ new demo appears in both. A side panel lists every component; each page
 (`#/button`) renders that component's Storybook stories, one card per story, so
 a new story appears there without further work. The pages live in
 `apps/showcase/src/variants` and are not part of Studio.
+
+`apps/showcase/src/cells` holds a smaller demo of every component for the grid
+page ([showcase.md](showcase.md)), with the order and size of its cell. Only
+the showcase uses them. `cells.html` on its dev server shows them all, and
+`e2e/cells.spec.ts` checks that each one fits its cell.
 
 Every component in `packages/ui` has a story in `apps/storybook/src/stories`.
 The toolbar has the **Mode** and **Density** switches; link to a state with

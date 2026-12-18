@@ -1,0 +1,271 @@
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import { expect, test, type Page } from "@playwright/test"
+import { createElement, type ComponentType } from "react"
+import { renderToString } from "react-dom/server"
+import { createServer } from "vite"
+
+import { SECTIONS } from "../apps/showcase/src/variants/sections"
+import { ports } from "../playwright.config"
+import { trackErrors } from "./helpers"
+
+// The small demos of the grid page (apps/showcase/src/cells), on the
+// showcase's dev-only cells.html, which lays them out at the drawn sizes.
+const url = `http://localhost:${ports.showcase}/cells.html`
+
+// Components that are left out of the grid (docs/showcase.md).
+const notInGrid = ["density", "surface-levels", "typeset"]
+
+/** Opens the page and fails on any error, at load or after `check`. */
+async function open(page: Page) {
+  const tracker = trackErrors(page)
+  await page.goto(url)
+  await expect(page.locator("[data-cell]").first()).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  return tracker
+}
+
+test.describe("Cells", () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test("every component has one cell, in its own section", async ({ page }) => {
+    await open(page)
+    const sections = await page.locator("[data-section]").evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        title: node.getAttribute("data-section"),
+        ids: [...node.querySelectorAll("[data-cell]")]
+          .map((cell) => cell.getAttribute("data-cell"))
+          .sort(),
+      }))
+    )
+    expect(sections).toEqual(
+      SECTIONS.map(({ title, ids }) => ({
+        title,
+        ids: ids.filter((id) => !notInGrid.includes(id)).sort(),
+      }))
+    )
+    expect(sections.flatMap(({ ids }) => ids)).toHaveLength(72)
+  })
+
+  test("the cells fill every row of their section", async ({ page }) => {
+    await open(page)
+    const grids = await page
+      .locator("[data-section] > div")
+      .evaluateAll((nodes) =>
+        nodes.map((grid) => {
+          const area = (element: Element) => {
+            const { width, height } = element.getBoundingClientRect()
+            return width * height
+          }
+          return {
+            columns:
+              getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+            empty:
+              area(grid) -
+              [...grid.children].reduce((sum, cell) => sum + area(cell), 0),
+          }
+        })
+      )
+    expect(grids).toHaveLength(SECTIONS.length)
+    for (const { columns, empty } of grids) {
+      expect(columns).toBe(6)
+      expect(Math.abs(empty)).toBeLessThan(1)
+    }
+  })
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`every demo fits its cell in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
+      const tracker = await open(page)
+      await expect(page.locator("html")).toHaveClass(
+        colorScheme === "dark" ? /dark/ : /^(?!.*dark)/
+      )
+      const problems = await page.evaluate(() => {
+        const found: string[] = []
+        // Parts that are meant to scroll or slide: what they hide is their job.
+        const scrollers =
+          "[data-slot=message-scroller], [data-slot=scroll-area-viewport], [data-slot=carousel-content]"
+        for (const preview of document.querySelectorAll("[data-preview]")) {
+          const id = preview.parentElement!.dataset.cell
+          const box = preview.getBoundingClientRect()
+          if (!preview.childElementCount) found.push(`${id}: empty`)
+          for (const element of preview.querySelectorAll<HTMLElement>("*")) {
+            const inside = element.parentElement!.closest(scrollers)
+            const style = getComputedStyle(element)
+            const { left, right, top, bottom, width, height } =
+              element.getBoundingClientRect()
+            // Nothing to see: the native inputs under a control, sr-only text.
+            if (width <= 1 || height <= 1 || style.opacity === "0") continue
+            if (element.matches("input[type=range], input[aria-hidden]"))
+              continue
+            // A chart's groups include room that nothing is drawn in.
+            if (element.tagName === "g") continue
+            if (inside) continue
+            const what = `${id}: ${element.tagName.toLowerCase()} ${element.dataset.slot ?? ""}`
+            if (
+              left < box.left - 0.5 ||
+              right > box.right + 0.5 ||
+              top < box.top - 0.5 ||
+              bottom > box.bottom + 0.5
+            )
+              found.push(`${what} leaves the preview`)
+            if (
+              !element.matches(scrollers) &&
+              element instanceof HTMLElement &&
+              ((style.overflowX !== "visible" &&
+                element.scrollWidth > element.clientWidth + 1) ||
+                (style.overflowY !== "visible" &&
+                  element.scrollHeight > element.clientHeight + 2))
+            )
+              found.push(`${what} is clipped`)
+          }
+        }
+        return found
+      })
+      expect(problems).toEqual([])
+      tracker.expectNone()
+    })
+  }
+
+  test("the page loads quietly: no focus, scroll, popup or remote file", async ({
+    page,
+  }) => {
+    const remote: string[] = []
+    page.on("request", (request) => {
+      if (!/^(http:\/\/localhost|data:|blob:)/.test(request.url()))
+        remote.push(request.url())
+    })
+    // Shorter than the page, so scrolling a demo into view would show.
+    await page.setViewportSize({ width: 1440, height: 400 })
+    const tracker = await open(page)
+    await page.waitForLoadState("networkidle")
+    expect(
+      await page.evaluate(() => ({
+        focused: document.activeElement?.tagName,
+        scrolled: window.scrollY,
+        popups: document.querySelectorAll(
+          "[role=dialog], [role=alertdialog], [role=menu], [role=tooltip], [data-slot$=-content][data-side]"
+        ).length,
+        duplicates: [...document.querySelectorAll("[id]")]
+          .map((element) => element.id)
+          .filter((id, index, all) => all.indexOf(id) !== index),
+      }))
+    ).toEqual({ focused: "BODY", scrolled: 0, popups: 0, duplicates: [] })
+    expect(remote).toEqual([])
+    tracker.expectNone()
+  })
+
+  test("every control has a name", async ({ page }) => {
+    await open(page)
+    const tree = await page.locator("main").ariaSnapshot()
+    const unnamed = tree
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) =>
+        /^- (button|link|textbox|combobox|checkbox|switch|slider|radio|radiogroup|searchbox|spinbutton|tab|menuitem)(?=:|$)/.test(
+          line
+        )
+      )
+    // The components' own gaps, which a demo cannot fill: ComboboxChip's
+    // remove button, and ColorPicker's sliders (only their group is named).
+    expect(unnamed).toEqual([
+      "- button",
+      "- button",
+      '- slider: "262"',
+      '- slider: "100"',
+    ])
+  })
+
+  test("the demos work", async ({ page }) => {
+    const tracker = await open(page)
+    const cell = (id: string) => page.locator(`[data-cell=${id}]`)
+
+    const bluetooth = cell("switch").getByRole("switch", { name: "Bluetooth" })
+    await bluetooth.click()
+    await expect(bluetooth).toBeChecked()
+
+    await cell("select").getByRole("combobox").click()
+    await page.getByRole("option", { name: "Apple", exact: true }).click()
+    await expect(cell("select").getByRole("combobox")).toHaveText("Apple")
+
+    await cell("dialog").getByRole("button", { name: "Edit profile" }).click()
+    const dialog = page.getByRole("dialog", { name: "Edit profile" })
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+
+    await cell("toast").getByRole("button").click()
+    await expect(page.getByText("Event created").first()).toBeVisible()
+
+    await cell("pagination").getByText("3", { exact: true }).click()
+    await expect(
+      cell("pagination").getByText("3", { exact: true })
+    ).toHaveAttribute("aria-current", "page")
+    // Its links stay on the page.
+    expect(page.url()).toBe(url)
+
+    // An open part still fits: it grows inside its cell.
+    await cell("accordion").getByRole("button").first().click()
+    await cell("collapsible").getByRole("button").click()
+    await expect(cell("collapsible").getByText("lucide-react")).toBeVisible()
+    for (const id of ["accordion", "collapsible"])
+      await expect
+        .poll(() =>
+          cell(id).evaluate((node) => node.scrollHeight <= node.clientHeight)
+        )
+        .toBe(true)
+    tracker.expectNone()
+  })
+
+  test.describe("pre-rendered", () => {
+    // Far from this machine's own, so a demo that depends on either shows.
+    test.use({ locale: "he-IL", timezoneId: "Pacific/Auckland" })
+
+    test("renders on the server and hydrates without a mismatch", async ({
+      page,
+    }) => {
+      const vite = await createServer({
+        root: resolve(process.cwd(), "apps/showcase"),
+        cacheDir: join(tmpdir(), "glaze-cells-ssr"),
+        appType: "custom",
+        logLevel: "error",
+        optimizeDeps: { noDiscovery: true },
+        server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+      })
+      let markup: string
+      try {
+        const { CellsPage } = (await vite.ssrLoadModule(
+          "/src/cells-page.tsx"
+        )) as { CellsPage: ComponentType }
+        markup = renderToString(createElement(CellsPage))
+      } finally {
+        await vite.close()
+      }
+      for (const id of SECTIONS.flatMap(({ ids }) => ids))
+        if (!notInGrid.includes(id))
+          expect(markup).toContain(`data-cell="${id}"`)
+
+      await page.route(url, async (route) => {
+        const response = await route.fetch()
+        const html = await response.text()
+        const empty = '<div id="root"></div>'
+        expect(html).toContain(empty)
+        await route.fulfill({
+          response,
+          body: html.replace(empty, () => `<div id="root">${markup}</div>`),
+        })
+      })
+      // Chrome asks before a fulfilled page may reach localhost, where Vite's
+      // own socket is.
+      await page.context().grantPermissions(["local-network-access"])
+      const tracker = await open(page)
+      // Hydrated: the demos answer.
+      const bluetooth = page.getByRole("switch", { name: "Bluetooth" })
+      await expect(async () => {
+        await bluetooth.click()
+        await expect(bluetooth).toBeChecked({ timeout: 500 })
+      }).toPass()
+      tracker.expectNone()
+    })
+  })
+})

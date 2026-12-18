@@ -87,7 +87,7 @@ These hold for every change.
 2. Every duration and easing comes from a motion token; no literal timings and no `transition-all`.
 3. Every editable setting is in `packages/ui/src/theme/catalog.ts`, and `npm run check:catalog` passes.
 4. A new public import path is listed in `scripts/glaze-build.mjs`.
-5. Every new component has a `<component>.stories.tsx` and a tile in `apps/showcase/src/tiles.tsx`.
+5. Every new component has a `<component>.stories.tsx`, a tile in `apps/showcase/src/tiles.tsx` and a cell in `apps/showcase/src/cells`.
 6. Studio uses only what is in the latest published release.
 7. `npx turbo lint typecheck build` passes before a change lands on `main`.
 8. Every component works in light and dark and in both densities.

@@ -118,7 +118,7 @@ export function TopBar({ start }: { start?: React.ReactNode }) {
           rel="noreferrer"
           className={cn(
             buttonVariants({ size: "lg" }),
-            "border-0 bg-glaze-pink px-4 text-glaze-ink hover:bg-glaze-frost focus-visible:ring-glaze-paper/40"
+            "bg-glaze-pink text-glaze-ink hover:bg-glaze-frost focus-visible:ring-glaze-paper/40 border-0 px-4"
           )}
         >
           Customize
