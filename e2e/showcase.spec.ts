@@ -216,15 +216,26 @@ test.describe("Showcase", () => {
       await expect(options).toHaveCount(0)
 
       await page.keyboard.type("but")
-      const names = ["Button", "Button Group", "Reveal Button"]
+      const names = [
+        "Button",
+        "Button Group",
+        "Reveal Button",
+        // Under "Similar", in the same list.
+        "Toggle",
+        "Toggle Group",
+        "Segmented Control",
+      ]
       await expect(options).toHaveText(names.map((n) => `${n}Actions`))
+      await expect(
+        page.getByRole("group", { name: "Similar" }).getByRole("option")
+      ).toHaveText(names.slice(3).map((n) => `${n}Actions`))
       await expect(current).toHaveText("ButtonActions")
       await expect(field).toHaveAttribute(
         "aria-activedescendant",
         (await current.getAttribute("id"))!
       )
       await page.keyboard.press("ArrowUp")
-      await expect(current).toHaveText("Reveal ButtonActions")
+      await expect(current).toHaveText("Segmented ControlActions")
       await page.keyboard.press("ArrowDown")
       await page.keyboard.press("ArrowDown")
       await expect(current).toHaveText("Button GroupActions")
@@ -233,7 +244,12 @@ test.describe("Showcase", () => {
       await expect(options).toHaveCount(0)
 
       await page.keyboard.type("modal")
-      await expect(options).toHaveText(["DialogOverlays"])
+      await expect(options).toHaveText([
+        "DialogOverlays",
+        "Alert DialogOverlays",
+        "DrawerOverlays",
+        "PopoverOverlays",
+      ])
       await page.keyboard.press("Enter")
       await expect(page).toHaveURL(`${showcase}#/dialog`)
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dialog")
@@ -254,7 +270,7 @@ test.describe("Showcase", () => {
       await field.fill(typed)
       return page
         .locator("search")
-        .getByRole("option")
+        .locator("[role=listbox] > [role=option]")
         .evaluateAll((nodes) => nodes.map((n) => n.firstChild!.textContent))
     }
     expect(await names("dropdown")).toEqual(["Dropdown Menu", "Select"])
@@ -269,6 +285,9 @@ test.describe("Showcase", () => {
           (_, dash, l) => (dash ? " " : "") + l.toUpperCase()
         )
       )
+    // Four matches or more need no similar ones.
+    expect((await names("group")).length).toBeGreaterThan(3)
+    await expect(page.getByText("Similar", { exact: true })).toHaveCount(0)
     expect(await names("zzz")).toEqual([])
     await expect(page.getByText("No components found")).toBeVisible()
 

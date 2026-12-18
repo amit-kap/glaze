@@ -2,6 +2,7 @@ import { CELL_SECTIONS } from "../cells"
 import { components } from "../variants/registry"
 import type { ComponentId } from "../variants/sections"
 import { ALIASES } from "./aliases"
+import { SIMILAR } from "./similar"
 
 export type Result = {
   id: string
@@ -53,4 +54,18 @@ export function findComponents(typed: string): Result[] {
   }
   const named = found.flat()
   return named.length > 0 ? named : partly
+}
+
+/** Up to three components close to the matches, when there are few of those. */
+export function similarTo(matches: Result[]): Result[] {
+  if (matches.length < 1 || matches.length > 3) return []
+  const ids = new Set<string>(
+    matches.flatMap(
+      ({ id, section }) =>
+        SIMILAR[id as ComponentId] ??
+        all.filter((item) => item.section === section).map((item) => item.id)
+    )
+  )
+  for (const { id } of matches) ids.delete(id)
+  return [...ids].slice(0, 3).map((id) => all.find((item) => item.id === id)!)
 }

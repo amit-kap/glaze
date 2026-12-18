@@ -100,7 +100,8 @@ live in `apps/showcase/src/variants` and are not part of Studio. Stories start
 closed: put an open one's `defaultOpen` in its args, which the showcase drops.
 
 `apps/showcase/src/search` is the top bar's search. `aliases.ts` holds what other
-libraries call each component.
+libraries call each component, and `similar.ts` what to show under "Similar"; a
+name that does not exist fails the type check.
 
 `apps/showcase/src/cells` holds a smaller demo of every component for the grid
 page ([showcase.md](showcase.md)), with the order and size of its cell. Only

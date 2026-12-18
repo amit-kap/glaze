@@ -13,12 +13,6 @@
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 
-- **T66** `feat` **Show similar components in search**
-
-  It helps someone who does not know the exact name. The lists are in the spec, approved by Amit on 2026-12-18.
-
-  Done when: "but" shows Toggle, Toggle Group and Segmented Control under Similar, and a check fails when a list names a component that does not exist.
-
 ---
 
 ## Needs input

@@ -68,6 +68,7 @@
 - **T63** `chore` Sort the stories into groups: every story belongs to one group (Variants, Sizes, States or Compositions), and lint fails when one does not.
 - **T64** `ux` Make the component page one scroll: each component has one centred page with a back button, previous and next arrows, the import line to copy, and its stories as Variants, Sizes, States and Compositions; the side panel is gone.
 - **T65** `feat` Search components from the top bar: search in the top bar of both pages: `/` starts it, the arrows and Enter finish it, and other libraries' names work too ("modal" finds Dialog).
+- **T66** `feat` Show similar components in search: when a search finds one to three components, up to three close ones show under "Similar" in the same list.
 
 ## 1.0 (2026-12-12)
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.

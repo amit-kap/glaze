@@ -2,7 +2,7 @@ import * as React from "react"
 import { SearchIcon } from "lucide-react"
 
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { findComponents, type Result } from "./search"
+import { findComponents, similarTo, type Result } from "./search"
 
 const key =
   "flex h-5 min-w-5 items-center justify-center rounded-item bg-glaze-paper/12 px-1 font-mono text-caption text-glaze-frost"
@@ -33,7 +33,12 @@ export function SearchField() {
   const [focused, setFocused] = React.useState(false)
   const [active, setActive] = React.useState(0)
 
-  const results = React.useMemo(() => findComponents(query), [query])
+  const { matches, similar } = React.useMemo(() => {
+    const matches = findComponents(query)
+    return { matches, similar: similarTo(matches) }
+  }, [query])
+  // One list for the arrows.
+  const results = [...matches, ...similar]
   const open = focused && query.trim() !== ""
   const optionId = (index: number) => `${listId}-${index}`
 
@@ -78,6 +83,30 @@ export function SearchField() {
     } else return
     event.preventDefault()
   }
+
+  const option = (result: Result, index: number) => (
+    <a
+      key={result.id}
+      id={optionId(index)}
+      role="option"
+      aria-selected={index === active}
+      tabIndex={-1}
+      href={`#/${result.id}`}
+      onMouseMove={() => setActive(index)}
+      onClick={(event) => {
+        if (!event.metaKey && !event.ctrlKey) close()
+      }}
+      className={cn(
+        "flex h-9 shrink-0 items-center justify-between gap-4 rounded-control px-3",
+        index === active && "bg-hover-fill"
+      )}
+    >
+      <Name {...result} />
+      <span className="text-caption text-muted-foreground">
+        {result.section}
+      </span>
+    </a>
+  )
 
   return (
     <search className="relative hidden w-120 min-w-0 md:block">
@@ -132,29 +161,24 @@ export function SearchField() {
               aria-label="Components"
               className="flex flex-col gap-0.5"
             >
-              {results.map((result, index) => (
-                <a
-                  key={result.id}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={index === active}
-                  tabIndex={-1}
-                  href={`#/${result.id}`}
-                  onMouseMove={() => setActive(index)}
-                  onClick={(event) => {
-                    if (!event.metaKey && !event.ctrlKey) close()
-                  }}
-                  className={cn(
-                    "flex h-9 shrink-0 items-center justify-between gap-4 rounded-control px-3",
-                    index === active && "bg-hover-fill"
-                  )}
+              {matches.map((result, index) => option(result, index))}
+              {similar.length > 0 && (
+                <div
+                  role="group"
+                  aria-labelledby={`${listId}-similar`}
+                  className="-mx-2 mt-1.5 flex flex-col gap-0.5 border-t px-2 pt-1.5"
                 >
-                  <Name {...result} />
-                  <span className="text-caption text-muted-foreground">
-                    {result.section}
-                  </span>
-                </a>
-              ))}
+                  <div
+                    id={`${listId}-similar`}
+                    className="flex h-7 items-center px-3 text-caption font-medium text-muted-foreground"
+                  >
+                    Similar
+                  </div>
+                  {similar.map((result, index) =>
+                    option(result, matches.length + index)
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
