@@ -16,7 +16,7 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 const insetSizes = {
   sm: {
     control:
-      "[--inset-thumb:round(calc(var(--control-unit)*4),2px)] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
+      "[--inset-thumb:round(calc(var(--control-unit)*4),calc(var(--space)*0.5))] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
     track: "h-(--inset-thumb)",
     thumb: "size-(--inset-thumb)",
     fillEnd: "after:-inset-e-[calc(var(--inset-thumb)/2+var(--space)/2)]",
@@ -26,7 +26,7 @@ const insetSizes = {
   },
   default: {
     control:
-      "[--inset-thumb:round(calc(var(--control-unit)*5),2px)] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
+      "[--inset-thumb:round(calc(var(--control-unit)*5),calc(var(--space)*0.5))] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
     track: "h-(--inset-thumb)",
     thumb: "size-(--inset-thumb)",
     fillEnd: "after:-inset-e-[calc(var(--inset-thumb)/2+var(--space)/2)]",
@@ -36,7 +36,7 @@ const insetSizes = {
   },
   lg: {
     control:
-      "[--inset-thumb:round(calc(var(--control-unit)*6),2px)] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
+      "[--inset-thumb:round(calc(var(--control-unit)*6),calc(var(--space)*0.5))] h-[calc(var(--inset-thumb)+var(--space)*6)] before:h-[calc(var(--inset-thumb)+var(--space))]",
     track: "h-(--inset-thumb)",
     thumb: "size-(--inset-thumb)",
     fillEnd: "after:-inset-e-[calc(var(--inset-thumb)/2+var(--space)/2)]",

@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T87** `chore` **Check inline styles and literal custom properties**
-
-  `check:tokens` ignores `style` objects and arbitrary property declarations, so Toast writes `[--gap:0.75rem]`, `[--peek:0.75rem]` and `z-[calc(1000-var(--toast-index))]` in class strings and Gradient Editor positions stops with physical `left` in a style object without failing.
-
-  Done when: the check scans style objects for physical properties and literal sizes, bans arbitrary custom-property and z-index literals in class strings, and the current offenders use tokens.
-
 - **T88** `bug` **Fix gradient editor stops in RTL**
 
   Gradient Editor positions handles with a style `left` percentage and reads `clientX` against a left-to-right box, so the track and drag math mirror wrongly under `dir="rtl"`. It also keys stops by array index while `sortStops` reorders them, so React reuses the wrong button when stops cross.

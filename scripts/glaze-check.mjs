@@ -49,6 +49,8 @@ const libraryOnly = [
   [`animate-(?:spin|pulse|caret-blink)`, "use animate-loop-spin / -pulse / -blink: their cycle is a token and reduced motion is handled"],
   [`leading-(?!none(?=$|[\\s"'!/]))[^\\s"'!]+`, "line height comes from the size token: delete leading-* (only leading-none for a one-line label in a fixed box)"],
   [`(?:\\[&[>_]svg[^\\]\\s]*\\]|\\*:\\[svg[^\\]]*\\])[^\\s"'!]*:size-[0-9.]+`, "icon size: use --icon-size or a component token"],
+  [`\\[--[a-z][a-z0-9-]*:[^\\]]*(?:(?:[1-9]\\d*(?:\\.\\d+)?|0*\\.\\d+)(?:px|rem|em|dvh|vh|%)\\b|#[0-9a-fA-F]{3,8})[^\\]]*\\]`, "literal custom property: use a component token or a calc on --space"],
+  [`z-\\[[^\\]]*\\b\\d+\\b[^\\]]*\\]`, "literal z-index: use z-raised / -sticky / -fixed / -overlay or a token"],
   [`(?:[whpm][trblxyse]?|size|min-[wh]|max-[wh]|gap(?:-[xy])?|inset(?:-[xyse])?|top|bottom|translate-[xy]|border|ring|outline)-\\[-?[0-9.]+(?:px|rem|em)\\]`, "literal size: use the spacing scale or a size token"],
   [`(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-\\[(?:#|rgba?\\(|hsla?\\(|oklch\\()[^\\]]*\\]`, "literal colour: use a colour token"],
   [`(?:bg|text)-\\[(?:Canvas|CanvasText)\\]`, "use colour system tokens"],
@@ -267,6 +269,55 @@ for (const file of clientScopes.flatMap((d) => filesIn(d, (p) => /\.tsx?$/.test(
   }
   visit(sf)
   if (found) report(file, sf.getLineAndCharacterOfPosition(found[0].getStart()).line + 1, found[1], clientHint)
+}
+
+// Inline style objects in the library: physical properties and literal
+// sizes/colours bypass the class contract, so they are checked like classes.
+const styleScopes = ["components", "lib"].map((d) => join(root, "packages/ui/src", d))
+const physicalStyle = new Set([
+  "left",
+  "right",
+  "marginLeft",
+  "marginRight",
+  "paddingLeft",
+  "paddingRight",
+  "borderLeft",
+  "borderRight",
+  "textAlign",
+])
+const valueOf = (node) => node.initializer.getText()
+for (const file of styleScopes.flatMap((d) => filesIn(d, (p) => /\.tsx?$/.test(p) && !p.endsWith(".d.ts"))).sort()) {
+  const code = readFileSync(file, "utf8")
+  const sf = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true)
+  let styleDepth = 0
+  const visit = (node) => {
+    let inStyle = styleDepth > 0
+    if (ts.isJsxAttribute(node) && node.name.getText() === "style") {
+      styleDepth++
+      inStyle = true
+      ts.forEachChild(node, visit)
+      styleDepth--
+      return
+    }
+    if (inStyle && ts.isPropertyAssignment(node)) {
+      const key = node.name.getText().replace(/['"]/g, "")
+      const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1
+      const styleException =
+        (relative(root, file).endsWith("color-picker.tsx") &&
+          key === "left" &&
+          valueOf(node).includes("hsva")) ||
+        (relative(root, file).endsWith("color-picker.tsx") && node.getText().includes("--"))
+      if (physicalStyle.has(key) && !styleException)
+        report(file, line, `style.${key}`, "physical direction: use a logical property such as insetInlineStart / marginInlineStart / textStart")
+      const value = node.initializer.getText()
+      if (
+        /(?:(?:[1-9]\d*(?:\.\d+)?|0*\.\d+)(?:px|rem|em)\b|#[0-9a-fA-F]{3,8}\b)/.test(value)
+      )
+        report(file, line, `style.${key}`, "literal size or colour in a style object: use a token")
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
 }
 
 if (problems) {

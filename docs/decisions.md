@@ -146,3 +146,8 @@ Agents search this file for a number; they never read it whole.
 ## Sizes
 
 64. Numeric spacing utilities (`p-*`, `gap-*`, `w-*`, `min-h-11` and the like) are allowed in components: they multiply `--space`, so a theme's spacing base moves them, while density leaves spacing alone by design. Icon sizes are the exception: a default icon reads `--icon-size`, which follows the line height beside it, and a fixed icon size is a named exception in `check:tokens`. Component dimensions that are design decisions (a popup's width, a thumb, a switch cell) either read a component token or, while they are a plain share of `--space`, stay a numeric utility. `check:tokens` fails on a literal size given to an icon or an `svg` default, so the rule is enforced rather than described.
+
+## Checked style rules
+
+65. `check:tokens` also scans inline `style` objects and arbitrary custom-property classes. A `style` object may not set a physical side (`left`, `marginLeft`, `textAlign` and the like) or a literal size or colour, except the colour picker's saturation canvas, whose gradient is a fixed left-to-right drawing. A class may not set a custom property to a literal length or colour, nor a literal numeric `z-[…]`; both read a token (`--toast-gap`, `--drawer-side-width`, `--toast-z` and the rest). Reason: these paths skipped the class check, so a literal slipped in beside its tokenised peers.
+

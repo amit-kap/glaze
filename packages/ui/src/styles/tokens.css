@@ -197,6 +197,15 @@
   --checkbox-radius: calc(var(--shape-item) * 0.5);
   --textarea-radius: min(var(--shape-control), var(--shape-container));
   --toast-radius: calc(var(--radius) * 1.8);
+  --toast-z: 1000;
+  --toast-gap: calc(var(--space) * 3);
+  --toast-peek: calc(var(--space) * 3);
+  --drawer-full-height: 100dvh;
+  --drawer-side-width: calc(var(--space) * 96);
+  --drawer-top-gap: calc(var(--space) * 24);
+  --drawer-bleed-width: calc(var(--space) * 12);
+  --drawer-peek-height: calc(var(--space) * 4);
+  --drawer-edge-gap: calc(var(--space) * 0.5);
   --tooltip-arrow-radius: calc(var(--shape-item) * 0.25);
   --chart-indicator-radius: calc(var(--shape-item) * 0.25);
   --input-group-button-radius: max(0px, calc(var(--shape-control) - 3px));
