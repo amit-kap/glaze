@@ -523,7 +523,7 @@ function SidebarGroupLabel({
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex h-control-md shrink-0 items-center rounded-item px-2 text-caption font-medium text-muted-foreground outline-hidden transition-[margin,opacity] duration-(--duration-moderate) ease-linear group-data-[collapsible=icon]:-mt-control-md group-data-[collapsible=icon]:opacity-0 group-data-[state=collapsed]:duration-(--duration-close-moderate) focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid [&>svg]:size-4 [&>svg]:shrink-0",
+          "flex h-control-md shrink-0 items-center rounded-item px-2 text-caption font-medium text-muted-foreground outline-hidden transition-[margin,opacity] duration-(--duration-moderate) ease-linear group-data-[collapsible=icon]:-mt-control-md group-data-[collapsible=icon]:opacity-0 group-data-[state=collapsed]:duration-(--duration-close-moderate) focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid [&>svg]:size-(--icon-size) [&>svg]:shrink-0",
           className
         ),
       },
@@ -547,7 +547,7 @@ function SidebarGroupAction({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute inset-e-3 top-[calc(var(--space)*2+(var(--control-md)-1.25rem)/2)] flex aspect-square w-5 items-center justify-center rounded-item p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-hover-fill hover:text-sidebar-accent-foreground focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
+          "absolute inset-e-3 top-[calc(var(--space)*2+(var(--control-md)-1.25rem)/2)] flex aspect-square w-5 items-center justify-center rounded-item p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-hover-fill hover:text-sidebar-accent-foreground focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid md:after:hidden [&>svg]:size-(--icon-size) [&>svg]:shrink-0",
           className
         ),
       },
@@ -688,7 +688,7 @@ function SidebarMenuAction({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute inset-e-1 top-[calc((var(--control-md)-1.25rem)/2)] flex aspect-square w-5 items-center justify-center rounded-item p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-[calc((var(--control-md)-1.25rem)/2)] peer-data-[size=lg]/menu-button:top-[calc((var(--control-lg)-1.25rem)/2)] peer-data-[size=sm]/menu-button:top-[calc((var(--row-lg)-1.25rem)/2)] after:absolute after:-inset-2 hover:bg-hover-fill hover:text-sidebar-accent-foreground focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
+          "absolute inset-e-1 top-[calc((var(--control-md)-1.25rem)/2)] flex aspect-square w-5 items-center justify-center rounded-item p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-[calc((var(--control-md)-1.25rem)/2)] peer-data-[size=lg]/menu-button:top-[calc((var(--control-lg)-1.25rem)/2)] peer-data-[size=sm]/menu-button:top-[calc((var(--row-lg)-1.25rem)/2)] after:absolute after:-inset-2 hover:bg-hover-fill hover:text-sidebar-accent-foreground focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-sidebar-ring focus-visible:outline-solid md:after:hidden [&>svg]:size-(--icon-size) [&>svg]:shrink-0",
           showOnHover &&
             "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0",
           className

@@ -60,7 +60,7 @@ function SelectTrigger({
         data-slot="select-icon"
         className="pointer-events-none flex text-muted-foreground"
       >
-        <ChevronDownIcon className="size-4 in-data-[size=xs]:size-3.5" />
+        <ChevronDownIcon className="size-(--icon-size) in-data-[size=xs]:size-(--icon-size).5" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
@@ -187,7 +187,7 @@ function SelectScrollUpButton({
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
       className={cn(
-        "top-0 z-raised flex w-full items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
+        "top-0 z-raised flex w-full items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-(--icon-size)",
         className
       )}
       {...props}
@@ -205,7 +205,7 @@ function SelectScrollDownButton({
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
       className={cn(
-        "bottom-0 z-raised flex w-full items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
+        "bottom-0 z-raised flex w-full items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-(--icon-size)",
         className
       )}
       {...props}

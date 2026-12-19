@@ -14,11 +14,11 @@ const toggleVariants = cva(
       size: {
         default:
           "h-control-md min-w-8 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
-        xs: "h-control-xs min-w-6 rounded-(--button-radius-xs) px-2 text-caption has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3",
+        xs: "h-control-xs min-w-6 rounded-(--button-radius-xs) px-2 text-caption has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-(--icon-size)",
         lg: "h-control-lg min-w-9 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
         icon: "size-control-md px-0",
         "icon-xs":
-          "size-control-xs rounded-(--button-radius-xs) px-0 [&_svg:not([class*='size-'])]:size-3",
+          "size-control-xs rounded-(--button-radius-xs) px-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
         "icon-lg": "size-control-lg px-0",
       },
     },

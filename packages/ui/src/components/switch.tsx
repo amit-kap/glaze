@@ -12,14 +12,14 @@ import { choiceState } from "@amit-kap/glaze/lib/control-styles"
 const iconSizes = {
   sm: {
     root: "h-control-xs p-0.5",
-    cell: "size-5 [&_svg:not([class*='size-'])]:size-3.5",
+    cell: "size-5 [&_svg:not([class*='size-'])]:size-(--icon-size)",
     // start offset = root padding; travel = one cell width.
     thumb:
       "inset-y-0.5 inset-s-0.5 size-5 data-checked:translate-x-5 rtl:data-checked:-translate-x-5",
   },
   default: {
     root: "h-control-md p-1",
-    cell: "size-6 [&_svg:not([class*='size-'])]:size-4.5",
+    cell: "size-6 [&_svg:not([class*='size-'])]:size-(--icon-size)",
     thumb:
       "inset-y-1 inset-s-1 size-6 data-checked:translate-x-6 rtl:data-checked:-translate-x-6",
   },

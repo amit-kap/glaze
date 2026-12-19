@@ -50,7 +50,7 @@ function ComboboxTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground group-data-[size=xs]/input-group:size-3.5" />
+      <ChevronDownIcon className="pointer-events-none size-(--icon-size) text-muted-foreground group-data-[size=xs]/input-group:size-(--icon-size).5" />
     </ComboboxPrimitive.Trigger>
   )
 }
@@ -63,7 +63,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
       className={cn(fieldButtonSize, className)}
       {...props}
     >
-      <XIcon className="pointer-events-none size-(--icon-size) group-data-[size=xs]/input-group:size-3" />
+      <XIcon className="pointer-events-none size-(--icon-size) group-data-[size=xs]/input-group:size-(--icon-size)" />
     </ComboboxPrimitive.Clear>
   )
 }

@@ -83,7 +83,7 @@ function CommandInput({
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-disabled" />
+          <SearchIcon className="size-(--icon-size) shrink-0 opacity-disabled" />
         </InputGroupAddon>
       </InputGroup>
     </div>

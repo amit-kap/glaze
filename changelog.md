@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T86** `chore` Bring icon sizes onto tokens: numeric spacing utilities are documented as following `--space`, icons use `--icon-size`, and `check:tokens` fails on literal icon sizes.
 - **T85** `chore` Ban leading overrides and case transforms: `check:tokens` fails on `leading-*` other than `leading-none` and on `capitalize`, and every current violation is fixed.
 - **T82** `chore` Update packages with security alerts: the lockfile is refreshed and a root override moves the Storybook docgen plugin to 0.9.1, so `npm audit` reports no vulnerabilities.
 - **T81** `bug` Make Contrast Badge readable on fills: ContrastBadge reads in the surrounding text colour with a current-colour border and no fill, so it stays readable on primary and destructive fills in light and dark.

@@ -160,7 +160,7 @@ function NumberField({
             direction="horizontal"
             // Every pixel counts: the default waits for two, which halves a slow drag.
             pixelSensitivity={1}
-            className="flex h-full shrink-0 cursor-ew-resize items-center ps-1.5 text-caption text-muted-foreground select-none group-has-[input:disabled]/number-field:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5"
+            className="flex h-full shrink-0 cursor-ew-resize items-center ps-1.5 text-caption text-muted-foreground select-none group-has-[input:disabled]/number-field:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--icon-size)"
           >
             {label}
           </NumberFieldPrimitive.ScrubArea>

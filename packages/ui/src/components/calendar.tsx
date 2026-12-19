@@ -88,7 +88,7 @@ function Calendar({
           "font-medium select-none",
           captionLayout === "label"
             ? "text-body"
-            : "flex items-center gap-1 rounded-(--cell-radius) text-body [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
+            : "flex items-center gap-1 rounded-(--cell-radius) text-body [&>svg]:size-(--icon-size) [&>svg]:text-muted-foreground",
           defaultClassNames.caption_label
         ),
         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
@@ -151,7 +151,7 @@ function Calendar({
         Chevron: ({ className, orientation, ...props }) => {
           if (orientation === "left") {
             return (
-              <ChevronLeftIcon className={cn("size-4", className)} {...props} />
+              <ChevronLeftIcon className={cn("size-(--icon-size)", className)} {...props} />
             )
           }
 
@@ -165,7 +165,7 @@ function Calendar({
           }
 
           return (
-            <ChevronDownIcon className={cn("size-4", className)} {...props} />
+            <ChevronDownIcon className={cn("size-(--icon-size)", className)} {...props} />
           )
         },
         DayButton: ({ ...props }) => (

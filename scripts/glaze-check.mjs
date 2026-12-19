@@ -48,6 +48,7 @@ const libraryOnly = [
   [`opacity-50`, "use opacity-disabled"],
   [`animate-(?:spin|pulse|caret-blink)`, "use animate-loop-spin / -pulse / -blink: their cycle is a token and reduced motion is handled"],
   [`leading-(?!none(?=$|[\\s"'!/]))[^\\s"'!]+`, "line height comes from the size token: delete leading-* (only leading-none for a one-line label in a fixed box)"],
+  [`(?:\\[&[>_]svg[^\\]\\s]*\\]|\\*:\\[svg[^\\]]*\\])[^\\s"'!]*:size-[0-9.]+`, "icon size: use --icon-size or a component token"],
   [`(?:[whpm][trblxyse]?|size|min-[wh]|max-[wh]|gap(?:-[xy])?|inset(?:-[xyse])?|top|bottom|translate-[xy]|border|ring|outline)-\\[-?[0-9.]+(?:px|rem|em)\\]`, "literal size: use the spacing scale or a size token"],
   [`(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-\\[(?:#|rgba?\\(|hsla?\\(|oklch\\()[^\\]]*\\]`, "literal colour: use a colour token"],
   [`(?:bg|text)-\\[(?:Canvas|CanvasText)\\]`, "use colour system tokens"],
@@ -62,6 +63,7 @@ const exceptions = [
   [/rounded-tl-item-sm/, "navigation-menu indicator: a rotated square, not text-relative"],
   [/offcanvas.*left-full/, "sidebar rail: follows the physical sidebar side"],
   [/(?:^|:)bg-black\/\d+$/, "photo scrim: darkens an image the same way in every theme"],
+  [/\*:\[svg:not\(\[class\*='size-'\]\)\]:size-6$/, "alert-dialog media icon: a 24px glyph in a 40px box"],
 ]
 
 // Typography rules (docs/architecture.md, "Typography"): two text colours, no
@@ -117,6 +119,14 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".tsx")).sort()) {
     // package merges text-body away as if it were a colour.
     if (/from "cn"/.test(line)) {
       console.log(`${file}:${i + 1}  import from "cn"  → import { cn } from "@amit-kap/glaze/lib/utils"`)
+      problems++
+    }
+    if (
+      /(?:<[A-Z]\w*Icon\b|Icon\s+className)/.test(line) &&
+      !line.trim().startsWith("//") &&
+      /\bsize-(?:3|3\.5|4|4\.5|5|6|10)\b/.test(line)
+    ) {
+      console.log(`${file}:${i + 1}  literal icon size  → use size-(--icon-size) or a component token`)
       problems++
     }
     for (const [re, hint] of [...forbidden, ...libraryOnly]) {

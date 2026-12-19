@@ -13,7 +13,7 @@ import { buttonVariants } from "@amit-kap/glaze/components/button"
 const sizes = {
   xs: {
     button:
-      "h-control-xs min-w-control-xs rounded-(--button-radius-xs) px-1.5 text-caption [&_svg:not([class*='size-'])]:size-3",
+      "h-control-xs min-w-control-xs rounded-(--button-radius-xs) px-1.5 text-caption [&_svg:not([class*='size-'])]:size-(--icon-size)",
     gap: 1,
   },
   default: {

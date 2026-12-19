@@ -56,7 +56,7 @@ function ListRowIcon({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="list-row-icon"
       className={cn(
-        "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5",
+        "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--icon-size)",
         className
       )}
       {...props}

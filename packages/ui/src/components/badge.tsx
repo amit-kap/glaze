@@ -11,7 +11,7 @@ const badgeVariants = cva(
       size: {
         default:
           "h-5 px-2 text-caption has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>svg]:size-(--icon-size)!",
-        sm: "h-4 px-1.5 text-caption has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&>svg]:size-3!",
+        sm: "h-4 px-1.5 text-caption has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&>svg]:size-(--icon-size)!",
       },
       variant: {
         default:

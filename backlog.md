@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T86** `chore` **Bring icon and component sizes onto tokens**
-
-  The library still has many numeric utilities (about 416, including `w-72`, `w-44`, `min-w-16`, `min-h-11`, `h-5.25`) and about 41 hard-coded icon sizes (`size-4`, `size-3.5`, `size-3`) instead of `--icon-size`, so "every size is a token" is only enforced for bracket literals.
-
-  Done when: the rule says whether numeric spacing utilities are allowed, and icon and component sizes either read tokens or are an explicit documented exception enforced by `check:tokens`.
-
 - **T87** `chore` **Check inline styles and literal custom properties**
 
   `check:tokens` ignores `style` objects and arbitrary property declarations, so Toast writes `[--gap:0.75rem]`, `[--peek:0.75rem]` and `z-[calc(1000-var(--toast-index))]` in class strings and Gradient Editor positions stops with physical `left` in a style object without failing.
