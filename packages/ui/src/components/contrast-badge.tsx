@@ -1,6 +1,7 @@
 "use client"
 
 import { contrastRatio, parseColor } from "@amit-kap/glaze/lib/color"
+import { cn } from "@amit-kap/glaze/lib/utils"
 import { Badge } from "@amit-kap/glaze/components/badge"
 import {
   Tooltip,
@@ -44,8 +45,13 @@ function ContrastBadge({
       <TooltipTrigger
         render={
           <Badge
-            variant={level === "Fail" ? "destructive" : "outline"}
-            className={className}
+            variant="outline"
+            className={cn(
+              // Read in the surrounding text colour on whatever fill it sits
+              // on (a primary or destructive fill included), never the page's.
+              "border-current bg-transparent text-current",
+              className
+            )}
           />
         }
       >
