@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T92** `bug` **Keep ThemeProvider hydration stable on server**
-
-  `ThemeProvider` reads `localStorage` inside a `useState` initializer, so on a server-rendered page the client's first render can differ from the server markup for anything that depends on mode or density, even though `themeScript` avoids the paint flash.
-
-  Done when: a pre-rendered page with `ThemeProvider` hydrates with no mismatch warning and matches `themeScript` behavior.
-
 - **T93** `bug` **Stop stale callbacks in DataTable and FontFamilyPicker**
 
   Both suppress `react-hooks/exhaustive-deps` on effects that call caller callbacks (`onSelectionChange`, and the font picker's callback), so a caller that changes the callback prop can keep being called with the old one.

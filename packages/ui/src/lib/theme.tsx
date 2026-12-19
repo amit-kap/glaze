@@ -21,6 +21,16 @@ type ThemeContextValue = Settings & {
 const ThemeContext = React.createContext<ThemeContextValue | null>(null)
 
 const darkQuery = "(prefers-color-scheme: dark)"
+const noopSubscribe = () => () => {}
+const clientSnapshot = () => true
+const serverSnapshot = () => false
+const subscribeDark = (onChange: () => void) => {
+  const query = window.matchMedia(darkQuery)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+const darkSnapshot = () => window.matchMedia(darkQuery).matches
+const darkServerSnapshot = () => false
 
 function read(storageKey: string): Partial<Settings> {
   try {
@@ -63,38 +73,47 @@ export function ThemeProvider({
   defaultDensity = "comfortable",
   storageKey = "glaze",
 }: ThemeProviderProps) {
-  const [settings, setSettings] = React.useState<Settings>(() => ({
-    theme: defaultTheme,
-    mode: defaultMode,
-    density: defaultDensity,
-    ...(storageKey && typeof window !== "undefined" ? read(storageKey) : {}),
-  }))
-  const [systemDark, setSystemDark] = React.useState(
-    () => typeof window !== "undefined" && window.matchMedia(darkQuery).matches
+  // Hydration renders the defaults on both sides, like themeScript; the saved
+  // choice is read after hydration, through React's own store snapshot.
+  const hydrated = React.useSyncExternalStore(
+    noopSubscribe,
+    clientSnapshot,
+    serverSnapshot
   )
-
-  React.useEffect(() => {
-    const query = window.matchMedia(darkQuery)
-    const onChange = () => setSystemDark(query.matches)
-    query.addEventListener("change", onChange)
-    return () => query.removeEventListener("change", onChange)
-  }, [])
+  const stored = React.useMemo(
+    () => (hydrated && storageKey ? read(storageKey) : {}),
+    [hydrated, storageKey]
+  )
+  const [edits, setEdits] = React.useState<Partial<Settings>>({})
+  const settings = React.useMemo<Settings>(
+    () => ({
+      theme: edits.theme ?? stored.theme ?? defaultTheme,
+      mode: edits.mode ?? stored.mode ?? defaultMode,
+      density: edits.density ?? stored.density ?? defaultDensity,
+    }),
+    [edits, stored, defaultTheme, defaultMode, defaultDensity]
+  )
+  const systemDark = React.useSyncExternalStore(
+    subscribeDark,
+    darkSnapshot,
+    darkServerSnapshot
+  )
 
   const resolvedMode =
     settings.mode === "system" ? (systemDark ? "dark" : "light") : settings.mode
 
   React.useLayoutEffect(() => {
     apply(document.documentElement, settings, resolvedMode === "dark")
-    if (storageKey) write(storageKey, settings)
-  }, [settings, resolvedMode, storageKey])
+    if (storageKey && hydrated) write(storageKey, settings)
+  }, [settings, resolvedMode, storageKey, hydrated])
 
   const value = React.useMemo<ThemeContextValue>(
     () => ({
       ...settings,
       resolvedMode,
-      setTheme: (theme) => setSettings((s) => ({ ...s, theme })),
-      setMode: (mode) => setSettings((s) => ({ ...s, mode })),
-      setDensity: (density) => setSettings((s) => ({ ...s, density })),
+      setTheme: (theme) => setEdits((s) => ({ ...s, theme })),
+      setMode: (mode) => setEdits((s) => ({ ...s, mode })),
+      setDensity: (density) => setEdits((s) => ({ ...s, density })),
     }),
     [settings, resolvedMode]
   )
