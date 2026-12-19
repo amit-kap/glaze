@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T93** `bug` **Stop stale callbacks in DataTable and FontFamilyPicker**
-
-  Both suppress `react-hooks/exhaustive-deps` on effects that call caller callbacks (`onSelectionChange`, and the font picker's callback), so a caller that changes the callback prop can keep being called with the old one.
-
-  Done when: the effects use a ref or correct dependencies, the lint suppressions are gone, and tests show updated callback props are called.
-
 - **T94** `chore` **Add unit tests for pure theme logic**
 
   `lib/color.ts`, `lib/generate.ts` and `lib/config.ts` are 400+ lines of pure conversion, CSS generation and migration logic with real edge cases, and they are tested only indirectly through Playwright.

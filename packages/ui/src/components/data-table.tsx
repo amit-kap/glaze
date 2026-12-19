@@ -424,12 +424,15 @@ function DataTable<TData extends RowData, TValue extends CellData>({
   })
 
   const { rowSelection } = table.state
+  const onSelectionChangeRef = React.useRef(onSelectionChange)
   React.useEffect(() => {
-    onSelectionChange?.(
+    onSelectionChangeRef.current = onSelectionChange
+  }, [onSelectionChange])
+  React.useEffect(() => {
+    onSelectionChangeRef.current?.(
       table.getSelectedRowModel().rows.map((row) => row.original)
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rowSelection])
+  }, [rowSelection, table])
 
   const filterable = filterColumn ? table.getColumn(filterColumn) : undefined
   const showToolbar = filterable || enableColumnVisibility || toolbar

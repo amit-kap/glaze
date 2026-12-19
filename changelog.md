@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T93** `bug` Stop stale callbacks in DataTable and FontFamilyPicker: DataTable calls the latest `onSelectionChange` through a ref and FontFamilyPicker's scroll effect lists its virtualizer, with both lint suppressions gone.
 - **T92** `bug` Keep ThemeProvider hydration stable on server: the first render uses the defaults on both sides and the saved choice is read after hydration through React's store snapshot.
 - **T91** `chore` Take literals and side effects out of Sidebar: widths read component tokens, cookie persistence and the shortcut can be switched off, and both side effects live in hooks.
 - **T90** `bug` Give contained Sidebar drawer dialog semantics: the contained drawer is modal, moves focus in and traps it, closes on Escape and returns focus to its trigger.

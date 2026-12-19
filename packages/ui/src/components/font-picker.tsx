@@ -246,8 +246,7 @@ function FontFamilyList({
     }
     opening.current = false
     // Only when the list opens and when a search changes the rows.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rowHeight, rows])
+  }, [rowHeight, rows, virtualizer])
 
   useImperativeHandle(
     reveal,
