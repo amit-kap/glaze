@@ -1,10 +1,7 @@
 import * as React from "react"
 import { cn } from "@amit-kap/glaze/lib/utils"
 
-import {
-  buttonVariants,
-  type Button,
-} from "@amit-kap/glaze/components/button"
+import { buttonVariants, type Button } from "@amit-kap/glaze/components/button"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,

@@ -7,7 +7,7 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 import { Button } from "@amit-kap/glaze/components/button"
 
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-container border bg-card text-card-foreground transition-colors focus-within:border-ring has-[>a,>button]:hover:tint-hover data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-container border bg-popover text-popover-foreground transition-colors focus-within:border-ring has-[>a,>button]:hover:tint-hover data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",
   {
     variants: {
       size: {

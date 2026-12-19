@@ -81,7 +81,10 @@ function BreadcrumbSeparator({
       data-slot="breadcrumb-separator"
       role="presentation"
       aria-hidden="true"
-      className={cn("[&>svg]:size-(--icon-size) rtl:[&>svg]:rotate-180", className)}
+      className={cn(
+        "[&>svg]:size-(--icon-size) rtl:[&>svg]:rotate-180",
+        className
+      )}
       {...props}
     >
       {children ?? <ChevronRightIcon />}

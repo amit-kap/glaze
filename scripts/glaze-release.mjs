@@ -13,19 +13,28 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 const repo = new URL("..", import.meta.url).pathname
-const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim()
+const git = (...args) =>
+  execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim()
 const fail = (msg) => {
   console.error(msg)
   process.exit(1)
 }
 
-const { version } = JSON.parse(readFileSync(join(repo, "packages/ui/package.json"), "utf8"))
+const { version } = JSON.parse(
+  readFileSync(join(repo, "packages/ui/package.json"), "utf8")
+)
 const tag = `v${version}`
 
-if (git("status", "--porcelain")) fail("Working tree isn't clean. Commit first, so the release matches a commit.")
-if (git("tag", "--list", tag)) fail(`${tag} already exists. Bump "version" in packages/ui/package.json.`)
+if (git("status", "--porcelain"))
+  fail(
+    "Working tree isn't clean. Commit first, so the release matches a commit."
+  )
+if (git("tag", "--list", tag))
+  fail(`${tag} already exists. Bump "version" in packages/ui/package.json.`)
 
-execFileSync("node", [join(repo, "scripts/glaze-build.mjs")], { stdio: "inherit" })
+execFileSync("node", [join(repo, "scripts/glaze-build.mjs")], {
+  stdio: "inherit",
+})
 const source = git("rev-parse", "--short", "HEAD")
 
 const dir = mkdtempSync(join(tmpdir(), "glaze-release-"))
@@ -39,13 +48,16 @@ try {
     remote = false
   }
   if (remote) git("worktree", "add", "-B", "release", dir, "origin/release")
-  else if (git("branch", "--list", "release")) git("worktree", "add", dir, "release")
+  else if (git("branch", "--list", "release"))
+    git("worktree", "add", dir, "release")
   else git("worktree", "add", "--orphan", "-b", "release", dir)
 
-  for (const f of readdirSync(dir)) if (f !== ".git") rmSync(join(dir, f), { recursive: true, force: true })
+  for (const f of readdirSync(dir))
+    if (f !== ".git") rmSync(join(dir, f), { recursive: true, force: true })
   cpSync(join(repo, "packages/ui/dist"), dir, { recursive: true })
 
-  const inDir = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim()
+  const inDir = (...args) =>
+    execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim()
   inDir("add", "-A")
   inDir("commit", "-m", `release ${tag}`, "-m", `Built from ${source}.`)
   inDir("tag", tag)
@@ -57,7 +69,9 @@ console.log(`\nReleased ${tag} on branch "release" (built from ${source}).`)
 // Publish before pushing: npm is the step that can be refused (2FA, publish
 // rights), and the pushed tag is what marks a version as released.
 if (process.argv.includes("--npm")) {
-  execFileSync("npm", ["publish", join(repo, "packages/ui/dist")], { stdio: "inherit" })
+  execFileSync("npm", ["publish", join(repo, "packages/ui/dist")], {
+    stdio: "inherit",
+  })
   console.log(`Published. Install with: npm install @amit-kap/glaze@${version}`)
 }
 if (process.argv.includes("--push")) {

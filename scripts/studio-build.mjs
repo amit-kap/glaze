@@ -34,7 +34,9 @@ const tarball = run("npm", ["pack", `${name}@${version}`, "--silent"], {
 })
 run("tar", ["xzf", tarball], { cwd: dir })
 
-const published = JSON.parse(readFileSync(join(dir, "package/package.json"), "utf8"))
+const published = JSON.parse(
+  readFileSync(join(dir, "package/package.json"), "utf8")
+)
 console.log(`Building Studio against ${name}@${published.version}`)
 
 // Extra arguments (such as --base=./) go to the build.

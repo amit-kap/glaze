@@ -5,6 +5,7 @@ The develop process is in `../AGENTS.md`. Read it first.
 Verify: `npm run check:tokens && npm run check:catalog && npx turbo lint typecheck build`
 
 ## Rules
+
 1. Glaze is a React component library (shadcn/ui on Base UI, themed through CSS custom properties) and Glaze Studio, its theme editor. Read `README.md` first, then `docs/architecture.md` before changing components, tokens or themes.
 2. `packages/ui` is the library, and `packages/ui/src/theme/catalog.ts` is the settings catalog. `apps/studio` is Glaze Studio (`docs/studio.md`). `apps/showcase` holds the component tiles, shared with Studio's Components tab. `apps/storybook` holds the stories. `scripts` holds the checks, the package build, the release and the Studio deploy build.
 3. Components carry no visual decisions. Every colour, radius, size, type, shadow and motion value is a token. `npm run check:tokens` enforces this on the library, stories, showcase and Studio; run it before committing.

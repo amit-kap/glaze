@@ -43,10 +43,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      className={cn(
-        dialogBackdrop,
-        className
-      )}
+      className={cn(dialogBackdrop, className)}
       {...props}
     />
   )

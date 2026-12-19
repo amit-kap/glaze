@@ -54,7 +54,7 @@ function ComboboxTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="pointer-events-none size-(--icon-size) text-muted-foreground group-data-[size=xs]/input-group:size-(--icon-size).5" />
+      <ChevronDownIcon className="group-data-[size=xs]/input-group:size-(--icon-size).5 pointer-events-none size-(--icon-size) text-muted-foreground" />
     </ComboboxPrimitive.Trigger>
   )
 }

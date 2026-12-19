@@ -1,5 +1,3 @@
-import { XIcon } from "lucide-react"
-
 import { Button } from "@amit-kap/glaze/components/button"
 import {
   ContextMenu,
@@ -13,10 +11,12 @@ import {
 } from "@amit-kap/glaze/components/context-menu"
 import {
   Dialog,
+  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@amit-kap/glaze/components/dialog"
 import {
   DropdownMenu,
@@ -175,19 +175,14 @@ export function ContextMenuDemo() {
   )
 }
 
-// Story: Default — rendered statically in place, without a trigger.
+// Story: Default — opens from its trigger.
 export function DialogDemo() {
   return (
     <Dialog>
-      <div className="relative grid w-full max-w-sm gap-4 rounded-container bg-popover p-4 text-body text-popover-foreground ring-1 ring-foreground/10">
-        <Button
-          variant="ghost"
-          className="absolute inset-e-2 top-4"
-          size="icon-xs"
-          aria-label="Close"
-        >
-          <XIcon />
-        </Button>
+      <DialogTrigger render={<Button variant="outline" />}>
+        Edit profile
+      </DialogTrigger>
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit profile</DialogTitle>
           <DialogDescription>
@@ -208,7 +203,7 @@ export function DialogDemo() {
           <Button variant="outline">Cancel</Button>
           <Button>Save changes</Button>
         </DialogFooter>
-      </div>
+      </DialogContent>
     </Dialog>
   )
 }

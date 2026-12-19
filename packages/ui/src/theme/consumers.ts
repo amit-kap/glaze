@@ -54,8 +54,7 @@ export const settingConsumers: Record<string, string[]> = {
     "separator",
     "slider",
   ],
-  "--card": ["alert", "attachment", "bubble", "card"],
-  "--card-foreground": ["alert", "attachment", "card"],
+  "--card": ["bubble"],
   "--destructive": [
     "alert",
     "attachment",
@@ -253,8 +252,11 @@ export const settingConsumers: Record<string, string[]> = {
   ],
   "--overlay": ["alert-dialog", "dialog", "drawer"],
   "--popover": [
+    "alert",
     "alert-dialog",
+    "attachment",
     "calendar",
+    "card",
     "combobox",
     "command",
     "context-menu",
@@ -268,7 +270,10 @@ export const settingConsumers: Record<string, string[]> = {
     "toast",
   ],
   "--popover-foreground": [
+    "alert",
     "alert-dialog",
+    "attachment",
+    "card",
     "combobox",
     "command",
     "context-menu",

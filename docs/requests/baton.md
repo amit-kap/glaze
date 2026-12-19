@@ -6,7 +6,7 @@ Full detail of Glaze backlog items that came from Baton (`~/Personal/Projects/ba
 
 ## N5 No "working now" indicators beyond Spinner and StatusDot
 
-*Triaged 2026-12-08.*
+_Triaged 2026-12-08._
 
 - **What:** Glaze has `Spinner` and `StatusDot` only. Baton needed more ways to show that something is working right now.
 - **Where:** Baton built a dot-matrix glyph, shimmer text, an orbiting ring and a striped progress segment locally: the `live-*` utilities and `LiveGlyph`.
@@ -14,7 +14,7 @@ Full detail of Glaze backlog items that came from Baton (`~/Personal/Projects/ba
 
 ## N6 No small meter with a threshold mark
 
-*Triaged 2026-12-08. Replaces the ring meter request: Baton no longer has a `Donut`.*
+_Triaged 2026-12-08. Replaces the ring meter request: Baton no longer has a `Donut`._
 
 - **What:** a small meter for a percentage, with a mark at a threshold.
 - **Where:** Baton restyles `Progress` by class (neutral fill, 4 px track) and overlays a tick at the hold level.
@@ -22,14 +22,14 @@ Full detail of Glaze backlog items that came from Baton (`~/Personal/Projects/ba
 
 ## F11 Badge has no quiet small variant
 
-*Triaged 2026-12-08.*
+_Triaged 2026-12-08._
 
 - **What:** card metadata (type labels, status) needs a quiet, small badge. Even `outline` and `secondary` are h-5 pills with an off-grid `py-0.5`.
 - **Suggested fix:** a small, quiet `Badge` variant on the grid.
 
 ## F12 resizable doesn't export useGroupRef
 
-*Triaged 2026-12-08.*
+_Triaged 2026-12-08._
 
 - **What:** `resizable` re-exports `usePanelRef` but not `useGroupRef` or the group handle type.
 - **Why:** calling `setLayout` (equal widths) needs the type pulled out of the group's props.
@@ -37,7 +37,7 @@ Full detail of Glaze backlog items that came from Baton (`~/Personal/Projects/ba
 
 ## F13 The toast viewport can't be lifted above a bottom bar
 
-*Triaged 2026-12-08.*
+_Triaged 2026-12-08._
 
 - **What:** no prop lifts the toast viewport above a bottom status bar.
 - **Where:** Baton overrides `--safe-bottom` on `[data-slot="toast-viewport"]`.
@@ -45,14 +45,14 @@ Full detail of Glaze backlog items that came from Baton (`~/Personal/Projects/ba
 
 ## F14 Ghost button hover is almost invisible
 
-*Triaged 2026-12-08.*
+_Triaged 2026-12-08._
 
 - **What:** in dark, `hover:bg-accent/50` is a lightness step of 0.03 on `sidebar` and `card` (0.205 to 0.237) and 0.06 on `background`. In light, `accent` 0.97 on `sidebar` 0.985 is 0.015.
 - **Suggested fix:** a hover that reads on every surface.
 
 ## F15 No quiet variant for NativeSelect, Select and Input
 
-*Triaged 2026-12-08.*
+_Triaged 2026-12-08._
 
 - **What:** a value shown beside its label needs a field with no border or fill until hovered.
 - **Where:** Baton restyles `NativeSelect` and `Input` by class in its item dialog.
@@ -60,7 +60,7 @@ Full detail of Glaze backlog items that came from Baton (`~/Personal/Projects/ba
 
 ## T7 No warning, success or status colour tokens
 
-*Triaged 2026-12-08. Two Inbox notes merged: warning/success tokens, and status hues.*
+_Triaged 2026-12-08. Two Inbox notes merged: warning/success tokens, and status hues._
 
 - **What:** no warning or success colour tokens, no status hue tokens for board states (inbox, open, in progress, done, needs input) with light and dark values, and no tinted-surface utility.
 - **Where:** Baton borrows `severity-medium` for "in progress" amber, and defines `--status-*`, `[data-status]` and `status-surface` in its own `src/styles.css`.
@@ -68,7 +68,7 @@ Full detail of Glaze backlog items that came from Baton (`~/Personal/Projects/ba
 
 ## Light success and warning are too pale for text on their pill
 
-*Filed 2026-12-08.*
+_Filed 2026-12-08._
 
 - **What:** in light Nova, `--success` (oklch 0.527 0.154 150) and `--warning` (oklch 0.554 0.135 66) measure about 4.3:1 as text on a 15% tint of themselves over white, under 4.5:1. They pass on plain white (about 4.9:1).
 - **Where:** Baton's board uses them for Done and Needs input, as text on `status-surface` columns and on `status` Badges. `src/styles.css` overrides light `--status-done` to oklch(0.48 0.12 156) and `--status-attention` to oklch(0.5 0.12 62).

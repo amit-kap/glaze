@@ -6,7 +6,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## N1 Grouped font family picker
 
-*Duet catch-up 1.9, moved here 2026-12-03.*
+_Duet catch-up 1.9, moved here 2026-12-03._
 
 - **What:** a font family picker for long lists in titled groups (Duet: "On this Mac", about 190 families, then "Google Fonts", about 1,960). The list is virtualized, so it opens at once and draws only the rows in view, each in its own typeface with the interface font behind it. On opening, the current family is marked (check), highlighted and scrolled to the middle; with a null value nothing is highlighted and the list starts at the top. ArrowDown and ArrowUp move one family at a time across the groups and stop at the ends; the first family of a group, reached going up, brings its label into view. Typing filters every group (case-insensitive substring) and drops empty groups; "No fonts found" when nothing is left. Only Enter or a click chooses.
 - **Where:** `src/renderer/ui/glaze-candidates/grouped-font-family-picker.tsx`, used by the Text section (`src/renderer/editor/properties/sections/TextSection.tsx`). Demo: `#/dev/font-picker`. Tests: `tests/e2e/font-picker.spec.ts`, `tests/unit/candidates/grouped-font-family-picker.test.ts`.
@@ -15,7 +15,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## N2 Icon picker
 
-*Duet catch-up 1.10, moved here 2026-12-03.*
+_Duet catch-up 1.10, moved here 2026-12-03._
 
 - **What:** an icon picker for a long list of icons, such as a whole icon set (Duet: Lucide, 2,123 icons). A popover that opens above its button: a search field (focused on opening) over a grid of square icon cells, eight to a row, a fixed size so it does not jump while filtering. The grid is virtualized, so it opens at once and draws only the rows in view. The search field keeps the focus; ArrowLeft, ArrowRight, ArrowUp and ArrowDown move a highlight across the grid and stop at the ends, the grid scrolls to keep the highlight in view, Enter chooses the highlighted icon and a click chooses any. The highlighted icon's name is shown on one line under the grid. Search ignores case and separators (`chevron down`, `chevrondown` and `ChevronDown` find `chevron-down`) and ranks names that start with the text, then names that hold it, then keywords (so `home` finds `house`); "No icons found" when nothing matches. A `loading` prop shows Glaze's spinner in place of the grid.
 - **Where:** `src/renderer/ui/glaze-candidates/icon-picker.tsx`, used by the toolbar's Insert icon button (`src/renderer/editor/panels/InsertIcon.tsx`). Demo: `#/dev/icon-picker`. Tests: `tests/e2e/insert-icon.spec.ts`, `tests/unit/candidates/icon-picker.test.ts`.
@@ -24,7 +24,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## N3 Row separator
 
-*Duet catch-up 1.11, moved here 2026-12-03.*
+_Duet catch-up 1.11, moved here 2026-12-03._
 
 - **What:** a horizontal 1px line between two stacked areas that is dragged up and down to set the height of the area above it. It looks like Glaze's `ResizableHandle` at rest (the `bg-border` line, the `bg-ring` focus colour) with an 8px hit area centred on the line and a `row-resize` cursor over it. It is a `role="separator"` with `aria-orientation="horizontal"` and `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, focusable; ArrowUp and ArrowDown move it by `step`, Home and End go to the limits, a double-click calls `onReset`, and `disabled` keeps the line but takes away the drag, the focus and the cursor. The owner holds the height, so the upper area can be content-sized until the first drag.
 - **Where:** `src/renderer/ui/glaze-candidates/row-separator.tsx`, used between Pages and Layers (`src/renderer/editor/panels/PagesLayersSplit.tsx`). Demo: `#/dev/row-separator`. Tests: `tests/e2e/pages-layers-separator.spec.ts`, `tests/unit/candidates/row-separator.test.ts`.
@@ -33,7 +33,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## N4 Fill field
 
-*Duet catch-up 1.12, moved here 2026-12-03.*
+_Duet catch-up 1.12, moved here 2026-12-03._
 
 - **What:** one fill in a property row: a swatch and the fill's value in a bordered group that looks like `ColorField` (the hex code and an opacity field for a solid colour, the kind's name for a gradient, the file name for an image). The swatch opens a popover whose first line is a segmented control that chooses the kind of fill (Solid, Gradient, Image), with that kind's editor below it: `ColorPicker`, `GradientEditor`, or a size select and a Replace image button. The popover stays open while the kind changes. The owner keeps the value: a kind that is chosen is reported as `onTypeChange`, and the owner passes the converted value back.
 - **Where:** `src/renderer/ui/glaze-candidates/fill-field.tsx`, used by the Fill section (`src/renderer/editor/properties/sections/FillSection.tsx`). Demo: `#/dev/fill-field`. Tests: `tests/e2e/properties-fill.spec.ts`, `tests/e2e/glaze-controls.spec.ts`, `tests/unit/candidates/fill-field.test.ts`.
@@ -42,7 +42,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## F1 The code block copies only through `navigator.clipboard`
 
-*Duet catch-up 2.15, moved here 2026-12-03.*
+_Duet catch-up 2.15, moved here 2026-12-03._
 
 - **What:** `CodeBlock`'s copy button calls `navigator.clipboard.writeText` and, when it is refused, does nothing: no copy, no `onCopy`, no error. There is no way to give it another way to copy.
 - **Where:** `src/renderer/mcp/ConnectDialog.tsx` (`Snippet`) uses `CodeBlock` with `copyable={false}` and keeps its own copy button beside it, which copies through main (`clipboard:write`) and shows the "Copied" toast.
@@ -51,7 +51,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## F2 The highlight layer keeps a list scrollable to where it last was
 
-*Duet catch-up 2.16, moved here 2026-12-03.*
+_Duet catch-up 2.16, moved here 2026-12-03._
 
 - **What:** `useHighlightLayer` keeps the `::after` layer at the last row's offset (`--highlight-y`) when no row is lit, so it can fade out there. The layer is absolutely placed inside the scrolling list, so it still counts toward the list's scroll height. When a search then leaves only a few rows and none is highlighted, the list stays scrollable down to the old row (seen: two rows, 56 px tall, with a scroll height of 1,924 px), and a list scrolled there shows nothing.
 - **Where:** the grouped font family picker (1.9) scrolls its list to the top on every new search, as Base UI does for the lists it scrolls itself.
@@ -60,7 +60,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## F3 No size for a whole panel's controls, and no spacing props on the section and the row
 
-*Duet catch-up 2.17, moved here 2026-12-03.*
+_Duet catch-up 2.17, moved here 2026-12-03._
 
 - **What:** `NumberField`, `Button`, `SelectTrigger` and `Input` take a size, but `ColorField`, `FontPicker`, `GradientEditor` and the stop row inside it are fixed at `control-sm` (24px), so there is no size prop that makes every control of a panel 28px (`control-md`). `PanelSection` has a fixed header (`h-control-lg`, `ps-1 pe-2`, a `control-sm` trigger) and `PropertyRow` fixed 4px gaps, with no props or tokens for either. `GradientEditor`'s own rows keep a 4px gap (`flex gap-1`).
 - **Where:** `src/renderer/editor/properties/PropertySection.tsx` (a `PropertySection` and a `PropertyRow` that set the header padding and the 8px gaps with child selectors on `data-slot`), and `PANEL_CONTROLS` in `src/renderer/editor/panels/RightPanel.tsx` (`[--control-sm:var(--control-md)]` on the sections' container, so every `control-sm` inside is 28px). BACKLOG U14, DECISIONS 272.
@@ -69,7 +69,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## F4 The alignment grid has one size, and a toggle group has no full-width mode
 
-*Duet catch-up 2.18, moved here 2026-12-03.*
+_Duet catch-up 2.18, moved here 2026-12-03._
 
 - **What:** `AlignmentGrid` is always 72px (24px cells in a `w-fit` grid) with no size or fill prop, so it cannot fill a column of a form grid. `ToggleGroup` has no option for filling its container with equal items; Duet passes `w-full` to the group and `flex-1` to each item through `className`.
 - **Where:** `src/renderer/editor/properties/sections/LayoutSection.tsx` (the alignment grid in column 1 of the Layout grid, and the Row / Column control across both columns). BACKLOG U15, DECISIONS 273.
@@ -78,7 +78,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## F5 No dense list row for a nav list, a page list or a tree
 
-*Duet catch-up 2.19, moved here 2026-12-03.*
+_Duet catch-up 2.19, moved here 2026-12-03._
 
 - **What:** `Item` is a bordered card row (media, title, description) and `Sidebar` brings a whole layout of its own; Glaze has no plain 28px row with an icon slot and a label for dense lists, and no tree. Duet's three left-panel lists each spelled their own row and drifted apart in height, gap, radius and icon box.
 - **Where:** `src/renderer/ui/panel-row.tsx` (the shared row), used by `src/renderer/home/HomeSidebar.tsx`, `src/renderer/editor/pages/PagesList.tsx` and `src/renderer/ui/tree-view/tree-view.tsx`. BACKLOG U17, DECISIONS 288.
@@ -87,7 +87,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## F6 The resizable handle has no hover or drag look
 
-*Duet catch-up 2.20, moved here 2026-12-03.*
+_Duet catch-up 2.20, moved here 2026-12-03._
 
 - **What:** `ResizableHandle` changes colour only on keyboard focus (`focus-visible:bg-ring`). It has no look while the pointer is over it or while it is dragged, and no transition, though `react-resizable-panels` marks both states on the element (`data-separator="hover"` and `"active"`).
 - **Where:** `HANDLE_STATES` in `src/renderer/editor/Editor.tsx`, passed through `className` to both side handles; the candidate `src/renderer/ui/glaze-candidates/row-separator.tsx` carries the same states. BACKLOG U21, DECISIONS 292.
@@ -96,7 +96,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## F7 A toggle group item has no square icon size
 
-*Duet catch-up 2.21, moved here 2026-12-03.*
+_Duet catch-up 2.21, moved here 2026-12-03._
 
 - **What:** `ToggleGroupItem` is 36 by 28 at its default size; there is no size for an item that holds one icon (32 by 28, or 28 square), as `Button` has with `icon`.
 - **Where:** the rail's Design and Theme buttons, `src/renderer/editor/panels/Rail.tsx`, which narrow the item with `px-2` through `className`. BACKLOG U24, DECISIONS 270.
@@ -105,7 +105,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## F8 The popover takes none of the positioner's own settings
 
-*Duet catch-up 2.22, moved here 2026-12-03.*
+_Duet catch-up 2.22, moved here 2026-12-03._
 
 - **What:** `PopoverContent` passes `side`, `align`, `sideOffset` and `alignOffset` to Base UI's positioner and nothing else: not `sticky`, `anchor`, `collisionPadding` or `collisionAvoidance`. Without `sticky` Base UI keeps a popup touching its trigger, so a popover cannot be held at a place of its own.
 - **Where:** the fill picker, `src/renderer/ui/glaze-candidates/fill-field.tsx`. BACKLOG U25, DECISIONS 309.
@@ -114,7 +114,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## T1 No 22 px row height
 
-*Duet catch-up 3.2, moved here 2026-12-03.*
+_Duet catch-up 3.2, moved here 2026-12-03._
 
 - **What:** control heights step by one spacing unit: 28, 24, 20 px. SPEC 10.4 also asks for 22 px dense rows.
 - **Where:** not defined yet. It will be a token in `glaze-candidates/tokens.css` when the layers tree and property rows need it (Phases 3 and 5).
@@ -123,7 +123,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## T2 Compact switch, checkbox and slider sizes leave whole pixels
 
-*Duet catch-up 3.4, moved here 2026-12-03.*
+_Duet catch-up 3.4, moved here 2026-12-03._
 
 - **What:** since 0.5.0 compact sizes switches, checkboxes and slider thumbs from `--control-unit`, one spacing step times the density: 4 px × 0.875 = 3.5 px. A small switch is then 21 × 12.25 px with a 10.5 px thumb, and a slider thumb 10.5 px. The checkbox is a whole 14 px.
 - **Where:** the MCP switch (properties panel and Settings), the radius slider, the "Absolute position" and "Clip content" checkboxes. Seen in the G1 screenshot diffs: nothing clips or misaligns, the parts are drawn a little smaller and on half pixels.
@@ -132,7 +132,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## T3 No token for the gap between list rows
 
-*Duet catch-up 3.5, moved here 2026-12-03.*
+_Duet catch-up 3.5, moved here 2026-12-03._
 
 - **What:** Glaze has no token or utility for the spacing between the rows of a dense list (a tree, a page list, a nav list). Menus have none either: their items touch.
 - **Where:** `src/renderer/ui/tree-view/tree-view.tsx` (`pb-0.5` on each item), `src/renderer/editor/pages/PagesList.tsx` and `src/renderer/home/HomeSidebar.tsx` (`gap-0.5`). BACKLOG U5, DECISIONS 204.
@@ -141,7 +141,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## T4 No duration for a continuous loop, and no calm loop animation
 
-*Duet catch-up 3.6, moved here 2026-12-03.*
+_Duet catch-up 3.6, moved here 2026-12-03._
 
 - **What:** Glaze's motion durations (`--motion-fast` to `--motion-slow`, 100 to 300 ms) are for one transition. Nothing gives the period of something that keeps moving, such as a working or live indicator, and the only loop at hand is Tailwind's `animate-pulse` (2 s, opacity to 0.5), which `StatusDot` uses with a fixed duration.
 - **Where:** `src/renderer/ui/glaze-candidates/tokens.css` defines `--motion-ambient` (1600 ms) and `--animate-breathe`, the `animate-breathe` utility (opacity 1 to 0.3, `--motion-ease-standard`, infinite, alternate), used by the working outline in `src/renderer/editor/canvas/WorkingMarks.tsx`. BACKLOG C11, DECISIONS 221.
@@ -150,7 +150,7 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 ## T5 The default mono stack changes with the machine
 
-*Duet catch-up 3.7, moved here 2026-12-03.*
+_Duet catch-up 3.7, moved here 2026-12-03._
 
 - **What:** Nova's `--typeface-mono` is `ui-monospace, SFMono-Regular, Menlo, Monaco, …`. Chromium does not resolve `ui-monospace` (alone it falls to Times), so the first name that counts is `SFMono-Regular`, which a Mac has only where Apple's SF Mono was installed by hand. The same build shows mono text in SF Mono on one Mac and in Menlo on the next, about 3 px wider per 16 characters at caption size.
 - **Where:** `"typeface-mono": "Menlo, Monaco, monospace"` in `glaze.config.json`. BACKLOG Q12, DECISIONS 286.
@@ -161,7 +161,7 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 
 ## T6 No delay before a loading mark shows, and the spinner's name is fixed
 
-*Duet catch-up 3.8, moved here 2026-12-03.*
+_Duet catch-up 3.8, moved here 2026-12-03._
 
 - **What:** Glaze's motion tokens are durations; there is none for "wait this long before showing a loading mark", so a quick action does not flash one. `Spinner` also sets `aria-label="Loading"` itself, so a caller that wants a specific name has to override the attribute.
 - **Where:** `PLACING_SHOW_DELAY_MS` (150) in `src/renderer/editor/store/pending-placements.ts` and `src/renderer/editor/canvas/PlacingMarks.tsx`. BACKLOG C26, DECISIONS 304.
@@ -170,7 +170,7 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 
 ## F10 The gradient editor's stop handles reach past its edges
 
-*Duet catch-up 2.23, filed 2026-12-04, triaged 2026-12-08.*
+_Duet catch-up 2.23, filed 2026-12-04, triaged 2026-12-08._
 
 - **What:** `GradientEditor` centres each stop handle on its stop's place on the track, so a stop at 0% or 100% puts half its handle (about 5px) outside the editor's own box, on both sides.
 - **Where:** the gradient editor in the fill picker's popover, `src/renderer/ui/glaze-candidates/fill-field.tsx`, inside the properties panel. BACKLOG U22 (found in U14, DECISIONS 272).
@@ -179,7 +179,7 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 
 ## ListRow hovers with a translucent fill
 
-*Duet, filed 2026-12-08 (G2, the swap to 0.6.0).*
+_Duet, filed 2026-12-08 (G2, the swap to 0.6.0)._
 
 - **What:** `ListRow` hovers with `--hover-fill`, 8% of the text colour over transparent. Duet's panel rows (Home sidebar, Pages list, Layers tree) hover with an opaque fill (`bg-sidebar-accent` / `bg-accent`), so the row reads the same over any surface and under a drop ring.
 - **Where:** `src/renderer/editor/panel-row.tsx` and its users in Duet; `tests/e2e/hover-contrast.spec.ts` checks the hovered row's background is opaque. Duet's catch-up entry 2.19 (F5) and 3.5 (T3) stay open on it.
@@ -188,7 +188,7 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 
 ## Spinner `delayed` keeps the element mounted
 
-*Duet, filed 2026-12-08 (G2, the swap to 0.6.0).*
+_Duet, filed 2026-12-08 (G2, the swap to 0.6.0)._
 
 - **What:** `Spinner delayed` renders at once with opacity 0 and fades in after `--delay-loading`. Duet's placing mark must not be in the DOM at all for a fast action (nothing to announce, nothing to hit-test).
 - **Where:** `src/renderer/editor/store/pending-placements.ts` (`PLACING_SHOW_DELAY_MS`) and `PlacingMarks.tsx`; `tests/e2e/place-image.spec.ts` "a fast drop never shows the spinner" watches the DOM. Catch-up entry 3.8 (T6) stays open on it.
@@ -197,17 +197,16 @@ Tokens defined in `glaze-candidates/tokens.css`: `--motion-ambient` and `--anima
 
 ## A ruler along a canvas edge
 
-*Duet, filed 2026-12-13 (T6, rulers and guides). Glaze Inbox T14.*
+_Duet, filed 2026-12-13 (T6, rulers and guides). Glaze Inbox T14._
 
 - **What:** a thin strip along one edge of a canvas, horizontal or vertical, with tick marks and numbers in the canvas's own units (Duet: design pixels). Numbered ticks every 1, 2, 5, 10, 20, 50 ... units, the smallest step that leaves 56 px for a number, and between them small ticks, ten to a step when 6 px apart or more, else five, else two. It holds no pan or zoom of its own: the owner gives `getView() => { offset, zoom }` (`screen = unit * zoom + offset`) and `subscribe(redraw) => unsubscribe`, and the strip draws on its own `<canvas>` (sharp at any device pixel ratio) whenever it is told and the view, the size or the pixel ratio changed. A pan or zoom of the canvas so costs no React render. The ticks and numbers take the strip's text colour (`text-muted-foreground`) and its type (`text-micro`), the fill and edge are its `bg-background` and border, and a change of mode or density reads the tokens again. `onPointerDown` hands the press to the owner (Duet starts a guide from it).
 - **Where:** `src/renderer/ui/glaze-candidates/ruler.tsx`, used by `src/renderer/editor/canvas/Rulers.tsx`. Demo: `#/dev/ruler`. Tests: `tests/e2e/guides.spec.ts`, `tests/unit/candidates/ruler.test.ts`.
 - **Why:** BACKLOG T6 (SPEC 7.10). Glaze has nothing that draws a scale, and a ruler drawn as DOM ticks would render on every frame of a pan.
 - **Suggested API:** `components/ruler` exporting `Ruler` (`orientation`, `getView`, `subscribe`, `onPointerDown`, `className`) and the pure `rulerStep(zoom, minGap)` and `rulerTicks(view, length, minGap)`. Possible extras: a `marks` prop for a highlighted range (the selection's extent) and a unit label.
 
-
 ## A comment pin
 
-*Duet, filed 2026-12-13 (T6, comments). Glaze Inbox T15.*
+_Duet, filed 2026-12-13 (T6, comments). Glaze Inbox T15._
 
 - **What:** a 24px marker for a point on a surface, shaped as a speech bubble: fully round except the lower left corner, which is square, so that corner can sit exactly on the point (a comment's anchor). It holds one 14px icon (Duet: the author's, a person or a bot), takes a brand ring when its thread is open (`active`), and shows a small dot at the upper right when something is unread (`unread`). It draws only the face: the owner wraps it in a button, positions it and opens the popover. Fill and ink are `bg-brand` and `text-brand-ink`, the ring is `ring-background`, the shadow `shadow-raised`, the dot `bg-destructive`.
 - **Where:** `src/renderer/ui/glaze-candidates/comment-pin.tsx`, used by `src/renderer/editor/canvas/CommentPins.tsx`. Demo: `#/dev/comment-pin`. Tests: `tests/e2e/comments.spec.ts`, `tests/unit/candidates/comment-pin.test.ts`.

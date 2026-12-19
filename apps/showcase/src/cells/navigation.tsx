@@ -183,10 +183,7 @@ function MenubarCell() {
 
 function CommandCell() {
   return (
-    <Command
-      label="Commands"
-      className="h-auto max-w-100 border"
-    >
+    <Command label="Commands" className="h-auto max-w-100 border">
       <CommandInput placeholder="Type a command or search…" />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>

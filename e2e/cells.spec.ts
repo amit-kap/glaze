@@ -326,9 +326,7 @@ test.describe("Cells", () => {
 
   test("Pagination links have the link role", async ({ page }) => {
     await open(page)
-    const links = page
-      .locator("[data-cell=pagination]")
-      .getByRole("link")
+    const links = page.locator("[data-cell=pagination]").getByRole("link")
     expect(await links.count()).toBeGreaterThan(0)
   })
 

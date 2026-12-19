@@ -96,9 +96,11 @@ function CommandInput({
 function scrollRowInList(row: Element, list: HTMLElement) {
   const rowRect = row.getBoundingClientRect()
   const listRect = list.getBoundingClientRect()
-  if (rowRect.top < listRect.top) list.scrollTop += rowRect.top - listRect.top
-  else if (rowRect.bottom > listRect.bottom)
-    list.scrollTop += rowRect.bottom - listRect.bottom
+  const style = getComputedStyle(list)
+  const top = listRect.top + (parseFloat(style.scrollPaddingTop) || 0)
+  const bottom = listRect.bottom - (parseFloat(style.scrollPaddingBottom) || 0)
+  if (rowRect.top < top) list.scrollTop += rowRect.top - top
+  else if (rowRect.bottom > bottom) list.scrollTop += rowRect.bottom - bottom
 }
 
 function keepScrollInList(list: HTMLElement) {
@@ -107,9 +109,7 @@ function keepScrollInList(list: HTMLElement) {
     row.scrollIntoView = () => scrollRowInList(row, list)
   }
   const patchAll = () =>
-    list
-      .querySelectorAll("[cmdk-item], [cmdk-group-heading]")
-      .forEach(patch)
+    list.querySelectorAll("[cmdk-item], [cmdk-group-heading]").forEach(patch)
   patchAll()
   const rows = new MutationObserver(patchAll)
   rows.observe(list, { childList: true, subtree: true })

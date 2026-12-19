@@ -32,7 +32,9 @@ function parse(css: string): Record<Kind, Block> {
     if (i >= body.length) break
     const open = body.indexOf("{", i)
     if (open === -1) {
-      throw new Error(`Invalid theme CSS: expected "{" near "${body.slice(i, i + 40)}"`)
+      throw new Error(
+        `Invalid theme CSS: expected "{" near "${body.slice(i, i + 40)}"`
+      )
     }
     const selector = body.slice(i, open).trim()
     if (!selector) throw new Error("Invalid theme CSS: rule has no selector")
@@ -49,7 +51,8 @@ function parse(css: string): Record<Kind, Block> {
       }
       close++
     }
-    if (depth !== 0) throw new Error(`Invalid theme CSS: unclosed rule ${selector}`)
+    if (depth !== 0)
+      throw new Error(`Invalid theme CSS: unclosed rule ${selector}`)
     const decls = body.slice(open + 1, close - 1)
     const block = blocks[kindOf(selector)]
     for (const decl of decls.split(";")) {
@@ -57,7 +60,9 @@ function parse(css: string): Record<Kind, Block> {
       if (!text) continue
       const colon = text.indexOf(":")
       if (colon === -1) {
-        throw new Error(`Invalid theme CSS: "${text}" in ${selector} is not a declaration`)
+        throw new Error(
+          `Invalid theme CSS: "${text}" in ${selector} is not a declaration`
+        )
       }
       block.set(text.slice(0, colon).trim(), text.slice(colon + 1).trim())
     }

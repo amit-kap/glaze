@@ -40,10 +40,7 @@ function AlertDialogOverlay({
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
-      className={cn(
-        dialogBackdrop,
-        className
-      )}
+      className={cn(dialogBackdrop, className)}
       {...props}
     />
   )

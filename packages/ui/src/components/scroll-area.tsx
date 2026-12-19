@@ -9,9 +9,14 @@ type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
 // The bars the area draws itself. A `ScrollBar` a caller adds by hand for an
 // orientation the area already covers draws nothing, so the old way
 // (`<ScrollBar orientation="horizontal" />` inside a default area) still works
-// and never shows two bars.
+// and never shows two bars; for the other axis it adds its bar and its edge
+// fade.
+type ScrollAreaContextValue = {
+  orientation: ScrollAreaOrientation
+  registerBar: (orientation: ScrollAreaOrientation, on: boolean) => void
+}
 const ScrollAreaOrientationContext =
-  React.createContext<ScrollAreaOrientation | null>(null)
+  React.createContext<ScrollAreaContextValue | null>(null)
 
 // The edge fade follows the axes that scroll: one utility per axis, and one
 // for both because the axes share an animation list and a mask.
@@ -27,8 +32,31 @@ function ScrollArea({
   orientation = "vertical",
   ...props
 }: ScrollAreaPrimitive.Root.Props & { orientation?: ScrollAreaOrientation }) {
+  const [manual, setManual] = React.useState<ScrollAreaOrientation[]>([])
+  const registerBar = React.useCallback(
+    (axis: ScrollAreaOrientation, on: boolean) =>
+      setManual((list) =>
+        on
+          ? list.includes(axis)
+            ? list
+            : [...list, axis]
+          : list.filter((item) => item !== axis)
+      ),
+    []
+  )
+  const context = React.useMemo(
+    () => ({ orientation, registerBar }),
+    [orientation, registerBar]
+  )
+  const axes = new Set<ScrollAreaOrientation>([orientation, ...manual])
+  const fade: ScrollAreaOrientation =
+    axes.size > 1 || axes.has("both")
+      ? "both"
+      : axes.has("horizontal")
+        ? "horizontal"
+        : "vertical"
   return (
-    <ScrollAreaOrientationContext.Provider value={orientation}>
+    <ScrollAreaOrientationContext.Provider value={context}>
       <ScrollAreaPrimitive.Root
         data-slot="scroll-area"
         className={cn(
@@ -41,7 +69,7 @@ function ScrollArea({
           data-slot="scroll-area-viewport"
           className={cn(
             "size-full rounded-[inherit] outline-none",
-            fadeClass[orientation]
+            fadeClass[fade]
           )}
         >
           {children}
@@ -63,7 +91,14 @@ function ScrollBar({
   ...props
 }: ScrollAreaPrimitive.Scrollbar.Props) {
   const area = React.useContext(ScrollAreaOrientationContext)
-  if (area === "both" || area === orientation) return null
+  const covered =
+    !area || area.orientation === "both" || area.orientation === orientation
+  React.useEffect(() => {
+    if (!area || covered) return
+    area.registerBar(orientation, true)
+    return () => area.registerBar(orientation, false)
+  }, [area, orientation, covered])
+  if (covered) return null
   return <ScrollBarPart orientation={orientation} {...props} />
 }
 

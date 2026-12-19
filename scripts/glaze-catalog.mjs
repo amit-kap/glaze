@@ -95,7 +95,9 @@ for (const name of [
     new RegExp(`const ${name} = \\[([\\s\\S]*?)\\] as const`)
   )
   if (!match) fail.push(`config.ts: ${name} list is missing`)
-  inputLists[name] = [...(match?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1])
+  inputLists[name] = [...(match?.[1] ?? "").matchAll(/"([^"]+)"/g)].map(
+    (m) => m[1]
+  )
 }
 const configTokens = new Set(
   Object.values(inputLists)
@@ -103,7 +105,9 @@ const configTokens = new Set(
     .map((name) => `--${name}`)
 )
 const canonicalInputs = new Set()
-for (const entry of catalogSource.matchAll(/\{\s*token: "(--[^"]+)"[\s\S]*?\n  \}/g)) {
+for (const entry of catalogSource.matchAll(
+  /\{\s*token: "(--[^"]+)"[\s\S]*?\n  \}/g
+)) {
   const block = entry[0]
   const group = block.match(/group: "([^"]+)"/)?.[1] ?? ""
   if (
@@ -118,7 +122,9 @@ for (const token of configTokens)
     fail.push(`config.ts: ${token} is not in the catalog`)
 for (const token of canonicalInputs)
   if (!configTokens.has(token))
-    fail.push(`config.ts: catalog input ${token} is missing from its input lists`)
+    fail.push(
+      `config.ts: catalog input ${token} is missing from its input lists`
+    )
 
 const utilsSource = read(join(ui, "lib/utils.ts"))
 const cnEase = [
@@ -140,7 +146,8 @@ for (const name of catalogEase)
 // 5b. The published exports match the source package exports.
 const sourceExports = Object.keys(pkg.exports ?? {}).sort()
 const buildScript = read(join(root, "scripts/glaze-build.mjs"))
-const buildExportsBlock = buildScript.match(/\n  exports: \{([\s\S]*?)\n  \},/)?.[1] ?? ""
+const buildExportsBlock =
+  buildScript.match(/\n  exports: \{([\s\S]*?)\n  \},/)?.[1] ?? ""
 const buildExports = [
   ...new Set(
     [...buildExportsBlock.matchAll(/^\s*"([^"]+)":/gm)].map((m) => m[1])
@@ -235,7 +242,9 @@ function withShared(source) {
     const valueOf = (name) => {
       const value =
         shared.match(
-          new RegExp(`export const ${name} =([\\s\\S]*?)(?=\\n\\n|\\n/\\*\\*|$)`)
+          new RegExp(
+            `export const ${name} =([\\s\\S]*?)(?=\\n\\n|\\n/\\*\\*|$)`
+          )
         )?.[1] ?? ""
       return value.replace(/\$\{(\w+)\}/g, (_, inner) => valueOf(inner))
     }

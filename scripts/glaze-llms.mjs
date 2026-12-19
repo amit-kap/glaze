@@ -7,7 +7,13 @@
 // component in one section, with its import, variants, parts and a short
 // example taken from its stories.
 
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join } from "node:path"
 import ts from "typescript"
 
@@ -15,27 +21,44 @@ const root = new URL("..", import.meta.url).pathname
 const componentsDir = join(root, "packages/ui/src/components")
 const storiesDir = join(root, "apps/storybook/src/stories")
 const full = process.argv[2] === "--full" ? process.argv[3] : undefined
-const outDir = full ? undefined : (process.argv[2] ?? join(root, "apps/storybook/.llms"))
-const pkg = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8")).name
+const outDir = full
+  ? undefined
+  : (process.argv[2] ?? join(root, "apps/storybook/.llms"))
+const pkg = JSON.parse(
+  readFileSync(join(root, "packages/ui/package.json"), "utf8")
+).name
 
 const parse = (file) =>
-  ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true)
+  ts.createSourceFile(
+    file,
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true
+  )
 
 function walk(node, visit) {
   visit(node)
   ts.forEachChild(node, (child) => walk(child, visit))
 }
 
-const propName = (p) => p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) ? p.name.text : undefined
+const propName = (p) =>
+  p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))
+    ? p.name.text
+    : undefined
 const prop = (obj, name) =>
   obj && ts.isObjectLiteralExpression(obj)
-    ? obj.properties.find((p) => ts.isPropertyAssignment(p) && propName(p) === name)?.initializer
+    ? obj.properties.find(
+        (p) => ts.isPropertyAssignment(p) && propName(p) === name
+      )?.initializer
     : undefined
 
 function text(expr) {
   if (!expr) return undefined
   if (ts.isStringLiteralLike(expr)) return expr.text
-  if (ts.isBinaryExpression(expr) && expr.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+  if (
+    ts.isBinaryExpression(expr) &&
+    expr.operatorToken.kind === ts.SyntaxKind.PlusToken
+  ) {
     return (text(expr.left) ?? "") + (text(expr.right) ?? "")
   }
 }
@@ -44,7 +67,9 @@ function text(expr) {
 function dedent(code, column) {
   return code
     .split("\n")
-    .map((line, i) => (i === 0 ? line : line.replace(new RegExp(`^ {0,${column}}`), "")))
+    .map((line, i) =>
+      i === 0 ? line : line.replace(new RegExp(`^ {0,${column}}`), "")
+    )
     .join("\n")
 }
 
@@ -54,24 +79,40 @@ function readComponent(file) {
   const variants = {}
   const slots = new Set()
   walk(sf, (n) => {
-    if (ts.isExportDeclaration(n) && n.exportClause && ts.isNamedExports(n.exportClause)) {
+    if (
+      ts.isExportDeclaration(n) &&
+      n.exportClause &&
+      ts.isNamedExports(n.exportClause)
+    ) {
       exports.push(...n.exportClause.elements.map((e) => e.name.text))
     }
-    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === "cva") {
-      const name = ts.isVariableDeclaration(n.parent) ? n.parent.name.getText() : "cva"
+    if (
+      ts.isCallExpression(n) &&
+      ts.isIdentifier(n.expression) &&
+      n.expression.text === "cva"
+    ) {
+      const name = ts.isVariableDeclaration(n.parent)
+        ? n.parent.name.getText()
+        : "cva"
       const groups = prop(n.arguments[1], "variants")
       const defaults = prop(n.arguments[1], "defaultVariants")
       if (groups && ts.isObjectLiteralExpression(groups)) {
-        variants[name] = groups.properties.filter(ts.isPropertyAssignment).map((g) => ({
-          name: propName(g),
-          options: ts.isObjectLiteralExpression(g.initializer)
-            ? g.initializer.properties.map(propName).filter(Boolean)
-            : [],
-          default: text(prop(defaults, propName(g))),
-        }))
+        variants[name] = groups.properties
+          .filter(ts.isPropertyAssignment)
+          .map((g) => ({
+            name: propName(g),
+            options: ts.isObjectLiteralExpression(g.initializer)
+              ? g.initializer.properties.map(propName).filter(Boolean)
+              : [],
+            default: text(prop(defaults, propName(g))),
+          }))
       }
     }
-    if (ts.isJsxAttribute(n) && n.name.getText() === "data-slot" && n.initializer) {
+    if (
+      ts.isJsxAttribute(n) &&
+      n.name.getText() === "data-slot" &&
+      n.initializer
+    ) {
       const v = text(n.initializer)
       if (v) slots.add(v)
     }
@@ -80,8 +121,14 @@ function readComponent(file) {
   // name in front of each part's slot.
   const menu = sf.text.match(/createMenuParts\("([\w-]+)"/)?.[1]
   if (menu) {
-    const shared = readFileSync(join(root, "packages/ui/src/lib/menu-parts.tsx"), "utf8")
-    for (const [, part] of shared.matchAll(/data-slot=\{`\$\{slot\}-([\w-]+)`\}/g)) slots.add(`${menu}-${part}`)
+    const shared = readFileSync(
+      join(root, "packages/ui/src/lib/menu-parts.tsx"),
+      "utf8"
+    )
+    for (const [, part] of shared.matchAll(
+      /data-slot=\{`\$\{slot\}-([\w-]+)`\}/g
+    ))
+      slots.add(`${menu}-${part}`)
   }
   return { exports, variants, slots: [...slots] }
 }
@@ -93,28 +140,54 @@ function readStory(file) {
   const examples = []
   walk(sf, (n) => {
     if (ts.isVariableDeclaration(n) && n.name.getText() === "meta") {
-      const obj = ts.isSatisfiesExpression(n.initializer) || ts.isAsExpression(n.initializer)
-        ? n.initializer.expression
-        : n.initializer
+      const obj =
+        ts.isSatisfiesExpression(n.initializer) ||
+        ts.isAsExpression(n.initializer)
+          ? n.initializer.expression
+          : n.initializer
       title = text(prop(obj, "title"))
-      description = text(prop(prop(prop(prop(obj, "parameters"), "docs"), "description"), "component"))
+      description = text(
+        prop(
+          prop(prop(prop(obj, "parameters"), "docs"), "description"),
+          "component"
+        )
+      )
     }
-    if (ts.isVariableStatement(n) && n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
-      stories.push(...n.declarationList.declarations.map((d) => d.name.getText()))
+    if (
+      ts.isVariableStatement(n) &&
+      n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+    ) {
+      stories.push(
+        ...n.declarationList.declarations.map((d) => d.name.getText())
+      )
       for (const d of n.declarationList.declarations) {
-        const obj = d.initializer && ts.isSatisfiesExpression(d.initializer) ? d.initializer.expression : d.initializer
+        const obj =
+          d.initializer && ts.isSatisfiesExpression(d.initializer)
+            ? d.initializer.expression
+            : d.initializer
         const render = prop(obj, "render")
         if (render && ts.isArrowFunction(render) && !ts.isBlock(render.body)) {
           let body = render.body
           while (ts.isParenthesizedExpression(body)) body = body.expression
-          if (ts.isJsxElement(body) || ts.isJsxSelfClosingElement(body) || ts.isJsxFragment(body)) {
-            examples.push(dedent(body.getText(), body.getStart() - sf.text.lastIndexOf("\n", body.getStart()) - 1))
+          if (
+            ts.isJsxElement(body) ||
+            ts.isJsxSelfClosingElement(body) ||
+            ts.isJsxFragment(body)
+          ) {
+            examples.push(
+              dedent(
+                body.getText(),
+                body.getStart() - sf.text.lastIndexOf("\n", body.getStart()) - 1
+              )
+            )
           }
         }
       }
     }
   })
-  upstream = sf.text.match(/https:\/\/ui\.shadcn\.com\/docs\/components\/[\w/-]+/)?.[0]
+  upstream = sf.text.match(
+    /https:\/\/ui\.shadcn\.com\/docs\/components\/[\w/-]+/
+  )?.[0]
   return { title, description, upstream, stories, examples }
 }
 
@@ -127,7 +200,9 @@ const entries = readdirSync(componentsDir)
   .sort()
   .map((f) => {
     const slug = f.replace(/\.tsx$/, "")
-    const story = storyFiles.has(`${slug}.stories.tsx`) ? readStory(join(storiesDir, `${slug}.stories.tsx`)) : {}
+    const story = storyFiles.has(`${slug}.stories.tsx`)
+      ? readStory(join(storiesDir, `${slug}.stories.tsx`))
+      : {}
     return { slug, ...readComponent(join(componentsDir, f)), ...story }
   })
 
@@ -145,7 +220,9 @@ if (full) {
   const lines = [
     `# Glaze (${pkg}): full component reference`,
     "",
-    "> Every Glaze component: what it is for, how to import it, its variants, its parts and a short example. The short index is " + site + "/llms.txt.",
+    "> Every Glaze component: what it is for, how to import it, its variants, its parts and a short example. The short index is " +
+      site +
+      "/llms.txt.",
     "",
     "Install with `npx @amit-kap/glaze init`. Components carry no visual values: every colour, radius, size, type, shadow and motion value is a CSS token, set by the theme on `data-theme`.",
     "",
@@ -154,15 +231,28 @@ if (full) {
     const name = c.title?.split("/").pop() ?? c.slug
     lines.push(`## ${name}`, "")
     if (c.description) lines.push(c.description, "")
-    lines.push("```tsx", `import { ${c.exports.join(", ")} } from "${pkg}/components/${c.slug}"`, "```", "")
+    lines.push(
+      "```tsx",
+      `import { ${c.exports.join(", ")} } from "${pkg}/components/${c.slug}"`,
+      "```",
+      ""
+    )
     for (const [fn, groups] of Object.entries(c.variants)) {
       lines.push(`Variants (\`${fn}\`):`, "")
       for (const g of groups) {
-        lines.push(`- \`${g.name}\`: ${g.options.map((o) => `\`${o}\``).join(", ")}${g.default ? ` (default \`${g.default}\`)` : ""}`)
+        lines.push(
+          `- \`${g.name}\`: ${g.options.map((o) => `\`${o}\``).join(", ")}${g.default ? ` (default \`${g.default}\`)` : ""}`
+        )
       }
       lines.push("")
     }
-    if (c.slots.length) lines.push("Parts, by `data-slot`: " + c.slots.map((s) => `\`${s}\``).join(", ") + ".", "")
+    if (c.slots.length)
+      lines.push(
+        "Parts, by `data-slot`: " +
+          c.slots.map((s) => `\`${s}\``).join(", ") +
+          ".",
+        ""
+      )
     const code = example(c)
     if (code) lines.push("Example:", "", "```tsx", code, "```", "")
     lines.push(`Live: ${site}/showcase/#/${c.slug}`, "")
@@ -180,20 +270,39 @@ for (const c of entries) {
   const name = c.title?.split("/").pop() ?? c.slug
   const lines = [`# ${name}`, ""]
   if (c.description) lines.push(c.description, "")
-  lines.push("```tsx", `import { ${c.exports.join(", ")} } from "${pkg}/components/${c.slug}"`, "```", "")
+  lines.push(
+    "```tsx",
+    `import { ${c.exports.join(", ")} } from "${pkg}/components/${c.slug}"`,
+    "```",
+    ""
+  )
   for (const [fn, groups] of Object.entries(c.variants)) {
     lines.push(`## Variants (\`${fn}\`)`, "")
     for (const g of groups) {
-      lines.push(`- \`${g.name}\`: ${g.options.map((o) => `\`${o}\``).join(", ")}${g.default ? ` (default \`${g.default}\`)` : ""}`)
+      lines.push(
+        `- \`${g.name}\`: ${g.options.map((o) => `\`${o}\``).join(", ")}${g.default ? ` (default \`${g.default}\`)` : ""}`
+      )
     }
     lines.push("")
   }
   if (c.slots.length) {
-    lines.push("## Parts", "", "Style or select parts by `data-slot`: " + c.slots.map((s) => `\`${s}\``).join(", ") + ".", "")
+    lines.push(
+      "## Parts",
+      "",
+      "Style or select parts by `data-slot`: " +
+        c.slots.map((s) => `\`${s}\``).join(", ") +
+        ".",
+      ""
+    )
   }
   if (c.title) {
     lines.push("## Examples", "")
-    lines.push(...c.stories.map((s) => `- [${s}](../?path=/story/${storyId(c.title, s)})`), "")
+    lines.push(
+      ...c.stories.map(
+        (s) => `- [${s}](../?path=/story/${storyId(c.title, s)})`
+      ),
+      ""
+    )
   }
   if (c.upstream) lines.push(`Upstream reference: ${c.upstream}`, "")
   writeFileSync(join(outDir, "llms", `${c.slug}.md`), lines.join("\n"))

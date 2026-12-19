@@ -156,4 +156,3 @@ test.describe("RTL", () => {
     await expect(handle).toBeFocused()
   })
 })
-

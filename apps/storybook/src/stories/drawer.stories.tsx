@@ -203,9 +203,7 @@ export const Position: Story = {
     <div className="flex flex-wrap gap-2">
       {SWIPE_DIRECTIONS.map((direction) => (
         <Drawer key={direction} swipeDirection={direction}>
-          <DrawerTrigger
-            render={<Button variant="secondary" />}
-          >
+          <DrawerTrigger render={<Button variant="secondary" />}>
             {direction[0].toUpperCase() + direction.slice(1)}
           </DrawerTrigger>
           <DrawerContent>

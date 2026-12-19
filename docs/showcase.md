@@ -42,117 +42,117 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 
 ### Actions
 
-| Component | Similar |
-| --- | --- |
-| Button | Button Group, Toggle, Reveal Button |
-| Button Group | Toggle Group, Segmented Control, Button |
-| Toggle | Switch, Checkbox, Toggle Group |
-| Toggle Group | Segmented Control, Button Group, Toggle |
-| Reveal Button | Button, Tooltip |
-| Segmented Control | Tabs, Toggle Group, Radio Group |
+| Component         | Similar                                 |
+| ----------------- | --------------------------------------- |
+| Button            | Button Group, Toggle, Reveal Button     |
+| Button Group      | Toggle Group, Segmented Control, Button |
+| Toggle            | Switch, Checkbox, Toggle Group          |
+| Toggle Group      | Segmented Control, Button Group, Toggle |
+| Reveal Button     | Button, Tooltip                         |
+| Segmented Control | Tabs, Toggle Group, Radio Group         |
 
 ### Inputs
 
-| Component | Similar |
-| --- | --- |
-| Input | Input Group, Textarea, Field |
-| Textarea | Input, Input Group, Field |
-| Input Group | Input, Number Field, Button Group |
-| Input OTP | Input, Number Field |
-| Number Field | Slider, Input, Input Group |
-| Select | Combobox, Dropdown Menu, Radio Group |
-| Combobox | Select, Command, Font Picker |
-| Checkbox | Switch, Radio Group, Toggle |
-| Radio Group | Select, Segmented Control, Checkbox |
-| Switch | Checkbox, Toggle, Segmented Control |
-| Slider | Number Field, Progress |
-| Calendar | Popover, Input |
-| Field | Label, Input, Property Row |
-| Label | Field, Input |
+| Component    | Similar                              |
+| ------------ | ------------------------------------ |
+| Input        | Input Group, Textarea, Field         |
+| Textarea     | Input, Input Group, Field            |
+| Input Group  | Input, Number Field, Button Group    |
+| Input OTP    | Input, Number Field                  |
+| Number Field | Slider, Input, Input Group           |
+| Select       | Combobox, Dropdown Menu, Radio Group |
+| Combobox     | Select, Command, Font Picker         |
+| Checkbox     | Switch, Radio Group, Toggle          |
+| Radio Group  | Select, Segmented Control, Checkbox  |
+| Switch       | Checkbox, Toggle, Segmented Control  |
+| Slider       | Number Field, Progress               |
+| Calendar     | Popover, Input                       |
+| Field        | Label, Input, Property Row           |
+| Label        | Field, Input                         |
 
 ### Navigation
 
-| Component | Similar |
-| --- | --- |
-| Sidebar | Navigation Menu, Drawer, Panel Section |
-| Breadcrumb | Pagination, Navigation Menu |
-| Tabs | Segmented Control, Navigation Menu, Accordion |
-| Menubar | Dropdown Menu, Navigation Menu, Context Menu |
-| Navigation Menu | Menubar, Sidebar, Tabs |
-| Pagination | Breadcrumb, Data Table, Carousel |
-| Command | Combobox, Dropdown Menu, Dialog |
+| Component       | Similar                                       |
+| --------------- | --------------------------------------------- |
+| Sidebar         | Navigation Menu, Drawer, Panel Section        |
+| Breadcrumb      | Pagination, Navigation Menu                   |
+| Tabs            | Segmented Control, Navigation Menu, Accordion |
+| Menubar         | Dropdown Menu, Navigation Menu, Context Menu  |
+| Navigation Menu | Menubar, Sidebar, Tabs                        |
+| Pagination      | Breadcrumb, Data Table, Carousel              |
+| Command         | Combobox, Dropdown Menu, Dialog               |
 
 ### Overlays
 
-| Component | Similar |
-| --- | --- |
-| Alert Dialog | Dialog, Alert, Toast |
-| Context Menu | Dropdown Menu, Menubar |
-| Dialog | Alert Dialog, Drawer, Popover |
-| Drawer | Dialog, Sidebar, Popover |
-| Dropdown Menu | Context Menu, Select, Menubar |
-| Popover | Tooltip, Dropdown Menu, Dialog |
-| Tooltip | Popover, Kbd |
+| Component     | Similar                        |
+| ------------- | ------------------------------ |
+| Alert Dialog  | Dialog, Alert, Toast           |
+| Context Menu  | Dropdown Menu, Menubar         |
+| Dialog        | Alert Dialog, Drawer, Popover  |
+| Drawer        | Dialog, Sidebar, Popover       |
+| Dropdown Menu | Context Menu, Select, Menubar  |
+| Popover       | Tooltip, Dropdown Menu, Dialog |
+| Tooltip       | Popover, Kbd                   |
 
 ### Feedback
 
-| Component | Similar |
-| --- | --- |
-| Alert | Toast, Alert Dialog, Badge |
-| Toast | Alert, Alert Dialog |
-| Progress | Spinner, Skeleton, Slider |
-| Skeleton | Spinner, Progress, Empty |
-| Spinner | Progress, Skeleton |
-| Status Dot | Badge, Spinner |
-| Badge | Status Dot, Contrast Badge, Kbd |
-| Empty | Skeleton, Alert, Card |
+| Component  | Similar                         |
+| ---------- | ------------------------------- |
+| Alert      | Toast, Alert Dialog, Badge      |
+| Toast      | Alert, Alert Dialog             |
+| Progress   | Spinner, Skeleton, Slider       |
+| Skeleton   | Spinner, Progress, Empty        |
+| Spinner    | Progress, Skeleton              |
+| Status Dot | Badge, Spinner                  |
+| Badge      | Status Dot, Contrast Badge, Kbd |
+| Empty      | Skeleton, Alert, Card           |
 
 ### Data display
 
-| Component | Similar |
-| --- | --- |
-| Chart | Data Table, Progress |
-| Data Table | Table, Pagination, List Row |
-| Table | Data Table, List Row, Property Row |
-| Card | Item, Panel Section, Empty |
-| Avatar | Badge, Status Dot, Item |
-| Kbd | Badge, Tooltip |
-| List Row | Item, Property Row, Table |
-| Marker | Separator, Badge |
-| Item | List Row, Card, Attachment |
-| Code Block | Kbd, Textarea |
-| Carousel | Scroll Area, Pagination |
-| Accordion | Collapsible, Tabs, Panel Section |
-| Collapsible | Accordion, Panel Section |
+| Component   | Similar                            |
+| ----------- | ---------------------------------- |
+| Chart       | Data Table, Progress               |
+| Data Table  | Table, Pagination, List Row        |
+| Table       | Data Table, List Row, Property Row |
+| Card        | Item, Panel Section, Empty         |
+| Avatar      | Badge, Status Dot, Item            |
+| Kbd         | Badge, Tooltip                     |
+| List Row    | Item, Property Row, Table          |
+| Marker      | Separator, Badge                   |
+| Item        | List Row, Card, Attachment         |
+| Code Block  | Kbd, Textarea                      |
+| Carousel    | Scroll Area, Pagination            |
+| Accordion   | Collapsible, Tabs, Panel Section   |
+| Collapsible | Accordion, Panel Section           |
 
 ### Conversation
 
-| Component | Similar |
-| --- | --- |
-| Questionnaire | Radio Group, Field, Card |
-| Message Scroller | Scroll Area, Message |
-| Message | Bubble, Message Scroller, Avatar |
-| Attachment | Item, Message, Card |
-| Bubble | Message, Card |
+| Component        | Similar                          |
+| ---------------- | -------------------------------- |
+| Questionnaire    | Radio Group, Field, Card         |
+| Message Scroller | Scroll Area, Message             |
+| Message          | Bubble, Message Scroller, Avatar |
+| Attachment       | Item, Message, Card              |
+| Bubble           | Message, Card                    |
 
 ### Layout
 
-| Component | Similar |
-| --- | --- |
-| Resizable | Sidebar, Separator |
+| Component   | Similar                     |
+| ----------- | --------------------------- |
+| Resizable   | Sidebar, Separator          |
 | Scroll Area | Message Scroller, Resizable |
-| Separator | Marker, Resizable |
+| Separator   | Marker, Resizable           |
 
 ### Editor panels
 
-| Component | Similar |
-| --- | --- |
-| Color Picker | Color Field, Color Swatch, Gradient Editor |
-| Color Field | Color Picker, Color Swatch, Input |
-| Color Swatch | Color Field, Color Picker |
-| Contrast Badge | Badge, Color Field |
-| Gradient Editor | Color Picker, Slider |
-| Font Picker | Combobox, Select |
-| Alignment Grid | Segmented Control, Toggle Group |
-| Panel Section | Collapsible, Accordion, Property Row |
-| Property Row | Field, List Row, Panel Section |
+| Component       | Similar                                    |
+| --------------- | ------------------------------------------ |
+| Color Picker    | Color Field, Color Swatch, Gradient Editor |
+| Color Field     | Color Picker, Color Swatch, Input          |
+| Color Swatch    | Color Field, Color Picker                  |
+| Contrast Badge  | Badge, Color Field                         |
+| Gradient Editor | Color Picker, Slider                       |
+| Font Picker     | Combobox, Select                           |
+| Alignment Grid  | Segmented Control, Toggle Group            |
+| Panel Section   | Collapsible, Accordion, Property Row       |
+| Property Row    | Field, List Row, Panel Section             |

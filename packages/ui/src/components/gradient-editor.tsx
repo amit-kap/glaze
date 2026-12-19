@@ -275,7 +275,7 @@ function GradientEditor({
               data-selected={isSelected ? "true" : undefined}
               aria-label={`Stop ${index + 1} of ${stops.length}, at ${item.position}%`}
               disabled={disabled}
-              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 cursor-default touch-none rounded-item-sm border outline-none focus-visible:ring-2 focus-visible:ring-ring data-selected:ring-2 data-selected:ring-primary rtl:translate-x-1/2"
+              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 cursor-default touch-none rounded-item-sm border outline-none focus-visible:ring-2 focus-visible:ring-ring rtl:translate-x-1/2 data-selected:ring-2 data-selected:ring-primary"
               style={{
                 insetInlineStart: `${item.position}%`,
                 backgroundColor: item.color,

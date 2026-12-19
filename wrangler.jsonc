@@ -8,7 +8,5 @@
   "name": "glaze-studio",
   "compatibility_date": "2026-11-05",
   "assets": { "directory": "./_site" },
-  "routes": [
-    { "pattern": "glaze.amitkap.com", "custom_domain": true }
-  ]
+  "routes": [{ "pattern": "glaze.amitkap.com", "custom_domain": true }],
 }

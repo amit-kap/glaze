@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { parseConfig } from "./config"
-import {
-  generateThemeCss,
-  readEmbeddedConfig,
-  readThemeCss,
-} from "./generate"
+import { generateThemeCss, readEmbeddedConfig, readThemeCss } from "./generate"
 
 const base = `:where(:root), [data-theme="nova"] {
   --primary: oklch(20% 0 0);
@@ -27,7 +23,7 @@ describe("generateThemeCss", () => {
       }),
       base
     )
-    expect(css).toContain("[data-theme=\"ocean\"]")
+    expect(css).toContain('[data-theme="ocean"]')
     expect(css).toContain("--primary: oklch(50% 0.2 240);")
     expect(css).toContain("Glaze theme v1")
     const parsed = readThemeCss(css)
@@ -81,10 +77,11 @@ describe("generateThemeCss", () => {
   })
 
   it("fails on an unclosed block or a malformed declaration", () => {
-    expect(() => readThemeCss(`[data-theme="x"] { --a: red;`)).toThrow(/unclosed/)
-    expect(() =>
-      readThemeCss(`[data-theme="x"] { --a red; }`)
-    ).toThrow(/not a declaration/)
+    expect(() => readThemeCss(`[data-theme="x"] { --a: red;`)).toThrow(
+      /unclosed/
+    )
+    expect(() => readThemeCss(`[data-theme="x"] { --a red; }`)).toThrow(
+      /not a declaration/
+    )
   })
 })
-

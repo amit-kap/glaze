@@ -154,4 +154,3 @@ Agents search this file for a number; they never read it whole.
 ## Exports and stories
 
 66. `csp-provider` has no story, tile or cell: it is a direct re-export of Base UI's `CSPProvider` and renders no UI of its own. Passing a nonce needs a real CSP page, which a demo frame without a policy cannot show. The other re-exports live inside components that have a story, so this is the only exemption from the acceptance rule that every component has a story, tile and cell. `check:catalog` verifies that every public export in `packages/ui/package.json` also exists in `glaze-build.mjs`.
-

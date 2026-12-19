@@ -70,7 +70,7 @@ function SelectTrigger({
         data-slot="select-icon"
         className="pointer-events-none flex text-muted-foreground"
       >
-        <ChevronDownIcon className="size-(--icon-size) in-data-[size=xs]:size-(--icon-size).5" />
+        <ChevronDownIcon className="in-data-[size=xs]:size-(--icon-size).5 size-(--icon-size)" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

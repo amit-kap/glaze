@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **T59** `chore` Smaller loose ends from the Fluid Functionalism run: Card, Alert and Attachment use the popover surface so they step inside popups, a hand-added ScrollBar brings its edge fade, wide typeset tables fade at the sides, the showcase Dialog tile is a live Dialog, Item's leading override and section-label glide are already handled by T85 and T49, and the repo passes Prettier.
+
 - **T99** `chore` Verify package exports and fill story gaps: `check:catalog` compares source and built exports, and `csp-provider` has a documented exemption from story, tile and cell.
 - **T98** `chore` Share one base field recipe: `fieldSurface` and `fieldSize` in `lib/control-styles.ts` drive the base shape and heights of Input, Textarea, Select, Combobox, InputGroup, NumberField, ColorField and Questionnaire.
 - **T97** `chore` Share popup shell and dialog chrome: popup mount and positioner layer live in `lib/popup-scope` and `lib/popup-styles`, and Dialog and AlertDialog share their backdrop and motion classes.
@@ -25,6 +27,7 @@
 - **T75** `ux` Settle the busy dot under reduced motion: the busy StatusDot is a fade and keeps running under reduced motion like the Skeleton pulse and the InputOTP caret blink, through the new `--loop-breathe-duration`.
 
 ## 1.1 (2026-12-19)
+
 - **T67** dropped: the showcase keeps its desktop layout and has no phone support for now.
 - **T16** `chore` Merge IconSwitch into Switch: `Switch` takes `icon` and `checkedIcon`, and `IconSwitch` is gone.
 - **T17** `chore` Merge InsetSlider into Slider: `Slider` takes `variant="inset"` with `size`, `ticks` and `showMinMax`, and `InsetSlider` is gone.
@@ -99,6 +102,7 @@
 - **T84** `ux` Match the showcase's logo to the home page: a 32px mark and "Glaze" in 16px bold, in the same font.
 
 ## 1.0 (2026-12-12)
+
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.
 - **T13** `bug` Components that break in right-to-left (from doctors-template-website): the Switch thumb now travels the other way under `dir="rtl"`, the arrows of Breadcrumb, Pagination, Carousel, DataTable, DropdownMenu and ContextMenu mirror, and the Carousel buttons use logical insets. `e2e/rtl.spec.ts` checks the ten components the site uses.
 - **T1** `chore` Set up the project: done before the move to this layout, with a Turborepo monorepo of React packages and apps and `npm run check:tokens && npm run check:catalog && npx turbo lint typecheck build` as the check.

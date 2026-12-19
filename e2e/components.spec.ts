@@ -430,9 +430,9 @@ test.describe("Components", () => {
         const root = document.querySelector(
           "[data-slot=switch][data-variant=icon]"
         )!
-        const cell = root.querySelector(
-          "[data-slot=switch-off-icon]"
-        )!.getBoundingClientRect()
+        const cell = root
+          .querySelector("[data-slot=switch-off-icon]")!
+          .getBoundingClientRect()
         const thumb = root
           .querySelector("[data-slot=switch-thumb]")!
           .getBoundingClientRect()
@@ -474,4 +474,3 @@ test.describe("Components", () => {
     await expect(trigger).toBeFocused()
   })
 })
-

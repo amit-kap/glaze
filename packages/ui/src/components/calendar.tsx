@@ -151,7 +151,10 @@ function Calendar({
         Chevron: ({ className, orientation, ...props }) => {
           if (orientation === "left") {
             return (
-              <ChevronLeftIcon className={cn("size-(--icon-size)", className)} {...props} />
+              <ChevronLeftIcon
+                className={cn("size-(--icon-size)", className)}
+                {...props}
+              />
             )
           }
 
@@ -165,7 +168,10 @@ function Calendar({
           }
 
           return (
-            <ChevronDownIcon className={cn("size-(--icon-size)", className)} {...props} />
+            <ChevronDownIcon
+              className={cn("size-(--icon-size)", className)}
+              {...props}
+            />
           )
         },
         DayButton: ({ ...props }) => (

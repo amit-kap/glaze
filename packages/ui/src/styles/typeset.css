@@ -421,6 +421,7 @@
     line-height: var(--typeset-table-leading);
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) transparent;
+    @apply scroll-fade-x;
   }
   :where(.typeset, .typeset-compact)
     :where(thead, tbody, tfoot):not(:where(.not-typeset, .not-typeset *)) {
