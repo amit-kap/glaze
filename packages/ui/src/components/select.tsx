@@ -3,7 +3,12 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { fieldState, fieldStateQuiet } from "@amit-kap/glaze/lib/control-styles"
+import {
+  fieldSize,
+  fieldState,
+  fieldStateQuiet,
+  fieldSurface,
+} from "@amit-kap/glaze/lib/control-styles"
 import {
   popupLayer,
   popupMotion,
@@ -52,7 +57,9 @@ function SelectTrigger({
       data-size={size}
       data-variant={variant}
       className={cn(
-        "flex w-fit items-center justify-between gap-1.5 rounded-control border border-input bg-(--input-fill) py-2 ps-2.5 pe-2 text-body whitespace-nowrap transition-colors outline-none select-none data-placeholder:text-muted-foreground data-[size=default]:h-control-md data-[size=lg]:h-control-lg data-[size=xs]:h-control-xs data-[size=xs]:gap-1 data-[size=xs]:rounded-(--button-radius-xs) data-[size=xs]:py-0 data-[size=xs]:ps-2 data-[size=xs]:pe-1.5 data-[size=xs]:text-caption *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
+        fieldSurface,
+        fieldSize.default,
+        "flex w-fit items-center justify-between gap-1.5 py-2 ps-2.5 pe-2 text-body whitespace-nowrap select-none data-placeholder:text-muted-foreground data-[size=default]:h-control-md data-[size=lg]:h-control-lg data-[size=xs]:h-control-xs data-[size=xs]:gap-1 data-[size=xs]:rounded-(--button-radius-xs) data-[size=xs]:py-0 data-[size=xs]:ps-2 data-[size=xs]:pe-1.5 data-[size=xs]:text-caption *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
         variant === "quiet" ? fieldStateQuiet : fieldState,
         className
       )}

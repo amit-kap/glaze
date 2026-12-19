@@ -5,7 +5,12 @@ import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionn
 import { cn } from "@amit-kap/glaze/lib/utils"
 
 import { buttonVariants, type Button } from "@amit-kap/glaze/components/button"
-import { fieldState, textControl } from "@amit-kap/glaze/lib/control-styles"
+import {
+  fieldSize,
+  fieldState,
+  fieldSurface,
+  textControl,
+} from "@amit-kap/glaze/lib/control-styles"
 import { CheckIcon } from "lucide-react"
 
 function Questionnaire({
@@ -170,7 +175,9 @@ function QuestionnaireInput({
       <QuestionnairePrimitive.Input
         data-slot="questionnaire-input"
         className={cn(
-          "h-control-md min-h-11 w-full min-w-0 rounded-control border border-input bg-(--input-fill) px-2.5 py-1 transition-colors outline-none sm:min-h-0 dark:bg-input/30",
+          fieldSurface,
+          fieldSize.default,
+          "min-h-11 w-full min-w-0 px-2.5 py-1 sm:min-h-0 dark:bg-input/30",
           textControl,
           fieldState,
           "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground",

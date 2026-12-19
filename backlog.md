@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T98** `chore` **Share one base field recipe**
-
-  Field shell, size and focus styles are retyped across Input, Select, Combobox, NumberField, ColorField, Textarea and Questionnaire, and repeat `data-[size=xs]:rounded-(--button-radius-xs)` and similar rules by hand.
-
-  Done when: one recipe in `lib/control-styles.ts` or a shared part drives every field's base shape and sizes, and components keep their current props and look.
-
 - **T99** `chore` **Verify package exports and fill story gaps**
 
   The build script mirrors the source `exports` map by hand, so a new public path can drift between source and dist, and `csp-provider` is the one component file with no story, tile or cell.

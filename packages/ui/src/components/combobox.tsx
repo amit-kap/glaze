@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import {
+  fieldSurface,
   fieldWithinState,
   textControl,
 } from "@amit-kap/glaze/lib/control-styles"
@@ -268,7 +269,8 @@ function ComboboxChips({
       data-slot="combobox-chips"
       data-size={size}
       className={cn(
-        "group/combobox-chips flex min-h-control-md flex-wrap items-center gap-1 rounded-control border border-input bg-(--input-fill) bg-clip-padding px-2.5 py-[min(--spacing(1),calc((var(--control-md)---spacing(6))/2))] text-body has-data-[slot=combobox-chip]:px-1 data-[size=lg]:min-h-control-lg data-[size=xs]:min-h-control-xs data-[size=xs]:rounded-(--button-radius-xs) data-[size=xs]:px-2 data-[size=xs]:py-px data-[size=xs]:text-caption data-[size=xs]:has-data-[slot=combobox-chip]:px-1 dark:bg-input/30",
+        fieldSurface,
+        "group/combobox-chips flex min-h-control-md flex-wrap items-center gap-1 bg-clip-padding px-2.5 py-[min(--spacing(1),calc((var(--control-md)---spacing(6))/2))] text-body has-data-[slot=combobox-chip]:px-1 data-[size=lg]:min-h-control-lg data-[size=xs]:min-h-control-xs data-[size=xs]:rounded-(--button-radius-xs) data-[size=xs]:px-2 data-[size=xs]:py-px data-[size=xs]:text-caption data-[size=xs]:has-data-[slot=combobox-chip]:px-1 dark:bg-input/30",
         fieldWithinState,
         // A chip can hold the focus too.
         "focus-within:border-ring",

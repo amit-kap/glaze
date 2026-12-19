@@ -7,6 +7,17 @@
 // Disabled controls fade once, on the control itself (`opacity-disabled`);
 // the base layer already gives them the default cursor.
 
+/** The base box every bordered field shares: Input, Textarea, Select, Combobox chips, InputGroup, NumberField, ColorField and Questionnaire. */
+export const fieldSurface =
+  "rounded-control border border-input bg-(--input-fill) transition-colors outline-none"
+
+/** The three field heights, with the xs corner that goes with the smaller field. */
+export const fieldSize = {
+  xs: "h-control-xs rounded-(--button-radius-xs)",
+  default: "h-control-md",
+  lg: "h-control-lg",
+} as const
+
 /** Bordered text fields: input, textarea, select trigger, OTP slot. */
 export const fieldState =
   "hover:not-disabled:not-focus-visible:not-aria-invalid:border-(--control-hover-border) focus-visible:border-ring aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) user-invalid:border-(--control-invalid-border) user-invalid:ring-3 user-invalid:ring-(--control-invalid-ring) disabled:pointer-events-none disabled:opacity-disabled"

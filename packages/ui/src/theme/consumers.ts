@@ -403,6 +403,7 @@ export const settingConsumers: Record<string, string[]> = {
     "select",
     "sidebar",
     "tabs",
+    "textarea",
     "toggle",
     "toggle-group",
   ],

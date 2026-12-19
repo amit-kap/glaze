@@ -1,6 +1,10 @@
 "use client"
 
-import { fieldWithinState } from "@amit-kap/glaze/lib/control-styles"
+import {
+  fieldSize,
+  fieldSurface,
+  fieldWithinState,
+} from "@amit-kap/glaze/lib/control-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -19,16 +23,17 @@ import * as React from "react"
 
 const numberFieldVariants = cva(
   cn(
-    "group/number-field flex w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) text-body",
+    fieldSurface,
+    "group/number-field flex w-full min-w-0 items-center text-body",
     // Hover, focus, invalid and disabled, like every other field box.
     fieldWithinState
   ),
   {
     variants: {
       size: {
-        xs: "h-control-xs rounded-(--button-radius-xs)",
-        default: "h-control-md",
-        lg: "h-control-lg",
+        xs: fieldSize.xs,
+        default: fieldSize.default,
+        lg: fieldSize.lg,
       },
     },
     defaultVariants: { size: "default" },

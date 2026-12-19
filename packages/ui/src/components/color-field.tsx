@@ -13,7 +13,11 @@ import {
   type ColorFormat,
   type Rgba,
 } from "@amit-kap/glaze/lib/color"
-import { fieldWithinState } from "@amit-kap/glaze/lib/control-styles"
+import {
+  fieldSize,
+  fieldSurface,
+  fieldWithinState,
+} from "@amit-kap/glaze/lib/control-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import * as React from "react"
 import { NumberField } from "@amit-kap/glaze/components/number-field"
@@ -115,7 +119,9 @@ function ColorField({
       <div
         data-slot="color-field-group"
         className={cn(
-          "flex h-control-xs min-w-0 flex-1 items-center rounded-control border border-input bg-(--input-fill)",
+          fieldSurface,
+          fieldSize.xs,
+          "flex min-w-0 flex-1 items-center",
           fieldWithinState
         )}
       >
