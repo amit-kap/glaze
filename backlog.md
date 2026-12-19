@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T79** `bug` **Announce Pagination links as links**
-
-  Pagination draws its links through Button, which gives each one a button role, so a screen reader calls a link a button.
-
-  Done when: Pagination's links have the link role and look the same.
-
 - **T81** `bug` **Make Contrast Badge readable on fills**
 
   Contrast Badge draws its text in the page's text colour with no background of its own, so on a dark fill such as primary it is black on black. Its own "on a fill" example shows it.

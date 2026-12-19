@@ -324,6 +324,14 @@ test.describe("Cells", () => {
     expect(unnamed).toEqual([])
   })
 
+  test("Pagination links have the link role", async ({ page }) => {
+    await open(page)
+    const links = page
+      .locator("[data-cell=pagination]")
+      .getByRole("link")
+    expect(await links.count()).toBeGreaterThan(0)
+  })
+
   test("a Command below the fold leaves the page at the top", async ({
     page,
   }) => {

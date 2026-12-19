@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T79** `bug` Announce Pagination links as links: PaginationLink draws a plain anchor with the button variants, so screen readers call it a link and it looks the same.
 - **T78** `bug` Let Color Picker render on a server: it reads EyeDropper through a client snapshot after hydration, so a pre-rendered Color Picker hydrates with no error.
 - **T77** `bug` Stop Command scrolling the page on load: Command rows scroll only their own list, so a Command below the fold leaves the page where it is and the showcase workaround is gone.
 - **T76** `bug` Give controls their accessible names: Combobox chip remove buttons and Slider thumbs take the accessible name given to their control, and the known gaps are gone from `e2e/cells.spec.ts`.

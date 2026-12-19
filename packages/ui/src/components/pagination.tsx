@@ -1,7 +1,10 @@
 import * as React from "react"
 import { cn } from "@amit-kap/glaze/lib/utils"
 
-import { Button } from "@amit-kap/glaze/components/button"
+import {
+  buttonVariants,
+  type Button,
+} from "@amit-kap/glaze/components/button"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -49,19 +52,16 @@ function PaginationLink({
   ...props
 }: PaginationLinkProps) {
   return (
-    <Button
-      variant={isActive ? "outline" : "ghost"}
-      size={size}
-      className={cn("tabular-nums", className)}
-      nativeButton={false}
-      render={
-        <a
-          aria-current={isActive ? "page" : undefined}
-          data-slot="pagination-link"
-          data-active={isActive}
-          {...props}
-        />
-      }
+    <a
+      aria-current={isActive ? "page" : undefined}
+      data-slot="pagination-link"
+      data-active={isActive}
+      className={cn(
+        buttonVariants({ variant: isActive ? "outline" : "ghost", size }),
+        "tabular-nums",
+        className
+      )}
+      {...props}
     />
   )
 }
