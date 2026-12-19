@@ -418,4 +418,36 @@ test.describe("Components", () => {
       expect(popup).toContain(floating)
     }
   })
+
+  test("the icon switch stays centred in compact density", async ({ page }) => {
+    await page.goto(`${showcase}#/switch`)
+    await page.waitForSelector("[data-slot=switch][data-variant=icon]")
+    const size = (density: "comfortable" | "compact") =>
+      page.evaluate((density) => {
+        if (density === "compact")
+          document.documentElement.setAttribute("data-density", "compact")
+        else document.documentElement.removeAttribute("data-density")
+        const root = document.querySelector(
+          "[data-slot=switch][data-variant=icon]"
+        )!
+        const cell = root.querySelector(
+          "[data-slot=switch-off-icon]"
+        )!.getBoundingClientRect()
+        const thumb = root
+          .querySelector("[data-slot=switch-thumb]")!
+          .getBoundingClientRect()
+        const box = root.getBoundingClientRect()
+        return {
+          root: Math.round(box.height),
+          cell: Math.round(cell.height),
+          thumb: Math.round(thumb.height),
+          inset: Math.round(thumb.top - box.top),
+        }
+      }, density)
+    const comfortable = await size("comfortable")
+    const compact = await size("compact")
+    expect(comfortable).toEqual({ root: 32, cell: 24, thumb: 24, inset: 5 })
+    expect(compact).toEqual({ root: 28, cell: 20, thumb: 20, inset: 5 })
+  })
 })
+

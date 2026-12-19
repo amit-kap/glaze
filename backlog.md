@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T89** `bug` **Fix Switch icon geometry in compact**
-
-  The icon variant's root height uses `h-control-xs` or `h-control-md`, which scale with density, but its cells, thumb and `translate-x-5`/`translate-x-6` are fixed, so the thumb and icons drift out of place in compact density.
-
-  Done when: both icon sizes line up in comfortable and compact density, with an e2e check.
-
 - **T90** `bug` **Give contained Sidebar drawer dialog semantics**
 
   The contained mobile sidebar draws its own overlay with `role="dialog"` and `aria-label="Sidebar"` but has no `aria-modal`, focus trap, initial focus or Escape handling, unlike the Drawer path used outside a frame.

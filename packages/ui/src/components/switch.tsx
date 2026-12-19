@@ -11,17 +11,18 @@ import { choiceState } from "@amit-kap/glaze/lib/control-styles"
 // follow data-checked.
 const iconSizes = {
   sm: {
-    root: "h-control-xs p-0.5",
-    cell: "size-5 [&_svg:not([class*='size-'])]:size-(--icon-size)",
+    // the cell is the root height less its padding, so it follows density.
+    root: "h-control-xs p-0.5 [--switch-cell:calc(var(--control-xs)-var(--space))] [--switch-icon:calc(var(--switch-cell)*0.7)]",
+    cell: "size-(--switch-cell) [&_svg:not([class*='size-'])]:size-(--switch-icon)",
     // start offset = root padding; travel = one cell width.
     thumb:
-      "inset-y-0.5 inset-s-0.5 size-5 data-checked:translate-x-5 rtl:data-checked:-translate-x-5",
+      "inset-y-0.5 inset-s-0.5 size-(--switch-cell) data-checked:translate-x-(--switch-cell) rtl:data-checked:-translate-x-(--switch-cell)",
   },
   default: {
-    root: "h-control-md p-1",
-    cell: "size-6 [&_svg:not([class*='size-'])]:size-(--icon-size)",
+    root: "h-control-md p-1 [--switch-cell:calc(var(--control-md)-var(--space)*2)] [--switch-icon:calc(var(--switch-cell)*0.75)]",
+    cell: "size-(--switch-cell) [&_svg:not([class*='size-'])]:size-(--switch-icon)",
     thumb:
-      "inset-y-1 inset-s-1 size-6 data-checked:translate-x-6 rtl:data-checked:-translate-x-6",
+      "inset-y-1 inset-s-1 size-(--switch-cell) data-checked:translate-x-(--switch-cell) rtl:data-checked:-translate-x-(--switch-cell)",
   },
 }
 
