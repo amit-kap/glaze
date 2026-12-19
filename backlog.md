@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T78** `bug` **Let Color Picker render on a server**
-
-  Color Picker reads `window` while rendering, to decide whether to show the eyedropper. The server and the browser then disagree, and React reports a hydration error.
-
-  Done when: a pre-rendered page with a Color Picker hydrates with no error.
-
 - **T79** `bug` **Announce Pagination links as links**
 
   Pagination draws its links through Button, which gives each one a button role, so a screen reader calls a link a button.

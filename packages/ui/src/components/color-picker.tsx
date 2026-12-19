@@ -112,8 +112,14 @@ function ColorPicker({
   const format = formatProp ?? formatState
   const rgba = hsvaToRgba(hsva)
   const areaRef = React.useRef<HTMLDivElement>(null)
-  const canPick =
-    !hideEyedropper && typeof window !== "undefined" && "EyeDropper" in window
+  // The server has no EyeDropper, and the first client render must match the
+  // server's markup; the browser snapshot shows the button after hydration.
+  const hasEyeDropper = React.useSyncExternalStore(
+    () => () => {},
+    () => "EyeDropper" in window,
+    () => false
+  )
+  const canPick = !hideEyedropper && hasEyeDropper
 
   // Every change comes through here: keep the hue for greys, then report.
   const commit = (next: Hsva, nextFormat = format) => {
