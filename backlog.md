@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T94** `chore` **Add unit tests for pure theme logic**
-
-  `lib/color.ts`, `lib/generate.ts` and `lib/config.ts` are 400+ lines of pure conversion, CSS generation and migration logic with real edge cases, and they are tested only indirectly through Playwright.
-
-  Done when: the package has a unit test runner and tests cover colour conversions, config migrations and generated CSS without a browser.
-
 - **T95** `chore` **Harden theme CSS parsing in generateThemeCss**
 
   `lib/generate.ts` parses stylesheets with a flat `/([^{}]+)\\{([^{}]*)\\}/` regex and classifies blocks by selector substring, so nested or reformatted rules in a theme file can be silently classified into the wrong block.
