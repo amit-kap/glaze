@@ -2,9 +2,8 @@
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { popupEnter } from "@amit-kap/glaze/lib/popup-styles"
-import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
+import { popupEnter, popupLayer } from "@amit-kap/glaze/lib/popup-styles"
+import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
 
 function TooltipProvider({
   delay = 0,
@@ -40,8 +39,7 @@ function TooltipContent({
     TooltipPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
-  const container = usePortalContainer()
-  const scope = usePopupScope("tooltip")
+  const { container, scope } = usePopupMount("tooltip")
   return scope.wrap(
     <TooltipPrimitive.Portal container={container}>
       <TooltipPrimitive.Positioner
@@ -49,7 +47,7 @@ function TooltipContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-overlay"
+        className={popupLayer}
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"

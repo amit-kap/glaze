@@ -4,11 +4,14 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { fieldState, fieldStateQuiet } from "@amit-kap/glaze/lib/control-styles"
-import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
+import {
+  popupLayer,
+  popupMotion,
+  popupSurface,
+} from "@amit-kap/glaze/lib/popup-styles"
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
-import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
+import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
 
 const Select = SelectPrimitive.Root
 
@@ -81,8 +84,7 @@ function SelectContent({
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
   >) {
   const layerRef = useHighlightLayer<HTMLDivElement>()
-  const container = usePortalContainer()
-  const scope = usePopupScope()
+  const { container, scope } = usePopupMount()
   return scope.wrap(
     <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Positioner
@@ -91,7 +93,7 @@ function SelectContent({
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-overlay"
+        className={popupLayer}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"

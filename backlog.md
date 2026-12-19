@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T97** `chore` **Share popup shell and dialog chrome**
-
-  AlertDialog repeats most of Dialog's overlay and popup motion classes, and the portal-plus-positioner-plus-`z-overlay` boilerplate is retyped across seven popup components.
-
-  Done when: the shared popup mount and dialog motion live in one place with no public API change, and both checks and e2e pass.
-
 - **T98** `chore` **Share one base field recipe**
 
   Field shell, size and focus styles are retyped across Input, Select, Combobox, NumberField, ColorField, Textarea and Questionnaire, and repeat `data-[size=xs]:rounded-(--button-radius-xs)` and similar rules by hand.

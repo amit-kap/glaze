@@ -4,9 +4,8 @@ import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/naviga
 import { cva } from "class-variance-authority"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { ChevronDownIcon } from "lucide-react"
-import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
-import { popupSurface } from "@amit-kap/glaze/lib/popup-styles"
+import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
+import { popupLayer, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
 
 function NavigationMenu({
   align = "start",
@@ -107,8 +106,7 @@ function NavigationMenuPositioner({
   alignOffset = 0,
   ...props
 }: NavigationMenuPrimitive.Positioner.Props) {
-  const container = usePortalContainer()
-  const scope = usePopupScope()
+  const { container, scope } = usePopupMount()
   return scope.wrap(
     <NavigationMenuPrimitive.Portal container={container}>
       <NavigationMenuPrimitive.Positioner
@@ -117,7 +115,7 @@ function NavigationMenuPositioner({
         align={align}
         alignOffset={alignOffset}
         className={cn(
-          "isolate z-overlay h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-(--navigation-menu-duration) ease-enter data-instant:transition-none data-[side=bottom]:before:inset-x-0 data-[side=bottom]:before:-top-2.5",
+          `${popupLayer} h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-(--navigation-menu-duration) ease-enter data-instant:transition-none data-[side=bottom]:before:inset-x-0 data-[side=bottom]:before:-top-2.5`,
           className
         )}
         {...props}

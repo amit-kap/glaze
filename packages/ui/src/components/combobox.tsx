@@ -6,7 +6,11 @@ import {
   fieldWithinState,
   textControl,
 } from "@amit-kap/glaze/lib/control-styles"
-import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
+import {
+  popupLayer,
+  popupMotion,
+  popupSurface,
+} from "@amit-kap/glaze/lib/popup-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 
@@ -18,8 +22,7 @@ import {
   InputGroupInput,
 } from "@amit-kap/glaze/components/input-group"
 import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
-import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
+import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
 
 const Combobox = ComboboxPrimitive.Root
 
@@ -122,8 +125,7 @@ function ComboboxContent({
     ComboboxPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
-  const container = usePortalContainer()
-  const scope = usePopupScope()
+  const { container, scope } = usePopupMount()
   return scope.wrap(
     <ComboboxPrimitive.Portal container={container}>
       <ComboboxPrimitive.Positioner
@@ -132,7 +134,7 @@ function ComboboxContent({
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
-        className="isolate z-overlay"
+        className={popupLayer}
       >
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"

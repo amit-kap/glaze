@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T97** `chore` Share popup shell and dialog chrome: popup mount and positioner layer live in `lib/popup-scope` and `lib/popup-styles`, and Dialog and AlertDialog share their backdrop and motion classes.
 - **T96** `chore` Cross-check config inputs against catalog and cn: `check:catalog` fails on drift between `config.ts` inputs and catalog inputs and on missing cn easings, and the missing inputs and easings are added.
 - **T95** `chore` Harden theme CSS parsing in generateThemeCss: the parser matches braces and fails loudly on nested, unclosed or malformed rules, and unit tests cover light, dark and pin blocks.
 - **T94** `chore` Add unit tests for pure theme logic: Vitest runs in the package and tests cover colour conversions, config migrations and generated theme CSS.

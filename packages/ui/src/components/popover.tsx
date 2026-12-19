@@ -3,9 +3,12 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
-import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
+import {
+  popupLayer,
+  popupMotion,
+  popupSurface,
+} from "@amit-kap/glaze/lib/popup-styles"
+import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
@@ -43,8 +46,7 @@ function PopoverContent({
     | "collisionPadding"
     | "collisionAvoidance"
   >) {
-  const container = usePortalContainer()
-  const scope = usePopupScope()
+  const { container, scope } = usePopupMount()
   return scope.wrap(
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
@@ -56,7 +58,7 @@ function PopoverContent({
         anchor={anchor}
         collisionPadding={collisionPadding}
         collisionAvoidance={collisionAvoidance}
-        className="isolate z-overlay"
+        className={popupLayer}
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"

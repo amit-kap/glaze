@@ -3,11 +3,15 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@amit-kap/glaze/lib/utils"
+import {
+  dialogBackdrop,
+  dialogPopupMotion,
+} from "@amit-kap/glaze/lib/popup-styles"
 
 import { Button } from "@amit-kap/glaze/components/button"
 import { XIcon } from "lucide-react"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
+import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -40,7 +44,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-overlay bg-overlay duration-(--duration-fade-moderate) supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:duration-(--duration-exit-moderate) data-closed:fade-out-0",
+        dialogBackdrop,
         className
       )}
       {...props}
@@ -56,7 +60,7 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
 }) {
-  const scope = usePopupScope("dialog")
+  const { scope } = usePopupMount("dialog")
   return scope.wrap(
     <DialogPortal>
       <DialogOverlay />
@@ -64,7 +68,8 @@ function DialogContent({
         data-slot="dialog-content"
         {...scope.props}
         className={cn(
-          "fixed top-1/2 left-1/2 z-overlay grid w-full max-w-[calc(100%-(--spacing(8)))] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-container bg-popover p-4 text-body text-popover-foreground ring-1 ring-foreground/10 duration-(--duration-fade-moderate) outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:duration-(--duration-exit-moderate) data-closed:fade-out-0 data-closed:zoom-out-95",
+          dialogPopupMotion,
+          "fixed top-1/2 left-1/2 z-overlay grid w-full max-w-[calc(100%-(--spacing(8)))] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-container bg-popover p-4 text-body text-popover-foreground ring-1 ring-foreground/10 sm:max-w-sm",
           className
         )}
         {...props}

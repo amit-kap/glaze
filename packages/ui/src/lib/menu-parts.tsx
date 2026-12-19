@@ -5,10 +5,14 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 import { returnMenuFocus } from "@amit-kap/glaze/lib/menu-focus"
 import { cn } from "@amit-kap/glaze/lib/utils"
-import { popupMotion, popupSurface } from "@amit-kap/glaze/lib/popup-styles"
+import {
+  popupLayer,
+  popupMotion,
+  popupSurface,
+} from "@amit-kap/glaze/lib/popup-styles"
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
-import { usePopupScope } from "@amit-kap/glaze/lib/popup-scope"
+import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
 
 // The menu parts that dropdown-menu, context-menu and menubar share. In Base UI
 // the context menu's parts are Menu's parts (only Root, Trigger and Positioner
@@ -61,12 +65,11 @@ export function createMenuParts(
     ...props
   }: MenuContentProps) {
     const layerRef = useHighlightLayer<HTMLDivElement>()
-    const container = usePortalContainer()
-    const scope = usePopupScope()
+    const { container, scope } = usePopupMount()
     return scope.wrap(
       <MenuPrimitive.Portal container={container}>
         <Positioner
-          className="isolate z-overlay outline-none"
+          className={`${popupLayer} outline-none`}
           align={align}
           alignOffset={alignOffset}
           anchor={anchor}

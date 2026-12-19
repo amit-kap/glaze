@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import type { Density } from "@amit-kap/glaze/lib/theme"
+import { usePortalContainer } from "@amit-kap/glaze/components/portal-container"
 
 /** The density of the nearest `Density` above; none means the page's own. */
 export const DensityContext = React.createContext<Density | undefined>(
@@ -68,4 +69,11 @@ function usePopupScope(kind: PopupKind = "popup"): PopupScope {
   }
 }
 
-export { usePopupScope }
+/** Both things a popup takes from context: where it mounts and its scope props. */
+function usePopupMount(kind: PopupKind = "popup") {
+  const container = usePortalContainer()
+  const scope = usePopupScope(kind)
+  return { container, scope }
+}
+
+export { usePopupMount, usePopupScope }
