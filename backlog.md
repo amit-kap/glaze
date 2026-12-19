@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T99** `chore` **Verify package exports and fill story gaps**
-
-  The build script mirrors the source `exports` map by hand, so a new public path can drift between source and dist, and `csp-provider` is the one component file with no story, tile or cell.
-
-  Done when: `check:catalog` or another check fails when source and built exports diverge, and `csp-provider` has a story, tile and cell or a documented exemption.
-
 - **T59** `chore` **Smaller loose ends from the Fluid Functionalism run**
 
   Parts with `bg-card` or `bg-background` inside a dialog don't step a surface level; Showcase section labels don't glide like the other highlights; a ScrollBar added by hand gets no edge fade; Item's title still uses `leading-snug`; the showcase's static Dialog tile copies the close button's classes and can drift; a wide `typeset` table has no edge fade; several docs and source files fail `prettier --check` at HEAD.

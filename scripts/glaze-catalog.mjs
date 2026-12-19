@@ -137,6 +137,30 @@ for (const name of catalogEase)
   if (!cnEase.includes(name))
     fail.push(`lib/utils.ts: cn ease list is missing "${name}"`)
 
+// 5b. The published exports match the source package exports.
+const sourceExports = Object.keys(pkg.exports ?? {}).sort()
+const buildScript = read(join(root, "scripts/glaze-build.mjs"))
+const buildExportsBlock = buildScript.match(/\n  exports: \{([\s\S]*?)\n  \},/)?.[1] ?? ""
+const buildExports = [
+  ...new Set(
+    [...buildExportsBlock.matchAll(/^\s*"([^"]+)":/gm)].map((m) => m[1])
+  ),
+].sort()
+const coveredByBuild = (key) =>
+  buildExports.some((pattern) => {
+    if (!pattern.includes("*")) return pattern === key
+    const [prefix, suffix] = pattern.split("*")
+    return key.startsWith(prefix) && key.endsWith(suffix)
+  })
+for (const key of sourceExports)
+  if (!coveredByBuild(key))
+    fail.push(`glaze-build.mjs: export "${key}" from package.json is missing`)
+for (const key of buildExports) {
+  if (key.includes("*")) continue
+  if (!sourceExports.includes(key))
+    fail.push(`glaze-build.mjs: export "${key}" is not in package.json`)
+}
+
 // 4. Consumers: which component uses which setting.
 const globalsCss = read(join(styles, "base.css"))
 const utilityOf = new Map() // token -> utility names

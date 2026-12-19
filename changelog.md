@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T99** `chore` Verify package exports and fill story gaps: `check:catalog` compares source and built exports, and `csp-provider` has a documented exemption from story, tile and cell.
 - **T98** `chore` Share one base field recipe: `fieldSurface` and `fieldSize` in `lib/control-styles.ts` drive the base shape and heights of Input, Textarea, Select, Combobox, InputGroup, NumberField, ColorField and Questionnaire.
 - **T97** `chore` Share popup shell and dialog chrome: popup mount and positioner layer live in `lib/popup-scope` and `lib/popup-styles`, and Dialog and AlertDialog share their backdrop and motion classes.
 - **T96** `chore` Cross-check config inputs against catalog and cn: `check:catalog` fails on drift between `config.ts` inputs and catalog inputs and on missing cn easings, and the missing inputs and easings are added.

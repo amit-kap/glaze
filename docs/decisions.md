@@ -151,3 +151,7 @@ Agents search this file for a number; they never read it whole.
 
 65. `check:tokens` also scans inline `style` objects and arbitrary custom-property classes. A `style` object may not set a physical side (`left`, `marginLeft`, `textAlign` and the like) or a literal size or colour, except the colour picker's saturation canvas, whose gradient is a fixed left-to-right drawing. A class may not set a custom property to a literal length or colour, nor a literal numeric `z-[…]`; both read a token (`--toast-gap`, `--drawer-side-width`, `--toast-z` and the rest). Reason: these paths skipped the class check, so a literal slipped in beside its tokenised peers.
 
+## Exports and stories
+
+66. `csp-provider` has no story, tile or cell: it is a direct re-export of Base UI's `CSPProvider` and renders no UI of its own. Passing a nonce needs a real CSP page, which a demo frame without a policy cannot show. The other re-exports live inside components that have a story, so this is the only exemption from the acceptance rule that every component has a story, tile and cell. `check:catalog` verifies that every public export in `packages/ui/package.json` also exists in `glaze-build.mjs`.
+
