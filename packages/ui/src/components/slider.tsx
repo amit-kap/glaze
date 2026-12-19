@@ -116,8 +116,8 @@ function DefaultSlider({
       min={min}
       max={max}
       thumbAlignment="edge"
-      aria-label={undefined}
-      aria-labelledby={undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
       {...props}
     >
       <SliderPrimitive.Control className="relative flex w-full cursor-pointer touch-none items-center select-none data-disabled:opacity-disabled data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
@@ -197,8 +197,8 @@ function InsetSlider({
       max={max}
       step={step}
       thumbAlignment="edge"
-      aria-label={undefined}
-      aria-labelledby={undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
       {...props}
     >
       {showMinMax ? (
