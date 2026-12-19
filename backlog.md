@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T88** `bug` **Fix gradient editor stops in RTL**
-
-  Gradient Editor positions handles with a style `left` percentage and reads `clientX` against a left-to-right box, so the track and drag math mirror wrongly under `dir="rtl"`. It also keys stops by array index while `sortStops` reorders them, so React reuses the wrong button when stops cross.
-
-  Done when: the track, drag and keyboard steps work in right-to-left, reordering keeps each handle's identity and focus, and an e2e test covers both.
-
 - **T89** `bug` **Fix Switch icon geometry in compact**
 
   The icon variant's root height uses `h-control-xs` or `h-control-md`, which scale with density, but its cells, thumb and `translate-x-5`/`translate-x-6` are fixed, so the thumb and icons drift out of place in compact density.

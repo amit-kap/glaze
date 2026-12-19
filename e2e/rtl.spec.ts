@@ -121,4 +121,39 @@ test.describe("RTL", () => {
     expect(await pos(thumb, "ltr")).toBeGreaterThan(0.5)
     expect(await pos(thumb, "rtl")).toBeLessThan(0.5)
   })
+
+  test("gradient editor mirrors under dir=rtl", async ({ page }) => {
+    await page.goto(`${showcase}#/gradient-editor`)
+    await page.waitForSelector("[data-slot=gradient-editor-track]")
+    const editor = page.locator("[data-slot=gradient-editor]").first()
+    const center = async () => {
+      const track = (await editor
+        .locator("[data-slot=gradient-editor-track]")
+        .boundingBox())!
+      const handle = (await editor
+        .locator("[data-slot=gradient-editor-stop]")
+        .first()
+        .boundingBox())!
+      return {
+        trackMid: track.x + track.width / 2,
+        handleMid: handle.x + handle.width / 2,
+      }
+    }
+    await measure(page, "rtl")
+    await measure(page, "ltr")
+    const ltr = await center()
+    await measure(page, "rtl")
+    const rtl = await center()
+    expect(ltr.handleMid).toBeLessThan(ltr.trackMid)
+    expect(rtl.handleMid).toBeGreaterThan(rtl.trackMid)
+  })
+
+  test("gradient editor keeps focus when stops cross", async ({ page }) => {
+    await page.goto(`${showcase}#/gradient-editor`)
+    const handle = page.locator("[data-slot=gradient-editor-stop]").first()
+    await handle.focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(handle).toBeFocused()
+  })
 })
+

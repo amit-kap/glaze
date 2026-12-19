@@ -94,6 +94,27 @@ function sortStops(
   }
 }
 
+// A stable identity per stop, kept across the clones made while dragging, so
+// React moves the handle instead of reusing the wrong button when stops cross.
+let nextStopId = 1
+const stopIds = new WeakMap<object, string>()
+function stopId(stop: object): string {
+  let id = stopIds.get(stop)
+  if (!id) {
+    id = String(nextStopId++)
+    stopIds.set(stop, id)
+  }
+  return id
+}
+function cloneStop(
+  stop: GradientEditorStop,
+  changes: Partial<GradientEditorStop>
+): GradientEditorStop {
+  const next = { ...stop, ...changes }
+  stopIds.set(next, stopId(stop))
+  return next
+}
+
 function GradientEditor({
   className,
   value,
@@ -109,17 +130,17 @@ function GradientEditor({
   const stop = stops[selected]
 
   const trackRef = React.useRef<HTMLDivElement>(null)
-  const handleRefs = React.useRef<(HTMLButtonElement | null)[]>([])
+  const handleRefs = React.useRef<Record<string, HTMLButtonElement | null>>({})
   // The index of the stop being dragged. It changes when the stop passes another.
   const dragIndex = React.useRef<number | null>(null)
   // A stop to focus once the render that moved it is done.
-  const pendingFocus = React.useRef<number | null>(null)
+  const pendingFocus = React.useRef<string | null>(null)
 
   React.useEffect(() => {
-    const index = pendingFocus.current
-    if (index !== null) {
+    const id = pendingFocus.current
+    if (id !== null) {
       pendingFocus.current = null
-      handleRefs.current[index]?.focus()
+      handleRefs.current[id]?.focus()
     }
   })
 
@@ -129,9 +150,12 @@ function GradientEditor({
   ) => onValueChange(next, { reason })
 
   const positionAt = (clientX: number): number => {
-    const rect = trackRef.current?.getBoundingClientRect()
-    if (!rect || rect.width === 0) return 0
-    return Math.round(clampPosition(((clientX - rect.left) / rect.width) * 100))
+    const track = trackRef.current
+    const rect = track?.getBoundingClientRect()
+    if (!track || !rect || rect.width === 0) return 0
+    const rtl = getComputedStyle(track).direction === "rtl"
+    const offset = rtl ? rect.right - clientX : clientX - rect.left
+    return Math.round(clampPosition((offset / rect.width) * 100))
   }
 
   /** Moves the stop at `index` to `position`. Returns its new index. */
@@ -143,7 +167,7 @@ function GradientEditor({
     const current = stops[index]
     if (!current || current.position === position) return index
     const next = stops.map((item, i) =>
-      i === index ? { ...item, position } : item
+      i === index ? cloneStop(item, { position }) : item
     )
     const sorted = sortStops(next, index)
     setSelected(sorted.index)
@@ -175,7 +199,7 @@ function GradientEditor({
     const next = stops.filter((_, i) => i !== index)
     const neighbour = Math.max(0, index - 1)
     setSelected(neighbour)
-    pendingFocus.current = neighbour
+    if (next[neighbour]) pendingFocus.current = stopId(next[neighbour])
     emit({ ...value, stops: next }, "type")
     onValueCommitted?.()
   }
@@ -186,7 +210,7 @@ function GradientEditor({
   ) => {
     if (change.position !== undefined) {
       const next = stops.map((item, i) =>
-        i === selected ? { ...item, ...change } : item
+        i === selected ? cloneStop(item, change) : item
       )
       const sorted = sortStops(next, selected)
       setSelected(sorted.index)
@@ -196,7 +220,7 @@ function GradientEditor({
         {
           ...value,
           stops: stops.map((item, i) =>
-            i === selected ? { ...item, ...change } : item
+            i === selected ? cloneStop(item, change) : item
           ),
         },
         reason
@@ -228,8 +252,10 @@ function GradientEditor({
         // Inset by half a handle (size-3), so the handles at 0% and 100% sit
         // inside the editor's edges (within the track's 1px border) instead of
         // overhanging them.
-        className="relative mx-1.5 h-control-xs rounded-control border"
-        style={{ background: `linear-gradient(90deg, ${stopList(stops)})` }}
+        className="relative mx-1.5 h-control-xs rounded-control border rtl:[--gradient-angle:270deg]"
+        style={{
+          background: `linear-gradient(var(--gradient-angle, 90deg), ${stopList(stops)})`,
+        }}
         onClick={(event) => {
           if (disabled || event.target !== event.currentTarget) return
           addStop(positionAt(event.clientX))
@@ -239,9 +265,9 @@ function GradientEditor({
           const isSelected = index === selected
           return (
             <button
-              key={index}
+              key={stopId(item)}
               ref={(element) => {
-                handleRefs.current[index] = element
+                handleRefs.current[stopId(item)] = element
               }}
               type="button"
               data-slot="gradient-editor-stop"
@@ -249,7 +275,7 @@ function GradientEditor({
               data-selected={isSelected ? "true" : undefined}
               aria-label={`Stop ${index + 1} of ${stops.length}, at ${item.position}%`}
               disabled={disabled}
-              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 cursor-default touch-none rounded-item-sm border outline-none focus-visible:ring-2 focus-visible:ring-ring data-selected:ring-2 data-selected:ring-primary"
+              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 cursor-default touch-none rounded-item-sm border outline-none focus-visible:ring-2 focus-visible:ring-ring data-selected:ring-2 data-selected:ring-primary rtl:translate-x-1/2"
               style={{
                 insetInlineStart: `${item.position}%`,
                 backgroundColor: item.color,
@@ -276,14 +302,16 @@ function GradientEditor({
               onKeyDown={(event) => {
                 if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
                   event.preventDefault()
+                  const rtl =
+                    getComputedStyle(event.currentTarget.parentElement!)
+                      .direction === "rtl"
+                  const left = event.key === "ArrowLeft"
                   const amount =
-                    (event.shiftKey ? 10 : 1) *
-                    (event.key === "ArrowLeft" ? -1 : 1)
+                    (event.shiftKey ? 10 : 1) * (left !== rtl ? -1 : 1)
                   const target = Math.round(
                     clampPosition(item.position + amount)
                   )
-                  const moved = moveStop(index, target, "step")
-                  if (moved !== index) pendingFocus.current = moved
+                  moveStop(index, target, "step")
                   if (target !== item.position) onValueCommitted?.()
                 } else if (
                   event.key === "Delete" ||
