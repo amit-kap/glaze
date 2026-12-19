@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T82** `chore` **Update packages with security alerts**
-
-  GitHub reports 8 alerts in `package-lock.json`: cross-spawn (1 critical, 2 high, on Windows), vite (1 critical, when the dev server is open to the network), glob (2 moderate) and minimatch (2 moderate). They come in through the tools that build and check Glaze, not through what the published package depends on.
-
-  Done when: GitHub shows no open alert for Glaze, and the checks and the full test suite pass.
-
 - **T85** `chore` **Ban leading overrides and case transforms**
 
   `docs/architecture.md` says not to add `leading-*`, yet `field.tsx`, `item.tsx`, `bubble.tsx`, `attachment.tsx`, `questionnaire.tsx` and `calendar.tsx` use them, and `check:tokens` only looks for `uppercase`, so `capitalize` in `data-table.tsx` slips past too. Either enforce both rules or settle the exception in the spec.

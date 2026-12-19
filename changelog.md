@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T82** `chore` Update packages with security alerts: the lockfile is refreshed and a root override moves the Storybook docgen plugin to 0.9.1, so `npm audit` reports no vulnerabilities.
 - **T81** `bug` Make Contrast Badge readable on fills: ContrastBadge reads in the surrounding text colour with a current-colour border and no fill, so it stays readable on primary and destructive fills in light and dark.
 - **T79** `bug` Announce Pagination links as links: PaginationLink draws a plain anchor with the button variants, so screen readers call it a link and it looks the same.
 - **T78** `bug` Let Color Picker render on a server: it reads EyeDropper through a client snapshot after hydration, so a pre-rendered Color Picker hydrates with no error.
