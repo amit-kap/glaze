@@ -297,6 +297,9 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
+          aria-label={
+            typeof children === "string" ? `Remove ${children}` : "Remove"
+          }
           render={<Button variant="ghost" size="icon-xs" />}
           className="-ms-1 opacity-disabled group-data-[size=xs]/combobox-chips:size-5 hover:opacity-100"
           data-slot="combobox-chip-remove"

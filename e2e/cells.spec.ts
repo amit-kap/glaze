@@ -321,14 +321,7 @@ test.describe("Cells", () => {
           line
         )
       )
-    // The components' own gaps, which a demo cannot fill: ComboboxChip's
-    // remove button, and ColorPicker's sliders (only their group is named).
-    expect(unnamed).toEqual([
-      "- button",
-      "- button",
-      '- slider: "262"',
-      '- slider: "100"',
-    ])
+    expect(unnamed).toEqual([])
   })
 
   test("the demos work", async ({ page }) => {

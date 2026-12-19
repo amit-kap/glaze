@@ -93,6 +93,8 @@ function DefaultSlider({
   value,
   min = 0,
   max = 100,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   // Split off so `variant` never reaches the DOM; the rest are `never` here.
   /* eslint-disable @typescript-eslint/no-unused-vars */
   variant: _variant,
@@ -114,6 +116,8 @@ function DefaultSlider({
       min={min}
       max={max}
       thumbAlignment="edge"
+      aria-label={undefined}
+      aria-labelledby={undefined}
       {...props}
     >
       <SliderPrimitive.Control className="relative flex w-full cursor-pointer touch-none items-center select-none data-disabled:opacity-disabled data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
@@ -130,6 +134,12 @@ function DefaultSlider({
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
+            aria-label={
+              ariaLabel && _values.length > 1
+                ? `${ariaLabel} ${index + 1}`
+                : ariaLabel
+            }
+            aria-labelledby={ariaLabelledby}
             className="relative block size-(--slider-thumb-size) shrink-0 rounded-pill border border-ring bg-(--slider-thumb-fill) ring-ring/25 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-disabled"
           />
         ))}
@@ -146,6 +156,8 @@ function InsetSlider({
   min = 0,
   max = 100,
   step = 1,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   size = "default",
   ticks = false,
   showMinMax = false,
@@ -185,6 +197,8 @@ function InsetSlider({
       max={max}
       step={step}
       thumbAlignment="edge"
+      aria-label={undefined}
+      aria-labelledby={undefined}
       {...props}
     >
       {showMinMax ? (
@@ -245,6 +259,12 @@ function InsetSlider({
             <SliderPrimitive.Thumb
               data-slot="slider-thumb"
               key={index}
+              aria-label={
+                ariaLabel && _values.length > 1
+                  ? `${ariaLabel} ${index + 1}`
+                  : ariaLabel
+              }
+              aria-labelledby={ariaLabelledby}
               className={cn(
                 "relative block shrink-0 rounded-pill bg-(--slider-thumb-fill) select-none after:absolute after:-inset-2 focus-visible:outline-hidden disabled:pointer-events-none",
                 s.thumb
