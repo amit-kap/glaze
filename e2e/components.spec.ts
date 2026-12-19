@@ -449,5 +449,29 @@ test.describe("Components", () => {
     expect(comfortable).toEqual({ root: 32, cell: 24, thumb: 24, inset: 5 })
     expect(compact).toEqual({ root: 28, cell: 20, thumb: 20, inset: 5 })
   })
+
+  test("the contained sidebar drawer traps focus and closes on Escape", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto(`${showcase}#/sidebar`)
+    const story = page.locator('[data-story="Contained"]')
+    await expect(story).toBeVisible()
+    const trigger = story.getByRole("button", { name: "Toggle Sidebar" })
+    await trigger.click()
+    const dialog = story.getByRole("dialog", { name: "Sidebar" })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toHaveAttribute("aria-modal", "true")
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Boolean(document.activeElement?.closest('[role="dialog"]'))
+        )
+      )
+      .toBe(true)
+    await page.keyboard.press("Escape")
+    await expect(dialog).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  })
 })
 

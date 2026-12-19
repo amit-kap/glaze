@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T90** `bug` Give contained Sidebar drawer dialog semantics: the contained drawer is modal, moves focus in and traps it, closes on Escape and returns focus to its trigger.
 - **T89** `bug` Fix Switch icon geometry in compact: the icon switch cells and thumb derive from the control height and padding, so both sizes line up in comfortable and compact density.
 - **T88** `bug` Fix gradient editor stops in RTL: the track, drag and keyboard steps mirror under `dir="rtl"", and stops keep their identity and focus when they cross.
 - **T87** `chore` Check inline styles and literal custom properties: `check:tokens` scans style objects and bans literal custom-property and z-index classes, and Toast, Drawer, Slider and the colour pickers use tokens.

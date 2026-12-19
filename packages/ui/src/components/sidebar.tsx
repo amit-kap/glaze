@@ -219,6 +219,56 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
   const { isMobile, contained, state, openMobile, setOpenMobile } = useSidebar()
+  const containedDialog = isMobile && contained && openMobile
+  const panelRef = React.useRef<HTMLDivElement>(null)
+  const restoreFocusRef = React.useRef<HTMLElement | null>(null)
+
+  // The contained drawer is drawn in place, not by Base UI Dialog, so it
+  // carries dialog semantics itself: focus moves in, stays inside, closes on
+  // Escape and returns to what opened it.
+  React.useEffect(() => {
+    if (!containedDialog) return
+    const panel = panelRef.current
+    if (!panel) return
+    restoreFocusRef.current = document.activeElement as HTMLElement | null
+    const focusable = () =>
+      Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0)
+    const first = focusable()[0]
+    ;(first ?? panel).focus()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return
+      if (event.key === "Escape") {
+        event.preventDefault()
+        setOpenMobile(false)
+      } else if (event.key === "Tab") {
+        const list = focusable()
+        if (!list.length) {
+          event.preventDefault()
+          panel.focus()
+          return
+        }
+        const firstEl = list[0]
+        const lastEl = list[list.length - 1]
+        const active = document.activeElement
+        if (event.shiftKey && (active === firstEl || active === panel)) {
+          event.preventDefault()
+          lastEl.focus()
+        } else if (!event.shiftKey && active === lastEl) {
+          event.preventDefault()
+          firstEl.focus()
+        }
+      }
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("keydown", onKeyDown)
+      restoreFocusRef.current?.focus?.()
+    }
+  }, [containedDialog, setOpenMobile])
 
   if (collapsible === "none") {
     return (
@@ -246,8 +296,11 @@ function Sidebar({
         className="absolute inset-0 z-fixed flex"
       >
         <div
+          ref={panelRef}
           role="dialog"
+          aria-modal="true"
           aria-label="Sidebar"
+          tabIndex={-1}
           data-sidebar="sidebar"
           className={cn(
             "flex h-full w-(--sidebar-width-mobile) max-w-[85%] flex-col bg-sidebar text-sidebar-foreground shadow-modal",

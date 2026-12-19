@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T90** `bug` **Give contained Sidebar drawer dialog semantics**
-
-  The contained mobile sidebar draws its own overlay with `role="dialog"` and `aria-label="Sidebar"` but has no `aria-modal`, focus trap, initial focus or Escape handling, unlike the Drawer path used outside a frame.
-
-  Done when: the contained drawer traps focus, closes on Escape and returns focus to the trigger, with an e2e test.
-
 - **T91** `chore` **Take literals and side effects out of Sidebar**
 
   `SidebarProvider` hard-codes `16rem` and `18rem` widths in a style object, writes the cookie on every toggle with no opt-out, and always binds the global Cmd/Ctrl+B listener, and `sidebar.tsx` is an 850-line monolith.
