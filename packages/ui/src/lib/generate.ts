@@ -26,13 +26,42 @@ function parse(css: string): Record<Kind, Block> {
   const body = css
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/@import[^;]*;/g, "")
-  for (const [, selector, decls] of body.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  let i = 0
+  while (i < body.length) {
+    while (i < body.length && /\s/.test(body[i])) i++
+    if (i >= body.length) break
+    const open = body.indexOf("{", i)
+    if (open === -1) {
+      throw new Error(`Invalid theme CSS: expected "{" near "${body.slice(i, i + 40)}"`)
+    }
+    const selector = body.slice(i, open).trim()
+    if (!selector) throw new Error("Invalid theme CSS: rule has no selector")
+    if (selector.startsWith("@")) {
+      throw new Error(`Unsupported theme CSS: ${selector} at the top level`)
+    }
+    let depth = 1
+    let close = open + 1
+    while (close < body.length && depth > 0) {
+      if (body[close] === "{") depth++
+      else if (body[close] === "}") depth--
+      if (depth > 1) {
+        throw new Error(`Unsupported theme CSS: nested rule inside ${selector}`)
+      }
+      close++
+    }
+    if (depth !== 0) throw new Error(`Invalid theme CSS: unclosed rule ${selector}`)
+    const decls = body.slice(open + 1, close - 1)
     const block = blocks[kindOf(selector)]
     for (const decl of decls.split(";")) {
-      const colon = decl.indexOf(":")
-      if (colon === -1) continue
-      block.set(decl.slice(0, colon).trim(), decl.slice(colon + 1).trim())
+      const text = decl.trim()
+      if (!text) continue
+      const colon = text.indexOf(":")
+      if (colon === -1) {
+        throw new Error(`Invalid theme CSS: "${text}" in ${selector} is not a declaration`)
+      }
+      block.set(text.slice(0, colon).trim(), text.slice(colon + 1).trim())
     }
+    i = close
   }
   return blocks
 }

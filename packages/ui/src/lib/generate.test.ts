@@ -63,4 +63,28 @@ describe("generateThemeCss", () => {
     const css = generateThemeCss(config, base)
     expect(readEmbeddedConfig(css)).toEqual(config)
   })
+
+  it("reads light, dark and pin blocks separately", () => {
+    const css = `:where(:root), [data-theme="nova"] { --primary: red; }
+[data-theme="nova"].dark { --primary: blue; }
+[data-theme="nova"]:not(.dark, .dark *) { --muted: grey; }`
+    const parsed = readThemeCss(css)
+    expect(parsed.light.get("--primary")).toBe("red")
+    expect(parsed.dark.get("--primary")).toBe("blue")
+    expect(parsed.pins.get("--muted")).toBe("grey")
+  })
+
+  it("fails loudly on nested rules instead of misreading them", () => {
+    expect(() =>
+      readThemeCss(`[data-theme="x"] { @media (min-width: 1px) { --a: red; } }`)
+    ).toThrow(/nested rule/)
+  })
+
+  it("fails on an unclosed block or a malformed declaration", () => {
+    expect(() => readThemeCss(`[data-theme="x"] { --a: red;`)).toThrow(/unclosed/)
+    expect(() =>
+      readThemeCss(`[data-theme="x"] { --a red; }`)
+    ).toThrow(/not a declaration/)
+  })
 })
+

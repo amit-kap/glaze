@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T95** `chore` **Harden theme CSS parsing in generateThemeCss**
-
-  `lib/generate.ts` parses stylesheets with a flat `/([^{}]+)\\{([^{}]*)\\}/` regex and classifies blocks by selector substring, so nested or reformatted rules in a theme file can be silently classified into the wrong block.
-
-  Done when: the parser handles the CSS shapes Glaze ships (or fails loudly on unsupported ones) and tests cover light, dark and pin blocks.
-
 - **T96** `chore` **Cross-check config inputs against catalog and cn**
 
   Editable inputs are hand-maintained in both `lib/config.ts` and `theme/catalog.ts` with no check tying them together, and `cn`'s extended utility lists already miss `ease-spring` (used by Switch) and some text sizes.

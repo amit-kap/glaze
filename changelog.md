@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T95** `chore` Harden theme CSS parsing in generateThemeCss: the parser matches braces and fails loudly on nested, unclosed or malformed rules, and unit tests cover light, dark and pin blocks.
 - **T94** `chore` Add unit tests for pure theme logic: Vitest runs in the package and tests cover colour conversions, config migrations and generated theme CSS.
 - **T93** `bug` Stop stale callbacks in DataTable and FontFamilyPicker: DataTable calls the latest `onSelectionChange` through a ref and FontFamilyPicker's scroll effect lists its virtualizer, with both lint suppressions gone.
 - **T92** `bug` Keep ThemeProvider hydration stable on server: the first render uses the defaults on both sides and the saved choice is read after hydration through React's store snapshot.
