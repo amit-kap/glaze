@@ -46,6 +46,96 @@
 
 ## Open items
 
+- **T85** `chore` **Ban leading overrides and case transforms**
+
+  `docs/architecture.md` says not to add `leading-*`, yet `field.tsx`, `item.tsx`, `bubble.tsx`, `attachment.tsx`, `questionnaire.tsx` and `calendar.tsx` use them, and `check:tokens` only looks for `uppercase`, so `capitalize` in `data-table.tsx` slips past too. Either enforce both rules or settle the exception in the spec.
+
+  Done when: `check:tokens` fails on `leading-*` and `capitalize` in the library, and every current violation is fixed or documented as an exception.
+
+- **T86** `chore` **Bring icon and component sizes onto tokens**
+
+  The library still has many numeric utilities (about 416, including `w-72`, `w-44`, `min-w-16`, `min-h-11`, `h-5.25`) and about 41 hard-coded icon sizes (`size-4`, `size-3.5`, `size-3`) instead of `--icon-size`, so "every size is a token" is only enforced for bracket literals.
+
+  Done when: the rule says whether numeric spacing utilities are allowed, and icon and component sizes either read tokens or are an explicit documented exception enforced by `check:tokens`.
+
+- **T87** `chore` **Check inline styles and literal custom properties**
+
+  `check:tokens` ignores `style` objects and arbitrary property declarations, so Toast writes `[--gap:0.75rem]`, `[--peek:0.75rem]` and `z-[calc(1000-var(--toast-index))]` in class strings and Gradient Editor positions stops with physical `left` in a style object without failing.
+
+  Done when: the check scans style objects for physical properties and literal sizes, bans arbitrary custom-property and z-index literals in class strings, and the current offenders use tokens.
+
+- **T88** `bug` **Fix gradient editor stops in RTL**
+
+  Gradient Editor positions handles with a style `left` percentage and reads `clientX` against a left-to-right box, so the track and drag math mirror wrongly under `dir="rtl"`. It also keys stops by array index while `sortStops` reorders them, so React reuses the wrong button when stops cross.
+
+  Done when: the track, drag and keyboard steps work in right-to-left, reordering keeps each handle's identity and focus, and an e2e test covers both.
+
+- **T89** `bug` **Fix Switch icon geometry in compact**
+
+  The icon variant's root height uses `h-control-xs` or `h-control-md`, which scale with density, but its cells, thumb and `translate-x-5`/`translate-x-6` are fixed, so the thumb and icons drift out of place in compact density.
+
+  Done when: both icon sizes line up in comfortable and compact density, with an e2e check.
+
+- **T90** `bug` **Give contained Sidebar drawer dialog semantics**
+
+  The contained mobile sidebar draws its own overlay with `role="dialog"` and `aria-label="Sidebar"` but has no `aria-modal`, focus trap, initial focus or Escape handling, unlike the Drawer path used outside a frame.
+
+  Done when: the contained drawer traps focus, closes on Escape and returns focus to the trigger, with an e2e test.
+
+- **T91** `chore` **Take literals and side effects out of Sidebar**
+
+  `SidebarProvider` hard-codes `16rem` and `18rem` widths in a style object, writes the cookie on every toggle with no opt-out, and always binds the global Cmd/Ctrl+B listener, and `sidebar.tsx` is an 850-line monolith.
+
+  Done when: the widths come from tokens or documented settings, cookie persistence and the shortcut can be switched off, and the provider's side effects are contained in hooks.
+
+- **T92** `bug` **Keep ThemeProvider hydration stable on server**
+
+  `ThemeProvider` reads `localStorage` inside a `useState` initializer, so on a server-rendered page the client's first render can differ from the server markup for anything that depends on mode or density, even though `themeScript` avoids the paint flash.
+
+  Done when: a pre-rendered page with `ThemeProvider` hydrates with no mismatch warning and matches `themeScript` behavior.
+
+- **T93** `bug` **Stop stale callbacks in DataTable and FontFamilyPicker**
+
+  Both suppress `react-hooks/exhaustive-deps` on effects that call caller callbacks (`onSelectionChange`, and the font picker's callback), so a caller that changes the callback prop can keep being called with the old one.
+
+  Done when: the effects use a ref or correct dependencies, the lint suppressions are gone, and tests show updated callback props are called.
+
+- **T94** `chore` **Add unit tests for pure theme logic**
+
+  `lib/color.ts`, `lib/generate.ts` and `lib/config.ts` are 400+ lines of pure conversion, CSS generation and migration logic with real edge cases, and they are tested only indirectly through Playwright.
+
+  Done when: the package has a unit test runner and tests cover colour conversions, config migrations and generated CSS without a browser.
+
+- **T95** `chore` **Harden theme CSS parsing in generateThemeCss**
+
+  `lib/generate.ts` parses stylesheets with a flat `/([^{}]+)\\{([^{}]*)\\}/` regex and classifies blocks by selector substring, so nested or reformatted rules in a theme file can be silently classified into the wrong block.
+
+  Done when: the parser handles the CSS shapes Glaze ships (or fails loudly on unsupported ones) and tests cover light, dark and pin blocks.
+
+- **T96** `chore` **Cross-check config inputs against catalog and cn**
+
+  Editable inputs are hand-maintained in both `lib/config.ts` and `theme/catalog.ts` with no check tying them together, and `cn`'s extended utility lists already miss `ease-spring` (used by Switch) and some text sizes.
+
+  Done when: `check:catalog` fails when the config input lists and catalog drift, and `cn` is extended from the same token knowledge or checked against it.
+
+- **T97** `chore` **Share popup shell and dialog chrome**
+
+  AlertDialog repeats most of Dialog's overlay and popup motion classes, and the portal-plus-positioner-plus-`z-overlay` boilerplate is retyped across seven popup components.
+
+  Done when: the shared popup mount and dialog motion live in one place with no public API change, and both checks and e2e pass.
+
+- **T98** `chore` **Share one base field recipe**
+
+  Field shell, size and focus styles are retyped across Input, Select, Combobox, NumberField, ColorField, Textarea and Questionnaire, and repeat `data-[size=xs]:rounded-(--button-radius-xs)` and similar rules by hand.
+
+  Done when: one recipe in `lib/control-styles.ts` or a shared part drives every field's base shape and sizes, and components keep their current props and look.
+
+- **T99** `chore` **Verify package exports and fill story gaps**
+
+  The build script mirrors the source `exports` map by hand, so a new public path can drift between source and dist, and `csp-provider` is the one component file with no story, tile or cell.
+
+  Done when: `check:catalog` or another check fails when source and built exports diverge, and `csp-provider` has a story, tile and cell or a documented exemption.
+
 ### M2 Showcase redesign
 Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
 
