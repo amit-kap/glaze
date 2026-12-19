@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+
+## 1.1 (2026-12-19)
+- **T67** dropped: the showcase keeps its desktop layout and has no phone support for now.
 - **T16** `chore` Merge IconSwitch into Switch: `Switch` takes `icon` and `checkedIcon`, and `IconSwitch` is gone.
 - **T17** `chore` Merge InsetSlider into Slider: `Slider` takes `variant="inset"` with `size`, `ticks` and `showMinMax`, and `InsetSlider` is gone.
 - **T18** `chore` Merge Sheet into Drawer: `DrawerContent` takes `showCloseButton`, `Sidebar` opens a Drawer on mobile, and `Sheet` is gone.

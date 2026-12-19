@@ -142,22 +142,9 @@
 
   Done when: each is fixed or dropped with a reason.
 
-### M2 Showcase redesign
-Goal: anyone can see every Glaze component on one page, find one by name and open it. Spec: docs/showcase.md
-
 ---
 
 ## Needs input
-
-- **T67** `ux` **Fit the showcase to phones**
-
-  The grid page, component page and search are drawn for desktop only.
-
-  Done when: both pages and search match the approved phone drawing at 375px, with no sideways scroll.
-
-  Question: the phone layout is not drawn yet. Approve a drawing in Duet first.
-
-  Milestone: M2
 
 ---
 
