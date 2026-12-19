@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T75** `ux` Settle the busy dot under reduced motion: the busy StatusDot is a fade and keeps running under reduced motion like the Skeleton pulse and the InputOTP caret blink, through the new `--loop-breathe-duration`.
 
 ## 1.1 (2026-12-19)
 - **T67** dropped: the showcase keeps its desktop layout and has no phone support for now.

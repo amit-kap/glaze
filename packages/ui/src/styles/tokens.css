@@ -161,6 +161,8 @@
   --loop-blink-duration: calc(
     var(--motion-ambient) * 25 / 32 * var(--fade-scale)
   );
+  /* the busy dot: an opacity fade, so it keeps running under reduced motion */
+  --loop-breathe-duration: calc(var(--motion-ambient) * var(--fade-scale));
   /* fades: opacity-only motion, which reduced motion keeps */
   --duration-fade-fast: calc(var(--motion-fast) * var(--fade-scale));
   --duration-fade-base: calc(var(--motion-base) * var(--fade-scale));

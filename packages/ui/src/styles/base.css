@@ -163,7 +163,7 @@
  * rests at full opacity.
  */
 @theme inline {
-  --animate-breathe: breathe var(--duration-ambient) var(--motion-ease-standard)
+  --animate-breathe: breathe var(--loop-breathe-duration) var(--motion-ease-standard)
     infinite alternate;
 
   @keyframes breathe {

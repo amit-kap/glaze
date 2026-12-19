@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T75** `ux` **Settle the busy dot under reduced motion**
-
-  With reduced motion on, the busy StatusDot stops fading in and out (decision 9), but Skeleton and the InputOTP caret keep fading, and the Spinner turns into a fade (decision 62). The same kind of motion follows two rules.
-
-  Done when: the busy dot follows the same reduced-motion rule as the other fading marks, or a decision says why it differs.
-
 - **T76** `bug` **Name the controls screen readers can't**
 
   The remove button on a Combobox chip, and the hue and opacity sliders in Color Picker, have no accessible name. `e2e/cells.spec.ts` lists these four as known gaps.
