@@ -324,6 +324,13 @@ test.describe("Cells", () => {
     expect(unnamed).toEqual([])
   })
 
+  test("a Command below the fold leaves the page at the top", async ({
+    page,
+  }) => {
+    await open(page)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
   test("the demos work", async ({ page }) => {
     const tracker = await open(page)
     const cell = (id: string) => page.locator(`[data-cell=${id}]`)

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T77** `bug` Stop Command scrolling the page on load: Command rows scroll only their own list, so a Command below the fold leaves the page where it is and the showcase workaround is gone.
 - **T76** `bug` Give controls their accessible names: Combobox chip remove buttons and Slider thumbs take the accessible name given to their control, and the known gaps are gone from `e2e/cells.spec.ts`.
 - **T75** `ux` Settle the busy dot under reduced motion: the busy StatusDot is a fade and keeps running under reduced motion like the Skeleton pulse and the InputOTP caret blink, through the new `--loop-breathe-duration`.
 

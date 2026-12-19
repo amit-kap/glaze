@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T77** `bug` **Stop Command scrolling the page on load**
-
-  A Command placed in a page scrolls its first row into view when it loads, which moved the showcase grid 928px down. The showcase works round it in its own cell.
-
-  Done when: a page with a Command below the fold stays at the top on load, and the workaround is gone.
-
 - **T78** `bug` **Let Color Picker render on a server**
 
   Color Picker reads `window` while rendering, to decide whether to show the eyedropper. The server and the browser then disagree, and React reports a hydration error.

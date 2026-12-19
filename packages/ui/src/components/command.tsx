@@ -90,6 +90,32 @@ function CommandInput({
   )
 }
 
+// cmdk scrolls its selected row with scrollIntoView, which scrolls every
+// ancestor up to the page, not only the list. Rows in a Glaze Command scroll
+// the list itself and leave the page where it is.
+function scrollRowInList(row: Element, list: HTMLElement) {
+  const rowRect = row.getBoundingClientRect()
+  const listRect = list.getBoundingClientRect()
+  if (rowRect.top < listRect.top) list.scrollTop += rowRect.top - listRect.top
+  else if (rowRect.bottom > listRect.bottom)
+    list.scrollTop += rowRect.bottom - listRect.bottom
+}
+
+function keepScrollInList(list: HTMLElement) {
+  const patch = (row: Element) => {
+    if (!(row instanceof HTMLElement)) return
+    row.scrollIntoView = () => scrollRowInList(row, list)
+  }
+  const patchAll = () =>
+    list
+      .querySelectorAll("[cmdk-item], [cmdk-group-heading]")
+      .forEach(patch)
+  patchAll()
+  const rows = new MutationObserver(patchAll)
+  rows.observe(list, { childList: true, subtree: true })
+  return () => rows.disconnect()
+}
+
 function CommandList({
   className,
   ref,
@@ -106,6 +132,10 @@ function CommandList({
     selector: '[cmdk-item][data-selected="true"]',
     attribute: "data-selected",
   })
+  React.useLayoutEffect(() => {
+    if (!listRef.current) return
+    return keepScrollInList(listRef.current)
+  }, [])
   React.useEffect(() => {
     return attachLayer(listRef.current) as (() => void) | undefined
   }, [attachLayer])

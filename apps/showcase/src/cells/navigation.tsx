@@ -181,20 +181,9 @@ function MenubarCell() {
   )
 }
 
-// On load, cmdk scrolls its first row into view, and the page with it. These
-// few rows are always all in view, so they never need to scroll.
-function keepPageStill(command: HTMLDivElement | null) {
-  command
-    ?.querySelectorAll("[cmdk-item], [cmdk-group-heading]")
-    .forEach((row) => {
-      row.scrollIntoView = () => {}
-    })
-}
-
 function CommandCell() {
   return (
     <Command
-      ref={keepPageStill}
       label="Commands"
       className="h-auto max-w-100 border"
     >
