@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T85** `chore` **Ban leading overrides and case transforms**
-
-  `docs/architecture.md` says not to add `leading-*`, yet `field.tsx`, `item.tsx`, `bubble.tsx`, `attachment.tsx`, `questionnaire.tsx` and `calendar.tsx` use them, and `check:tokens` only looks for `uppercase`, so `capitalize` in `data-table.tsx` slips past too. Either enforce both rules or settle the exception in the spec.
-
-  Done when: `check:tokens` fails on `leading-*` and `capitalize` in the library, and every current violation is fixed or documented as an exception.
-
 - **T86** `chore` **Bring icon and component sizes onto tokens**
 
   The library still has many numeric utilities (about 416, including `w-72`, `w-44`, `min-w-16`, `min-h-11`, `h-5.25`) and about 41 hard-coded icon sizes (`size-4`, `size-3.5`, `size-3`) instead of `--icon-size`, so "every size is a token" is only enforced for bracket literals.

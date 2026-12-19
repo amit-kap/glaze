@@ -233,9 +233,9 @@ export const OnHoverSides: Story = {
             openOnHover
             delay={100}
             closeDelay={100}
-            render={<Button variant="outline" className="capitalize" />}
+            render={<Button variant="outline" />}
           >
-            {side}
+            {side[0].toUpperCase() + side.slice(1)}
           </PopoverTrigger>
           <PopoverContent side={side}>
             <div className="flex flex-col gap-1">

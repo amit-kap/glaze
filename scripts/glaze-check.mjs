@@ -47,6 +47,7 @@ const libraryOnly = [
   [`(?:[a-z-]+:)*(?:aria-invalid|user-invalid):(?:border|ring)-destructive(?:/\\d+)?`, "use the control state tokens (lib/control-styles)"],
   [`opacity-50`, "use opacity-disabled"],
   [`animate-(?:spin|pulse|caret-blink)`, "use animate-loop-spin / -pulse / -blink: their cycle is a token and reduced motion is handled"],
+  [`leading-(?!none(?=$|[\\s"'!/]))[^\\s"'!]+`, "line height comes from the size token: delete leading-* (only leading-none for a one-line label in a fixed box)"],
   [`(?:[whpm][trblxyse]?|size|min-[wh]|max-[wh]|gap(?:-[xy])?|inset(?:-[xyse])?|top|bottom|translate-[xy]|border|ring|outline)-\\[-?[0-9.]+(?:px|rem|em)\\]`, "literal size: use the spacing scale or a size token"],
   [`(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-\\[(?:#|rgba?\\(|hsla?\\(|oklch\\()[^\\]]*\\]`, "literal colour: use a colour token"],
   [`(?:bg|text)-\\[(?:Canvas|CanvasText)\\]`, "use colour system tokens"],
@@ -70,6 +71,7 @@ const sizes = "micro|caption|body|title|heading|display|poster|wordmark|ribbon|x
 const typography = [
   [`text-(?!(?:${sizes})/)[a-z][a-z0-9-]*/(?:\\d+(?:\\.\\d+)?|\\[[^\\]]*\\])`, "faded text: use text-foreground or text-muted-foreground (a status colour is its own token, never an opacity step)"],
   [`uppercase`, "no uppercase: write sentence case and let size, weight and text-muted-foreground carry the hierarchy"],
+  [`capitalize`, "no case transforms: write the text in sentence case and let size, weight and text-muted-foreground carry the hierarchy"],
   [`\\[text-transform:uppercase\\]`, "no uppercase: write sentence case and let size, weight and text-muted-foreground carry the hierarchy"],
   [`tracking-(?!shortcut(?:$|[\\s"'!]))[^\\s"'!]+`, "no letter-spacing on text: delete it (only keyboard shortcut hints use tracking-shortcut)"],
   [`\\[letter-spacing:[^\\]]*\\]`, "no letter-spacing on text: delete it (only keyboard shortcut hints use tracking-shortcut)"],

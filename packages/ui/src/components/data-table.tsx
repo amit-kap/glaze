@@ -235,11 +235,10 @@ function DataTableViewOptions<TData extends RowData>({
               key={column.id}
               checked={column.getIsVisible()}
               onCheckedChange={(value) => column.toggleVisibility(!!value)}
-              className="capitalize"
             >
               {typeof column.columnDef.header === "string"
                 ? column.columnDef.header
-                : column.id}
+                : column.id.replace(/^./, (c) => c.toUpperCase())}
             </DropdownMenuCheckboxItem>
           ))}
         </DropdownMenuGroup>

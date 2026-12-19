@@ -57,9 +57,9 @@ export const Side: Story = {
       {(["left", "top", "bottom", "right"] as const).map((side) => (
         <Tooltip key={side}>
           <TooltipTrigger
-            render={<Button variant="outline" className="w-fit capitalize" />}
+            render={<Button variant="outline" className="w-fit" />}
           >
-            {side}
+            {side[0].toUpperCase() + side.slice(1)}
           </TooltipTrigger>
           <TooltipContent side={side}>
             <p>Add to library</p>

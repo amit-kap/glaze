@@ -138,7 +138,7 @@ The rules:
 4. **Titles are balanced, paragraphs are pretty.** A title has `text-balance` so its lines break evenly; a paragraph that can wrap has `text-pretty` so it does not end on a single word.
 5. **Line height comes from the size.** `text-body` and its siblings carry their line height from the theme's `--type-*-leading`, so a theme's leading moves every text at that size. Do not add `leading-*` to a title or a paragraph; `leading-none` is for a one-line label inside a fixed-height box.
 
-`npm run check:tokens` fails on faded text colours, `uppercase`, and any `tracking-*` or `letter-spacing` other than `tracking-shortcut`, in the library, the stories, the showcase and Studio. The one exception outside the shortcut hints is the Glaze wordmark's spacing in Studio's `font-brand` utility, because the wordmark is a drawing, not text. The home page (`apps/web`) has its own art direction and is not checked.
+`npm run check:tokens` fails on faded text colours, `uppercase`, `capitalize`, `leading-*` other than `leading-none`, and any `tracking-*` or `letter-spacing` other than `tracking-shortcut`, in the library, the stories, the showcase and Studio. The one exception outside the shortcut hints is the Glaze wordmark's spacing in Studio's `font-brand` utility, because the wordmark is a drawing, not text. The home page (`apps/web`) has its own art direction and is not checked.
 
 ## Studio editing sections
 

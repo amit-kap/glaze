@@ -204,9 +204,9 @@ export const Position: Story = {
       {SWIPE_DIRECTIONS.map((direction) => (
         <Drawer key={direction} swipeDirection={direction}>
           <DrawerTrigger
-            render={<Button variant="secondary" className="capitalize" />}
+            render={<Button variant="secondary" />}
           >
-            {direction}
+            {direction[0].toUpperCase() + direction.slice(1)}
           </DrawerTrigger>
           <DrawerContent>
             <DrawerHeader>
