@@ -8,6 +8,10 @@ import { cn } from "@amit-kap/glaze/lib/utils"
 
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 import { useIsMobile } from "@amit-kap/glaze/hooks/use-mobile"
+import {
+  useSidebarCookie,
+  useSidebarShortcut,
+} from "@amit-kap/glaze/hooks/use-sidebar"
 import { Button } from "@amit-kap/glaze/components/button"
 import { Input } from "@amit-kap/glaze/components/input"
 import { Separator } from "@amit-kap/glaze/components/separator"
@@ -27,11 +31,6 @@ import {
 import { PanelLeftIcon } from "lucide-react"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
-const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = "16rem"
-const SIDEBAR_WIDTH_MOBILE = "18rem"
-// a control-sized button plus the group padding on both sides: 48px, 44px compact
-const SIDEBAR_WIDTH_ICON = "calc(var(--control-md) + var(--space) * 4)"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
 // The rows that take the glide: not the current page (it keeps its own fill),
@@ -81,11 +80,17 @@ function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
+  cookieName = SIDEBAR_COOKIE_NAME,
+  shortcut = SIDEBAR_KEYBOARD_SHORTCUT,
   className,
   style,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Cookie that remembers the open state. `false` turns persistence off. */
+  cookieName?: string | false
+  /** Key that toggles the sidebar with Cmd/Ctrl. `false` turns it off. */
+  shortcut?: string | false
   /**
    * Lay the sidebar out inside its parent instead of the window: it takes the
    * parent's height, and turns into a drawer when the parent is narrow, not
@@ -117,6 +122,7 @@ function SidebarProvider({
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
+  const persist = useSidebarCookie(cookieName)
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value
@@ -125,33 +131,16 @@ function SidebarProvider({
       } else {
         _setOpen(openState)
       }
-
-      // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+      persist(openState)
     },
-    [setOpenProp, open]
+    [setOpenProp, open, persist]
   )
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
   }, [isMobile, setOpen, setOpenMobile])
-
-  // Adds a keyboard shortcut to toggle the sidebar.
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
-        (event.metaKey || event.ctrlKey)
-      ) {
-        event.preventDefault()
-        toggleSidebar()
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [toggleSidebar])
+  useSidebarShortcut(shortcut, toggleSidebar)
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
@@ -185,13 +174,7 @@ function SidebarProvider({
       <div
         ref={wrapperRef}
         data-slot="sidebar-wrapper"
-        style={
-          {
-            "--sidebar-width": SIDEBAR_WIDTH,
-            "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-            ...style,
-          } as React.CSSProperties
-        }
+        style={style}
         className={cn(
           "group/sidebar-wrapper flex w-full has-data-[variant=inset]:bg-sidebar",
           contained ? "relative h-full min-h-0 overflow-hidden" : "min-h-svh",
@@ -306,11 +289,6 @@ function Sidebar({
             "flex h-full w-(--sidebar-width-mobile) max-w-[85%] flex-col bg-sidebar text-sidebar-foreground shadow-modal",
             className
           )}
-          style={
-            {
-              "--sidebar-width-mobile": SIDEBAR_WIDTH_MOBILE,
-            } as React.CSSProperties
-          }
         >
           {children}
         </div>
@@ -337,12 +315,7 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar text-sidebar-foreground [--drawer-bleed-background:var(--sidebar)]"
-          style={
-            {
-              "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-            } as React.CSSProperties
-          }
+          className="w-(--sidebar-width-mobile) bg-sidebar text-sidebar-foreground [--drawer-bleed-background:var(--sidebar)]"
         >
           <DrawerHeader className="sr-only">
             <DrawerTitle>Sidebar</DrawerTitle>

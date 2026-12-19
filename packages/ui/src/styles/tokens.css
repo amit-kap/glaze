@@ -197,6 +197,9 @@
   --checkbox-radius: calc(var(--shape-item) * 0.5);
   --textarea-radius: min(var(--shape-control), var(--shape-container));
   --toast-radius: calc(var(--radius) * 1.8);
+  --sidebar-width: calc(var(--space) * 64);
+  --sidebar-width-mobile: calc(var(--space) * 72);
+  --sidebar-width-icon: calc(var(--control-md) + var(--space) * 4);
   --toast-z: 1000;
   --toast-gap: calc(var(--space) * 3);
   --toast-peek: calc(var(--space) * 3);

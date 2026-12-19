@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T91** `chore` **Take literals and side effects out of Sidebar**
-
-  `SidebarProvider` hard-codes `16rem` and `18rem` widths in a style object, writes the cookie on every toggle with no opt-out, and always binds the global Cmd/Ctrl+B listener, and `sidebar.tsx` is an 850-line monolith.
-
-  Done when: the widths come from tokens or documented settings, cookie persistence and the shortcut can be switched off, and the provider's side effects are contained in hooks.
-
 - **T92** `bug` **Keep ThemeProvider hydration stable on server**
 
   `ThemeProvider` reads `localStorage` inside a `useState` initializer, so on a server-rendered page the client's first render can differ from the server markup for anything that depends on mode or density, even though `themeScript` avoids the paint flash.
