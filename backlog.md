@@ -1,5 +1,9 @@
 ## Inbox
 
+---
+
+## Open items
+
 - **T75** `ux` **Settle the busy dot under reduced motion**
 
   With reduced motion on, the busy StatusDot stops fading in and out (decision 9), but Skeleton and the InputOTP caret keep fading, and the Spinner turns into a fade (decision 62). The same kind of motion follows two rules.
@@ -41,10 +45,6 @@
   GitHub reports 8 alerts in `package-lock.json`: cross-spawn (1 critical, 2 high, on Windows), vite (1 critical, when the dev server is open to the network), glob (2 moderate) and minimatch (2 moderate). They come in through the tools that build and check Glaze, not through what the published package depends on.
 
   Done when: GitHub shows no open alert for Glaze, and the checks and the full test suite pass.
-
----
-
-## Open items
 
 - **T85** `chore` **Ban leading overrides and case transforms**
 
