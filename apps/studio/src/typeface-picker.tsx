@@ -94,6 +94,7 @@ export function TypefacePicker({
       <CardContent className="flex flex-col gap-2">
         {source === "google" && (
           <Input
+            size="xs"
             type="search"
             aria-label="Search Google Fonts"
             placeholder="Search Google Fonts"

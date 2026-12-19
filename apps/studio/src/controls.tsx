@@ -80,6 +80,7 @@ export function ChoiceSelect({
       onValueChange={(next) => next && onChange(next)}
     >
       <SelectTrigger
+        size="xs"
         aria-label={label}
         className={cn("bg-background", className)}
       >
@@ -123,6 +124,7 @@ export function NumberField({
 
   return (
     <Input
+      size="xs"
       type="number"
       inputMode="decimal"
       aria-label={label}

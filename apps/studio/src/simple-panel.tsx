@@ -287,6 +287,7 @@ export function SimplePanel({ draft, mode }: { draft: Draft; mode: Mode }) {
 
       <Section title="Primary action">
         <SegmentedControl
+          size="xs"
           className="w-full"
           label="Primary"
           options={primaryOptions}
@@ -297,6 +298,7 @@ export function SimplePanel({ draft, mode }: { draft: Draft; mode: Mode }) {
 
       <Section title="Surfaces">
         <SegmentedControl
+          size="xs"
           className="w-full"
           label="Surfaces"
           options={tintOptions}
@@ -307,6 +309,7 @@ export function SimplePanel({ draft, mode }: { draft: Draft; mode: Mode }) {
 
       <Section title="Borders">
         <SegmentedControl
+          size="xs"
           className="w-full"
           label="Borders"
           options={tintOptions}
@@ -359,6 +362,7 @@ export function SimplePanel({ draft, mode }: { draft: Draft; mode: Mode }) {
       <Section title="Typography">
         <TypefacePicker draft={draft} source={fontSource} />
         <SegmentedControl
+          size="xs"
           className="w-full"
           label="Font source"
           options={fontSources}
@@ -397,6 +401,7 @@ export function SimplePanel({ draft, mode }: { draft: Draft; mode: Mode }) {
       <Section title="Motion">
         <MotionPreview motion={draft.motion} />
         <SegmentedControl
+          size="xs"
           className="w-full"
           label="Motion"
           options={motionOptions}
