@@ -1,8 +1,10 @@
 # Changelog
 
 ## Unreleased
-- **T59** `chore` Smaller loose ends from the Fluid Functionalism run: Card, Alert and Attachment use the popover surface so they step inside popups, a hand-added ScrollBar brings its edge fade, wide typeset tables fade at the sides, the showcase Dialog tile is a live Dialog, Item's leading override and section-label glide are already handled by T85 and T49, and the repo passes Prettier.
 
+## 1.2 (2026-12-19)
+
+- **T59** `chore` Smaller loose ends from the Fluid Functionalism run: Card, Alert and Attachment use the popover surface so they step inside popups, a hand-added ScrollBar brings its edge fade, wide typeset tables fade at the sides, the showcase Dialog tile is a live Dialog, Item's leading override and section-label glide are already handled by T85 and T49, and the repo passes Prettier.
 - **T99** `chore` Verify package exports and fill story gaps: `check:catalog` compares source and built exports, and `csp-provider` has a documented exemption from story, tile and cell.
 - **T98** `chore` Share one base field recipe: `fieldSurface` and `fieldSize` in `lib/control-styles.ts` drive the base shape and heights of Input, Textarea, Select, Combobox, InputGroup, NumberField, ColorField and Questionnaire.
 - **T97** `chore` Share popup shell and dialog chrome: popup mount and positioner layer live in `lib/popup-scope` and `lib/popup-styles`, and Dialog and AlertDialog share their backdrop and motion classes.
@@ -14,7 +16,7 @@
 - **T91** `chore` Take literals and side effects out of Sidebar: widths read component tokens, cookie persistence and the shortcut can be switched off, and both side effects live in hooks.
 - **T90** `bug` Give contained Sidebar drawer dialog semantics: the contained drawer is modal, moves focus in and traps it, closes on Escape and returns focus to its trigger.
 - **T89** `bug` Fix Switch icon geometry in compact: the icon switch cells and thumb derive from the control height and padding, so both sizes line up in comfortable and compact density.
-- **T88** `bug` Fix gradient editor stops in RTL: the track, drag and keyboard steps mirror under `dir="rtl"", and stops keep their identity and focus when they cross.
+- **T88** `bug` Fix gradient editor stops in RTL: the track, drag and keyboard steps mirror under `dir="rtl"`, and stops keep their identity and focus when they cross.
 - **T87** `chore` Check inline styles and literal custom properties: `check:tokens` scans style objects and bans literal custom-property and z-index classes, and Toast, Drawer, Slider and the colour pickers use tokens.
 - **T86** `chore` Bring icon sizes onto tokens: numeric spacing utilities are documented as following `--space`, icons use `--icon-size`, and `check:tokens` fails on literal icon sizes.
 - **T85** `chore` Ban leading overrides and case transforms: `check:tokens` fails on `leading-*` other than `leading-none` and on `capitalize`, and every current violation is fixed.
