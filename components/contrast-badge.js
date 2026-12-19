@@ -1,6 +1,7 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { contrastRatio, parseColor } from "../lib/color.js";
+import { cn } from "../lib/utils.js";
 import { Badge } from "./badge.js";
 import { Tooltip, TooltipContent, TooltipTrigger, } from "./tooltip.js";
 /** The WCAG level a ratio reaches, as the label the badge shows. */
@@ -26,6 +27,9 @@ function ContrastBadge({ foreground, background, className, }) {
         return null;
     const ratio = contrastRatio(fg, bg);
     const level = contrastLevel(ratio);
-    return (_jsxs(Tooltip, { children: [_jsx(TooltipTrigger, { render: _jsx(Badge, { variant: level === "Fail" ? "destructive" : "outline", className: className }), children: level }), _jsxs(TooltipContent, { children: [ratio.toFixed(2), ":1"] })] }));
+    return (_jsxs(Tooltip, { children: [_jsx(TooltipTrigger, { render: _jsx(Badge, { variant: "outline", className: cn(
+                    // Read in the surrounding text colour on whatever fill it sits
+                    // on (a primary or destructive fill included), never the page's.
+                    "border-current bg-transparent text-current", className) }), children: level }), _jsxs(TooltipContent, { children: [ratio.toFixed(2), ":1"] })] }));
 }
 export { ContrastBadge, contrastLevel };

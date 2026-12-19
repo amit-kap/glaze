@@ -1,3 +1,4 @@
+"use client";
 import { jsx as _jsx } from "react/jsx-runtime";
 import * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
@@ -12,7 +13,7 @@ const ToggleGroupContext = React.createContext({
 });
 // Several items can be on at once. For picking one, use SegmentedControl.
 function ToggleGroup({ className, variant, size, spacing = 2, orientation = "horizontal", fullWidth = false, children, ...props }) {
-    return (_jsx(ToggleGroupPrimitive, { "data-slot": "toggle-group", "data-variant": variant, "data-size": size, "data-spacing": spacing, "data-full-width": fullWidth ? "" : undefined, multiple: true, orientation: orientation, "data-orientation": orientation, style: { "--gap": spacing }, className: cn("group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-control data-full-width:w-full data-[size=sm]:rounded-(--button-radius-xs) data-vertical:flex-col data-vertical:items-stretch", className), ...props, children: _jsx(ToggleGroupContext.Provider, { value: { variant, size, spacing, orientation, fullWidth }, children: children }) }));
+    return (_jsx(ToggleGroupPrimitive, { "data-slot": "toggle-group", "data-variant": variant, "data-size": size, "data-spacing": spacing, "data-full-width": fullWidth ? "" : undefined, multiple: true, orientation: orientation, "data-orientation": orientation, style: { "--gap": spacing }, className: cn("group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-control data-full-width:w-full data-[size=xs]:rounded-(--button-radius-xs) data-vertical:flex-col data-vertical:items-stretch", className), ...props, children: _jsx(ToggleGroupContext.Provider, { value: { variant, size, spacing, orientation, fullWidth }, children: children }) }));
 }
 function ToggleGroupItem({ className, children, variant = "default", size = "default", ...props }) {
     const context = React.useContext(ToggleGroupContext);

@@ -21,7 +21,7 @@ function MenubarMenu({ ...props }) {
     return _jsx(MenuPrimitive.Root, { "data-slot": "menubar-menu", ...props });
 }
 function MenubarTrigger({ className, ...props }) {
-    return (_jsx(MenuPrimitive.Trigger, { "data-slot": "menubar-trigger", className: cn("flex items-center rounded-item-sm px-1.5 py-0.5 text-body font-medium outline-hidden select-none hover:bg-accent aria-expanded:bg-muted", className), ...props }));
+    return (_jsx(MenuPrimitive.Trigger, { "data-slot": "menubar-trigger", className: cn("flex items-center rounded-item-sm px-1.5 py-0.5 text-body font-medium outline-hidden select-none hover:bg-hover-fill aria-expanded:bg-hover-fill", className), ...props }));
 }
 const MenubarGroup = parts.Group;
 const MenubarPortal = parts.Portal;

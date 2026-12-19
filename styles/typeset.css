@@ -1,0 +1,456 @@
+/*
+ * typeset: text styles for plain rendered HTML (markdown output, a chat
+ * reply, a release note) in Glaze's type tokens. Put the class on the element
+ * that holds the markup:
+ *
+ *   <div class="typeset">…</div>          comfortable
+ *   <div class="typeset-compact">…</div>  compact: caption-size text, tighter space
+ *   <div class="not-typeset">…</div>      a part inside that is left alone
+ *
+ * Plain CSS in the components layer, not @utility, so a consumer gets it
+ * without Tailwind having to find the class in their code, and a Tailwind
+ * utility on any element inside still wins (the utilities layer is later).
+ * Every selector is wrapped in :where(), so none adds specificity.
+ *
+ * Built for text that is still arriving (decision 49), so that what is
+ * already drawn never moves when more comes:
+ * - Space goes only above a block, never below, and the first child has none.
+ * - Lines wrap plainly: no text-wrap: balance or pretty, no hyphenation.
+ * - No rule looks ahead: nothing uses :last-child, and :has() appears once,
+ *   on a list item's own checkbox (it comes with the item, never later).
+ * - A tight list and a loose one (items wrapped in <p>) occupy the same
+ *   space, so an item turning loose does not move the earlier ones.
+ * - A table takes its column widths from its first row (table-layout:
+ *   fixed), so a later row never changes an earlier one.
+ *
+ * Logical properties only, so right-to-left needs nothing more. Density
+ * (data-density) scales control sizes only, so it changes nothing here
+ * except the size of a to-do's checkbox; typeset-compact is the dense version.
+ */
+
+@layer components {
+  :where(.typeset, .typeset-compact) {
+    /* type: running text, small text (code, tables), and the three heading
+       steps; leading is paired with each size */
+    --typeset-size: var(--type-body);
+    --typeset-leading: var(--type-body-leading);
+    --typeset-small-size: var(--type-caption);
+    --typeset-small-leading: var(--type-caption-leading);
+    --typeset-table-size: var(--type-body);
+    --typeset-table-leading: var(--type-body-leading);
+    --typeset-h1-size: var(--type-heading);
+    --typeset-h1-leading: var(--type-heading-leading);
+    --typeset-h2-size: var(--type-title);
+    --typeset-h2-leading: var(--type-title-leading);
+    --typeset-h3-size: var(--type-body);
+    --typeset-h3-leading: var(--type-body-leading);
+    /* space above a block; a heading takes more, and the block under a
+       heading sits closer to it */
+    --typeset-gap: calc(var(--space) * 3);
+    --typeset-gap-h1: calc(var(--space) * 6);
+    --typeset-gap-h2: calc(var(--space) * 5);
+    --typeset-gap-h3: calc(var(--space) * 4);
+    --typeset-gap-after-heading: calc(var(--space) * 2);
+    --typeset-gap-rule: calc(var(--space) * 4);
+    --typeset-gap-item: var(--space);
+    --typeset-gap-in-item: calc(var(--space) * 2);
+    --typeset-indent: calc(var(--space) * 6);
+    --typeset-quote-indent: calc(var(--space) * 3);
+    --typeset-cell-y: calc(var(--space) * 2);
+    --typeset-cell-x: calc(var(--space) * 3);
+    --typeset-column: calc(var(--space) * 32);
+
+    font-size: var(--typeset-size);
+    line-height: var(--typeset-leading);
+    font-weight: var(--weight-normal);
+    /* a long word or address breaks only when it cannot fit the line */
+    overflow-wrap: break-word;
+    min-inline-size: 0;
+  }
+
+  :where(.typeset-compact) {
+    --typeset-size: var(--type-caption);
+    --typeset-leading: var(--type-caption-leading);
+    --typeset-table-size: var(--type-caption);
+    --typeset-table-leading: var(--type-caption-leading);
+    --typeset-h1-size: var(--type-title);
+    --typeset-h1-leading: var(--type-title-leading);
+    --typeset-h2-size: var(--type-body);
+    --typeset-h2-leading: var(--type-body-leading);
+    --typeset-h3-size: var(--type-caption);
+    --typeset-h3-leading: var(--type-caption-leading);
+    --typeset-gap: calc(var(--space) * 2);
+    --typeset-gap-h1: calc(var(--space) * 4);
+    --typeset-gap-h2: calc(var(--space) * 3);
+    --typeset-gap-h3: calc(var(--space) * 3);
+    --typeset-gap-after-heading: var(--space);
+    --typeset-gap-rule: calc(var(--space) * 3);
+    --typeset-gap-in-item: var(--space);
+    --typeset-indent: calc(var(--space) * 5);
+    --typeset-quote-indent: calc(var(--space) * 2);
+    --typeset-cell-y: var(--space);
+    --typeset-cell-x: calc(var(--space) * 2);
+    --typeset-column: calc(var(--space) * 24);
+  }
+
+  /*
+   * Rhythm. Margin goes above a block only. The first child has none, and
+   * nothing is placed by what follows it.
+   */
+  :where(.typeset, .typeset-compact) > :where(:not(:first-child)),
+  :where(.typeset, .typeset-compact)
+    :where(blockquote, dd, figure, details)
+    > :where(:not(:first-child)):not(:where(.not-typeset *)) {
+    margin-block-start: var(--typeset-gap);
+  }
+
+  /* a list item holds a line of text, then maybe more blocks; a nested list
+     sits one step under the line it belongs to, with or without a <p> */
+  :where(.typeset, .typeset-compact)
+    :where(li)
+    > :where(:not(:first-child)):not(:where(.not-typeset *)) {
+    margin-block-start: var(--typeset-gap-in-item);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(li)
+    > :where(ul, ol):not(:where(.not-typeset *)) {
+    margin-block-start: var(--typeset-gap-item);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(li + li):not(:where(.not-typeset, .not-typeset *)) {
+    margin-block-start: var(--typeset-gap-item);
+  }
+
+  /*
+   * Headings. h1 and h2 are the two larger steps of the scale; h3 to h6 stay
+   * at running size and differ by weight and colour, so a reply never shouts.
+   */
+  :where(.typeset, .typeset-compact)
+    :where(h1, h2, h3, h4, h5, h6):not(:where(.not-typeset, .not-typeset *)) {
+    font-family: var(--typeface-heading);
+    font-weight: var(--weight-strong);
+    font-size: var(--typeset-h3-size);
+    line-height: var(--typeset-h3-leading);
+    margin-block-end: 0;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(h1):not(:where(.not-typeset, .not-typeset *)) {
+    font-size: var(--typeset-h1-size);
+    line-height: var(--typeset-h1-leading);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(h2):not(:where(.not-typeset, .not-typeset *)) {
+    font-size: var(--typeset-h2-size);
+    line-height: var(--typeset-h2-leading);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(h5, h6):not(:where(.not-typeset, .not-typeset *)) {
+    font-weight: var(--weight-medium);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(h6):not(:where(.not-typeset, .not-typeset *)) {
+    color: var(--muted-foreground);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(h1):not(:where(:first-child, .not-typeset, .not-typeset *)) {
+    margin-block-start: var(--typeset-gap-h1);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(h2):not(:where(:first-child, .not-typeset, .not-typeset *)) {
+    margin-block-start: var(--typeset-gap-h2);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(h3, h4, h5, h6):not(
+      :where(:first-child, .not-typeset, .not-typeset *)
+    ) {
+    margin-block-start: var(--typeset-gap-h3);
+  }
+  /* what follows a heading sits closer to it than to the block before */
+  :where(.typeset, .typeset-compact)
+    :where(h1, h2, h3, h4, h5, h6)
+    + :where(*:not(h1, h2, h3, h4, h5, h6)) {
+    margin-block-start: var(--typeset-gap-after-heading);
+  }
+
+  /* text */
+  :where(.typeset, .typeset-compact)
+    :where(p, ul, ol, dl, dd, blockquote, pre, figure, hr):not(
+      :where(.not-typeset, .not-typeset *)
+    ) {
+    margin-block-end: 0;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(strong, b):not(:where(.not-typeset, .not-typeset *)) {
+    font-weight: var(--weight-strong);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(em, i):not(:where(.not-typeset, .not-typeset *)) {
+    font-style: italic;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(del, s):not(:where(.not-typeset, .not-typeset *)) {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(a):not(:where(.not-typeset, .not-typeset *)) {
+    color: var(--primary);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: calc(var(--space) * 0.75);
+    border-radius: calc(var(--shape-item) * 0.5);
+    outline-offset: calc(var(--space) * 0.5);
+    transition-property: color, text-decoration-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(a:hover):not(:where(.not-typeset, .not-typeset *)) {
+    color: var(--foreground);
+    text-decoration-color: currentColor;
+  }
+
+  /* lists */
+  :where(.typeset, .typeset-compact)
+    :where(ul, ol):not(:where(.not-typeset, .not-typeset *)) {
+    padding-inline-start: var(--typeset-indent);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(ul):not(:where(.not-typeset, .not-typeset *)) {
+    list-style-type: disc;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(ul ul):not(:where(.not-typeset, .not-typeset *)) {
+    list-style-type: circle;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(ul ul ul):not(:where(.not-typeset, .not-typeset *)) {
+    list-style-type: square;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(ol):not(:where(.not-typeset, .not-typeset *)) {
+    list-style-type: decimal;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(li):not(:where(.not-typeset, .not-typeset *))::marker {
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * To-dos (GFM: an <input type="checkbox"> that starts the item, with or
+   * without the .task-list-item class and inside a <p> or not). The box hangs
+   * in the list's indent where the bullet would be, drawn like Checkbox.
+   */
+  :where(.typeset, .typeset-compact)
+    :where(
+      .task-list-item,
+      li:has(> input[type="checkbox"]:first-child),
+      li:has(> p:first-child > input[type="checkbox"]:first-child)
+    ):not(:where(.not-typeset, .not-typeset *)) {
+    position: relative;
+    list-style: none;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(input[type="checkbox"]):not(:where(.not-typeset, .not-typeset *)) {
+    appearance: none;
+    position: absolute;
+    inset-inline-start: calc(var(--typeset-indent) * -1);
+    inset-block-start: calc((1lh - var(--check-size)) / 2);
+    display: grid;
+    place-content: center;
+    inline-size: var(--check-size);
+    block-size: var(--check-size);
+    margin: 0;
+    border: 1px solid var(--input);
+    border-radius: var(--checkbox-radius);
+    background-color: var(--input-fill);
+    color: var(--primary-foreground);
+    font: inherit;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(input[type="checkbox"]:checked):not(
+      :where(.not-typeset, .not-typeset *)
+    ) {
+    border-color: var(--primary);
+    background-color: var(--primary);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(input[type="checkbox"]:checked):not(
+      :where(.not-typeset, .not-typeset *)
+    )::before {
+    content: "";
+    inline-size: calc(var(--check-size) * 0.625);
+    block-size: calc(var(--check-size) * 0.625);
+    background-color: currentColor;
+    /* a tick, as a shape so it takes the colour of the text on the fill */
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+  }
+
+  /* quotes and rules */
+  :where(.typeset, .typeset-compact)
+    :where(blockquote):not(:where(.not-typeset, .not-typeset *)) {
+    padding-inline-start: var(--typeset-quote-indent);
+    border-inline-start: calc(var(--space) * 0.5) solid var(--border);
+    color: var(--muted-foreground);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(hr):not(:where(.not-typeset, .not-typeset *)) {
+    block-size: 0;
+    border: 0;
+    border-block-start: 1px solid var(--border);
+    color: inherit;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(hr):not(:where(:first-child, .not-typeset, .not-typeset *)) {
+    margin-block-start: var(--typeset-gap-rule);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(hr)
+    + :where(*):not(:where(.not-typeset, .not-typeset *)) {
+    margin-block-start: var(--typeset-gap-rule);
+  }
+
+  /* code reads left to right in any language; inline code is its own bidi
+     island, so punctuation beside it does not jump to the other side */
+  :where(.typeset, .typeset-compact)
+    :where(code, kbd, samp):not(:where(.not-typeset, .not-typeset *)) {
+    unicode-bidi: isolate;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(pre):not(:where(.not-typeset, .not-typeset *)) {
+    direction: ltr;
+  }
+
+  /* code */
+  :where(.typeset, .typeset-compact)
+    :where(code, kbd, samp, pre):not(:where(.not-typeset, .not-typeset *)) {
+    font-family: var(--typeface-mono);
+    font-size: var(--typeset-small-size);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(code, samp):not(:where(.not-typeset, .not-typeset *)) {
+    /* a line the size of the text round it, so code never makes a line taller */
+    line-height: 1;
+    padding-inline: var(--space);
+    border-radius: calc(var(--shape-item) * 0.5);
+    background-color: var(--muted);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(h1, h2, h3, h4, h5, h6)
+    :where(code, samp):not(:where(.not-typeset, .not-typeset *)) {
+    font-size: inherit;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(pre):not(:where(.not-typeset, .not-typeset *)) {
+    line-height: var(--typeset-small-leading);
+    padding: calc(var(--space) * 3);
+    border-radius: var(--shape-item);
+    background-color: var(--muted);
+    /* a long line scrolls inside the block; it is never wrapped, so lines
+       already drawn keep their breaks */
+    overflow-x: auto;
+    overflow-wrap: normal;
+    white-space: pre;
+    tab-size: 2;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(pre code):not(:where(.not-typeset, .not-typeset *)) {
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(kbd):not(:where(.not-typeset, .not-typeset *)) {
+    /* like Kbd: sans type on a muted key; plain inline, so the line is not
+       made taller */
+    font-family: var(--typeface-sans);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    padding-inline: calc(var(--space) * 1.5);
+    padding-block: calc(var(--space) * 0.5);
+    border-radius: calc(var(--shape-item) * 0.75);
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  /* images and definition lists */
+  :where(.typeset, .typeset-compact)
+    :where(img):not(:where(.not-typeset, .not-typeset *)) {
+    display: inline-block;
+    vertical-align: middle;
+    max-inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--shape-item);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(dt):not(:where(.not-typeset, .not-typeset *)) {
+    font-weight: var(--weight-strong);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(dd):not(:where(.not-typeset, .not-typeset *)) {
+    margin-inline-start: var(--typeset-quote-indent);
+    color: var(--muted-foreground);
+  }
+  :where(.typeset, .typeset-compact)
+    :where(dd)
+    + :where(dt):not(:where(.not-typeset, .not-typeset *)) {
+    margin-block-start: var(--typeset-gap-in-item);
+  }
+
+  /*
+   * Tables. The <table> scrolls sideways by itself when it is wider than its
+   * box, so a wide one never widens the page. Its row groups are tables of
+   * their own, fixed layout, so the columns come from the first row and
+   * later rows never move earlier ones; every column is at least
+   * --typeset-column wide and the columns share what is left. That gives
+   * equal columns: the price of a layout that does not re-measure as rows
+   * arrive. The header and the body line up because both read the same
+   * column width.
+   */
+  :where(.typeset, .typeset-compact)
+    :where(table):not(:where(.not-typeset, .not-typeset *)) {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    font-size: var(--typeset-table-size);
+    line-height: var(--typeset-table-leading);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    @apply scroll-fade-x;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(thead, tbody, tfoot):not(:where(.not-typeset, .not-typeset *)) {
+    display: table;
+    table-layout: fixed;
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(caption):not(:where(.not-typeset, .not-typeset *)) {
+    display: block;
+    color: var(--muted-foreground);
+    text-align: start;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(th, td):not(:where(.not-typeset, .not-typeset *)) {
+    inline-size: var(--typeset-column);
+    padding-block: var(--typeset-cell-y);
+    padding-inline: 0 var(--typeset-cell-x);
+    border-block-end: 1px solid var(--border);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(th):not(:where([align], .not-typeset, .not-typeset *)) {
+    text-align: start;
+  }
+  :where(.typeset, .typeset-compact)
+    :where(th):not(:where(.not-typeset, .not-typeset *)) {
+    font-weight: var(--weight-strong);
+  }
+}

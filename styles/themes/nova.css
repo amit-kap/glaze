@@ -19,7 +19,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.54 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -42,6 +42,8 @@
   --brand: oklch(0.205 0 0);
   --brand-ink: oklch(0.985 0 0);
   --overlay: rgb(0 0 0 / 0.5);
+  /* lightness each surface level (card, popup, popup in a popup) adds */
+  --surface-step: 0;
   --severity-critical: oklch(0.577 0.245 27.325);
   --severity-high: oklch(0.553 0.195 38.402);
   --severity-medium: oklch(0.5 0.122 66.442);
@@ -157,6 +159,13 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  /* the same as light, but set here too: a chart colour a theme changes only
+     for light must not reach dark */
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
@@ -168,6 +177,8 @@
   --brand: oklch(0.922 0 0);
   --brand-ink: oklch(0.205 0 0);
   --overlay: rgb(0 0 0 / 0.5);
+  /* dark surfaces need a lighter fill to stand out from the one they open from */
+  --surface-step: 0.04;
   --severity-critical: oklch(0.704 0.191 22.216);
   --severity-high: oklch(0.75 0.183 55.934);
   --severity-medium: oklch(0.852 0.199 91.936);
@@ -177,4 +188,13 @@
   --status-neutral: oklch(0.76 0.03 262);
   --status-info: oklch(0.76 0.12 256);
   --status-progress: oklch(0.78 0.13 296);
+
+  /* elevation: the light geometry with more alpha, so shadows still read on
+     dark surfaces (a shadow can only darken, so it is weaker here than on white) */
+  --elevation-raised:
+    0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.5);
+  --elevation-floating:
+    0 4px 6px -1px rgb(0 0 0 / 0.6), 0 2px 4px -2px rgb(0 0 0 / 0.6);
+  --elevation-modal:
+    0 10px 15px -3px rgb(0 0 0 / 0.7), 0 4px 6px -4px rgb(0 0 0 / 0.7);
 }

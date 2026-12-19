@@ -14,8 +14,8 @@ function ListRow({ className, selected, hover = "tint", render, ...props }) {
     return useRender({
         defaultTagName: "div",
         props: mergeProps({
-            className: cn("group/list-row flex h-control-md w-full min-w-0 items-center gap-1 rounded-item px-2 text-start text-body transition-colors outline-none select-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-disabled data-selected:bg-primary/10 data-selected:hover:bg-primary/10", hover === "solid"
-                ? "not-data-selected:hover:not-disabled:bg-accent"
+            className: cn("group/list-row flex h-control-md w-full min-w-0 items-center gap-1 rounded-item px-2 text-start text-body transition-colors outline-none select-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-disabled data-selected:bg-selected-fill data-selected:hover:bg-selected-fill", hover === "solid"
+                ? "not-data-selected:hover:not-disabled:bg-background not-data-selected:hover:not-disabled:tint-hover"
                 : "not-data-selected:hover:not-disabled:bg-hover-fill", className),
         }, {
             "data-selected": selected ? "" : undefined,
@@ -26,7 +26,7 @@ function ListRow({ className, selected, hover = "tint", render, ...props }) {
 }
 /** The 16px slot in front of the label; it holds a glyph of the icon size. */
 function ListRowIcon({ className, ...props }) {
-    return (_jsx("span", { "data-slot": "list-row-icon", className: cn("flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5", className), ...props }));
+    return (_jsx("span", { "data-slot": "list-row-icon", className: cn("flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--icon-size)", className), ...props }));
 }
 /** The label: takes the rest of the row and cuts long text. */
 function ListRowLabel({ className, ...props }) {

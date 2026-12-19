@@ -1,7 +1,7 @@
 import { type VariantProps } from "class-variance-authority";
 import * as React from "react";
 declare const numberFieldVariants: (props?: ({
-    size?: "sm" | "md" | null | undefined;
+    size?: "default" | "xs" | "lg" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 /** How a value came about: typed and entered, stepped by a key, or scrubbed with the pointer. */
 type NumberFieldChangeReason = "type" | "step" | "scrub";

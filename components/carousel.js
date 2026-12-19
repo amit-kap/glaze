@@ -1,3 +1,4 @@
+"use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from "react";
 import { cn } from "../lib/utils.js";
@@ -78,13 +79,13 @@ function CarouselItem({ className, ...props }) {
     const { orientation } = useCarousel();
     return (_jsx("div", { role: "group", "aria-roledescription": "slide", "data-slot": "carousel-item", className: cn("min-w-0 shrink-0 grow-0 basis-full", orientation === "horizontal" ? "ps-4" : "pt-4", className), ...props }));
 }
-function CarouselPrevious({ className, variant = "outline", size = "icon-sm", ...props }) {
+function CarouselPrevious({ className, variant = "outline", size = "icon", ...props }) {
     const { orientation, scrollPrev, canScrollPrev } = useCarousel();
     return (_jsxs(Button, { "data-slot": "carousel-previous", variant: variant, size: size, className: cn("absolute touch-manipulation rounded-pill", orientation === "horizontal"
             ? "inset-y-0 -inset-s-12 my-auto"
             : "-top-12 left-1/2 -translate-x-1/2 rotate-90", className), disabled: !canScrollPrev, onClick: scrollPrev, ...props, children: [_jsx(ChevronLeftIcon, { className: "rtl:rotate-180" }), _jsx("span", { className: "sr-only", children: "Previous slide" })] }));
 }
-function CarouselNext({ className, variant = "outline", size = "icon-sm", ...props }) {
+function CarouselNext({ className, variant = "outline", size = "icon", ...props }) {
     const { orientation, scrollNext, canScrollNext } = useCarousel();
     return (_jsxs(Button, { "data-slot": "carousel-next", variant: variant, size: size, className: cn("absolute touch-manipulation rounded-pill", orientation === "horizontal"
             ? "inset-y-0 -inset-e-12 my-auto"

@@ -113,9 +113,39 @@ They also work on any element, to theme just part of a page:
 <section data-theme="my-theme">…</section>
 ```
 
+## Markdown text
+
+Add `typeset` to the element that holds rendered markdown (a chat reply, a release note) and its headings, paragraphs, lists, to-dos, quotes, code, tables and rules take Glaze's type tokens, with no classes on them. The class ships in `base.css` and `globals.css`.
+
+```html
+<div class="typeset">…rendered markdown…</div>
+<div class="typeset-compact">…in a panel or sidebar…</div>
+<div class="typeset">
+  <p>Plain text, then a real component:</p>
+  <div class="not-typeset"><!-- Glaze components, left alone --></div>
+</div>
+```
+
+Space goes only above a block and lines wrap plainly, so text that is still streaming in never moves what is already on screen. A table scrolls sideways inside its own box and its columns are equal, taken from its first row. A Tailwind class on an element inside (`text-caption`) wins over `typeset`.
+
 ## Themes
 
 Nova is the only built-in theme: a shadcn-based appearance with Geist, 32px controls and 10px corners, in light and dark. Everything else is a saved theme on top of it.
+
+## Use Inter
+
+Nova uses Geist. Inter is the supported second choice. It installs with Glaze; import its optical size stylesheet, so large titles and small labels are each drawn for their size, and point the typeface tokens at it:
+
+```css
+@import "@amit-kap/glaze/globals.css";
+@import "@fontsource-variable/inter/opsz.css";
+
+:root {
+  --typeface-sans: "Inter Variable", sans-serif;
+}
+```
+
+`--typeface-heading` follows `--typeface-sans`, so one line changes both. If your package manager does not let your project import Glaze's own dependencies (pnpm in strict mode), run `npm install @fontsource-variable/inter` first. A theme exported from Glaze Studio with Inter already carries the import and the token. Projects that never pick Inter do not load it.
 
 ## Your own theme
 
@@ -136,7 +166,7 @@ The quickest way is a config: start from Nova and change only what you need. Mak
 
 Then `npx @amit-kap/glaze init --config glaze.config.json` generates `my-theme.css` beside your main CSS file and wires it in. To regenerate only the CSS: `npx glaze theme glaze.config.json`.
 
-Beyond the input groups (`color`, `shape`, `space`, `type`, `elevation`, `motion`) a config can override derived values directly: `"system": { "light": { "secondary": "#eee" }, "dark": { … } }` overrides a system token for one mode, and `"components": { "input-fill": "#f5f5f5" }` sets a component token. An override wins over the derivation, so that token stops following the inputs that produced it.
+`elevation` is one set for both modes, or `{ "light": { … }, "dark": { … } }` to set each. Beyond the input groups (`color`, `shape`, `space`, `type`, `elevation`, `motion`) a config can override derived values directly: `"system": { "light": { "secondary": "#eee" }, "dark": { … } }` overrides a system token for one mode, and `"components": { "input-fill": "#f5f5f5" }` sets a component token. An override wins over the derivation, so that token stops following the inputs that produced it.
 
 Generated CSS starts with a comment naming the theme format and the Glaze baseline it was written against, for example `/* Glaze theme v1 · baseline @amit-kap/glaze 0.4.0 */`.
 
@@ -173,7 +203,7 @@ A theme is a CSS file that sets the required inputs for light and dark. Everythi
 }
 ```
 
-Optional inputs change the feel beyond colour: `--shape-item`, `--shape-control`, `--shape-floating`, `--shape-container` (corners per component family), `--space-base` (spacing, and control height unless set), `--control-height` (the default control height; the other sizes are a spacing step apart), `--typeface-sans`, `--typeface-heading`, `--type-body` (type), `--elevation-raised`, `--elevation-floating`, `--elevation-modal` (shadows) and `--motion-base`, `--motion-ease-standard`, `--motion-ease-spring`, `--motion-exit-scale` (motion). `--fade-scale: 0` turns fades off as well under reduced motion. The theme files in `@amit-kap/glaze/themes/` are complete examples.
+Optional inputs change the feel beyond colour: `--shape-item`, `--shape-control`, `--shape-floating`, `--shape-container` (corners per component family), `--space-base` (spacing, and control height unless set), `--control-height` (the default control height; `xs` is two spacing steps shorter, never under 24px, and `lg` two taller), `--typeface-sans`, `--typeface-heading`, `--type-body` (type), `--elevation-raised`, `--elevation-floating`, `--elevation-modal` (shadows) and `--motion-base`, `--motion-ease-standard`, `--motion-ease-spring`, `--motion-exit-scale` (motion). `--fade-scale: 0` turns fades off as well under reduced motion. The theme files in `@amit-kap/glaze/themes/` are complete examples.
 
 Import it after `globals.css` and use `data-theme="my-theme"`.
 

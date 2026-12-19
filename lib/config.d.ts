@@ -5,7 +5,7 @@ export declare const builtInThemes: readonly ["nova"];
  * Glaze release this config format and its generated CSS are written against.
  * Keep in step with `packages/ui/package.json`; `npm run check:catalog` does.
  */
-export declare const glazeBaseline = "0.7.0";
+export declare const glazeBaseline = "0.8.0";
 export declare const glazeConfigSchema: z.ZodObject<{
     $schema: z.ZodOptional<z.ZodString>;
     version: z.ZodLiteral<1>;
@@ -61,10 +61,16 @@ export declare const glazeConfigSchema: z.ZodObject<{
             brand: z.ZodOptional<z.ZodString>;
             "brand-ink": z.ZodOptional<z.ZodString>;
             overlay: z.ZodOptional<z.ZodString>;
+            "surface-step": z.ZodOptional<z.ZodString>;
             "severity-critical": z.ZodOptional<z.ZodString>;
             "severity-high": z.ZodOptional<z.ZodString>;
             "severity-medium": z.ZodOptional<z.ZodString>;
             "severity-low": z.ZodOptional<z.ZodString>;
+            success: z.ZodOptional<z.ZodString>;
+            warning: z.ZodOptional<z.ZodString>;
+            "status-neutral": z.ZodOptional<z.ZodString>;
+            "status-info": z.ZodOptional<z.ZodString>;
+            "status-progress": z.ZodOptional<z.ZodString>;
         }, z.core.$strict>>;
         dark: z.ZodOptional<z.ZodObject<{
             background: z.ZodOptional<z.ZodString>;
@@ -101,10 +107,16 @@ export declare const glazeConfigSchema: z.ZodObject<{
             brand: z.ZodOptional<z.ZodString>;
             "brand-ink": z.ZodOptional<z.ZodString>;
             overlay: z.ZodOptional<z.ZodString>;
+            "surface-step": z.ZodOptional<z.ZodString>;
             "severity-critical": z.ZodOptional<z.ZodString>;
             "severity-high": z.ZodOptional<z.ZodString>;
             "severity-medium": z.ZodOptional<z.ZodString>;
             "severity-low": z.ZodOptional<z.ZodString>;
+            success: z.ZodOptional<z.ZodString>;
+            warning: z.ZodOptional<z.ZodString>;
+            "status-neutral": z.ZodOptional<z.ZodString>;
+            "status-info": z.ZodOptional<z.ZodString>;
+            "status-progress": z.ZodOptional<z.ZodString>;
         }, z.core.$strict>>;
     }, z.core.$strict>>;
     shape: z.ZodOptional<z.ZodObject<{
@@ -123,6 +135,8 @@ export declare const glazeConfigSchema: z.ZodObject<{
         "typeface-sans": z.ZodOptional<z.ZodString>;
         "typeface-heading": z.ZodOptional<z.ZodString>;
         "typeface-mono": z.ZodOptional<z.ZodString>;
+        "type-micro": z.ZodOptional<z.ZodString>;
+        "type-micro-leading": z.ZodOptional<z.ZodString>;
         "type-caption": z.ZodOptional<z.ZodString>;
         "type-caption-leading": z.ZodOptional<z.ZodString>;
         "type-body": z.ZodOptional<z.ZodString>;
@@ -137,11 +151,22 @@ export declare const glazeConfigSchema: z.ZodObject<{
         "weight-medium": z.ZodOptional<z.ZodString>;
         "weight-strong": z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
-    elevation: z.ZodOptional<z.ZodObject<{
+    elevation: z.ZodOptional<z.ZodUnion<readonly [z.ZodObject<{
         "elevation-raised": z.ZodOptional<z.ZodString>;
         "elevation-floating": z.ZodOptional<z.ZodString>;
         "elevation-modal": z.ZodOptional<z.ZodString>;
-    }, z.core.$strict>>;
+    }, z.core.$strict>, z.ZodObject<{
+        light: z.ZodOptional<z.ZodObject<{
+            "elevation-raised": z.ZodOptional<z.ZodString>;
+            "elevation-floating": z.ZodOptional<z.ZodString>;
+            "elevation-modal": z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>>;
+        dark: z.ZodOptional<z.ZodObject<{
+            "elevation-raised": z.ZodOptional<z.ZodString>;
+            "elevation-floating": z.ZodOptional<z.ZodString>;
+            "elevation-modal": z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>]>>;
     motion: z.ZodOptional<z.ZodObject<{
         "motion-fast": z.ZodOptional<z.ZodString>;
         "motion-base": z.ZodOptional<z.ZodString>;
@@ -149,10 +174,13 @@ export declare const glazeConfigSchema: z.ZodObject<{
         "motion-slow": z.ZodOptional<z.ZodString>;
         "motion-ambient": z.ZodOptional<z.ZodString>;
         "delay-loading": z.ZodOptional<z.ZodString>;
+        "motion-ease-linear": z.ZodOptional<z.ZodString>;
         "motion-ease-standard": z.ZodOptional<z.ZodString>;
         "motion-ease-emphasized": z.ZodOptional<z.ZodString>;
         "motion-ease-exit": z.ZodOptional<z.ZodString>;
         "motion-ease-enter": z.ZodOptional<z.ZodString>;
+        "motion-ease-spring": z.ZodOptional<z.ZodString>;
+        "motion-exit-scale": z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     system: z.ZodOptional<z.ZodObject<{
         light: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
@@ -213,10 +241,16 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
             brand?: string | undefined;
             "brand-ink"?: string | undefined;
             overlay?: string | undefined;
+            "surface-step"?: string | undefined;
             "severity-critical"?: string | undefined;
             "severity-high"?: string | undefined;
             "severity-medium"?: string | undefined;
             "severity-low"?: string | undefined;
+            success?: string | undefined;
+            warning?: string | undefined;
+            "status-neutral"?: string | undefined;
+            "status-info"?: string | undefined;
+            "status-progress"?: string | undefined;
         } | undefined;
         dark?: {
             background?: string | undefined;
@@ -253,10 +287,16 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
             brand?: string | undefined;
             "brand-ink"?: string | undefined;
             overlay?: string | undefined;
+            "surface-step"?: string | undefined;
             "severity-critical"?: string | undefined;
             "severity-high"?: string | undefined;
             "severity-medium"?: string | undefined;
             "severity-low"?: string | undefined;
+            success?: string | undefined;
+            warning?: string | undefined;
+            "status-neutral"?: string | undefined;
+            "status-info"?: string | undefined;
+            "status-progress"?: string | undefined;
         } | undefined;
     } | undefined;
     shape?: {
@@ -275,6 +315,8 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
         "typeface-sans"?: string | undefined;
         "typeface-heading"?: string | undefined;
         "typeface-mono"?: string | undefined;
+        "type-micro"?: string | undefined;
+        "type-micro-leading"?: string | undefined;
         "type-caption"?: string | undefined;
         "type-caption-leading"?: string | undefined;
         "type-body"?: string | undefined;
@@ -293,6 +335,17 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
         "elevation-raised"?: string | undefined;
         "elevation-floating"?: string | undefined;
         "elevation-modal"?: string | undefined;
+    } | {
+        light?: {
+            "elevation-raised"?: string | undefined;
+            "elevation-floating"?: string | undefined;
+            "elevation-modal"?: string | undefined;
+        } | undefined;
+        dark?: {
+            "elevation-raised"?: string | undefined;
+            "elevation-floating"?: string | undefined;
+            "elevation-modal"?: string | undefined;
+        } | undefined;
     } | undefined;
     motion?: {
         "motion-fast"?: string | undefined;
@@ -301,10 +354,13 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
         "motion-slow"?: string | undefined;
         "motion-ambient"?: string | undefined;
         "delay-loading"?: string | undefined;
+        "motion-ease-linear"?: string | undefined;
         "motion-ease-standard"?: string | undefined;
         "motion-ease-emphasized"?: string | undefined;
         "motion-ease-exit"?: string | undefined;
         "motion-ease-enter"?: string | undefined;
+        "motion-ease-spring"?: string | undefined;
+        "motion-exit-scale"?: string | undefined;
     } | undefined;
     system?: {
         light?: Record<string, string> | undefined;

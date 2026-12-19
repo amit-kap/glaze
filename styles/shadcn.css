@@ -108,7 +108,13 @@
   }
 }
 
-/* scroll-fade */
+/*
+ * scroll-fade: an edge fades in as the list scrolls away from it, driven by
+ * the scroll position. A browser without scroll-driven animations gets no
+ * fade at all: the sizes stay at their 0px initial value, so nothing is
+ * faded at the start or the end either. Reduced motion leaves it alone (it
+ * is not motion over time; nothing sets animation under that preference).
+ */
 @property --scroll-fade-t {
   syntax: "<length-percentage>";
   inherits: false;
@@ -214,11 +220,6 @@
       calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
     animation-fill-mode: both;
   }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
-    --scroll-fade-b: var(--_scroll-fade-size-b);
-  }
 }
 
 @utility scroll-fade-y {
@@ -253,11 +254,6 @@
       0 var(--scroll-fade-reveal, calc(var(--spacing) * 24)),
       calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
-    --scroll-fade-b: var(--_scroll-fade-size-b);
   }
 }
 
@@ -303,10 +299,71 @@
       calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
     animation-fill-mode: both;
   }
+}
 
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-s: var(--_scroll-fade-size-s);
-    --scroll-fade-e: var(--_scroll-fade-size-e);
+@utility scroll-fade-xy {
+  --_scroll-fade-size-t: var(
+    --scroll-fade-t-size,
+    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+  );
+  --_scroll-fade-size-b: var(
+    --scroll-fade-b-size,
+    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+  );
+  --_scroll-fade-size-s: var(
+    --scroll-fade-s-size,
+    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+  );
+  --_scroll-fade-size-e: var(
+    --scroll-fade-e-size,
+    var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))
+  );
+  --scroll-fade-block: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--scroll-fade-t, 0px),
+    #000 calc(100% - var(--scroll-fade-b, 0px)),
+    transparent 100%
+  );
+  --scroll-fade-inline: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--scroll-fade-s, 0px),
+    #000 calc(100% - var(--scroll-fade-e, 0px)),
+    transparent 100%
+  );
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    --scroll-fade-inline: linear-gradient(
+      to left,
+      transparent 0,
+      #000 var(--scroll-fade-s, 0px),
+      #000 calc(100% - var(--scroll-fade-e, 0px)),
+      transparent 100%
+    );
+  }
+  -webkit-mask-image: var(--scroll-fade-block), var(--scroll-fade-inline);
+  mask-image: var(--scroll-fade-block), var(--scroll-fade-inline);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  /* One element has one animation list, so the two axes cannot be the x and y
+     utilities together: this runs all four reveals with their own timelines. */
+  @supports (animation-timeline: scroll()) {
+    animation:
+      scroll-fade-reveal-t 1ms ease-in-out,
+      scroll-fade-reveal-b 1ms ease-in-out,
+      scroll-fade-reveal-s 1ms ease-in-out,
+      scroll-fade-reveal-e 1ms ease-in-out;
+    animation-timeline:
+      scroll(self y), scroll(self y), scroll(self inline), scroll(self inline);
+    animation-range:
+      0 var(--scroll-fade-reveal, calc(var(--spacing) * 24)),
+      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%,
+      0 var(--scroll-fade-reveal, calc(var(--spacing) * 24)),
+      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 24))) 100%;
+    animation-fill-mode: both;
   }
 }
 
@@ -333,10 +390,6 @@
     animation-timeline: scroll(self y);
     animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
   }
 }
 
@@ -367,10 +420,6 @@
       100%;
     animation-fill-mode: both;
   }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-b: var(--_scroll-fade-size-b);
-  }
 }
 
 @utility scroll-fade-l {
@@ -396,10 +445,6 @@
     animation-timeline: scroll(self x);
     animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-s: var(--_scroll-fade-size-s);
   }
 }
 
@@ -429,10 +474,6 @@
       )
       100%;
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-e: var(--_scroll-fade-size-e);
   }
 }
 
@@ -467,10 +508,6 @@
     animation-timeline: scroll(self inline);
     animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 24));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-s: var(--_scroll-fade-size-s);
   }
 }
 
@@ -508,10 +545,6 @@
       )
       100%;
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-e: var(--_scroll-fade-size-e);
   }
 }
 

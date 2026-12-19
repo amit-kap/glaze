@@ -2,7 +2,7 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 declare function DropdownMenu({ ...props }: MenuPrimitive.Root.Props): import("react").JSX.Element;
 declare function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props): import("react").JSX.Element;
 declare const DropdownMenuPortal: ({ ...props }: MenuPrimitive.Portal.Props) => import("react").JSX.Element;
-declare const DropdownMenuContent: ({ align, alignOffset, anchor, side, sideOffset, className, ...props }: import("../lib/menu-parts.js").MenuContentProps) => import("react").JSX.Element;
+declare const DropdownMenuContent: ({ align, alignOffset, anchor, side, sideOffset, className, children, ...props }: import("../lib/menu-parts.js").MenuContentProps) => import("react").ReactNode;
 declare const DropdownMenuGroup: ({ className, ...props }: MenuPrimitive.Group.Props) => import("react").JSX.Element;
 declare const DropdownMenuLabel: ({ className, inset, ...props }: MenuPrimitive.GroupLabel.Props & {
     inset?: boolean;

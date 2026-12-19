@@ -34,37 +34,57 @@ function sortStops(stops, track) {
         index: entries.findIndex((entry) => entry.index === track),
     };
 }
+// A stable identity per stop, kept across the clones made while dragging, so
+// React moves the handle instead of reusing the wrong button when stops cross.
+let nextStopId = 1;
+const stopIds = new WeakMap();
+function stopId(stop) {
+    let id = stopIds.get(stop);
+    if (!id) {
+        id = String(nextStopId++);
+        stopIds.set(stop, id);
+    }
+    return id;
+}
+function cloneStop(stop, changes) {
+    const next = { ...stop, ...changes };
+    stopIds.set(next, stopId(stop));
+    return next;
+}
 function GradientEditor({ className, value, onValueChange, onValueCommitted, disabled = false, "aria-label": ariaLabel, ...props }) {
     const { stops } = value;
     const [selectedState, setSelected] = React.useState(0);
     const selected = Math.min(selectedState, stops.length - 1);
     const stop = stops[selected];
     const trackRef = React.useRef(null);
-    const handleRefs = React.useRef([]);
+    const handleRefs = React.useRef({});
     // The index of the stop being dragged. It changes when the stop passes another.
     const dragIndex = React.useRef(null);
     // A stop to focus once the render that moved it is done.
     const pendingFocus = React.useRef(null);
     React.useEffect(() => {
-        const index = pendingFocus.current;
-        if (index !== null) {
+        const id = pendingFocus.current;
+        if (id !== null) {
             pendingFocus.current = null;
-            handleRefs.current[index]?.focus();
+            handleRefs.current[id]?.focus();
         }
     });
     const emit = (next, reason) => onValueChange(next, { reason });
     const positionAt = (clientX) => {
-        const rect = trackRef.current?.getBoundingClientRect();
-        if (!rect || rect.width === 0)
+        const track = trackRef.current;
+        const rect = track?.getBoundingClientRect();
+        if (!track || !rect || rect.width === 0)
             return 0;
-        return Math.round(clampPosition(((clientX - rect.left) / rect.width) * 100));
+        const rtl = getComputedStyle(track).direction === "rtl";
+        const offset = rtl ? rect.right - clientX : clientX - rect.left;
+        return Math.round(clampPosition((offset / rect.width) * 100));
     };
     /** Moves the stop at `index` to `position`. Returns its new index. */
     const moveStop = (index, position, reason) => {
         const current = stops[index];
         if (!current || current.position === position)
             return index;
-        const next = stops.map((item, i) => i === index ? { ...item, position } : item);
+        const next = stops.map((item, i) => i === index ? cloneStop(item, { position }) : item);
         const sorted = sortStops(next, index);
         setSelected(sorted.index);
         emit({ ...value, stops: sorted.stops }, reason);
@@ -93,13 +113,14 @@ function GradientEditor({ className, value, onValueChange, onValueCommitted, dis
         const next = stops.filter((_, i) => i !== index);
         const neighbour = Math.max(0, index - 1);
         setSelected(neighbour);
-        pendingFocus.current = neighbour;
+        if (next[neighbour])
+            pendingFocus.current = stopId(next[neighbour]);
         emit({ ...value, stops: next }, "type");
         onValueCommitted?.();
     };
     const updateSelected = (change, reason) => {
         if (change.position !== undefined) {
-            const next = stops.map((item, i) => i === selected ? { ...item, ...change } : item);
+            const next = stops.map((item, i) => i === selected ? cloneStop(item, change) : item);
             const sorted = sortStops(next, selected);
             setSelected(sorted.index);
             emit({ ...value, stops: sorted.stops }, reason);
@@ -107,7 +128,7 @@ function GradientEditor({ className, value, onValueChange, onValueCommitted, dis
         else {
             emit({
                 ...value,
-                stops: stops.map((item, i) => i === selected ? { ...item, ...change } : item),
+                stops: stops.map((item, i) => i === selected ? cloneStop(item, change) : item),
             }, reason);
         }
     };
@@ -121,15 +142,20 @@ function GradientEditor({ className, value, onValueChange, onValueCommitted, dis
                 // Inset by half a handle (size-3), so the handles at 0% and 100% sit
                 // inside the editor's edges (within the track's 1px border) instead of
                 // overhanging them.
-                className: "relative mx-1.5 h-control-sm rounded-control border", style: { background: `linear-gradient(90deg, ${stopList(stops)})` }, onClick: (event) => {
+                className: "relative mx-1.5 h-control-xs rounded-control border rtl:[--gradient-angle:270deg]", style: {
+                    background: `linear-gradient(var(--gradient-angle, 90deg), ${stopList(stops)})`,
+                }, onClick: (event) => {
                     if (disabled || event.target !== event.currentTarget)
                         return;
                     addStop(positionAt(event.clientX));
                 }, children: stops.map((item, index) => {
                     const isSelected = index === selected;
                     return (_jsx("button", { ref: (element) => {
-                            handleRefs.current[index] = element;
-                        }, type: "button", "data-slot": "gradient-editor-stop", "data-index": index, "data-selected": isSelected ? "true" : undefined, "aria-label": `Stop ${index + 1} of ${stops.length}, at ${item.position}%`, disabled: disabled, className: "absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 cursor-default touch-none rounded-item-sm border outline-none focus-visible:ring-2 focus-visible:ring-ring data-selected:ring-2 data-selected:ring-primary", style: { left: `${item.position}%`, backgroundColor: item.color }, onPointerDown: (event) => {
+                            handleRefs.current[stopId(item)] = element;
+                        }, type: "button", "data-slot": "gradient-editor-stop", "data-index": index, "data-selected": isSelected ? "true" : undefined, "aria-label": `Stop ${index + 1} of ${stops.length}, at ${item.position}%`, disabled: disabled, className: "absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 cursor-default touch-none rounded-item-sm border outline-none focus-visible:ring-2 focus-visible:ring-ring rtl:translate-x-1/2 data-selected:ring-2 data-selected:ring-primary", style: {
+                            insetInlineStart: `${item.position}%`,
+                            backgroundColor: item.color,
+                        }, onPointerDown: (event) => {
                             if (event.button !== 0)
                                 return;
                             event.currentTarget.setPointerCapture(event.pointerId);
@@ -144,12 +170,12 @@ function GradientEditor({ className, value, onValueChange, onValueCommitted, dis
                         }, onPointerUp: endDrag, onPointerCancel: endDrag, onFocus: () => setSelected(index), onKeyDown: (event) => {
                             if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
                                 event.preventDefault();
-                                const amount = (event.shiftKey ? 10 : 1) *
-                                    (event.key === "ArrowLeft" ? -1 : 1);
+                                const rtl = getComputedStyle(event.currentTarget.parentElement)
+                                    .direction === "rtl";
+                                const left = event.key === "ArrowLeft";
+                                const amount = (event.shiftKey ? 10 : 1) * (left !== rtl ? -1 : 1);
                                 const target = Math.round(clampPosition(item.position + amount));
-                                const moved = moveStop(index, target, "step");
-                                if (moved !== index)
-                                    pendingFocus.current = moved;
+                                moveStop(index, target, "step");
                                 if (target !== item.position)
                                     onValueCommitted?.();
                             }
@@ -158,12 +184,12 @@ function GradientEditor({ className, value, onValueChange, onValueCommitted, dis
                                 event.preventDefault();
                                 removeStop(index);
                             }
-                        } }, index));
+                        } }, stopId(item)));
                 }) }), _jsxs("div", { className: "flex gap-(--property-row-gap)", children: [_jsxs(Select, { items: KINDS, value: value.kind, disabled: disabled, onValueChange: (next) => {
                             if (next === null || next === value.kind)
                                 return;
                             emit({ ...value, kind: next }, "type");
                             onValueCommitted?.();
-                        }, children: [_jsx(SelectTrigger, { "data-slot": "gradient-editor-kind", size: "sm", "aria-label": "Gradient type", className: "w-full min-w-0 flex-1", children: _jsx(SelectValue, {}) }), _jsx(SelectContent, { alignItemWithTrigger: false, children: KINDS.map((kind) => (_jsx(SelectItem, { value: kind.value, children: kind.label }, kind.value))) })] }), value.kind === "radial" ? null : (_jsx(NumberField, { "data-slot": "gradient-editor-angle", "aria-label": "Angle", className: "w-20 shrink-0", unit: "\u00B0", disabled: disabled, value: value.angle, onValueChange: (angle, { reason }) => emit({ ...value, angle }, reason), onValueCommitted: () => onValueCommitted?.() }))] }), stop ? (_jsxs("div", { className: "flex gap-(--property-row-gap)", children: [_jsx(NumberField, { "data-slot": "gradient-editor-position", "aria-label": "Stop position", className: "w-20 shrink-0", unit: "%", min: 0, max: 100, disabled: disabled, value: stop.position, onValueChange: (position, { reason }) => updateSelected({ position }, reason), onValueCommitted: () => onValueCommitted?.() }), _jsx(ColorField, { "aria-label": "Stop colour", className: "flex-1", disabled: disabled, value: stop.color, onValueChange: (color, _rgba, { reason }) => updateSelected({ color }, reason), onValueCommitted: () => onValueCommitted?.() })] })) : null] }));
+                        }, children: [_jsx(SelectTrigger, { "data-slot": "gradient-editor-kind", size: "xs", "aria-label": "Gradient type", className: "w-full min-w-0 flex-1", children: _jsx(SelectValue, {}) }), _jsx(SelectContent, { alignItemWithTrigger: false, children: KINDS.map((kind) => (_jsx(SelectItem, { value: kind.value, children: kind.label }, kind.value))) })] }), value.kind === "radial" ? null : (_jsx(NumberField, { size: "xs", "data-slot": "gradient-editor-angle", "aria-label": "Angle", className: "w-20 shrink-0", unit: "\u00B0", disabled: disabled, value: value.angle, onValueChange: (angle, { reason }) => emit({ ...value, angle }, reason), onValueCommitted: () => onValueCommitted?.() }))] }), stop ? (_jsxs("div", { className: "flex gap-(--property-row-gap)", children: [_jsx(NumberField, { size: "xs", "data-slot": "gradient-editor-position", "aria-label": "Stop position", className: "w-20 shrink-0", unit: "%", min: 0, max: 100, disabled: disabled, value: stop.position, onValueChange: (position, { reason }) => updateSelected({ position }, reason), onValueCommitted: () => onValueCommitted?.() }), _jsx(ColorField, { "aria-label": "Stop colour", className: "flex-1", disabled: disabled, value: stop.color, onValueChange: (color, _rgba, { reason }) => updateSelected({ color }, reason), onValueCommitted: () => onValueCommitted?.() })] })) : null] }));
 }
 export { GradientEditor, gradientCss };

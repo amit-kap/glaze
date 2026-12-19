@@ -10,7 +10,7 @@ declare function SegmentedControl<T extends string>({ className, label, size, va
     className?: string;
     /** Names the choice for assistive tech; not drawn. */
     label: string;
-    size?: "mini" | "sm" | "default";
+    size?: "xs" | "default" | "lg";
     value: T;
     onValueChange: (value: T) => void;
     options: SegmentedControlOption<T>[];

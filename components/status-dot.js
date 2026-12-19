@@ -3,7 +3,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { cn } from "../lib/utils.js";
 const states = {
     active: "bg-primary",
-    busy: "bg-primary motion-safe:animate-breathe",
+    busy: "bg-primary animate-breathe",
     // Paused and waiting are not active: they never pulse and are not solid, so
     // they read without the hue. Paused is half filled, waiting is hollow.
     paused: "bg-linear-to-r from-primary from-50% to-transparent to-50% inset-ring-1 inset-ring-primary rtl:bg-linear-to-l",

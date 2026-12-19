@@ -6,10 +6,6 @@ declare const sizes: {
         button: string;
         gap: number;
     };
-    sm: {
-        button: string;
-        gap: number;
-    };
     default: {
         button: string;
         gap: number;

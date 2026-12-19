@@ -7,14 +7,14 @@ const badgeVariants = cva("group/badge inline-flex w-fit shrink-0 items-center j
     variants: {
         size: {
             default: "h-5 px-2 text-caption has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>svg]:size-(--icon-size)!",
-            sm: "h-4 px-1.5 text-caption has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&>svg]:size-3!",
+            sm: "h-4 px-1.5 text-caption has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&>svg]:size-(--icon-size)!",
         },
         variant: {
             default: "bg-(--badge-fill) text-(--badge-ink) [a]:hover:bg-(--badge-fill)/80",
             secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
             destructive: "bg-destructive/10 text-destructive dark:bg-destructive/20 [a]:hover:bg-destructive/20",
-            outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
-            ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
+            outline: "border-border text-foreground [a]:hover:bg-hover-fill [a]:hover:text-foreground",
+            ghost: "hover:bg-hover-fill hover:text-foreground",
             link: "text-primary underline-offset-4 hover:underline",
             // No fill or border: for metadata that should not compete with the content beside it.
             quiet: "text-muted-foreground [a]:hover:text-foreground",

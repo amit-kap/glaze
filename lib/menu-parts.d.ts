@@ -14,7 +14,7 @@ type MenuPartsOptions = {
 };
 export declare function createMenuParts(slot: string, { Positioner, content, subContentClassName, }: MenuPartsOptions): {
     Portal: ({ ...props }: MenuPrimitive.Portal.Props) => React.JSX.Element;
-    Content: ({ align, alignOffset, anchor, side, sideOffset, className, ...props }: MenuContentProps) => React.JSX.Element;
+    Content: ({ align, alignOffset, anchor, side, sideOffset, className, children, ...props }: MenuContentProps) => React.ReactNode;
     Group: ({ className, ...props }: MenuPrimitive.Group.Props) => React.JSX.Element;
     Label: ({ className, inset, ...props }: MenuPrimitive.GroupLabel.Props & {
         inset?: boolean;

@@ -17,7 +17,11 @@ type SidebarContextProps = {
     toggleSidebar: () => void;
 };
 declare function useSidebar(): SidebarContextProps;
-declare function SidebarProvider({ contained, containedBreakpoint, defaultOpen, open: openProp, onOpenChange: setOpenProp, className, style, children, ...props }: React.ComponentProps<"div"> & {
+declare function SidebarProvider({ contained, containedBreakpoint, defaultOpen, open: openProp, onOpenChange: setOpenProp, cookieName, shortcut, className, style, children, ...props }: React.ComponentProps<"div"> & {
+    /** Cookie that remembers the open state. `false` turns persistence off. */
+    cookieName?: string | false;
+    /** Key that toggles the sidebar with Cmd/Ctrl. `false` turns it off. */
+    shortcut?: string | false;
     /**
      * Lay the sidebar out inside its parent instead of the window: it takes the
      * parent's height, and turns into a drawer when the parent is narrow, not
@@ -39,10 +43,10 @@ declare function SidebarTrigger({ className, onClick, ...props }: React.Componen
 declare function SidebarRail({ className, ...props }: React.ComponentProps<"button">): React.JSX.Element;
 declare function SidebarInset({ className, ...props }: React.ComponentProps<"main">): React.JSX.Element;
 declare function SidebarInput({ className, ...props }: React.ComponentProps<typeof Input>): React.JSX.Element;
-declare function SidebarHeader({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
-declare function SidebarFooter({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
+declare function SidebarHeader({ className, ref, ...props }: React.ComponentProps<"div">): React.JSX.Element;
+declare function SidebarFooter({ className, ref, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof Separator>): React.JSX.Element;
-declare function SidebarContent({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
+declare function SidebarContent({ className, ref, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function SidebarGroup({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function SidebarGroupLabel({ className, render, ...props }: useRender.ComponentProps<"div"> & React.ComponentProps<"div">): React.ReactElement<unknown, string | React.JSXElementConstructor<any>>;
 declare function SidebarGroupAction({ className, render, ...props }: useRender.ComponentProps<"button"> & React.ComponentProps<"button">): React.ReactElement<unknown, string | React.JSXElementConstructor<any>>;
@@ -51,7 +55,7 @@ declare function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">
 declare function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">): React.JSX.Element;
 declare const sidebarMenuButtonVariants: (props?: ({
     variant?: "default" | "outline" | null | undefined;
-    size?: "default" | "sm" | "lg" | null | undefined;
+    size?: "default" | "lg" | "sm" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 declare function SidebarMenuButton({ render, isActive, variant, size, tooltip, className, ...props }: useRender.ComponentProps<"button"> & React.ComponentProps<"button"> & {
     isActive?: boolean;

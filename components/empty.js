@@ -11,7 +11,7 @@ const emptyMediaVariants = cva("mb-2 flex shrink-0 items-center justify-center [
     variants: {
         variant: {
             default: "bg-transparent",
-            icon: "flex size-8 shrink-0 items-center justify-center rounded-control bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
+            icon: "flex size-8 shrink-0 items-center justify-center rounded-control bg-muted text-foreground [&_svg:not([class*='size-'])]:size-(--icon-size)",
         },
     },
     defaultVariants: {
@@ -22,7 +22,7 @@ function EmptyMedia({ className, variant = "default", ...props }) {
     return (_jsx("div", { "data-slot": "empty-icon", "data-variant": variant, className: cn(emptyMediaVariants({ variant, className })), ...props }));
 }
 function EmptyTitle({ className, ...props }) {
-    return (_jsx("div", { "data-slot": "empty-title", className: cn("font-heading text-body font-medium tracking-heading", className), ...props }));
+    return (_jsx("div", { "data-slot": "empty-title", className: cn("font-heading text-body font-medium text-balance", className), ...props }));
 }
 function EmptyDescription({ className, ...props }) {
     return (_jsx("div", { "data-slot": "empty-description", className: cn("text-body/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary", className), ...props }));

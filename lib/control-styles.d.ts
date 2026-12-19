@@ -1,3 +1,11 @@
+/** The base box every bordered field shares: Input, Textarea, Select, Combobox chips, InputGroup, NumberField, ColorField and Questionnaire. */
+export declare const fieldSurface = "rounded-control border border-input bg-(--input-fill) transition-colors outline-none";
+/** The three field heights, with the xs corner that goes with the smaller field. */
+export declare const fieldSize: {
+    readonly xs: "h-control-xs rounded-(--button-radius-xs)";
+    readonly default: "h-control-md";
+    readonly lg: "h-control-lg";
+};
 /** Bordered text fields: input, textarea, select trigger, OTP slot. */
 export declare const fieldState = "hover:not-disabled:not-focus-visible:not-aria-invalid:border-(--control-hover-border) focus-visible:border-ring aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) user-invalid:border-(--control-invalid-border) user-invalid:ring-3 user-invalid:ring-(--control-invalid-ring) disabled:pointer-events-none disabled:opacity-disabled";
 /**
@@ -19,3 +27,5 @@ export declare const choiceState = "focus-visible:border-ring aria-invalid:borde
 export declare const choiceHover = "hover:not-data-checked:not-data-disabled:not-aria-invalid:border-(--control-hover-border)";
 /** Text entry: body size, and 16px on touch so iOS does not zoom on focus. */
 export declare const textControl = "text-body pointer-coarse:text-[length:max(1rem,var(--type-body))]";
+/** The extra-small size reads caption text, except on touch, where it is 16px like the rest. */
+export declare const textControlXs = "data-[size=xs]:text-caption pointer-coarse:data-[size=xs]:text-[length:max(1rem,var(--type-body))]";

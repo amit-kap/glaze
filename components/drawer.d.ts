@@ -11,7 +11,7 @@ declare function DrawerSwipeHandle({ className, ...props }: React.ComponentProps
 declare function DrawerContent({ className, children, showCloseButton, ...props }: DrawerPrimitive.Popup.Props & {
     /** Draws a close button in the corner. */
     showCloseButton?: boolean;
-}): React.JSX.Element;
+}): React.ReactNode;
 declare function DrawerHeader({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function DrawerFooter({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props): React.JSX.Element;

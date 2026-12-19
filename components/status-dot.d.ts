@@ -1,7 +1,7 @@
 import type * as React from "react";
 declare const states: {
     readonly active: "bg-primary";
-    readonly busy: "bg-primary motion-safe:animate-breathe";
+    readonly busy: "bg-primary animate-breathe";
     readonly paused: "bg-linear-to-r from-primary from-50% to-transparent to-50% inset-ring-1 inset-ring-primary rtl:bg-linear-to-l";
     readonly waiting: "inset-ring-1 inset-ring-primary";
     readonly off: "bg-muted-foreground/50";

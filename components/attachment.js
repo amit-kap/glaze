@@ -4,7 +4,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
-const attachmentVariants = cva("group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-container border bg-card text-card-foreground transition-colors focus-within:border-ring has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed", {
+const attachmentVariants = cva("group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-container border bg-popover text-popover-foreground transition-colors focus-within:border-ring has-[>a,>button]:hover:tint-hover data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed", {
     variants: {
         size: {
             default: "gap-2 text-body has-data-[slot=attachment-content]:px-2.5 has-data-[slot=attachment-content]:py-2 has-data-[slot=attachment-media]:p-2",
@@ -20,7 +20,7 @@ const attachmentVariants = cva("group/attachment relative flex w-fit max-w-full 
 function Attachment({ className, state = "done", size = "default", orientation = "horizontal", ...props }) {
     return (_jsx("div", { "data-slot": "attachment", "data-state": state, "data-size": size, "data-orientation": orientation, className: cn(attachmentVariants({ size, orientation }), className), ...props }));
 }
-const attachmentMediaVariants = cva("relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-clip rounded-control bg-muted text-foreground group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-item group-data-[state=error]/attachment:bg-destructive/10 group-data-[state=error]/attachment:text-destructive group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6! [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5", {
+const attachmentMediaVariants = cva("relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-clip rounded-control bg-muted text-foreground group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-item group-data-[state=error]/attachment:bg-destructive/10 group-data-[state=error]/attachment:text-destructive group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6! [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--icon-size) group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-(--icon-size) group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-(--icon-size)", {
     variants: {
         variant: {
             icon: "",
@@ -35,13 +35,13 @@ function AttachmentMedia({ className, variant = "icon", ...props }) {
     return (_jsx("div", { "data-slot": "attachment-media", "data-variant": variant, className: cn(attachmentMediaVariants({ variant }), className), ...props }));
 }
 function AttachmentContent({ className, ...props }) {
-    return (_jsx("div", { "data-slot": "attachment-content", className: cn("max-w-full min-w-0 flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1", className), ...props }));
+    return (_jsx("div", { "data-slot": "attachment-content", className: cn("max-w-full min-w-0 flex-1 group-data-[orientation=vertical]/attachment:px-1", className), ...props }));
 }
 function AttachmentTitle({ className, ...props }) {
     return (_jsx("span", { "data-slot": "attachment-title", className: cn("block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer", className), ...props }));
 }
 function AttachmentDescription({ className, ...props }) {
-    return (_jsx("span", { "data-slot": "attachment-description", className: cn("mt-0.5 block min-w-0 truncate text-caption text-muted-foreground group-data-[state=error]/attachment:text-destructive/80", "max-w-full", className), ...props }));
+    return (_jsx("span", { "data-slot": "attachment-description", className: cn("mt-0.5 block min-w-0 truncate text-caption text-muted-foreground group-data-[state=error]/attachment:text-destructive", "max-w-full", className), ...props }));
 }
 function AttachmentActions({ className, ...props }) {
     return (_jsx("div", { "data-slot": "attachment-actions", className: cn("relative z-sticky flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:inset-e-3 group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:gap-1", className), ...props }));

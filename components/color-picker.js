@@ -37,7 +37,10 @@ function ColorPicker({ value, defaultValue = "#6B97FF", onValueChange, format: f
     const format = formatProp ?? formatState;
     const rgba = hsvaToRgba(hsva);
     const areaRef = React.useRef(null);
-    const canPick = !hideEyedropper && typeof window !== "undefined" && "EyeDropper" in window;
+    // The server has no EyeDropper, and the first client render must match the
+    // server's markup; the browser snapshot shows the button after hydration.
+    const hasEyeDropper = React.useSyncExternalStore(() => () => { }, () => "EyeDropper" in window, () => false);
+    const canPick = !hideEyedropper && hasEyeDropper;
     // Every change comes through here: keep the hue for greys, then report.
     const commit = (next, nextFormat = format) => {
         setHsva(next);
@@ -171,7 +174,7 @@ function ColorPicker({ value, defaultValue = "#6B97FF", onValueChange, format: f
                         backgroundColor: solid,
                     } }) }), _jsxs("div", { className: "flex items-center gap-3", children: [_jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-3", children: [_jsx(Slider, { "aria-label": "Hue", min: 0, max: 360, step: 1, value: [hsva.h], onValueChange: (v) => commit({ ...hsva, h: Array.isArray(v) ? v[0] : v }), className: "**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--picker-hue-track)]!" }), _jsx(Slider, { "aria-label": "Opacity", min: 0, max: 100, step: 1, value: [Math.round(hsva.a * 100)], onValueChange: (v) => commit({ ...hsva, a: (Array.isArray(v) ? v[0] : v) / 100 }), style: {
                                     ["--alpha-track"]: `linear-gradient(to right, transparent, ${solid}), ${checker}`,
-                                }, className: "**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--alpha-track)]!" })] }), !hidePreview && (_jsx(ColorSwatch, { "data-slot": "color-picker-preview", value: css(rgba), size: "md" }))] }), _jsxs("div", { className: "flex flex-col gap-1.5", children: [_jsxs("div", { className: "flex items-center gap-1.5", children: [_jsxs(Select, { items: formats, value: format, onValueChange: (v) => v && changeFormat(v), children: [_jsx(SelectTrigger, { size: "sm", "aria-label": "Colour format", className: "w-full min-w-0 flex-1 rounded-item", children: _jsx(SelectValue, {}) }), _jsx(SelectContent, { children: _jsx(SelectGroup, { children: formats.map((f) => (_jsx(SelectItem, { value: f.value, children: f.label }, f.value))) }) })] }), canPick && (_jsxs(Tooltip, { children: [_jsx(TooltipTrigger, { render: _jsx(Button, { variant: "outline", size: "icon-sm", "aria-label": "Pick a colour from the screen", className: "w-16 shrink-0 rounded-item", onClick: eyedrop }), children: _jsx(PipetteIcon, {}) }), _jsx(TooltipContent, { children: "Eyedropper" })] })), accessory] }), showFields && (_jsxs("div", { className: cn("grid items-end gap-1.5", format === "hex"
+                                }, className: "**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--alpha-track)]!" })] }), !hidePreview && (_jsx(ColorSwatch, { "data-slot": "color-picker-preview", value: css(rgba), size: "md" }))] }), _jsxs("div", { className: "flex flex-col gap-1.5", children: [_jsxs("div", { className: "flex items-center gap-1.5", children: [_jsxs(Select, { items: formats, value: format, onValueChange: (v) => v && changeFormat(v), children: [_jsx(SelectTrigger, { size: "xs", "aria-label": "Colour format", className: "w-full min-w-0 flex-1 rounded-item", children: _jsx(SelectValue, {}) }), _jsx(SelectContent, { children: _jsx(SelectGroup, { children: formats.map((f) => (_jsx(SelectItem, { value: f.value, children: f.label }, f.value))) }) })] }), canPick && (_jsxs(Tooltip, { children: [_jsx(TooltipTrigger, { render: _jsx(Button, { variant: "outline", size: "icon-xs", "aria-label": "Pick a colour from the screen", className: "w-16 shrink-0 rounded-item", onClick: eyedrop }), children: _jsx(PipetteIcon, {}) }), _jsx(TooltipContent, { children: "Eyedropper" })] })), accessory] }), showFields && (_jsxs("div", { className: cn("grid items-end gap-1.5", format === "hex"
                             ? "grid-cols-[minmax(0,1fr)_4rem]"
                             : "grid-cols-[repeat(3,minmax(0,1fr))_4rem]"), children: [format === "hex" ? (_jsx(ChannelField, { ariaLabel: "Hex", text: formatColor({ ...rgba, a: 1 }, "hex"), onCommit: (text) => {
                                     const parsed = parseColor(text);
@@ -190,7 +193,7 @@ function ColorPicker({ value, defaultValue = "#6B97FF", onValueChange, format: f
                     if (!parsed)
                         return null;
                     const active = formatColor(parsed, "hex") === formatColor(rgba, "hex");
-                    return (_jsx(ColorSwatch, { value: swatch, size: "sm", render: _jsx("button", { type: "button" }), label: swatch, "aria-pressed": active, onClick: () => commitRgba(parsed), className: "cursor-pointer outline-none aria-pressed:ring-2 aria-pressed:ring-ring" }, swatch));
+                    return (_jsx(ColorSwatch, { value: swatch, size: "xs", render: _jsx("button", { type: "button" }), label: swatch, "aria-pressed": active, onClick: () => commitRgba(parsed), className: "cursor-pointer outline-none aria-pressed:ring-2 aria-pressed:ring-ring" }, swatch));
                 }) }))] }));
     return card ? (_jsx(Card, { "data-slot": "color-picker", size: "sm", className: cn("w-full min-w-0", className), children: _jsx(CardContent, { className: "flex flex-col gap-3", children: content }) })) : (_jsx("div", { "data-slot": "color-picker", className: cn("flex w-full min-w-0 flex-col gap-3", className), children: content }));
 }
@@ -203,7 +206,7 @@ function ChannelField({ label, ariaLabel, text, onCommit, className, }) {
             onCommit(draft);
         setDraft(null);
     };
-    return (_jsxs("label", { className: cn("flex min-w-0 flex-col gap-1", className), children: [label && (_jsx("span", { className: "text-caption text-muted-foreground", children: label })), _jsx(Input, { "aria-label": label ? undefined : ariaLabel, value: draft ?? text, spellCheck: false, autoComplete: "off", className: "h-control-sm px-2 font-mono text-caption md:text-caption", onChange: (event) => setDraft(event.target.value), onBlur: done, onKeyDown: (event) => {
+    return (_jsxs("label", { className: cn("flex min-w-0 flex-col gap-1", className), children: [label && (_jsx("span", { className: "text-caption text-muted-foreground", children: label })), _jsx(Input, { "aria-label": label ? undefined : ariaLabel, value: draft ?? text, spellCheck: false, autoComplete: "off", className: "h-control-xs px-2 font-mono text-caption md:text-caption", onChange: (event) => setDraft(event.target.value), onBlur: done, onKeyDown: (event) => {
                     if (event.key === "Enter")
                         done();
                     if (event.key === "Escape")

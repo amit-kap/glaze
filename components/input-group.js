@@ -1,17 +1,17 @@
 "use client";
 import { jsx as _jsx } from "react/jsx-runtime";
 import { cva } from "class-variance-authority";
-import { fieldWithinState } from "../lib/control-styles.js";
+import { fieldSize, fieldSurface, fieldWithinState, } from "../lib/control-styles.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
 import { Textarea } from "./textarea.js";
-function InputGroup({ className, ...props }) {
-    return (_jsx("div", { "data-slot": "input-group", role: "group", className: cn("group/input-group relative flex h-control-md w-full min-w-0 items-center rounded-control border border-input bg-(--input-fill) outline-none", fieldWithinState, 
+function InputGroup({ className, size = "default", ...props }) {
+    return (_jsx("div", { "data-slot": "input-group", "data-size": size, role: "group", className: cn(fieldSurface, fieldSize.default, "group/input-group relative flex w-full min-w-0 items-center data-[size=lg]:h-control-lg data-[size=xs]:h-control-xs data-[size=xs]:rounded-(--button-radius-xs)", fieldWithinState, 
         // Native validation, once the user has touched the field.
         "in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot]:user-invalid]:border-(--control-invalid-border) has-[[data-slot]:user-invalid]:ring-3 has-[[data-slot]:user-invalid]:ring-(--control-invalid-ring) has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-(--textarea-radius) dark:bg-input/30 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5", className), ...props }));
 }
-const inputGroupAddonVariants = cva("flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-body font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-disabled [&>kbd]:rounded-(--input-group-kbd-radius) [&>svg:not([class*='size-'])]:size-(--icon-size)", {
+const inputGroupAddonVariants = cva("flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-body font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-disabled group-data-[size=xs]/input-group:text-caption [&>kbd]:rounded-(--input-group-kbd-radius) [&>svg:not([class*='size-'])]:size-(--icon-size)", {
     variants: {
         align: {
             "inline-start": "has-[>button]:-ms-1.2 has-[>kbd]:-ms-0.6 order-first ps-2",
@@ -35,10 +35,12 @@ function InputGroupAddon({ className, align = "inline-start", ...props }) {
 const inputGroupButtonVariants = cva("flex items-center gap-2 text-body shadow-none", {
     variants: {
         size: {
-            xs: "h-control-xs gap-1 rounded-(--input-group-button-radius) px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
-            sm: "",
+            xs: "h-control-xs gap-1 rounded-(--input-group-button-radius) px-1.5 text-caption [&>svg:not([class*='size-'])]:size-(--icon-size)",
+            default: "",
+            lg: "h-control-lg",
             "icon-xs": "size-control-xs rounded-(--input-group-button-radius) p-0 has-[>svg]:p-0",
-            "icon-sm": "size-control-md p-0 has-[>svg]:p-0",
+            icon: "size-control-md p-0 has-[>svg]:p-0",
+            "icon-lg": "size-control-lg p-0 has-[>svg]:p-0",
         },
     },
     defaultVariants: {
@@ -49,10 +51,10 @@ function InputGroupButton({ className, type = "button", variant = "ghost", size 
     return (_jsx(Button, { type: type, "data-size": size, variant: variant, className: cn(inputGroupButtonVariants({ size }), className), ...props }));
 }
 function InputGroupText({ className, ...props }) {
-    return (_jsx("span", { className: cn("flex items-center gap-2 text-body text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--icon-size)", className), ...props }));
+    return (_jsx("span", { className: cn("flex items-center gap-2 text-body text-muted-foreground group-data-[size=xs]/input-group:text-caption [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--icon-size)", className), ...props }));
 }
 function InputGroupInput({ className, ...props }) {
-    return (_jsx(Input, { "data-slot": "input-group-control", className: cn("flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 user-invalid:ring-0 focus-visible:ring-0 disabled:opacity-100 aria-invalid:ring-0 dark:bg-transparent", className), ...props }));
+    return (_jsx(Input, { "data-slot": "input-group-control", className: cn("flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 group-data-[size=lg]/input-group:h-control-lg group-data-[size=xs]/input-group:h-control-xs group-data-[size=xs]/input-group:text-caption user-invalid:ring-0 focus-visible:ring-0 disabled:opacity-100 aria-invalid:ring-0 dark:bg-transparent group-data-[size=xs]/input-group:pointer-coarse:text-[length:max(1rem,var(--type-body))]", className), ...props }));
 }
 function InputGroupTextarea({ className, ...props }) {
     return (_jsx(Textarea, { "data-slot": "input-group-control", className: cn("flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 user-invalid:ring-0 focus-visible:ring-0 disabled:opacity-100 aria-invalid:ring-0 dark:bg-transparent", className), ...props }));

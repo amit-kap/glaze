@@ -7,7 +7,7 @@ const buttonVariants = cva("group/button inline-flex shrink-0 items-center justi
     variants: {
         variant: {
             default: "bg-primary text-primary-foreground hover:bg-primary/80",
-            outline: "border-border bg-background hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+            outline: "border-border bg-background hover:tint-hover-ink hover:text-(color:--hover-ink) aria-expanded:tint-hover-ink aria-expanded:text-(color:--hover-ink) dark:border-input dark:bg-input/30",
             secondary: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
             ghost: "hover:bg-hover-fill hover:text-foreground aria-expanded:bg-hover-fill aria-expanded:text-foreground",
             destructive: "bg-destructive/10 text-destructive hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30",
@@ -15,12 +15,10 @@ const buttonVariants = cva("group/button inline-flex shrink-0 items-center justi
         },
         size: {
             default: "h-control-md gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
-            xs: "h-control-xs gap-1 rounded-(--button-radius-xs) px-2 text-caption in-data-[slot=button-group]:rounded-control has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3",
-            sm: "h-control-sm gap-1 rounded-(--button-radius-sm) px-2.5 text-caption in-data-[slot=button-group]:rounded-control has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+            xs: "h-control-xs gap-1 rounded-(--button-radius-xs) px-2 text-caption in-data-[slot=button-group]:rounded-control has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-(--icon-size)",
             lg: "h-control-lg gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
             icon: "size-control-md",
-            "icon-xs": "size-control-xs rounded-(--button-radius-xs) in-data-[slot=button-group]:rounded-control [&_svg:not([class*='size-'])]:size-3",
-            "icon-sm": "size-control-sm rounded-(--button-radius-sm) in-data-[slot=button-group]:rounded-control",
+            "icon-xs": "size-control-xs rounded-(--button-radius-xs) in-data-[slot=button-group]:rounded-control [&_svg:not([class*='size-'])]:size-(--icon-size)",
             "icon-lg": "size-control-lg",
         },
     },

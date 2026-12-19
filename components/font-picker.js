@@ -28,7 +28,7 @@ const WEIGHT_LABELS = new Map(FONT_WEIGHTS.map((weight) => [weight.value, weight
 function weightLabel(weight) {
     return WEIGHT_LABELS.get(weight) ?? String(weight);
 }
-const TRIGGER_CLASS = cn("flex h-control-sm w-full min-w-0 cursor-default items-center justify-between gap-1.5 rounded-control border border-input bg-(--input-fill) ps-2 pe-1.5 text-body transition-colors outline-none select-none", fieldState);
+const TRIGGER_CLASS = cn("flex h-control-xs w-full min-w-0 cursor-default items-center justify-between gap-1.5 rounded-control border border-input bg-(--input-fill) ps-2 pe-1.5 text-caption transition-colors outline-none select-none", fieldState);
 /** The family's own typeface, with the interface font behind it. */
 function previewFont(family) {
     return `"${family.replace(/["\\]/g, "")}", var(--font-sans)`;
@@ -122,8 +122,7 @@ function FontFamilyList({ value, reveal, }) {
         }
         opening.current = false;
         // Only when the list opens and when a search changes the rows.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [rowHeight, rows]);
+    }, [rowHeight, rows, virtualizer]);
     useImperativeHandle(reveal, () => (index) => {
         const at = rowOf[index];
         if (at === undefined)
@@ -134,7 +133,7 @@ function FontFamilyList({ value, reveal, }) {
         const start = virtualizer.scrollOffset ?? 0;
         virtualizer.scrollToIndex(padding + top * rowHeight < start ? top : at);
     }, [padding, rowHeight, rowOf, rows, virtualizer]);
-    return (_jsx(ComboboxList, { ref: list, children: _jsx("div", { ref: sizer, role: "presentation", className: "relative h-control-sm w-full", style: rowHeight > 0 ? { height: virtualizer.getTotalSize() } : undefined, children: virtualizer.getVirtualItems().map(({ index: at, start, size }) => {
+    return (_jsx(ComboboxList, { ref: list, children: _jsx("div", { ref: sizer, role: "presentation", className: "relative h-control-xs w-full", style: rowHeight > 0 ? { height: virtualizer.getTotalSize() } : undefined, children: virtualizer.getVirtualItems().map(({ index: at, start, size }) => {
                 const row = rows[at];
                 // `top`, not a transform: the highlight measures where the row is laid out.
                 const style = { height: size, top: start - padding };
@@ -153,6 +152,6 @@ function FontWeightPicker({ value, onValueChange, weights = ALL_WEIGHTS, placeho
     return (_jsxs(Select, { items: items, value: value, onValueChange: (next) => {
             if (next !== null)
                 onValueChange(next);
-        }, disabled: disabled, children: [_jsx(SelectTrigger, { "data-slot": "font-weight-picker", size: "sm", "aria-label": ariaLabel, className: cn("w-full min-w-0", className), children: _jsx(SelectValue, { placeholder: placeholder }) }), _jsx(SelectContent, { alignItemWithTrigger: false, children: items.map((weight) => (_jsx(SelectItem, { value: weight.value, children: weight.label }, weight.value))) })] }));
+        }, disabled: disabled, children: [_jsx(SelectTrigger, { "data-slot": "font-weight-picker", size: "xs", "aria-label": ariaLabel, className: cn("w-full min-w-0", className), children: _jsx(SelectValue, { placeholder: placeholder }) }), _jsx(SelectContent, { alignItemWithTrigger: false, children: items.map((weight) => (_jsx(SelectItem, { value: weight.value, children: weight.label }, weight.value))) })] }));
 }
 export { FONT_WEIGHTS, FontFamilyPicker, FontWeightPicker };

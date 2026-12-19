@@ -1,8 +1,9 @@
+"use client";
 import { jsx as _jsx } from "react/jsx-runtime";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn } from "../lib/utils.js";
-import { popupMotion, popupSurface } from "../lib/popup-styles.js";
-import { usePortalContainer } from "./portal-container.js";
+import { popupLayer, popupMotion, popupSurface, } from "../lib/popup-styles.js";
+import { usePopupMount } from "../lib/popup-scope.js";
 function Popover({ ...props }) {
     return _jsx(PopoverPrimitive.Root, { "data-slot": "popover", ...props });
 }
@@ -15,8 +16,8 @@ function PopoverTrigger({ ...props }) {
     return _jsx(PopoverPrimitive.Trigger, { "data-slot": "popover-trigger", ...props });
 }
 function PopoverContent({ className, align = "center", alignOffset = 0, side = "bottom", sideOffset = 4, sticky, anchor, collisionPadding, collisionAvoidance, ...props }) {
-    const container = usePortalContainer();
-    return (_jsx(PopoverPrimitive.Portal, { container: container, children: _jsx(PopoverPrimitive.Positioner, { align: align, alignOffset: alignOffset, side: side, sideOffset: sideOffset, sticky: sticky, anchor: anchor, collisionPadding: collisionPadding, collisionAvoidance: collisionAvoidance, className: "isolate z-overlay", children: _jsx(PopoverPrimitive.Popup, { "data-slot": "popover-content", className: cn(popupSurface, popupMotion, "z-overlay flex w-72 flex-col gap-2.5 p-2.5 text-body outline-hidden", className), ...props }) }) }));
+    const { container, scope } = usePopupMount();
+    return scope.wrap(_jsx(PopoverPrimitive.Portal, { container: container, children: _jsx(PopoverPrimitive.Positioner, { align: align, alignOffset: alignOffset, side: side, sideOffset: sideOffset, sticky: sticky, anchor: anchor, collisionPadding: collisionPadding, collisionAvoidance: collisionAvoidance, className: popupLayer, children: _jsx(PopoverPrimitive.Popup, { "data-slot": "popover-content", ...scope.props, className: cn(popupSurface, popupMotion, "z-overlay flex w-72 flex-col gap-2.5 p-2.5 text-body outline-hidden", className), ...props }) }) }));
 }
 function PopoverHeader({ className, ...props }) {
     return (_jsx("div", { "data-slot": "popover-header", className: cn("flex flex-col gap-0.5 text-body", className), ...props }));

@@ -1,3 +1,4 @@
+"use client";
 import * as React from "react";
 /**
  * Drives the highlight-scope layer: one ::after per list that moves to the
@@ -12,7 +13,7 @@ import * as React from "react";
  * Returns a callback ref for the scope element (it must be the positioned,
  * scrolling container of the rows). An existing ref is merged in.
  */
-export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows = "" } = {}) {
+export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows = "", selector = "[data-highlighted]", attribute = "data-highlighted", } = {}) {
     return React.useCallback((scope) => {
         setRef(forwardedRef, scope);
         if (!scope)
@@ -22,6 +23,7 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
             if (scope.hasAttribute("data-highlight"))
                 return;
             scope.style.setProperty("--highlight-y", "0px");
+            scope.style.setProperty("--highlight-h", "0px");
         };
         const faded = (event) => {
             if (event.pseudoElement === "::after" &&
@@ -29,7 +31,9 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
                 park();
         };
         scope.addEventListener("transitionend", faded);
-        const place = (row) => {
+        // snap: the row moved because the layout did (a filter, a resize), so
+        // the layer stays on it instead of travelling after it.
+        const place = (row, snap = false) => {
             current = row;
             if (!row) {
                 // Keep the last position so the layer fades out where it was.
@@ -41,7 +45,7 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
                     park();
                 return;
             }
-            const entering = !scope.hasAttribute("data-highlight");
+            const entering = snap || !scope.hasAttribute("data-highlight");
             if (entering)
                 scope.setAttribute("data-highlight-entering", "");
             const { x, y } = offsetWithin(row, scope);
@@ -49,6 +53,8 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
             scope.style.setProperty("--highlight-y", `${y}px`);
             scope.style.setProperty("--highlight-w", `${row.offsetWidth}px`);
             scope.style.setProperty("--highlight-h", `${row.offsetHeight}px`);
+            // The layer wears the row's own corners (a dialog's rows differ).
+            scope.style.setProperty("--highlight-radius", getComputedStyle(row).borderRadius);
             scope.setAttribute("data-highlight", "");
             if (entering) {
                 // Commit the new position with travel switched off, then restore
@@ -57,19 +63,24 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
                 scope.removeAttribute("data-highlight-entering");
             }
         };
-        // Rows reflow (a combobox filters, the popup resizes): re-measure.
+        // Rows reflow (a combobox filters, or the popup resizes):
+        // re-measure. The list's first child is observed too: a scroller whose
+        // height is capped does not resize when its content does.
         const resize = new ResizeObserver(() => {
             if (current?.isConnected)
-                place(current);
+                place(current, true);
         });
         resize.observe(scope);
+        if (scope.firstElementChild)
+            resize.observe(scope.firstElementChild);
         if (follow === "highlighted") {
-            const sync = () => place(scope.querySelector("[data-highlighted]"));
+            const sync = () => place(scope.querySelector(selector));
             const mutations = new MutationObserver(sync);
             mutations.observe(scope, {
                 subtree: true,
                 childList: true,
-                attributeFilter: ["data-highlighted"],
+                // hidden: a filtered list hides the groups it empties
+                attributeFilter: [attribute, "hidden"],
             });
             sync();
             return () => {
@@ -95,7 +106,7 @@ export function useHighlightLayer(forwardedRef, { follow = "highlighted", rows =
             resize.disconnect();
             setRef(forwardedRef, null);
         };
-    }, [forwardedRef, follow, rows]);
+    }, [forwardedRef, follow, rows, selector, attribute]);
 }
 function offsetWithin(row, scope) {
     let x = 0;

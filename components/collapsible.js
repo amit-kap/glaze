@@ -10,6 +10,6 @@ function CollapsibleTrigger({ ...props }) {
 // Base UI measures the open panel into --collapsible-panel-height, so the
 // height can transition to and from 0 without height: auto.
 function CollapsibleContent({ className, ...props }) {
-    return (_jsx(CollapsiblePrimitive.Panel, { "data-slot": "collapsible-content", className: cn("h-(--collapsible-panel-height) overflow-clip transition-[height] duration-(--duration-moderate) ease-standard data-ending-style:h-0 data-starting-style:h-0", className), ...props }));
+    return (_jsx(CollapsiblePrimitive.Panel, { "data-slot": "collapsible-content", className: cn("h-(--collapsible-panel-height) overflow-clip transition-[height] duration-(--duration-moderate) ease-standard data-ending-style:h-0 data-starting-style:h-0 data-closed:duration-(--duration-close-moderate)", className), ...props }));
 }
 export { Collapsible, CollapsibleTrigger, CollapsibleContent };

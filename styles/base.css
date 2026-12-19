@@ -3,6 +3,7 @@
 @import "./shadcn.css";
 @import "./tokens.css";
 @import "./themes/nova.css";
+@import "./typeset.css";
 
 @custom-variant dark (&:is(.dark *):not(.light, .light *));
 @source "../components";
@@ -13,6 +14,9 @@
   /* colour: shadcn's variables */
   --color-sunken: var(--sunken);
   --color-hover-fill: var(--hover-fill);
+  --color-selected-fill: var(--selected-fill);
+  --color-scrollbar-thumb: var(--scrollbar-thumb);
+  --color-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
   --color-tint: var(--tint);
   --color-tint-hover: var(--tint-hover);
   --color-background: var(--background);
@@ -78,11 +82,11 @@
   /* space and size */
   --spacing: var(--space);
   --spacing-control-xs: var(--control-xs);
-  --spacing-control-sm: var(--control-sm);
   --spacing-control-md: var(--control-md);
   --spacing-control-lg: var(--control-lg);
   --spacing-row-md: var(--row-md);
   --spacing-row-sm: var(--row-sm);
+  --spacing-row-lg: var(--row-lg);
 
   /* type */
   --font-sans: var(--typeface-sans);
@@ -158,8 +162,8 @@
  * rests at full opacity.
  */
 @theme inline {
-  --animate-breathe: breathe var(--duration-ambient) var(--motion-ease-standard)
-    infinite alternate;
+  --animate-breathe: breathe var(--loop-breathe-duration)
+    var(--motion-ease-standard) infinite alternate;
 
   @keyframes breathe {
     from {
@@ -168,6 +172,54 @@
     to {
       opacity: 0.3;
     }
+  }
+}
+
+/*
+ * animate-loop-spin / -pulse / -blink: the looping marks (Spinner, Skeleton,
+ * the InputOTP caret, the toast's loading icon). Each takes its cycle from
+ * --loop-*-duration, so it follows the theme's --motion-ambient. Reduced
+ * motion is handled the same way for all three: movement stops and fades keep
+ * running (--motion-scale and --fade-scale in tokens.css). A spin is the only
+ * movement, so under reduced motion it becomes the pulse fade at the pulse
+ * duration, which still shows that something is loading. Nova's cycles equal
+ * Tailwind's animate-spin (1s) and animate-pulse (2s) and tw-animate's
+ * caret-blink (1.25s).
+ */
+@utility animate-loop-spin {
+  animation: loop-spin var(--loop-spin-duration) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: loop-pulse var(--loop-pulse-duration)
+      cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+@utility animate-loop-pulse {
+  animation: loop-pulse var(--loop-pulse-duration) cubic-bezier(0.4, 0, 0.6, 1)
+    infinite;
+}
+@utility animate-loop-blink {
+  animation: loop-blink var(--loop-blink-duration) ease-out infinite;
+}
+@keyframes loop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loop-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes loop-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  50% {
+    opacity: 0;
   }
 }
 
@@ -190,6 +242,15 @@
 }
 
 /*
+ * row-fit: a row whose height is its text line plus block padding. The
+ * padding is worked out from --row-fit (default --row-lg), so a one-line row
+ * is exactly that tall and a row whose text wraps grows by the extra lines.
+ */
+@utility row-fit {
+  padding-block: max(0px, calc((var(--row-fit, var(--row-lg)) - 1lh) / 2));
+}
+
+/*
  * Stacked rows: --list-gap (default 0, so rows touch) between each row and
  * the next, as margin so the container keeps its own layout. Put it on the
  * element that holds the rows.
@@ -198,6 +259,36 @@
   & > * + * {
     margin-block-start: var(--list-gap, 0px);
   }
+}
+
+/*
+ * scrollbar-quiet: one scrollbar look for a list that scrolls. Thin, no
+ * track, the thumb a tint of the text colour (--scrollbar-thumb, the same
+ * colour ScrollArea's thumb has at rest), so it reads on page, card and popup
+ * in light and dark. Native bars only take room
+ * where the list overflows, so a short list does not shift.
+ */
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/*
+ * scroll-list: a list inside a popup or panel (menu, select, combobox,
+ * command, sidebar) that shows when it has more rows. The top and bottom
+ * edges fade where rows are cut off and are crisp at the true start and end;
+ * the fade is a bit less than a row, and grows over one row of scrolling so
+ * a list with a little overflow still fades. scroll-padding stops a row that
+ * keyboard navigation scrolls into view one fade clear of the edge, so the
+ * highlighted row is never under the fade. Put it on the element that
+ * scrolls, never on a popup's own surface: a mask would fade its fill, ring
+ * and corners.
+ */
+@utility scroll-list {
+  @apply scroll-fade-y scrollbar-quiet;
+  --scroll-fade-size: calc(var(--row-lg) * 0.75);
+  --scroll-fade-reveal: var(--row-lg);
+  scroll-padding-block: var(--scroll-fade-size);
 }
 
 /*
@@ -232,6 +323,24 @@
 }
 
 /*
+ * A highlight tint layered over the element's own background, for things that
+ * must stay opaque (an outline button, an attachment card): background-image
+ * sits above background-color, so the fill underneath is kept.
+ */
+@utility tint-hover {
+  background-image: linear-gradient(var(--hover-fill), var(--hover-fill));
+}
+
+/* tint-hover, but a share of the element's own text colour, so it shows on a
+   fill the text colour was set against, light or dark */
+@utility tint-hover-ink {
+  background-image: linear-gradient(
+    var(--hover-fill-ink),
+    var(--hover-fill-ink)
+  );
+}
+
+/*
  * One highlight per list. A single ::after layer moves to the current row
  * instead of each row switching its own background, so the highlight
  * glides between rows rather than blinking. useHighlightLayer
@@ -254,8 +363,8 @@
     width: var(--highlight-w, 0);
     height: var(--highlight-h, 0);
     translate: var(--highlight-x, 0) var(--highlight-y, 0);
-    border-radius: var(--shape-item);
-    background-color: var(--accent);
+    border-radius: var(--highlight-radius, var(--shape-item));
+    background-color: var(--hover-fill);
     opacity: 0;
     pointer-events: none;
     transition-property: translate, width, height, opacity;

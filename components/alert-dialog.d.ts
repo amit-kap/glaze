@@ -7,7 +7,7 @@ declare function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Pro
 declare function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props): React.JSX.Element;
 declare function AlertDialogContent({ className, size, ...props }: AlertDialogPrimitive.Popup.Props & {
     size?: "default" | "sm";
-}): React.JSX.Element;
+}): React.ReactNode;
 declare function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;

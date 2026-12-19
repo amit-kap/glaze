@@ -1,7 +1,7 @@
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
 declare function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props): import("react").JSX.Element;
 declare function ContextMenuTrigger({ className, ...props }: ContextMenuPrimitive.Trigger.Props): import("react").JSX.Element;
-declare const ContextMenuContent: ({ align, alignOffset, anchor, side, sideOffset, className, ...props }: import("../lib/menu-parts.js").MenuContentProps) => import("react").JSX.Element;
+declare const ContextMenuContent: ({ align, alignOffset, anchor, side, sideOffset, className, children, ...props }: import("../lib/menu-parts.js").MenuContentProps) => import("react").ReactNode;
 declare const ContextMenuItem: ({ className, inset, variant, ...props }: ContextMenuPrimitive.Item.Props & {
     inset?: boolean;
     variant?: "default" | "destructive";
