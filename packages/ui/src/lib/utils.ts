@@ -9,7 +9,7 @@ export const cn: CnFunction = createCn({
       text: ["micro", "caption", "body", "title", "heading", "display"],
       radius: ["item-sm", "item", "control", "floating", "container", "pill"],
       shadow: ["raised", "floating", "modal"],
-      ease: ["standard", "emphasized", "exit", "enter"],
+      ease: ["linear", "standard", "emphasized", "exit", "enter", "spring"],
       spacing: [
         "control-xs",
         "control-md",

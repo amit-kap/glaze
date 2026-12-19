@@ -72,6 +72,9 @@ const colorInputs = [
   "severity-low",
   "success",
   "warning",
+  "status-neutral",
+  "status-info",
+  "status-progress",
 ] as const
 
 // Inputs that take one value for both modes, by group.
@@ -88,6 +91,8 @@ const typeInputs = [
   "typeface-sans",
   "typeface-heading",
   "typeface-mono",
+  "type-micro",
+  "type-micro-leading",
   "type-caption",
   "type-caption-leading",
   "type-body",
@@ -114,10 +119,13 @@ const motionInputs = [
   "motion-slow",
   "motion-ambient",
   "delay-loading",
+  "motion-ease-linear",
   "motion-ease-standard",
   "motion-ease-emphasized",
   "motion-ease-exit",
   "motion-ease-enter",
+  "motion-ease-spring",
+  "motion-exit-scale",
 ] as const
 
 // Any CSS value, as long as it can't end the declaration or the rule it is

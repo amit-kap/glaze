@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T96** `chore` **Cross-check config inputs against catalog and cn**
-
-  Editable inputs are hand-maintained in both `lib/config.ts` and `theme/catalog.ts` with no check tying them together, and `cn`'s extended utility lists already miss `ease-spring` (used by Switch) and some text sizes.
-
-  Done when: `check:catalog` fails when the config input lists and catalog drift, and `cn` is extended from the same token knowledge or checked against it.
-
 - **T97** `chore` **Share popup shell and dialog chrome**
 
   AlertDialog repeats most of Dialog's overlay and popup motion classes, and the portal-plus-positioner-plus-`z-overlay` boilerplate is retyped across seven popup components.

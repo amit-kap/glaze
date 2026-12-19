@@ -80,6 +80,63 @@ else if (baseline !== pkg.version)
     `config.ts: glazeBaseline ${baseline} does not match package version ${pkg.version}`
   )
 
+// 5. Config inputs and cn extensions stay in step with the catalog.
+const configSource = read(join(ui, "lib/config.ts"))
+const inputLists = {}
+for (const name of [
+  "colorInputs",
+  "shapeInputs",
+  "spaceInputs",
+  "typeInputs",
+  "elevationInputs",
+  "motionInputs",
+]) {
+  const match = configSource.match(
+    new RegExp(`const ${name} = \\[([\\s\\S]*?)\\] as const`)
+  )
+  if (!match) fail.push(`config.ts: ${name} list is missing`)
+  inputLists[name] = [...(match?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1])
+}
+const configTokens = new Set(
+  Object.values(inputLists)
+    .flat()
+    .map((name) => `--${name}`)
+)
+const canonicalInputs = new Set()
+for (const entry of catalogSource.matchAll(/\{\s*token: "(--[^"]+)"[\s\S]*?\n  \}/g)) {
+  const block = entry[0]
+  const group = block.match(/group: "([^"]+)"/)?.[1] ?? ""
+  if (
+    block.includes('source: "input"') &&
+    !group.startsWith("components.") &&
+    !group.includes("component-exceptions")
+  )
+    canonicalInputs.add(entry[1])
+}
+for (const token of configTokens)
+  if (!catalogTokens.has(token))
+    fail.push(`config.ts: ${token} is not in the catalog`)
+for (const token of canonicalInputs)
+  if (!configTokens.has(token))
+    fail.push(`config.ts: catalog input ${token} is missing from its input lists`)
+
+const utilsSource = read(join(ui, "lib/utils.ts"))
+const cnEase = [
+  ...(utilsSource.match(/ease: \[([^\]]*)\]/)?.[1] ?? "").matchAll(
+    /"([^"]+)"/g
+  ),
+].map((m) => m[1])
+const catalogEase = [
+  ...new Set(
+    [...catalogTokens]
+      .filter((t) => t.startsWith("--motion-ease-"))
+      .map((t) => t.slice("--motion-ease-".length))
+  ),
+]
+for (const name of catalogEase)
+  if (!cnEase.includes(name))
+    fail.push(`lib/utils.ts: cn ease list is missing "${name}"`)
+
 // 4. Consumers: which component uses which setting.
 const globalsCss = read(join(styles, "base.css"))
 const utilityOf = new Map() // token -> utility names

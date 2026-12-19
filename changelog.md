@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T96** `chore` Cross-check config inputs against catalog and cn: `check:catalog` fails on drift between `config.ts` inputs and catalog inputs and on missing cn easings, and the missing inputs and easings are added.
 - **T95** `chore` Harden theme CSS parsing in generateThemeCss: the parser matches braces and fails loudly on nested, unclosed or malformed rules, and unit tests cover light, dark and pin blocks.
 - **T94** `chore` Add unit tests for pure theme logic: Vitest runs in the package and tests cover colour conversions, config migrations and generated theme CSS.
 - **T93** `bug` Stop stale callbacks in DataTable and FontFamilyPicker: DataTable calls the latest `onSelectionChange` through a ref and FontFamilyPicker's scroll effect lists its virtualizer, with both lint suppressions gone.
