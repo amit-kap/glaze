@@ -294,3 +294,12 @@ _Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox 
 - **Where:** `src/renderer/app/theme-colors.ts` in Duet puts a hidden `div.light.bg-sunken` (and `.dark`) in the page, reads its computed colour and turns it into a hex through a 2D canvas.
 - **Why:** Settings and the Inspector show the theme's canvas colour as a real value in a colour field, in both modes, without copying a hex.
 - **Suggested API:** `resolveToken(name, mode): string` in `@amit-kap/glaze/theme`, returning `#rrggbb` or `#rrggbbaa`.
+
+## A shortcut recorder
+
+_Duet, filed 2026-12-20 (T17, editable shortcuts). Glaze Inbox T109._
+
+- **What:** a control that shows a shortcut as Kbd chips and, when pressed, records the next key press as the new shortcut.
+- **Where:** Duet's own is `src/renderer/ui/glaze-candidates/shortcut-recorder.tsx` (demo page `#/dev/shortcut-recorder`), used in the Shortcuts group of Settings (`src/renderer/home/ShortcutsSettings.tsx`). Tests: `tests/unit/renderer/shortcut-recorder.test.ts`, `tests/e2e/shortcuts.spec.ts`.
+- **Why:** Settings lets the user change any shortcut; the press must be taken before the app or the page acts on it.
+- **Suggested API:** `keys: string[]`, `recording`, `onRecordingChange(recording)`, `onStroke(stroke)` with `code` and modifiers, `onClear()`, `onModifierOnly()`. While recording it listens in the capture phase and stops the key there; Esc leaves, Backspace alone clears.
