@@ -34,7 +34,7 @@
     "ai": "^7.0.137",
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-storybook": "^10.6.5",
+    "eslint-plugin-storybook": "^11.0.7",
     "globals": "^17.14.0",
     "motion": "^14.9.0",
     "storybook": "^10.6.1",
