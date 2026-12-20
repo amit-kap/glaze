@@ -249,3 +249,12 @@ _Duet, filed 2026-12-20 (T29, the swap to 0.8.0). Glaze Inbox T103._
 - **Where:** the Text section of Duet's properties panel, when it is scrolled low.
 - **Why:** a list of 2,000 families needs its full height to be useful.
 - **Suggested API:** none; pick the side on opening from the room on each side, or give the list a minimum height before it flips.
+
+## A theme token for the icon line width
+
+_Duet, filed 2026-12-20 (T19, one icon line in the chrome). Glaze Inbox T104._
+
+- **What:** Glaze's icons are Lucide's, stroke 2 on a 24 box, so the drawn line follows the icon size: 1.33 px at 16 px, 1.17 at 14, 1.0 at 12 (the chevrons). Nothing in the theme sets it.
+- **Where:** Duet defines `--icon-stroke: 1.25px` in `src/renderer/ui/glaze-candidates/tokens.css` and uses it in `src/renderer/app/styles.css`: `.lucide { stroke-width: var(--icon-stroke) } .lucide * { vector-effect: non-scaling-stroke }`. Test: `tests/e2e/icon-stroke.spec.ts`.
+- **Why:** 12, 14 and 16 px icons sit side by side in Duet's panels, and their lines looked uneven.
+- **Suggested API:** a theme input `icon.stroke` written as `--icon-stroke`, and the two rules above in `base.css`.
