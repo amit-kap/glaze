@@ -12,6 +12,18 @@
 
   Done when: a drag keeps its pointer capture while a parent rebuilds stop objects by value, or stops carry a stable id the caller keeps.
 
+- **T102** `bug` **FontFamilyPicker opens unhighlighted after a value change**
+
+  (from Duet) When `value` changes before the list has ever opened, the first opening marks the family but does not highlight it, so the arrow keys do not move on from it. Base UI filters by the search text it took from the first value. Detail: `docs/requests/duet.md`
+
+  Done when: the current family is highlighted on the first opening after its value changed from outside.
+
+- **T103** `bug` **FontFamilyPicker shrinks near the window bottom**
+
+  (from Duet) With little room below the trigger the list opens there as a sliver instead of above, where there is more room. Detail: `docs/requests/duet.md`
+
+  Done when: a picker near the bottom of the window opens its list above the trigger at full height.
+
 ---
 
 ## Open items

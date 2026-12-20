@@ -231,3 +231,21 @@ _Duet, filed 2026-12-20 (T26, the swap to 0.8.0)._
 - **Where:** `src/renderer/editor/properties/sections/FillSection.tsx` (`liveGradients`, `editorGradient`), using `src/renderer/ui/glaze-candidates/fill-field.tsx`. Test: `tests/e2e/glaze-controls.spec.ts` "stops are dragged, added by a click on the track, and removed with Delete".
 - **Why:** Duet's design is CSS as the source of truth, so the editor value is always serialised and read back; a drag must keep its pointer capture through that round trip.
 - **Suggested API:** let a stop carry an optional stable `id` that the caller keeps across updates, or keep the DOM node keyed by position while dragging, as menus keep their highlight row.
+
+## FontFamilyPicker opens with no highlight after its value changed
+
+_Duet, filed 2026-12-20 (T29, the swap to 0.8.0). Glaze Inbox T102._
+
+- **What:** `FontFamilyPicker` gives `Combobox` no `inputValue` or `defaultInputValue`, so Base UI takes the mounted `value` as its first search text. The text is cleared only once the list has opened and closed. If `value` changes before that, the closed list is filtered by the old family, the new one is not found, `selectedIndex` is null, and the first opening highlights nothing.
+- **Where:** `src/renderer/editor/properties/sections/TextSection.tsx` mounts the picker again with a new `key` until it has opened once. Test: `tests/e2e/font-picker.spec.ts` "the current family is highlighted after it changed from outside".
+- **Why:** the family of a selected text changes from outside through undo and through agents.
+- **Suggested API:** none; pass `defaultInputValue=""` to the combobox.
+
+## FontFamilyPicker shrinks near the bottom of the window
+
+_Duet, filed 2026-12-20 (T29, the swap to 0.8.0). Glaze Inbox T103._
+
+- **What:** the list's height follows `--available-height`, so it never overflows and the positioner never flips it. Near the bottom of the window it opens below the trigger as a sliver. Duet's old candidate chose the top side when there was under 320 px below and more above.
+- **Where:** the Text section of Duet's properties panel, when it is scrolled low.
+- **Why:** a list of 2,000 families needs its full height to be useful.
+- **Suggested API:** none; pick the side on opening from the room on each side, or give the list a minimum height before it flips.
