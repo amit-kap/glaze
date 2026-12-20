@@ -258,3 +258,12 @@ _Duet, filed 2026-12-20 (T19, one icon line in the chrome). Glaze Inbox T104._
 - **Where:** Duet defines `--icon-stroke: 1.25px` in `src/renderer/ui/glaze-candidates/tokens.css` and uses it in `src/renderer/app/styles.css`: `.lucide { stroke-width: var(--icon-stroke) } .lucide * { vector-effect: non-scaling-stroke }`. Test: `tests/e2e/icon-stroke.spec.ts`.
 - **Why:** 12, 14 and 16 px icons sit side by side in Duet's panels, and their lines looked uneven.
 - **Suggested API:** a theme input `icon.stroke` written as `--icon-stroke`, and the two rules above in `base.css`.
+
+## AlignmentGrid shows every flex alignment
+
+_Duet, filed 2026-12-20 (T23, every flex alignment option). Glaze Inbox T105._
+
+- **What:** `AlignmentGrid` takes `start`, `center` and `end` on each axis. A frame with `space-between`, `space-around`, `space-evenly`, `stretch` or `baseline` can only be passed as `null`, and the grid is then empty.
+- **Where:** Duet's own version is `src/renderer/ui/glaze-candidates/alignment-pad.tsx`, used in the Layout section (`sections/FlexAlignment.tsx`), with a demo page at `#/dev/alignment-pad`. Test: `tests/e2e/flex-alignment.spec.ts`.
+- **Why:** the grid sits beside two menus that offer all of these, and both must show the same alignment.
+- **Suggested API:** `value` as `{ main, cross }`, where `main` is `start | center | end | between | around | evenly` and `cross` is `start | center | end | stretch | baseline`. A click still gives one of the nine points. Spread options draw three bars over the whole direction, Stretch draws bars as long as the cross side, Baseline aligns the bars' ends in the first row, and a column turns it all by 90 degrees.

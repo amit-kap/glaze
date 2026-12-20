@@ -30,6 +30,12 @@
 
   Done when: a theme input sets one line width, and every icon in Glaze's components draws at it at any size.
 
+- **T105** `feat` **AlignmentGrid shows every flex alignment**
+
+  (from Duet) The grid takes only start, center and end, so a frame set to space between, space around, space evenly, stretch or baseline shows nothing. Duet built its own grid that draws these as bars. Detail: `docs/requests/duet.md`
+
+  Done when: the grid draws the three space options along the direction and stretch and baseline across it, for a row and a column, with the same nine points, keys and one tab stop.
+
 ---
 
 ## Open items
