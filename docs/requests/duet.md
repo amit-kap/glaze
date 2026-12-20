@@ -212,3 +212,22 @@ _Duet, filed 2026-12-13 (T6, comments). Glaze Inbox T15._
 - **Where:** `src/renderer/ui/glaze-candidates/comment-pin.tsx`, used by `src/renderer/editor/canvas/CommentPins.tsx`. Demo: `#/dev/comment-pin`. Tests: `tests/e2e/comments.spec.ts`, `tests/unit/candidates/comment-pin.test.ts`.
 - **Why:** BACKLOG T6 (SPEC 8.13). Glaze has `Avatar` and `Badge`, but nothing that marks a point and whose corner is the anchor.
 - **Suggested API:** `components/comment-pin` exporting `CommentPin` (`children` icon, `active`, `unread`, `className`) and `COMMENT_PIN_SIZE`. Possible extras: a `count` for a pin that stands for several threads, and a `corner` prop for the square corner's place.
+
+
+## SegmentedControl options take no attributes of their own
+
+_Duet, filed 2026-12-20 (T26, the swap to 0.8.0)._
+
+- **What:** `SegmentedControl`'s option objects are `{ value, label, icon, disabled }` only. A consumer cannot put `data-testid`, `aria-label`, an `id`, or a tooltip trigger on an option's radio. Duet's toolbar, rail and layout direction control need per-option test ids, accessible names and tooltips (the toolbar shows the tool key on hover), and the 40 px rail needs its 32 px items to keep the 4 px grid. Today Duet wraps `SegmentedControl` in `src/renderer/ui/segmented-control.tsx` and puts attributes on the rendered `[role=radio]` elements after render, and overrides item size and rail padding through arbitrary child selectors.
+- **Where:** `src/renderer/ui/segmented-control.tsx`, `src/renderer/editor/panels/Toolbar.tsx`, `src/renderer/editor/panels/Rail.tsx` and `src/renderer/editor/properties/sections/LayoutSection.tsx`.
+- **Why:** Duet's e2e tests and tooltips address each option, and the rail's 32 px buttons 4 px from each side of its 40 px strip are a product spec (PRD 8.3 item 1).
+- **Suggested API:** spread extra props (or an `attrs` field such as `data-testid`, `aria-label`, `onPointerEnter`) onto each option's radio, and an `itemClassName` or vertical rail size so an icon rail can size its items without reaching into the track.
+
+## GradientEditor loses pointer capture when stops are rebuilt
+
+_Duet, filed 2026-12-20 (T26, the swap to 0.8.0)._
+
+- **What:** `GradientEditor` gives each stop a key from a `WeakMap` keyed by the stop object (`stopId` in `components/gradient-editor.tsx`). Duet stores the gradient as CSS and re-derives `{ color, position }` objects on every render, so after the first pointer move the stop object changes, the button is keyed afresh, React replaces the element and pointer capture is lost: the dragged stop stops at the first step. Duet fixed it by keeping the editor's last stop objects in `FillSection` and reusing them by value across the round trip; any caller deriving gradient state from serialised CSS will hit the same bug.
+- **Where:** `src/renderer/editor/properties/sections/FillSection.tsx` (`liveGradients`, `editorGradient`), using `src/renderer/ui/glaze-candidates/fill-field.tsx`. Test: `tests/e2e/glaze-controls.spec.ts` "stops are dragged, added by a click on the track, and removed with Delete".
+- **Why:** Duet's design is CSS as the source of truth, so the editor value is always serialised and read back; a drag must keep its pointer capture through that round trip.
+- **Suggested API:** let a stop carry an optional stable `id` that the caller keeps across updates, or keep the DOM node keyed by position while dragging, as menus keep their highlight row.
