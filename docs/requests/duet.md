@@ -267,3 +267,30 @@ _Duet, filed 2026-12-20 (T23, every flex alignment option). Glaze Inbox T105._
 - **Where:** Duet's own version is `src/renderer/ui/glaze-candidates/alignment-pad.tsx`, used in the Layout section (`sections/FlexAlignment.tsx`), with a demo page at `#/dev/alignment-pad`. Test: `tests/e2e/flex-alignment.spec.ts`.
 - **Why:** the grid sits beside two menus that offer all of these, and both must show the same alignment.
 - **Suggested API:** `value` as `{ main, cross }`, where `main` is `start | center | end | between | around | evenly` and `cross` is `start | center | end | stretch | baseline`. A click still gives one of the nine points. Spread options draw three bars over the whole direction, Stretch draws bars as long as the cross side, Baseline aligns the bars' ends in the first row, and a column turns it all by 90 degrees.
+
+## Checkerboard tokens for a transparent surface
+
+_Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox T106._
+
+- **What:** no token or utility draws a checkerboard, the usual sign for "transparent".
+- **Where:** Duet defines `--checker-a` (`--sunken`), `--checker-b` (`--sunken` mixed 8% with `--foreground`) and `--checker-size` (8px) in `src/renderer/ui/glaze-candidates/tokens.css`, and paints them as two `linear-gradient`s on the canvas element in `src/renderer/editor/canvas/Canvas.tsx`. Test: `tests/e2e/canvas-background.spec.ts`.
+- **Why:** when a user clears the canvas background in Settings, the canvas must read as transparent in light and dark, as colour swatches with alpha do.
+- **Suggested API:** the three tokens in each mode, and a `bg-checker` utility. The squares stay in screen pixels (no scaling with the content).
+
+## An end slot in ColorField
+
+_Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox T107._
+
+- **What:** `ColorField` has no place for a word after the value.
+- **Where:** the Page section of Duet's Inspector (`src/renderer/editor/properties/sections/PageSection.tsx`) shows a page's inherited colour with "Default"; it sits as a caption under the field for now.
+- **Why:** a value that comes from elsewhere should say so where the value is, as "Default" or "Mixed" would.
+- **Suggested API:** `endAdornment?: ReactNode`, drawn muted at the field's end, before any clear button.
+
+## Read a theme token's colour in script
+
+_Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox T108._
+
+- **What:** there is no way to get a token's real colour for a mode from script.
+- **Where:** `src/renderer/app/theme-colors.ts` in Duet puts a hidden `div.light.bg-sunken` (and `.dark`) in the page, reads its computed colour and turns it into a hex through a 2D canvas.
+- **Why:** Settings and the Inspector show the theme's canvas colour as a real value in a colour field, in both modes, without copying a hex.
+- **Suggested API:** `resolveToken(name, mode): string` in `@amit-kap/glaze/theme`, returning `#rrggbb` or `#rrggbbaa`.
