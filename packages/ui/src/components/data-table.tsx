@@ -424,15 +424,17 @@ function DataTable<TData extends RowData, TValue extends CellData>({
   })
 
   const { rowSelection } = table.state
+  // `table` is a new object on every render; its methods are stable.
+  const { getSelectedRowModel } = table
   const onSelectionChangeRef = React.useRef(onSelectionChange)
   React.useEffect(() => {
     onSelectionChangeRef.current = onSelectionChange
   }, [onSelectionChange])
   React.useEffect(() => {
     onSelectionChangeRef.current?.(
-      table.getSelectedRowModel().rows.map((row) => row.original)
+      getSelectedRowModel().rows.map((row) => row.original)
     )
-  }, [rowSelection, table])
+  }, [rowSelection, getSelectedRowModel])
 
   const filterable = filterColumn ? table.getColumn(filterColumn) : undefined
   const showToolbar = filterable || enableColumnVisibility || toolbar
