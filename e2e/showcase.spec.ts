@@ -225,9 +225,9 @@ test.describe("Showcase", () => {
     await expect(panel.getByRole("button")).toHaveText(titles)
     await expect(panel.getByRole("link")).toHaveText([
       "Introduction",
-      "Colors",
-      "Typography",
       "Showcase",
+      "Typography",
+      "Colors",
     ])
     await expect(current).toHaveText("Showcase")
 

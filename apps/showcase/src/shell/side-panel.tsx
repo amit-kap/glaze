@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronUpIcon } from "lucide-react"
 
 import {
   Collapsible,
@@ -11,19 +11,29 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarSeparator,
   useSidebar,
 } from "@amit-kap/glaze/components/sidebar"
+import { cn } from "@amit-kap/glaze/lib/utils"
 import { GRID, SECTIONS } from "../variants/sections"
 import { FOUNDATIONS } from "./foundations"
 
-// The foundation pages, then the grid of every component.
-const TOP = [...FOUNDATIONS, { id: null, name: "Showcase" }]
+// The selected row takes the tint of the grid's section headers.
+const SELECTED =
+  "data-active:bg-glaze-ink/5 data-active:text-foreground data-active:hover:bg-glaze-ink/5 data-active:hover:text-foreground data-active:active:bg-glaze-ink/5 data-active:active:text-foreground dark:data-active:bg-glaze-ink/25 dark:data-active:hover:bg-glaze-ink/25 dark:data-active:active:bg-glaze-ink/25"
 
-/** The foundations and the grid, then every component under its section, each with its page. */
+// Two groups above the components: where to start (the introduction and the
+// grid), then the theme's foundations. No id is the grid.
+const page = (id: string) => FOUNDATIONS.find((entry) => entry.id === id)!
+const TOP = [
+  [page("introduction"), { id: null, name: "Showcase" }],
+  [page("typography"), page("colors")],
+]
+
+/** The top pages, then every component under its section, each with its page. */
 export function SidePanel({
   activeId,
 }: {
@@ -55,45 +65,62 @@ export function SidePanel({
 
   return (
     <Sidebar className="top-20 h-[calc(100svh-(--spacing(20)))]">
-      <SidebarContent role="navigation" aria-label="Sections">
-        <SidebarGroup className="pt-6">
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {TOP.map(({ id, name }) => (
-                <SidebarMenuItem key={name}>
-                  <SidebarMenuButton
-                    isActive={activeId === id}
-                    className="h-control-lg font-medium"
-                    onClick={close}
-                    render={
-                      <a
-                        href={`#/${id ?? ""}`}
-                        aria-current={activeId === id ? "page" : undefined}
-                      />
-                    }
-                  >
-                    {name}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        {SECTIONS.map(({ title }) => (
+      {/* Hover takes the same tint as the selected row. */}
+      <SidebarContent
+        role="navigation"
+        aria-label="Sections"
+        className="[--hover-fill:--alpha(var(--color-glaze-ink)/5%)] dark:[--hover-fill:--alpha(var(--color-glaze-ink)/25%)]"
+      >
+        {TOP.map((pages, index) => (
+          <React.Fragment key={index}>
+            {index > 0 && <SidebarSeparator />}
+            <SidebarGroup className={index === 0 ? "pt-6" : undefined}>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {pages.map(({ id, name }) => (
+                    <SidebarMenuItem key={name}>
+                      <SidebarMenuButton
+                        isActive={activeId === id}
+                        className={cn("h-control-lg font-medium", SELECTED)}
+                        onClick={close}
+                        render={
+                          <a
+                            href={`#/${id ?? ""}`}
+                            aria-current={activeId === id ? "page" : undefined}
+                          />
+                        }
+                      >
+                        {name}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </React.Fragment>
+        ))}
+        <SidebarSeparator />
+        {SECTIONS.map(({ title }, index) => (
           <Collapsible
             key={title}
             open={opened.has(title)}
             onOpenChange={(open) => toggle(title, open)}
             className="group/section"
-            render={<SidebarGroup className="py-0" />}
+            render={
+              <SidebarGroup className={cn("py-0", index === 0 && "pt-2")} />
+            }
           >
-            <SidebarGroupLabel
-              render={<CollapsibleTrigger />}
-              className="h-control-lg w-full cursor-pointer text-body font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              {title}
-              <ChevronRightIcon className="ms-auto transition-transform duration-(--duration-moderate) group-data-open/section:rotate-90 rtl:rotate-180 rtl:group-data-open/section:rotate-90" />
-            </SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  render={<CollapsibleTrigger />}
+                  className="h-control-lg font-medium"
+                >
+                  <span>{title}</span>
+                  <ChevronUpIcon className="ms-auto transition-transform duration-(--duration-moderate) group-data-open/section:rotate-180" />
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
             <CollapsibleContent>
               <SidebarGroupContent className="pb-2">
                 <SidebarMenu>
@@ -102,7 +129,7 @@ export function SidePanel({
                       <SidebarMenuItem key={id}>
                         <SidebarMenuButton
                           isActive={activeId === id}
-                          className="text-muted-foreground"
+                          className={cn("text-muted-foreground", SELECTED)}
                           onClick={close}
                           render={
                             <a
@@ -113,7 +140,11 @@ export function SidePanel({
                             />
                           }
                         >
-                          {name}
+                          <span className="min-w-0 flex-1">
+                            <span className="block transition-transform duration-(--duration-moderate) ease-standard group-hover/menu-item:translate-x-1 motion-reduce:transition-none rtl:group-hover/menu-item:-translate-x-1">
+                              {name}
+                            </span>
+                          </span>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
                     )
