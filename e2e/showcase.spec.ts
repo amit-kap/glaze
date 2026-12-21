@@ -208,70 +208,43 @@ test.describe("Showcase", () => {
     await expect(page.getByTestId("overview-grid")).toBeVisible()
   })
 
-  test("the side panel lists the sections and scrolls the grid to them", async ({
+  test("the side panel is a tree that opens each component's page", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1920, height: 1100 })
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(showcase)
     const panel = page.getByRole("navigation", { name: "Sections" })
-    const current = panel.locator("[aria-current]")
-    const section = (title: string) => page.locator(`[data-section="${title}"]`)
-    const top = (title: string) =>
-      section(title).evaluate((node) =>
-        Math.round(node.getBoundingClientRect().top)
-      )
+    const current = panel.locator("[aria-current=page]")
     const titles = await page
       .locator("[data-section]")
       .evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute("data-section")!)
       )
     expect(titles).toHaveLength(9)
+    // Every section starts closed, under the overview.
     await expect(panel.getByRole("button")).toHaveText(titles)
-    await expect(panel.getByRole("link")).toHaveCount(0)
-    await expect(current).toHaveText("Actions")
+    await expect(panel.getByRole("link")).toHaveText(["Overview"])
+    await expect(current).toHaveText("Overview")
 
-    // Right under the top bar, with the page's own space between.
-    await panel.getByRole("button", { name: "Overlays" }).click()
-    await expect.poll(() => top("Overlays")).toBe(96)
-    await expect(current).toHaveText("Overlays")
+    const overlays = panel.getByRole("button", { name: "Overlays" })
+    await overlays.click()
+    await expect(overlays).toHaveAttribute("aria-expanded", "true")
+    await panel.getByRole("link", { name: "Dialog", exact: true }).click()
+    await expect(page).toHaveURL(`${showcase}#/dialog`)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dialog")
+    await expect(current).toHaveText("Dialog")
 
-    // The last sections cannot reach the top; the chosen one stays marked.
-    await panel.getByRole("button", { name: "Layout" }).click()
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const { scrollHeight, scrollTop, clientHeight } =
-            document.documentElement
-          return scrollHeight - scrollTop - clientHeight
-        })
-      )
-      .toBeLessThanOrEqual(1)
-    await expect(section("Layout")).toBeInViewport()
-    await expect(current).toHaveText("Layout")
+    await panel.getByRole("link", { name: "Overview" }).click()
+    await expect(page.getByTestId("overview-grid")).toBeVisible()
+    await expect(current).toHaveText("Overview")
 
-    // Scrolling by hand moves the mark.
-    // Beside the grid, where no demo takes the wheel.
-    await page.mouse.move(280, 500)
-    await page.mouse.wheel(0, -100_000)
-    await expect(current).toHaveText("Actions")
-
-    // A closed section opens.
-    const header = section("Feedback").getByRole("button", {
-      name: /^Feedback/,
-    })
-    await header.click()
-    await expect(header).toHaveAttribute("aria-expanded", "false")
-    await panel.getByRole("button", { name: "Feedback" }).click()
-    await expect(header).toHaveAttribute("aria-expanded", "true")
-    await expect.poll(() => top("Feedback")).toBe(96)
-
-    // From a component's page, back to the grid at that section.
+    // A page opened by address opens its section.
+    await page.goto("about:blank")
     await page.goto(`${showcase}#/badge`)
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Badge")
-    await expect(current).toHaveText("Feedback")
-    await panel.getByRole("button", { name: "Navigation" }).click()
-    await expect.poll(() => top("Navigation")).toBe(96)
-    await expect(current).toHaveText("Navigation")
+    await expect(current).toHaveText("Badge")
+    await expect(
+      panel.getByRole("button", { name: "Feedback" })
+    ).toHaveAttribute("aria-expanded", "true")
   })
 
   test("on phones the side panel is a sheet that closes on a choice", async ({
@@ -286,14 +259,9 @@ test.describe("Showcase", () => {
       .getByRole("button", { name: "Toggle Sidebar" })
       .click()
     await panel.getByRole("button", { name: "Overlays" }).click()
+    await panel.getByRole("link", { name: "Dialog", exact: true }).click()
     await expect(panel).toBeHidden()
-    await expect
-      .poll(() =>
-        page
-          .locator("[data-section=Overlays]")
-          .evaluate((node) => Math.round(node.getBoundingClientRect().top))
-      )
-      .toBe(96)
+    await expect(page).toHaveURL(`${showcase}#/dialog`)
   })
 
   for (const [name, route] of [

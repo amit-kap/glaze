@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T111** `ux` Bring back the showcase side panel tree: an Overview entry opens the grid, and each section lists its components, which open their pages.
 - **T110** `ux` Remove the showcase tagline: the top bar shows the Glaze wordmark without "React component library".
 - **T51** `ux` Make Studio's panel fields extra small: the panel's number inputs, selects, Google Fonts search and segmented fields are `xs` (24px), matching the rest of the side panel.
 

@@ -1,10 +1,17 @@
 import * as React from "react"
+import { ChevronRightIcon } from "lucide-react"
 
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@amit-kap/glaze/components/collapsible"
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -12,59 +19,35 @@ import {
 } from "@amit-kap/glaze/components/sidebar"
 import { GRID, SECTIONS } from "../variants/sections"
 
-const first = SECTIONS[0].title
-
-/** The section under the top bar, or the last one at the end of the page. */
-function sectionInView() {
-  const root = document.documentElement
-  const sections = [...document.querySelectorAll<HTMLElement>("[data-section]")]
-  const atEnd = root.scrollTop + root.clientHeight >= root.scrollHeight - 1
-  const line = parseFloat(getComputedStyle(root).scrollPaddingTop) + 1
-  const current =
-    root.scrollTop > 0 && atEnd
-      ? sections.at(-1)
-      : sections.findLast((node) => node.getBoundingClientRect().top <= line)
-  return current?.dataset.section ?? first
-}
-
-/** The grid's sections; choosing one scrolls the grid to it. */
+/** The overview, then every component under its section, each with its page. */
 export function SidePanel({
   activeId,
-  onSelect,
 }: {
-  /** The open component's page, or none on the grid. */
+  /** The open component's page, or none on the overview. */
   activeId: string | null
-  onSelect: (title: string) => void
 }) {
   const { setOpenMobile } = useSidebar()
-  const [current, setCurrent] = React.useState(first)
-  // The last sections cannot reach the top, so a chosen one stays marked
-  // until the next scroll by hand.
-  const chosen = React.useRef(false)
+  const close = () => setOpenMobile(false)
 
-  React.useEffect(() => {
-    if (activeId) return
-    const follow = () => {
-      if (!chosen.current) setCurrent(sectionInView())
-    }
-    const release = () => {
-      chosen.current = false
-    }
-    const byHand = ["wheel", "touchmove", "keydown", "pointerdown"]
-    follow()
-    window.addEventListener("scroll", follow, { passive: true })
-    for (const type of byHand)
-      window.addEventListener(type, release, { passive: true })
-    return () => {
-      window.removeEventListener("scroll", follow)
-      for (const type of byHand) window.removeEventListener(type, release)
-    }
-  }, [activeId])
-
-  // On a component's page, the section it belongs to.
-  const marked = activeId
-    ? GRID.find(({ id }) => id === activeId)?.section
-    : current
+  // Sections start closed. The one holding the open page opens, so the current
+  // component is always in the tree.
+  const activeSection = GRID.find(({ id }) => id === activeId)?.section
+  const [opened, setOpened] = React.useState<ReadonlySet<string>>(
+    () => new Set(activeSection ? [activeSection] : [])
+  )
+  const toggle = (title: string, open: boolean) =>
+    setOpened((prev) => {
+      const next = new Set(prev)
+      if (open) next.add(title)
+      else next.delete(title)
+      return next
+    })
+  // Adjusted during render when the page changes, not in an effect.
+  const [shownSection, setShownSection] = React.useState(activeSection)
+  if (activeSection !== shownSection) {
+    setShownSection(activeSection)
+    if (activeSection) toggle(activeSection, true)
+  }
 
   return (
     <Sidebar className="top-20 h-[calc(100svh-(--spacing(20)))]">
@@ -72,25 +55,68 @@ export function SidePanel({
         <SidebarGroup className="pt-6">
           <SidebarGroupContent>
             <SidebarMenu>
-              {SECTIONS.map(({ title }) => (
-                <SidebarMenuItem key={title}>
-                  <SidebarMenuButton
-                    isActive={title === marked}
-                    aria-current={title === marked ? "true" : undefined}
-                    onClick={() => {
-                      chosen.current = true
-                      setCurrent(title)
-                      setOpenMobile(false)
-                      onSelect(title)
-                    }}
-                  >
-                    {title}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={activeId === null}
+                  className="h-control-lg font-medium"
+                  onClick={close}
+                  render={
+                    <a
+                      href="#/"
+                      aria-current={activeId === null ? "page" : undefined}
+                    />
+                  }
+                >
+                  Overview
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {SECTIONS.map(({ title }) => (
+          <Collapsible
+            key={title}
+            open={opened.has(title)}
+            onOpenChange={(open) => toggle(title, open)}
+            className="group/section"
+            render={<SidebarGroup className="py-0" />}
+          >
+            <SidebarGroupLabel
+              render={<CollapsibleTrigger />}
+              className="h-control-lg w-full cursor-pointer text-body font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              {title}
+              <ChevronRightIcon className="ms-auto transition-transform duration-(--duration-moderate) group-data-open/section:rotate-90 rtl:rotate-180 rtl:group-data-open/section:rotate-90" />
+            </SidebarGroupLabel>
+            <CollapsibleContent>
+              <SidebarGroupContent className="pb-2">
+                <SidebarMenu>
+                  {GRID.filter(({ section }) => section === title).map(
+                    ({ id, name }) => (
+                      <SidebarMenuItem key={id}>
+                        <SidebarMenuButton
+                          isActive={activeId === id}
+                          className="text-muted-foreground"
+                          onClick={close}
+                          render={
+                            <a
+                              href={`#/${id}`}
+                              aria-current={
+                                activeId === id ? "page" : undefined
+                              }
+                            />
+                          }
+                        >
+                          {name}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    )
+                  )}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </CollapsibleContent>
+          </Collapsible>
+        ))}
       </SidebarContent>
     </Sidebar>
   )

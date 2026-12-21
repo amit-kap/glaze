@@ -25,12 +25,6 @@ function useRoute() {
   return findPage(hash.replace(/^#\/?/, "").split("/")[0])
 }
 
-function scrollToSection(title: string, behavior: ScrollBehavior) {
-  document
-    .querySelector(`[data-section="${title}"]`)
-    ?.scrollIntoView({ behavior })
-}
-
 export function App() {
   const active = useRoute()
 
@@ -46,25 +40,10 @@ export function App() {
       return next
     })
 
-  // A section chosen on a component's page waits here for the grid.
-  const waiting = React.useRef<string | null>(null)
-  const goToSection = (title: string) => {
-    toggle(title, true)
-    if (active) {
-      waiting.current = title
-      window.location.hash = "#/"
-      return
-    }
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    scrollToSection(title, still ? "instant" : "smooth")
-  }
-
   React.useLayoutEffect(() => {
     document.title = active ? `${active.name} · Glaze` : "Glaze"
     window.scrollTo(0, active ? 0 : gridTop.current)
     if (active) return
-    if (waiting.current) scrollToSection(waiting.current, "instant")
-    waiting.current = null
     const remember = () => {
       gridTop.current = window.scrollY
     }
@@ -77,7 +56,7 @@ export function App() {
     <SidebarProvider className="flex-col has-data-[variant=inset]:bg-background">
       <TopBar />
       <div className="flex flex-1">
-        <SidePanel activeId={active?.id ?? null} onSelect={goToSection} />
+        <SidePanel activeId={active?.id ?? null} />
         <div className="min-w-0 flex-1">
           {active ? (
             <ComponentView entry={active} />
