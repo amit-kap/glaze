@@ -1,19 +1,26 @@
-import type * as React from "react"
+import * as React from "react"
 
 import { CodeBlock } from "@amit-kap/glaze/components/code-block"
+import { Skeleton } from "@amit-kap/glaze/components/skeleton"
 import { cn } from "@amit-kap/glaze/lib/utils"
+import { Playground } from "../playground/playground"
+import { loadPlayground } from "../playground/registry"
+import { ErrorBoundary } from "../variants/error-boundary"
 import { STUDIO_URL } from "./links"
 
 function Page({
   title,
+  wide = false,
   children,
 }: {
   title: string
+  /** The width of a playground page. */
+  wide?: boolean
   children: React.ReactNode
 }) {
   return (
     <main className="px-4 pb-20 sm:px-6">
-      <div className="mx-auto max-w-224 pt-10">
+      <div className={cn("mx-auto pt-10", wide ? "max-w-320" : "max-w-224")}>
         <h1 className="text-heading font-strong">{title}</h1>
         <div className="mt-8 divide-y">{children}</div>
       </div>
@@ -223,9 +230,25 @@ function Specimens({ rows, base }: { rows: string[][]; base?: string }) {
   )
 }
 
+function TypePlayground() {
+  return (
+    <Playground
+      id="typography"
+      spec={React.use(loadPlayground("typography"))}
+    />
+  )
+}
+
 function Typography() {
   return (
-    <Page title="Typography">
+    <Page title="Typography" wide>
+      <div className="pb-8">
+        <ErrorBoundary message="Couldn't load the playground.">
+          <React.Suspense fallback={<Skeleton className="h-120" />}>
+            <TypePlayground />
+          </React.Suspense>
+        </ErrorBoundary>
+      </div>
       <Block title="Families">
         <Specimens rows={FAMILIES} base="text-title" />
       </Block>

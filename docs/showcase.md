@@ -7,7 +7,7 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 - The top bar is 80px high and purple (`#370277`) in light and dark. These are fixed brand colours, because Nova's `--brand` is black or near white.
 - Left: the logo at the home page's size (a 32px pink mark and "Glaze" in 16px bold white). Centre: the search field, 480px wide and 40px high. Right: the info button (ghost), the mode button and a pink (`#fe6ccb`) "Customize" button that opens Glaze Studio.
 - The info button opens a popover: "Glaze" with the package version, a "GitHub" link to the repo, the command `npx @amit-kap/glaze init` with a copy button, and "Prerequisites" with React 19 and Tailwind 4, each with its logo.
-- A side panel on the left of every page is a tree: "Introduction" and "Showcase" (the grid), a line, "Typography" and "Colors", a line, then the nine sections with their components under them. A component opens its page. Sections start closed, open and close by their names, and the one holding the open page opens by itself. On phones it is a sheet, opened from the top bar, and closes on a choice.
+- A side panel on the left of every page, always visible on wide screens, is a tree: "Introduction" and "Showcase" (the grid), a line, "Typography" and "Colors", a line, then the nine sections with their components under them. A component opens its page. Sections start closed, open and close by their names, and the one holding the open page opens by itself. On phones it is a sheet, opened from the top bar, and closes on a choice.
 - There is no theme menu, view options or Tokens tab.
 
 ## Foundation pages
@@ -27,11 +27,26 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 ## Component page
 
 - One scroll in a centred column, 896px wide.
-- From the top: "All components" back button, the title with previous and next arrow buttons on its right, the description, and the import line with a copy button.
+- From the top: the title with previous and next arrow buttons on its right, the description, and the import line with a copy button.
 - Then the sections Variants, Sizes, States and Compositions. Each title sits above its examples. A section with no examples is left out.
 - A section has two equal columns. One with an example that needs the whole width (a chart, a data table) has one column for all its examples. On a phone every section has one.
 - Every example is in its own frame, in the middle. A bar on top of the frame says in words what the example shows ("Extra small, 24px") and, when one prop, class or part makes it so, names that at the end (`size="xs"`).
 - One example shows one size, state or variant.
+
+## Playground page
+
+Button, Tabs and Typography so far; every other page is as above.
+
+- The page column is up to 1280px wide.
+- Title row, description and import line as on a component page. Then the playground: a framed preview, at least 480px high, with a 280px panel of controls beside it, which stays in view while the preview and code scroll past. The panel moves under the preview when the column is narrower than 768px, as on phones.
+- Under the preview, the code for what it shows, with a copy button. Only what differs from the defaults is written.
+- The panel has a Reset button. Its controls are choices (a segmented control, or chips past four options), switches, text, a count with − and + buttons, and an icon that is on or off, at the start or end.
+- The address holds what differs from the defaults (`#/button?variant=outline&size=lg`). It is replaced, not added to the history, and a value a control does not offer is ignored.
+- A playground page has no Variants, Sizes, States or Compositions; its stories stay in Storybook.
+- Button: variant, size, icon only, disabled, loading, label and icon. "Icon only" takes the matching icon size and shows only the icon, named by the label.
+- Tabs: 2 to 8 tabs, a label pattern (`Tab {n}`), orientation, variant, size and icon.
+- Typography: the sample text, family, size, weight, color (main or muted), alignment and max width. It has no back button or arrows; the specimens stay under the playground.
+- One spec per page in `apps/showcase/src/playground/specs/<id>.tsx`: its controls with their defaults, the preview and the code. Adding the file makes the page a playground.
 
 ## Search
 

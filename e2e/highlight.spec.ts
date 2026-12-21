@@ -342,7 +342,7 @@ test.describe("Outline Button hover", () => {
     test(`changes lightness by at least 0.02 on hover and open, and keeps 4.5:1 text, on every surface (${mode})`, async ({
       page,
     }) => {
-      await page.goto(`${showcase}#/button`)
+      await page.goto(`${showcase}#/button?variant=outline`)
       await page.waitForFunction(() =>
         [...document.querySelectorAll("main [data-slot=button]")].some((b) =>
           b.className.includes("tint-hover")

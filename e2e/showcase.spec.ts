@@ -28,6 +28,9 @@ const unlisted = [
   "typeset",
 ]
 
+// These show a playground in place of their stories (e2e/playground.spec.ts).
+const playgrounds = ["button", "tabs"]
+
 // The groups a component page shows; the rest is only in Storybook.
 const shown = (component: string) => {
   const { Storybook: _, ...groups } = storyGroups[
@@ -171,9 +174,9 @@ test.describe("Showcase", () => {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(showcase)
-    await page.locator("[data-cell=button] > a").click()
-    await expect(page).toHaveURL(/#\/button$/)
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Button")
+    await page.locator("[data-cell=toggle] > a").click()
+    await expect(page).toHaveURL(/#\/toggle$/)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Toggle")
     await expect(page.locator("[data-testid=story-group] > h2")).toHaveText([
       "Variants",
       "Sizes",
@@ -188,14 +191,14 @@ test.describe("Showcase", () => {
       nodes.map((node) => node.getAttribute("data-story"))
     )
     expect([...names].sort()).toEqual(
-      Object.values(shown("button")).flat().sort()
+      Object.values(shown("toggle")).flat().sort()
     )
     // The examples hold the real component.
     await expect(examples.first().getByRole("button").first()).toBeVisible()
 
     await page.getByRole("button", { name: "Copy the import" }).click()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      'import { Button } from "@amit-kap/glaze/components/button"'
+      'import { Toggle } from "@amit-kap/glaze/components/toggle"'
     )
 
     // A group with no stories is left out.
@@ -204,7 +207,7 @@ test.describe("Showcase", () => {
       "Variants",
     ])
 
-    await page.getByRole("link", { name: "All components" }).click()
+    await page.getByRole("link", { name: "Showcase", exact: true }).click()
     await expect(page.getByTestId("overview-grid")).toBeVisible()
   })
 
@@ -427,7 +430,7 @@ test.describe("Showcase", () => {
     await expect(page.getByTestId("story-example").first()).toBeVisible()
     // Nothing opens by itself and covers the page.
     await expect(page.getByRole("alertdialog")).toHaveCount(0)
-    await page.getByRole("link", { name: "All components" }).click()
+    await page.getByRole("link", { name: "Showcase", exact: true }).click()
     await page.locator("[data-cell=badge] > a").click()
     await expect(page).toHaveURL(/#\/badge$/)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Badge")
@@ -452,6 +455,7 @@ test.describe("Showcase", () => {
 
   // The whole library: every component renders its variants without an error.
   for (const component of components) {
+    if (playgrounds.includes(component)) continue
     test(`renders ${component}`, async ({ page }) => {
       const pageErrors: string[] = []
       page.on("pageerror", (error) => pageErrors.push(error.message))

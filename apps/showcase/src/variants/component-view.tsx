@@ -1,10 +1,12 @@
 import * as React from "react"
-import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { buttonVariants } from "@amit-kap/glaze/components/button"
 import { CodeBlock } from "@amit-kap/glaze/components/code-block"
 import { Skeleton } from "@amit-kap/glaze/components/skeleton"
 import { cn } from "@amit-kap/glaze/lib/utils"
+import { Playground } from "../playground/playground"
+import { hasPlayground, loadPlayground } from "../playground/registry"
 import { ErrorBoundary } from "./error-boundary"
 import { loadComponent } from "./registry"
 import { GRID, type Component } from "./sections"
@@ -42,7 +44,33 @@ function Description({ text }: { text: string }) {
 
 function Body({ entry }: { entry: Component }) {
   const loaded = React.use(loadComponent(entry.id))
+  const spec = hasPlayground(entry.id)
+    ? React.use(loadPlayground(entry.id))
+    : null
   const description = loaded.meta.parameters?.docs?.description?.component
+  const groups = loaded.groups.map(({ title, columns, stories }) => (
+    <section
+      key={title}
+      data-testid="story-group"
+      aria-label={title}
+      className="flex flex-col gap-6 py-10"
+    >
+      <h2 className="text-title font-strong">{title}</h2>
+      <div
+        data-columns={columns}
+        className={cn("grid gap-6", columns === 2 && "md:grid-cols-2")}
+      >
+        {stories.map((story) => (
+          <StoryExample
+            key={story.key}
+            id={entry.id}
+            entry={story}
+            meta={loaded.meta}
+          />
+        ))}
+      </div>
+    </section>
+  ))
   return (
     <div className="divide-y">
       <div className="mt-3 flex flex-col items-start gap-4 pb-10">
@@ -57,29 +85,13 @@ function Body({ entry }: { entry: Component }) {
           </CodeBlock>
         )}
       </div>
-      {loaded.groups.map(({ title, columns, stories }) => (
-        <section
-          key={title}
-          data-testid="story-group"
-          aria-label={title}
-          className="flex flex-col gap-6 py-10"
-        >
-          <h2 className="text-title font-strong">{title}</h2>
-          <div
-            data-columns={columns}
-            className={cn("grid gap-6", columns === 2 && "md:grid-cols-2")}
-          >
-            {stories.map((story) => (
-              <StoryExample
-                key={story.key}
-                id={entry.id}
-                entry={story}
-                meta={loaded.meta}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      {spec ? (
+        <div className="pt-10">
+          <Playground id={entry.id} spec={spec} />
+        </div>
+      ) : (
+        groups
+      )}
     </div>
   )
 }
@@ -96,15 +108,13 @@ export function ComponentView({ entry }: { entry: Component }) {
 
   return (
     <main className="px-4 sm:px-6">
-      <div className="mx-auto max-w-224 pt-10">
-        <a
-          href="#/"
-          className="inline-flex h-8 items-center gap-1.5 rounded-item text-body font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeftIcon className="size-4 rtl:rotate-180" />
-          All components
-        </a>
-        <div className="mt-3 flex items-center justify-between gap-4">
+      <div
+        className={cn(
+          "mx-auto pt-10",
+          hasPlayground(entry.id) ? "max-w-320 pb-10" : "max-w-224"
+        )}
+      >
+        <div className="flex items-center justify-between gap-4">
           <h1 className="text-heading font-strong">{entry.name}</h1>
           {index >= 0 && (
             <div className="flex gap-1">

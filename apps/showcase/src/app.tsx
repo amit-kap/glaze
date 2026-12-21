@@ -23,7 +23,8 @@ function useRoute(): (typeof FOUNDATIONS)[number] | Component | null {
     // The build pre-renders the overview (scripts/prerender.mjs).
     () => ""
   )
-  const id = hash.replace(/^#\/?/, "").split("/")[0]
+  // What follows "?" is a playground's settings, not part of the page.
+  const id = hash.replace(/^#\/?/, "").split(/[/?]/)[0]
   return FOUNDATIONS.find((page) => page.id === id) ?? findPage(id)
 }
 
@@ -55,7 +56,13 @@ export function App() {
 
   return (
     // An inset slider or sidebar inside would tint the whole page.
-    <SidebarProvider className="flex-col has-data-[variant=inset]:bg-background">
+    <SidebarProvider
+      // Always on screen beside the page; on phones it is still a sheet.
+      open
+      shortcut={false}
+      cookieName={false}
+      className="flex-col has-data-[variant=inset]:bg-background"
+    >
       <TopBar />
       <div className="flex flex-1">
         <SidePanel activeId={active?.id ?? null} />

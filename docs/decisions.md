@@ -154,3 +154,9 @@ Agents search this file for a number; they never read it whole.
 ## Exports and stories
 
 66. `csp-provider` has no story, tile or cell: it is a direct re-export of Base UI's `CSPProvider` and renders no UI of its own. Passing a nonce needs a real CSP page, which a demo frame without a policy cannot show. The other re-exports live inside components that have a story, so this is the only exemption from the acceptance rule that every component has a story, tile and cell. `check:catalog` verifies that every public export in `packages/ui/package.json` also exists in `glaze-build.mjs`.
+
+## Playground pages
+
+67. A playground is one hand-written spec per page (controls with their defaults, the preview, the code), loaded when the page opens. Reason: the stories' `argTypes` cover only a few props and no composition such as the number of tabs, and generating code from a rendered tree gets it wrong. The control types are only those Button, Tabs and Typography need. Not chosen: reading Storybook's controls (the stories would have to be written for the showcase).
+
+68. A playground's settings live in the address, after `?` in the hash, written with `history.replaceState`, so a link opens the same preview and Back still leaves the page. Only non-default values are written, to the address and to the code.

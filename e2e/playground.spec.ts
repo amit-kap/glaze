@@ -1,0 +1,196 @@
+import { expect, test, type Page } from "@playwright/test"
+
+import { ports } from "../playwright.config"
+import { trackErrors } from "./helpers"
+
+const showcase = `http://localhost:${ports.showcase}/`
+
+const parts = (page: Page) => ({
+  preview: page.getByTestId("playground-preview"),
+  controls: page.getByTestId("playground-controls"),
+  code: page.getByTestId("playground-code").locator("pre"),
+})
+
+// A short set is radios in one track; a long one is chips.
+async function choose(page: Page, control: string, option: string) {
+  const set = parts(page).controls.locator(`[aria-label="${control}"]`)
+  await set
+    .getByRole("radio", { name: option, exact: true })
+    .or(set.getByRole("button", { name: option, exact: true }))
+    .click()
+}
+
+test.describe("Playground", () => {
+  test("a control changes the preview, the code and the address", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+    await page.goto(`${showcase}#/button`)
+    const { preview, controls, code } = parts(page)
+    const button = preview.getByRole("button")
+    await expect(button).toHaveText("Button")
+    await expect(code).toHaveText("<Button>Button</Button>")
+
+    await choose(page, "Variant", "outline")
+    await choose(page, "Size", "lg")
+    await controls.getByRole("textbox", { name: "Label" }).fill("Save")
+    await expect(button).toHaveText("Save")
+    await expect(button).toHaveClass(/border-border/)
+    await expect(button).toHaveClass(/h-control-lg/)
+    await expect(code).toHaveText(
+      '<Button variant="outline" size="lg">Save</Button>'
+    )
+    await expect(page).toHaveURL(
+      `${showcase}#/button?variant=outline&size=lg&label=Save`
+    )
+    await page.getByRole("button", { name: "Copy the code" }).click()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      '<Button variant="outline" size="lg">Save</Button>'
+    )
+
+    // An icon size shows the icon alone, named by the label.
+    await controls.getByRole("switch", { name: "Icon only" }).click()
+    await expect(
+      controls.getByRole("switch", { name: "Icon", exact: true })
+    ).not.toBeChecked()
+    await expect(button).toHaveText("")
+    await expect(button).toHaveAccessibleName("Save")
+    await expect(code).toHaveText(
+      /aria-label="Save">\s+<StarIcon \/>\s+<\/Button>/
+    )
+
+    await expect(code).toContainText('size="icon-lg"')
+    // The chip that is on stays on.
+    await choose(page, "Variant", "outline")
+    await expect(
+      controls.getByRole("button", { name: "outline" })
+    ).toHaveAttribute("aria-pressed", "true")
+
+    await controls.getByRole("switch", { name: "Loading" }).click()
+    await expect(button).toBeDisabled()
+    await expect(code).toContainText("<Spinner />")
+
+    // The query is not part of the page.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Button")
+    await expect(
+      page
+        .getByRole("navigation", { name: "Sections" })
+        .locator("[aria-current=page]")
+    ).toHaveText("Button")
+    tracked.expectNone()
+  })
+
+  test("an address sets the controls, and Reset clears it", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.goto(
+      `${showcase}#/tabs?count=5&orientation=vertical&variant=line&label=Step+%7Bn%7D&size=huge`
+    )
+    const { preview, controls, code } = parts(page)
+    await expect(preview.getByRole("tab")).toHaveCount(5)
+    for (const n of [1, 2, 3, 4, 5])
+      await expect(
+        preview.getByRole("tab", { name: `Step ${n}`, exact: true })
+      ).toBeVisible()
+    await expect(preview.getByRole("tablist")).toHaveAttribute(
+      "data-variant",
+      "line"
+    )
+    // A value the control does not offer falls back to the default.
+    await expect(preview.getByRole("tablist")).toHaveAttribute(
+      "data-size",
+      "default"
+    )
+    await expect(code).toContainText('orientation="vertical"')
+    await expect(code).not.toContainText("size=")
+
+    const count = controls.getByRole("group", { name: "Tabs" })
+    await count.getByRole("button", { name: "More" }).click()
+    await expect(preview.getByRole("tab")).toHaveCount(6)
+    await count.getByRole("button", { name: "Fewer" }).click()
+    await expect(preview.getByRole("tab")).toHaveCount(5)
+    await controls.getByRole("switch", { name: "Icon" }).click()
+    await expect(preview.getByRole("tab").first().locator("svg")).toBeVisible()
+    await expect(code).toContainText("<StarIcon />")
+
+    // Two tabs are the fewest.
+    for (let n = 5; n > 2; n--)
+      await count.getByRole("button", { name: "Fewer" }).click()
+    await expect(preview.getByRole("tab")).toHaveCount(2)
+    await expect(count.getByRole("button", { name: "Fewer" })).toBeDisabled()
+
+    await controls.getByRole("button", { name: "Reset" }).click()
+    await expect(page).toHaveURL(`${showcase}#/tabs`)
+    await expect(preview.getByRole("tab")).toHaveCount(3)
+    await expect(
+      preview.getByRole("tab", { name: "Tab 3", exact: true })
+    ).toBeVisible()
+    await expect(code).not.toContainText("orientation")
+    tracked.expectNone()
+  })
+
+  test("Typography takes its classes from the controls", async ({ page }) => {
+    const tracked = trackErrors(page)
+    await page.goto(`${showcase}#/typography?size=text-display&color=red`)
+    const { preview, controls, code } = parts(page)
+    const sample = preview.locator("p")
+    await expect(sample).toHaveClass(/text-display/)
+    await expect(sample).toHaveClass(/text-foreground/)
+
+    await controls.getByRole("radio", { name: "Muted" }).click()
+    await expect(sample).toHaveClass(/text-muted-foreground/)
+    await expect(sample).toHaveClass(/text-display/)
+    await expect(code).toHaveText(
+      '<p className="text-display text-muted-foreground">The quick brown fox jumps over the lazy dog</p>'
+    )
+    await choose(page, "Max width", "Narrow")
+    await choose(page, "Weight", "Strong")
+    await expect(sample).toHaveCSS("max-width", "240px")
+    await expect(sample).toHaveCSS("font-weight", "600")
+    await expect(code).toContainText(
+      "font-strong text-muted-foreground max-w-60"
+    )
+    await controls.getByRole("button", { name: "Reset" }).click()
+    await expect(page).toHaveURL(`${showcase}#/typography`)
+    // The specimens stay below.
+    await expect(page.getByRole("region", { name: "Families" })).toBeVisible()
+    tracked.expectNone()
+  })
+
+  test("the controls sit beside the preview, or under it", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(`${showcase}#/button`)
+    const { preview, controls } = parts(page)
+    const beside = (await controls.boundingBox())!
+    const frame = (await preview.boundingBox())!
+    expect(beside.width).toBe(280)
+    expect(beside.x).toBeGreaterThanOrEqual(frame.x + frame.width)
+    expect(frame.height).toBeGreaterThanOrEqual(480)
+
+    await page.setViewportSize({ width: 375, height: 800 })
+    await expect
+      .poll(async () => (await controls.boundingBox())!.y)
+      .toBeGreaterThan(480)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(375)
+  })
+
+  test("the side panel cannot be hidden on a wide screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(`${showcase}#/button`)
+    const panel = page.getByRole("navigation", { name: "Sections" })
+    await expect(panel).toBeInViewport()
+    await expect(
+      page
+        .getByTestId("top-bar")
+        .getByRole("button", { name: "Toggle Sidebar" })
+    ).toBeHidden()
+    await page.keyboard.press("ControlOrMeta+b")
+    await expect(panel).toBeInViewport()
+    // The stories stay in Storybook.
+    await expect(page.getByTestId("story-example")).toHaveCount(0)
+  })
+})

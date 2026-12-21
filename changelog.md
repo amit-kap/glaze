@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T115** `feat` Turn showcase pages into playgrounds: Button, Tabs and Typography show a live preview with controls, its code and a shareable address in place of the examples, the side panel always stays visible on wide screens, and component pages no longer have an "All components" button.
 - **T114** `ux` Refine the showcase side panel: Introduction and Showcase sit above a line and Typography and Colors, section names match the other rows and use an up chevron, component names slide on hover, and hovered and selected rows take the section headers' purple tint.
 - **T113** `feat` Add foundation pages to the showcase: the side panel opens Introduction, Colors and Typography pages, and Overview is renamed to Showcase.
 - **T112** `bug` DataTable loops when selection updates parent state: `onSelectionChange` runs only when the selection changes, so storing the rows in parent state no longer loops.
