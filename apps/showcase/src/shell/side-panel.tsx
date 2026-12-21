@@ -18,12 +18,16 @@ import {
   useSidebar,
 } from "@amit-kap/glaze/components/sidebar"
 import { GRID, SECTIONS } from "../variants/sections"
+import { FOUNDATIONS } from "./foundations"
 
-/** The overview, then every component under its section, each with its page. */
+// The foundation pages, then the grid of every component.
+const TOP = [...FOUNDATIONS, { id: null, name: "Showcase" }]
+
+/** The foundations and the grid, then every component under its section, each with its page. */
 export function SidePanel({
   activeId,
 }: {
-  /** The open component's page, or none on the overview. */
+  /** The open component's page, or none on the grid. */
   activeId: string | null
 }) {
   const { setOpenMobile } = useSidebar()
@@ -55,21 +59,23 @@ export function SidePanel({
         <SidebarGroup className="pt-6">
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  isActive={activeId === null}
-                  className="h-control-lg font-medium"
-                  onClick={close}
-                  render={
-                    <a
-                      href="#/"
-                      aria-current={activeId === null ? "page" : undefined}
-                    />
-                  }
-                >
-                  Overview
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {TOP.map(({ id, name }) => (
+                <SidebarMenuItem key={name}>
+                  <SidebarMenuButton
+                    isActive={activeId === id}
+                    className="h-control-lg font-medium"
+                    onClick={close}
+                    render={
+                      <a
+                        href={`#/${id ?? ""}`}
+                        aria-current={activeId === id ? "page" : undefined}
+                      />
+                    }
+                  >
+                    {name}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

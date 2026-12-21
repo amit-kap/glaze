@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T113** `feat` Add foundation pages to the showcase: the side panel opens Introduction, Colors and Typography pages, and Overview is renamed to Showcase.
 - **T112** `bug` DataTable loops when selection updates parent state: `onSelectionChange` runs only when the selection changes, so storing the rows in parent state no longer loops.
 - **T111** `ux` Bring back the showcase side panel tree: an Overview entry opens the grid, and each section lists its components, which open their pages.
 - **T110** `ux` Remove the showcase tagline: the top bar shows the Glaze wordmark without "React component library".

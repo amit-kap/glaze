@@ -221,10 +221,15 @@ test.describe("Showcase", () => {
         nodes.map((node) => node.getAttribute("data-section")!)
       )
     expect(titles).toHaveLength(9)
-    // Every section starts closed, under the overview.
+    // Every section starts closed, under the top pages.
     await expect(panel.getByRole("button")).toHaveText(titles)
-    await expect(panel.getByRole("link")).toHaveText(["Overview"])
-    await expect(current).toHaveText("Overview")
+    await expect(panel.getByRole("link")).toHaveText([
+      "Introduction",
+      "Colors",
+      "Typography",
+      "Showcase",
+    ])
+    await expect(current).toHaveText("Showcase")
 
     const overlays = panel.getByRole("button", { name: "Overlays" })
     await overlays.click()
@@ -234,9 +239,9 @@ test.describe("Showcase", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dialog")
     await expect(current).toHaveText("Dialog")
 
-    await panel.getByRole("link", { name: "Overview" }).click()
+    await panel.getByRole("link", { name: "Showcase" }).click()
     await expect(page.getByTestId("overview-grid")).toBeVisible()
-    await expect(current).toHaveText("Overview")
+    await expect(current).toHaveText("Showcase")
 
     // A page opened by address opens its section.
     await page.goto("about:blank")
@@ -245,6 +250,27 @@ test.describe("Showcase", () => {
     await expect(
       panel.getByRole("button", { name: "Feedback" })
     ).toHaveAttribute("aria-expanded", "true")
+  })
+
+  test("the foundation pages open from the side panel", async ({ page }) => {
+    const tracked = trackErrors(page)
+    await page.goto(showcase)
+    const panel = page.getByRole("navigation", { name: "Sections" })
+    for (const name of ["Introduction", "Colors", "Typography"]) {
+      await panel.getByRole("link", { name }).click()
+      await expect(page).toHaveURL(`${showcase}#/${name.toLowerCase()}`)
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(name)
+      await expect(panel.locator("[aria-current=page]")).toHaveText(name)
+    }
+    // Every swatch is filled by a real token.
+    await panel.getByRole("link", { name: "Colors" }).click()
+    const fills = await page
+      .locator("[data-swatch]")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => getComputedStyle(node).backgroundColor)
+      )
+    expect(fills).not.toContain("rgba(0, 0, 0, 0)")
+    tracked.expectNone()
   })
 
   test("on phones the side panel is a sheet that closes on a choice", async ({

@@ -2,27 +2,29 @@ import * as React from "react"
 
 import { SidebarProvider } from "@amit-kap/glaze/components/sidebar"
 import { Toaster } from "@amit-kap/glaze/components/toast"
+import { FOUNDATIONS } from "./shell/foundations"
 import { GridPage } from "./shell/grid-page"
 import { SidePanel } from "./shell/side-panel"
 import { TopBar } from "./shell/top-bar"
 import { ComponentView } from "./variants/component-view"
-import { findPage } from "./variants/sections"
+import { findPage, type Component } from "./variants/sections"
 
 // Hash routes, so the static site needs no server rules: #/ is the overview,
-// #/button is the Button page.
+// #/button is the Button page. Foundation pages work the same way.
 function subscribe(callback: () => void) {
   window.addEventListener("hashchange", callback)
   return () => window.removeEventListener("hashchange", callback)
 }
 
-function useRoute() {
+function useRoute(): (typeof FOUNDATIONS)[number] | Component | null {
   const hash = React.useSyncExternalStore(
     subscribe,
     () => window.location.hash,
     // The build pre-renders the overview (scripts/prerender.mjs).
     () => ""
   )
-  return findPage(hash.replace(/^#\/?/, "").split("/")[0])
+  const id = hash.replace(/^#\/?/, "").split("/")[0]
+  return FOUNDATIONS.find((page) => page.id === id) ?? findPage(id)
 }
 
 export function App() {
@@ -58,7 +60,9 @@ export function App() {
       <div className="flex flex-1">
         <SidePanel activeId={active?.id ?? null} />
         <div className="min-w-0 flex-1">
-          {active ? (
+          {active && "Content" in active ? (
+            <active.Content />
+          ) : active ? (
             <ComponentView entry={active} />
           ) : (
             <GridPage closed={closed} onToggle={toggle} />
