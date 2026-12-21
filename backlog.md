@@ -64,6 +64,12 @@
 
 ## Open items
 
+- **T112** `bug` **DataTable loops when selection updates parent state**
+
+  `onSelectionChange` runs on every render, so a parent that stores the rows hits "Maximum update depth exceeded", as `#/data-table` in the showcase does.
+
+  Done when: the `renders data-table` test in `e2e/showcase.spec.ts` passes.
+
 ---
 
 ## Needs input
