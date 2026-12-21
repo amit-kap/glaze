@@ -111,12 +111,7 @@ export function TopBar() {
           className="focus-visible:ring-glaze-paper flex items-center gap-2 rounded-control outline-none focus-visible:ring-2"
         >
           <GlazeLogo className="text-glaze-pink size-8 shrink-0" />
-          <span className="flex flex-col max-sm:hidden">
-            <span className="font-wordmark text-title">Glaze</span>
-            <span className="text-glaze-frost text-caption whitespace-nowrap">
-              React component library
-            </span>
-          </span>
+          <span className="font-wordmark text-title max-sm:hidden">Glaze</span>
         </a>
       </div>
       <SearchField />

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T110** `ux` Remove the showcase tagline: the top bar shows the Glaze wordmark without "React component library".
 - **T51** `ux` Make Studio's panel fields extra small: the panel's number inputs, selects, Google Fonts search and segmented fields are `xs` (24px), matching the rest of the side panel.
 
 ## 1.2 (2026-12-19)
