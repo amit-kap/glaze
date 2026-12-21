@@ -8,7 +8,7 @@ test.describe("Components", () => {
   test("a grouped font picker opens on its family and finds others", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/font-picker`)
+    await page.goto(`${showcase}#/font-picker/stories`)
     const card = page.locator('[data-story="Grouped"]')
     await card.getByRole("combobox").click()
     const list = page.getByRole("listbox")
@@ -83,7 +83,7 @@ test.describe("Components", () => {
   test("a solid ListRow hover is opaque and a tinted one is not", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/list-row`)
+    await page.goto(`${showcase}#/list-row/stories`)
     const alpha = async (story: string) => {
       const row = page
         .locator(`[data-story="${story}"] [data-slot="list-row"]`)
@@ -339,9 +339,9 @@ test.describe("Components", () => {
     page,
   }) => {
     const pages = [
-      ["card", "card-title"],
+      ["card/stories", "card-title"],
       ["", "dialog-title"], // the grid's Dialog cell, opened below
-      ["questionnaire", "questionnaire-title"],
+      ["questionnaire/stories", "questionnaire-title"],
     ] as const
     for (const leading of [1.5, 2]) {
       for (const [route, slot] of pages) {

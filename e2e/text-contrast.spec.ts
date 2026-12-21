@@ -27,7 +27,7 @@ const cases = [
     sel: '[data-slot=alert][class*="text-destructive"] [data-slot=alert-description]',
   },
   {
-    page: "attachment",
+    page: "attachment/stories",
     name: "Attachment error text",
     sel: "[data-state=error] [data-slot=attachment-description]",
   },

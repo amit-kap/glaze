@@ -7,7 +7,7 @@ const showcase = `http://localhost:${ports.showcase}/`
 // hover or press, a bar only where there is overflow, and edge fades on the
 // axes that scroll.
 async function open(page: Page, story: string, mode = "light") {
-  await page.goto(`${showcase}#/scroll-area`)
+  await page.goto(`${showcase}#/scroll-area/stories`)
   await page.evaluate(
     (mode) =>
       document.documentElement.classList.toggle("dark", mode === "dark"),

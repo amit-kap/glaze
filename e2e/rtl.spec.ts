@@ -123,7 +123,7 @@ test.describe("RTL", () => {
   })
 
   test("gradient editor mirrors under dir=rtl", async ({ page }) => {
-    await page.goto(`${showcase}#/gradient-editor`)
+    await page.goto(`${showcase}#/gradient-editor/stories`)
     await page.waitForSelector("[data-slot=gradient-editor-track]")
     const editor = page.locator("[data-slot=gradient-editor]").first()
     const center = async () => {
@@ -149,7 +149,7 @@ test.describe("RTL", () => {
   })
 
   test("gradient editor keeps focus when stops cross", async ({ page }) => {
-    await page.goto(`${showcase}#/gradient-editor`)
+    await page.goto(`${showcase}#/gradient-editor/stories`)
     const handle = page.locator("[data-slot=gradient-editor-stop]").first()
     await handle.focus()
     await page.keyboard.press("ArrowRight")

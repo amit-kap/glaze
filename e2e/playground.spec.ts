@@ -325,6 +325,75 @@ test.describe("Playground", () => {
     expect(await page.evaluate(() => document.cookie)).not.toContain("sidebar")
   })
 
+  test("a resizable handle drags and a scroll area scrolls", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.goto(`${showcase}#/resizable`)
+    const { preview } = parts(page)
+    const first = preview.locator("[data-slot=resizable-panel]").first()
+    const before = (await first.boundingBox())!.width
+    const handle = (await preview
+      .locator("[data-slot=resizable-handle]")
+      .boundingBox())!
+    await page.mouse.move(handle.x, handle.y + handle.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(handle.x + 80, handle.y + handle.height / 2, {
+      steps: 5,
+    })
+    await page.mouse.up()
+    await expect
+      .poll(async () => (await first.boundingBox())!.width)
+      .toBeGreaterThan(before + 60)
+
+    await page.goto(`${showcase}#/scroll-area`)
+    const viewport = preview.locator("[data-slot=scroll-area-viewport]")
+    await viewport.hover()
+    await page.mouse.wheel(0, 200)
+    await expect
+      .poll(() => viewport.evaluate((node) => node.scrollTop))
+      .toBeGreaterThan(0)
+    tracked.expectNone()
+  })
+
+  test("the editor previews change only their own state", async ({ page }) => {
+    const tracked = trackErrors(page)
+    const theme = () =>
+      page.evaluate(() => document.documentElement.getAttribute("style"))
+    const { preview } = parts(page)
+
+    await page.goto(`${showcase}#/color-picker`)
+    const before = await theme()
+    const hex = preview.getByRole("textbox", { name: "Hex" })
+    const start = await hex.inputValue()
+    await preview
+      .getByRole("group", { name: "Saturation and brightness" })
+      .click({ position: { x: 20, y: 20 } })
+    await expect(hex).not.toHaveValue(start)
+    expect(await theme()).toBe(before)
+
+    await page.goto(`${showcase}#/gradient-editor`)
+    const result = preview.getByTestId("gradient-result")
+    const painted = await result.getAttribute("style")
+    await preview.locator("[data-slot=gradient-editor-stop]").first().focus()
+    await page.keyboard.press("Shift+ArrowRight")
+    await expect(result).not.toHaveAttribute("style", painted!)
+
+    await page.goto(`${showcase}#/font-picker`)
+    await preview.getByRole("combobox", { name: "Font family" }).click()
+    await page.getByRole("option", { name: "Verdana" }).click()
+    await expect(preview.getByTestId("font-sample")).toHaveCSS(
+      "font-family",
+      /Verdana/
+    )
+
+    await page.goto(`${showcase}#/property-row`)
+    await preview.getByRole("button", { name: "Remove shadow" }).first().click()
+    await expect(preview.locator("[data-slot=property-row]")).toHaveCount(1)
+    expect(await theme()).toBe(before)
+    tracked.expectNone()
+  })
+
   for (const id of playgroundPages) {
     test(`${id}: every control can be changed`, async ({ page }) => {
       const tracked = trackErrors(page)

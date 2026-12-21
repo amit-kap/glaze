@@ -35,7 +35,7 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 
 ## Playground page
 
-Every component in Actions, Inputs, Navigation, Overlays and Feedback, and the Typography and Colors foundation pages, so far; every other page is as above.
+Every component, and the Typography and Colors foundation pages. Chart, Data Table, Density, Surface Levels, Typeset and the other pages that are not in the grid are component pages as above.
 
 - The page column is up to 1280px wide.
 - Title row, description and import line as on a component page. Then the playground: a framed preview, at least 480px high, with a 280px panel of controls beside it, which stays in view while the preview and code scroll past. The panel moves under the preview when the column is narrower than 768px, as on phones.
@@ -50,6 +50,8 @@ Every component in Actions, Inputs, Navigation, Overlays and Feedback, and the T
 - The Sidebar preview is contained in its frame: it takes the frame's height, keeps no cookie and has no keyboard shortcut, so the side panel beside it is never touched.
 - A preview's links go nowhere, so the address keeps the settings.
 - The other components offer their own props. Button-like sizes keep "Icon only" as its own switch. Counts start at 2 (input OTP slots at 4, calendar months and toggle spacing below that).
+- Editor panel previews keep their values to themselves: nothing they change reaches the page's theme.
+- Resizable, Scroll Area, Message Scroller, the pickers and the other previews work as in an app. Message Scroller has a button that adds a message.
 - Select and Combobox offer a fixed list of fruits. Combobox is single choice only.
 - Colors: a sample card (heading, text, button, badge) with its background, text and accent picked from fixed token classes, and the contrast of the text and the accent as badges. The swatches stay under the playground.
 - One spec per page in `apps/showcase/src/playground/specs/<id>.tsx`: its controls with their defaults, the preview and the code. Adding the file makes the page a playground.

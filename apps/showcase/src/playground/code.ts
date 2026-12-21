@@ -21,7 +21,8 @@ export function jsxElement(tag: string, props: string[], children: string[]) {
   if (!children.length) return `<${open}${long ? "\n" : " "}/>`
   if (long) open += "\n"
   const [only] = children
-  if (children.length === 1 && !only.startsWith("<"))
+  // Text or a short expression stays between the tags.
+  if (children.length === 1 && !only.startsWith("<") && !only.includes("\n"))
     return `<${open}>${only}</${tag}>`
   const inner = children.join("\n").replaceAll("\n", "\n  ")
   return `<${open}>\n  ${inner}\n</${tag}>`
