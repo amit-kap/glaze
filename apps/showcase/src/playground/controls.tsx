@@ -155,6 +155,7 @@ export function ControlRow(props: Props) {
   const inline = props.control.type === "boolean"
   return (
     <div
+      data-testid="playground-control"
       data-inline={inline ? "" : undefined}
       className={cn(
         "flex gap-2",

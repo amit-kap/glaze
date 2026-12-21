@@ -16,7 +16,10 @@ function subscribe(callback: () => void) {
   return () => window.removeEventListener("hashchange", callback)
 }
 
-function useRoute(): (typeof FOUNDATIONS)[number] | Component | null {
+function useRoute(): {
+  active: (typeof FOUNDATIONS)[number] | Component | null
+  stories: boolean
+} {
   const hash = React.useSyncExternalStore(
     subscribe,
     () => window.location.hash,
@@ -24,12 +27,17 @@ function useRoute(): (typeof FOUNDATIONS)[number] | Component | null {
     () => ""
   )
   // What follows "?" is a playground's settings, not part of the page.
-  const id = hash.replace(/^#\/?/, "").split(/[/?]/)[0]
-  return FOUNDATIONS.find((page) => page.id === id) ?? findPage(id)
+  const [id, part] = hash.replace(/^#\/?/, "").split("?")[0].split("/")
+  return {
+    active: FOUNDATIONS.find((page) => page.id === id) ?? findPage(id),
+    // For the tests only, on the dev server: `#/<id>/stories` shows the
+    // stories of a page that has a playground. The built site has no such page.
+    stories: import.meta.env.DEV && part === "stories",
+  }
 }
 
 export function App() {
-  const active = useRoute()
+  const { active, stories } = useRoute()
 
   // The grid keeps its place and its closed sections while a component's page
   // is open, so going back lands where you left.
@@ -70,7 +78,7 @@ export function App() {
           {active && "Content" in active ? (
             <active.Content />
           ) : active ? (
-            <ComponentView entry={active} />
+            <ComponentView entry={active} stories={stories} />
           ) : (
             <GridPage closed={closed} onToggle={toggle} />
           )}

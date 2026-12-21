@@ -35,17 +35,20 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 
 ## Playground page
 
-Button, Tabs and Typography so far; every other page is as above.
+Every component in Actions and Inputs, Tabs, and the Typography and Colors foundation pages so far; every other page is as above.
 
 - The page column is up to 1280px wide.
 - Title row, description and import line as on a component page. Then the playground: a framed preview, at least 480px high, with a 280px panel of controls beside it, which stays in view while the preview and code scroll past. The panel moves under the preview when the column is narrower than 768px, as on phones.
 - Under the preview, the code for what it shows, with a copy button. Only what differs from the defaults is written.
-- The panel has a Reset button. Its controls are choices (a segmented control, or chips past four options), switches, text, a count with − and + buttons, and an icon that is on or off, at the start or end.
+- The panel has a Reset button. Its controls are choices (a segmented control, or chips past four options), switches, text, a count with − and + buttons, and an icon that is on or off, at the start or end. Switches come last. A control that would do nothing is left out (the inset slider's on the default one, and the other way round).
 - The address holds what differs from the defaults (`#/button?variant=outline&size=lg`). It is replaced, not added to the history, and a value a control does not offer is ignored.
-- A playground page has no Variants, Sizes, States or Compositions; its stories stay in Storybook.
+- A playground page has no Variants, Sizes, States or Compositions; its stories stay in Storybook. On the dev server only, `#/<id>/stories` shows them in the showcase, for the tests.
 - Button: variant, size, icon only, disabled, loading, label and icon. "Icon only" takes the matching icon size and shows only the icon, named by the label.
 - Tabs: 2 to 8 tabs, a label pattern (`Tab {n}`), orientation, variant, size and icon.
 - Typography: the sample text, family, size, weight, color (main or muted), alignment and max width. It has no back button or arrows; the specimens stay under the playground.
+- The other components offer their own props. Button-like sizes keep "Icon only" as its own switch. Counts start at 2 (input OTP slots at 4, calendar months and toggle spacing below that).
+- Select and Combobox offer a fixed list of fruits. Combobox is single choice only.
+- Colors: a sample card (heading, text, button, badge) with its background, text and accent picked from fixed token classes, and the contrast of the text and the accent as badges. The swatches stay under the playground.
 - One spec per page in `apps/showcase/src/playground/specs/<id>.tsx`: its controls with their defaults, the preview and the code. Adding the file makes the page a playground.
 
 ## Search

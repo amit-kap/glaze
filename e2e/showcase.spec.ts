@@ -6,7 +6,7 @@ import { SECTIONS } from "../apps/showcase/src/variants/sections"
 
 import storyGroups from "../apps/storybook/src/story-groups.json" with { type: "json" }
 import { ports } from "../playwright.config"
-import { trackErrors } from "./helpers"
+import { storiesRoute, trackErrors } from "./helpers"
 
 const showcase = `http://localhost:${ports.showcase}/`
 
@@ -27,9 +27,6 @@ const unlisted = [
   "theme-boundary",
   "typeset",
 ]
-
-// These show a playground in place of their stories (e2e/playground.spec.ts).
-const playgrounds = ["button", "tabs"]
 
 // The groups a component page shows; the rest is only in Storybook.
 const shown = (component: string) => {
@@ -174,9 +171,9 @@ test.describe("Showcase", () => {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(showcase)
-    await page.locator("[data-cell=toggle] > a").click()
-    await expect(page).toHaveURL(/#\/toggle$/)
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Toggle")
+    await page.locator("[data-cell=badge] > a").click()
+    await expect(page).toHaveURL(/#\/badge$/)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Badge")
     await expect(page.locator("[data-testid=story-group] > h2")).toHaveText([
       "Variants",
       "Sizes",
@@ -191,14 +188,16 @@ test.describe("Showcase", () => {
       nodes.map((node) => node.getAttribute("data-story"))
     )
     expect([...names].sort()).toEqual(
-      Object.values(shown("toggle")).flat().sort()
+      Object.values(shown("badge")).flat().sort()
     )
     // The examples hold the real component.
-    await expect(examples.first().getByRole("button").first()).toBeVisible()
+    await expect(
+      examples.first().locator("[data-slot=badge]").first()
+    ).toBeVisible()
 
     await page.getByRole("button", { name: "Copy the import" }).click()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      'import { Toggle } from "@amit-kap/glaze/components/toggle"'
+      'import { Badge } from "@amit-kap/glaze/components/badge"'
     )
 
     // A group with no stories is left out.
@@ -393,7 +392,7 @@ test.describe("Showcase", () => {
 
     // A slash typed into another field stays there.
     await page.goto(`${showcase}#/textarea`)
-    const other = page.getByTestId("story-example").first().getByRole("textbox")
+    const other = page.getByTestId("playground-preview").getByRole("textbox")
     await other.click()
     await page.keyboard.press("/")
     await expect(other).toHaveValue("/")
@@ -455,12 +454,11 @@ test.describe("Showcase", () => {
 
   // The whole library: every component renders its variants without an error.
   for (const component of components) {
-    if (playgrounds.includes(component)) continue
     test(`renders ${component}`, async ({ page }) => {
       const pageErrors: string[] = []
       page.on("pageerror", (error) => pageErrors.push(error.message))
       await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto(`${showcase}#/${component}`)
+      await page.goto(`${showcase}#/${storiesRoute(component)}`)
       await expect(page.getByTestId("story-example").first()).toBeVisible()
       await expect(page.getByTestId("variant-error")).toHaveCount(0)
       // Every story is there, under its group.

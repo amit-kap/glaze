@@ -3,7 +3,12 @@
 
 import type * as React from "react"
 
-export type Control =
+export type Value = string | number | boolean
+
+export type Control = {
+  /** Left out of the panel while it would do nothing. */
+  when?: (values: Record<string, Value>) => boolean
+} & (
   | {
       type: "enum"
       label: string
@@ -21,8 +26,7 @@ export type Control =
       min: number
       max: number
     }
-
-export type Value = string | number | boolean
+)
 
 type ValueOf<C extends Control> = C extends { type: "enum" }
   ? C["options"][number]

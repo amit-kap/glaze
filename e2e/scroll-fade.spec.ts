@@ -136,7 +136,7 @@ test.describe("Lists that scroll", () => {
   test("a select opens on its chosen row, fades where it has more and keeps its row clear", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/select`)
+    await page.goto(`${showcase}#/select/stories`)
     await page
       .locator('[data-story="ScrolledToSelection"]')
       .getByRole("combobox")
@@ -169,7 +169,7 @@ test.describe("Lists that scroll", () => {
   test("a combobox fades where it has more and keeps its row clear", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/combobox`)
+    await page.goto(`${showcase}#/combobox/stories`)
     await page
       .locator('[data-story="Scrollable"]')
       .getByRole("combobox")

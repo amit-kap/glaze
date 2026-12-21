@@ -42,7 +42,7 @@ for (const density of ["comfortable", "compact"] as const) {
   test(`Combobox is as high as Select at every size, ${density}`, async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/combobox`)
+    await page.goto(`${showcase}#/combobox/stories`)
     await page.evaluate(
       (d) => document.documentElement.setAttribute("data-density", d),
       density
@@ -68,7 +68,7 @@ test("Combobox text entry is 16px on touch at every size", async ({
 }) => {
   const context = await browser.newContext({ hasTouch: true, isMobile: true })
   const page = await context.newPage()
-  await page.goto(`${showcase}#/combobox`)
+  await page.goto(`${showcase}#/combobox/stories`)
   await expect(page.getByTestId("sizes-xs")).toBeVisible()
   for (const size of sizes) {
     const fonts = await page
@@ -88,7 +88,7 @@ test("Combobox text entry is 16px on touch at every size", async ({
 // text entry stays on the last chip's line, so no blank row shows under them.
 for (const density of ["comfortable", "compact"] as const) {
   test(`Combobox chips leave no blank row, ${density}`, async ({ page }) => {
-    await page.goto(`${showcase}#/combobox`)
+    await page.goto(`${showcase}#/combobox/stories`)
     await page.evaluate(
       (d) => document.documentElement.setAttribute("data-density", d),
       density
@@ -131,7 +131,7 @@ for (const density of ["comfortable", "compact"] as const) {
 }
 
 test("Combobox chips entry makes room for what is typed", async ({ page }) => {
-  await page.goto(`${showcase}#/combobox`)
+  await page.goto(`${showcase}#/combobox/stories`)
   for (const size of sizes) {
     const box = page
       .getByTestId(`sizes-${size}`)

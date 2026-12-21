@@ -157,6 +157,10 @@ Agents search this file for a number; they never read it whole.
 
 ## Playground pages
 
-67. A playground is one hand-written spec per page (controls with their defaults, the preview, the code), loaded when the page opens. Reason: the stories' `argTypes` cover only a few props and no composition such as the number of tabs, and generating code from a rendered tree gets it wrong. The control types are only those Button, Tabs and Typography need. Not chosen: reading Storybook's controls (the stories would have to be written for the showcase).
+67. A playground is one hand-written spec per page (controls with their defaults, the preview, the code), loaded when the page opens. Reason: the stories' `argTypes` cover only a few props and no composition such as the number of tabs, and generating code from a rendered tree gets it wrong. The control types are only those the playgrounds need. Not chosen: reading Storybook's controls (the stories would have to be written for the showcase).
 
 68. A playground's settings live in the address, after `?` in the hash, written with `history.replaceState`, so a link opens the same preview and Back still leaves the page. Only non-default values are written, to the address and to the code.
+
+69. A control can say when it shows (`when`), for props that only one variant has, such as the inset slider's `ticks`. Not chosen: showing them all, which leaves switches that do nothing.
+
+70. A playground page's stories stay reachable on the dev server, at `#/<id>/stories`, and nowhere in the built site. Reason: the tests of the components' own behaviour (combobox sizes, scroll fades, right-to-left, every story rendering) run on showcase stories. Not chosen: a Storybook server in the Playwright config, or dropping those checks.

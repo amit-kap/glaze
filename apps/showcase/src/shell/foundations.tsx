@@ -165,7 +165,8 @@ const COLORS: [string, [token: string, fill: string][]][] = [
 
 function Colors() {
   return (
-    <Page title="Colors">
+    <Page title="Colors" wide>
+      <Top id="colors" />
       {COLORS.map(([title, swatches]) => (
         <Block key={title} title={title}>
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -230,25 +231,27 @@ function Specimens({ rows, base }: { rows: string[][]; base?: string }) {
   )
 }
 
-function TypePlayground() {
+// The playground on top of a foundation page, from specs/<id>.tsx.
+function Loaded({ id }: { id: string }) {
+  return <Playground id={id} spec={React.use(loadPlayground(id))} />
+}
+
+function Top({ id }: { id: string }) {
   return (
-    <Playground
-      id="typography"
-      spec={React.use(loadPlayground("typography"))}
-    />
+    <div className="pb-8">
+      <ErrorBoundary message="Couldn't load the playground.">
+        <React.Suspense fallback={<Skeleton className="h-120" />}>
+          <Loaded id={id} />
+        </React.Suspense>
+      </ErrorBoundary>
+    </div>
   )
 }
 
 function Typography() {
   return (
     <Page title="Typography" wide>
-      <div className="pb-8">
-        <ErrorBoundary message="Couldn't load the playground.">
-          <React.Suspense fallback={<Skeleton className="h-120" />}>
-            <TypePlayground />
-          </React.Suspense>
-        </ErrorBoundary>
-      </div>
+      <Top id="typography" />
       <Block title="Families">
         <Specimens rows={FAMILIES} base="text-title" />
       </Block>

@@ -42,11 +42,15 @@ function Description({ text }: { text: string }) {
   )
 }
 
-function Body({ entry }: { entry: Component }) {
+function Body({
+  entry,
+  playground,
+}: {
+  entry: Component
+  playground: boolean
+}) {
   const loaded = React.use(loadComponent(entry.id))
-  const spec = hasPlayground(entry.id)
-    ? React.use(loadPlayground(entry.id))
-    : null
+  const spec = playground ? React.use(loadPlayground(entry.id)) : null
   const description = loaded.meta.parameters?.docs?.description?.component
   const groups = loaded.groups.map(({ title, columns, stories }) => (
     <section
@@ -99,7 +103,15 @@ function Body({ entry }: { entry: Component }) {
 // `cn` settles the classes that the variants set twice.
 const arrow = cn(buttonVariants({ variant: "outline", size: "icon" }))
 
-export function ComponentView({ entry }: { entry: Component }) {
+export function ComponentView({
+  entry,
+  stories,
+}: {
+  entry: Component
+  /** The stories in place of the playground (app.tsx). */
+  stories: boolean
+}) {
+  const playground = !stories && hasPlayground(entry.id)
   // The few pages that are not in the grid have nothing on either side.
   const index = GRID.findIndex(({ id }) => id === entry.id)
   // The arrows follow the grid, and go round at both ends.
@@ -111,7 +123,7 @@ export function ComponentView({ entry }: { entry: Component }) {
       <div
         className={cn(
           "mx-auto pt-10",
-          hasPlayground(entry.id) ? "max-w-320 pb-10" : "max-w-224"
+          playground ? "max-w-320 pb-10" : "max-w-224"
         )}
       >
         <div className="flex items-center justify-between gap-4">
@@ -141,7 +153,7 @@ export function ComponentView({ entry }: { entry: Component }) {
           className="mt-8"
         >
           <React.Suspense fallback={<Skeleton className="mt-4 h-72" />}>
-            <Body entry={entry} />
+            <Body entry={entry} playground={playground} />
           </React.Suspense>
         </ErrorBoundary>
       </div>

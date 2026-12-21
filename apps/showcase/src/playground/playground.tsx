@@ -68,14 +68,16 @@ export function Playground({ id, spec }: { id: string; spec: Spec }) {
                 Reset
               </Button>
             </div>
-            {Object.entries(spec.controls).map(([name, control]) => (
-              <ControlRow
-                key={name}
-                control={control}
-                value={values[name]}
-                onChange={(value) => set(name, value)}
-              />
-            ))}
+            {Object.entries(spec.controls)
+              .filter(([, control]) => control.when?.(values) ?? true)
+              .map(([name, control]) => (
+                <ControlRow
+                  key={name}
+                  control={control}
+                  value={values[name]}
+                  onChange={(value) => set(name, value)}
+                />
+              ))}
           </div>
         </div>
         <CodeBlock

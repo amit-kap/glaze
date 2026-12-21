@@ -420,7 +420,7 @@ test.describe("Components", () => {
   })
 
   test("the icon switch stays centred in compact density", async ({ page }) => {
-    await page.goto(`${showcase}#/switch`)
+    await page.goto(`${showcase}#/switch/stories`)
     await page.waitForSelector("[data-slot=switch][data-variant=icon]")
     const size = (density: "comfortable" | "compact") =>
       page.evaluate((density) => {

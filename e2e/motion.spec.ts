@@ -88,7 +88,7 @@ const caret = "[data-slot=input-otp-slot] .animate-loop-blink"
 const loops = {
   spinner: { route: "spinner", selector: "[data-slot=spinner]" },
   skeleton: { route: "skeleton", selector: "[data-slot=skeleton]" },
-  caret: { route: "input-otp", selector: caret },
+  caret: { route: "input-otp/stories", selector: caret },
 }
 
 /** Open a loop's story and make it visible (the caret shows in a focused slot). */

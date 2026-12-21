@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
 import { ports } from "../playwright.config"
-import { trackErrors } from "./helpers"
+import { storiesRoute, trackErrors } from "./helpers"
 
 const showcase = `http://localhost:${ports.showcase}/`
 
@@ -60,7 +60,7 @@ test.describe("RTL", () => {
   for (const name of components) {
     test(`${name} mirrors under dir=rtl`, async ({ page }) => {
       const tracked = trackErrors(page)
-      await page.goto(`${showcase}#/${name}`)
+      await page.goto(`${showcase}#/${storiesRoute(name)}`)
       await page.waitForSelector("[data-slot]")
       await page.waitForTimeout(300)
       // Flip once first: after a partial layout Chrome can report an auto
@@ -98,7 +98,7 @@ test.describe("RTL", () => {
   test("icons, chevron and switch thumb sit on the mirrored side", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/select`)
+    await page.goto(`${showcase}#/select/stories`)
     const pos = async (sel: string, dir: "ltr" | "rtl") => {
       await page.evaluate((d) => (document.documentElement.dir = d), dir)
       await page.waitForTimeout(500) // let transitions settle
@@ -115,7 +115,7 @@ test.describe("RTL", () => {
     expect(await pos("[data-slot=select-icon]", "ltr")).toBeGreaterThan(0.5)
     expect(await pos("[data-slot=select-icon]", "rtl")).toBeLessThan(0.5)
 
-    await page.goto(`${showcase}#/switch`)
+    await page.goto(`${showcase}#/switch/stories`)
     await page.waitForSelector("[data-slot=switch-thumb][data-checked]")
     const thumb = "[data-slot=switch-thumb][data-checked]"
     expect(await pos(thumb, "ltr")).toBeGreaterThan(0.5)

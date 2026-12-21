@@ -12,10 +12,14 @@ export const jsxProp = (name: string, value: string) =>
     ? `${name}={${JSON.stringify(value)}}`
     : `${name}="${value}"`
 
-/** An element, on one line when its only child is text. */
+/** An element, on one line when its only child is text. Several props that
+    would not fit one line take a line each. */
 export function jsxElement(tag: string, props: string[], children: string[]) {
-  const open = [tag, ...props].join(" ")
-  if (!children.length) return `<${open} />`
+  let open = [tag, ...props].join(" ")
+  const long = props.length > 1 && open.length > 72
+  if (long) open = [tag, ...props].join("\n  ")
+  if (!children.length) return `<${open}${long ? "\n" : " "}/>`
+  if (long) open += "\n"
   const [only] = children
   if (children.length === 1 && !only.startsWith("<"))
     return `<${open}>${only}</${tag}>`

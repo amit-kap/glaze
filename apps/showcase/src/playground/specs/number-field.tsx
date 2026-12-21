@@ -1,0 +1,78 @@
+import { StarIcon } from "lucide-react"
+import * as React from "react"
+
+import { NumberField } from "@amit-kap/glaze/components/number-field"
+import { jsxElement, jsxProp } from "../code"
+import { definePlayground, type Values } from "../types"
+
+const controls = {
+  size: {
+    type: "enum",
+    label: "Size",
+    options: ["xs", "default", "lg"],
+    default: "default",
+  },
+  step: {
+    type: "enum",
+    label: "Step",
+    options: ["1", "5", "10"],
+    default: "1",
+  },
+  label: { type: "text", label: "Label", default: "X" },
+  unit: { type: "text", label: "Unit", default: "px" },
+  icon: { type: "boolean", label: "Icon", default: false },
+  limits: { type: "boolean", label: "Limit 0 to 100", default: false },
+  disabled: { type: "boolean", label: "Disabled", default: false },
+} as const
+
+function Preview(values: Values<typeof controls>) {
+  const { size, step, label, unit, icon, limits, disabled } = values
+  const [value, setValue] = React.useState(40)
+  return (
+    <NumberField
+      size={size}
+      step={Number(step)}
+      label={icon ? <StarIcon /> : label || undefined}
+      unit={unit || undefined}
+      min={limits ? 0 : undefined}
+      max={limits ? 100 : undefined}
+      disabled={disabled}
+      value={value}
+      onValueChange={setValue}
+      aria-label="Example"
+    />
+  )
+}
+
+export default definePlayground({
+  controls,
+  render(values) {
+    return (
+      <div className="w-40">
+        {/* A value outside new limits starts over. */}
+        <Preview key={String(values.limits)} {...values} />
+      </div>
+    )
+  },
+  code({ size, step, label, unit, icon, limits, disabled }) {
+    return jsxElement(
+      "NumberField",
+      [
+        jsxProp("aria-label", "Example"),
+        "value={value}",
+        "onValueChange={setValue}",
+        ...(size === "default" ? [] : [jsxProp("size", size)]),
+        ...(step === "1" ? [] : [`step={${step}}`]),
+        ...(icon
+          ? ["label={<StarIcon />}"]
+          : label
+            ? [jsxProp("label", label)]
+            : []),
+        ...(unit ? [jsxProp("unit", unit)] : []),
+        ...(limits ? ["min={0}", "max={100}"] : []),
+        ...(disabled ? ["disabled"] : []),
+      ],
+      []
+    )
+  },
+})
