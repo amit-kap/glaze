@@ -79,7 +79,7 @@ const travelled = (frames: number[], from: number, to: number) => {
 
 test.describe("Command highlight", () => {
   async function open(page: Page) {
-    await page.goto(`${showcase}#/command`)
+    await page.goto(`${showcase}#/command/stories`)
     const card = page.locator('[data-story="Default"]')
     const list = card.locator("[data-slot=command-list]")
     await expect(list).toBeVisible()
@@ -208,7 +208,7 @@ test.describe("Command highlight", () => {
 test.describe("Sidebar highlight", () => {
   // A story with a current page and more rows than fit.
   async function open(page: Page) {
-    await page.goto(`${showcase}#/sidebar`)
+    await page.goto(`${showcase}#/sidebar/stories`)
     const scope = page.locator(
       "[data-story=Scrollable] [data-slot=sidebar-content]"
     )

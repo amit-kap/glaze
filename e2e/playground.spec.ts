@@ -239,6 +239,92 @@ test.describe("Playground", () => {
     tracked.expectNone()
   })
 
+  // How each overlay is opened from its preview, and what then shows.
+  const overlays = [
+    { id: "alert-dialog", trigger: "Show dialog", role: "alertdialog" },
+    { id: "command?dialog=true", trigger: "Open command menu", role: "dialog" },
+    { id: "context-menu", trigger: "Right-click here", role: "menu" },
+    { id: "dialog", trigger: "Open dialog", role: "dialog" },
+    { id: "drawer", trigger: "Open drawer", role: "dialog" },
+    { id: "dropdown-menu", trigger: "Open menu", role: "menu" },
+    { id: "popover", trigger: "Open popover", role: "dialog" },
+    { id: "tooltip", trigger: "Hover me", role: null },
+  ] as const
+
+  for (const { id, trigger, role } of overlays) {
+    test(`${id}: opens from the preview and closes`, async ({ page }) => {
+      const tracked = trackErrors(page)
+      await page.goto(`${showcase}#/${id}`)
+      const target = parts(page).preview.getByText(trigger, { exact: true })
+      const popup = role
+        ? page.getByRole(role)
+        : page.locator("[data-slot=tooltip-content]")
+      await expect(target).toBeVisible()
+      await expect(popup).toHaveCount(0)
+      if (id === "context-menu") await target.click({ button: "right" })
+      else if (id === "tooltip") await target.hover()
+      else await target.click()
+      await expect(popup).toBeVisible()
+      await page.keyboard.press("Escape")
+      await expect(popup).toHaveCount(0)
+      tracked.expectNone()
+    })
+  }
+
+  test("side and align move the popup", async ({ page }) => {
+    for (const id of ["popover", "dropdown-menu", "tooltip"]) {
+      await page.goto(`${showcase}#/${id}?side=right&align=end`)
+      const target = parts(page).preview.getByRole("button")
+      if (id === "tooltip") await target.hover()
+      else await target.click()
+      const popup = page.locator(`[data-slot=${id}-content]`)
+      await expect(popup).toHaveAttribute("data-side", "right")
+      await expect(popup).toHaveAttribute("data-align", "end")
+    }
+  })
+
+  test("a toast fires from the preview, once", async ({ page }) => {
+    const tracked = trackErrors(page)
+    await page.goto(`${showcase}#/toast?action=true`)
+    await parts(page)
+      .preview.getByRole("button", { name: "Show toast" })
+      .click()
+    const toast = page.locator("[data-slot=toast]")
+    await expect(toast).toHaveCount(1)
+    await expect(toast).toContainText("Event created")
+    await expect(toast.getByRole("button", { name: "Undo" })).toBeVisible()
+    await toast.locator('[aria-label="Close toast"]').click()
+    await expect(toast).toHaveCount(0)
+    tracked.expectNone()
+  })
+
+  test("the sidebar preview leaves the page's own side panel alone", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(`${showcase}#/sidebar`)
+    const { preview } = parts(page)
+    const panel = page.getByRole("navigation", { name: "Sections" })
+    const bar = preview.locator("[data-slot=sidebar][data-state]")
+    const before = await panel.boundingBox()
+    const frame = (await preview.boundingBox())!
+    const inner = (await preview
+      .locator("[data-slot=sidebar-container]")
+      .boundingBox())!
+    expect(inner.height).toBeGreaterThan(400)
+    expect(inner.x).toBeGreaterThanOrEqual(frame.x)
+    expect(inner.y).toBeGreaterThanOrEqual(frame.y)
+    expect(inner.y + inner.height).toBeLessThanOrEqual(frame.y + frame.height)
+
+    await page.keyboard.press("ControlOrMeta+b")
+    await expect(bar).toHaveAttribute("data-state", "expanded")
+    await preview.getByRole("button", { name: "Toggle Sidebar" }).click()
+    await expect(bar).toHaveAttribute("data-state", "collapsed")
+    await expect(panel).toBeInViewport()
+    expect(await panel.boundingBox()).toEqual(before)
+    expect(await page.evaluate(() => document.cookie)).not.toContain("sidebar")
+  })
+
   for (const id of playgroundPages) {
     test(`${id}: every control can be changed`, async ({ page }) => {
       const tracked = trackErrors(page)

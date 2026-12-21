@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { ports } from "../playwright.config"
+import { storiesRoute } from "./helpers"
 
 const showcase = `http://localhost:${ports.showcase}/`
 const studio = `http://localhost:${ports.studio}/`
@@ -114,7 +115,7 @@ const story = (page: Page, name = "Default") =>
 async function open(page: Page, route: string) {
   // A fresh page each time: a popup left open by an earlier step would block it
   await page.goto("about:blank")
-  await page.goto(`${showcase}#/${route}`)
+  await page.goto(`${showcase}#/${storiesRoute(route)}`)
   await expect(story(page)).toBeVisible()
 }
 

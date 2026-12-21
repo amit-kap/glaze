@@ -35,7 +35,7 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 
 ## Playground page
 
-Every component in Actions and Inputs, Tabs, and the Typography and Colors foundation pages so far; every other page is as above.
+Every component in Actions, Inputs, Navigation, Overlays and Feedback, and the Typography and Colors foundation pages, so far; every other page is as above.
 
 - The page column is up to 1280px wide.
 - Title row, description and import line as on a component page. Then the playground: a framed preview, at least 480px high, with a 280px panel of controls beside it, which stays in view while the preview and code scroll past. The panel moves under the preview when the column is narrower than 768px, as on phones.
@@ -46,6 +46,9 @@ Every component in Actions and Inputs, Tabs, and the Typography and Colors found
 - Button: variant, size, icon only, disabled, loading, label and icon. "Icon only" takes the matching icon size and shows only the icon, named by the label.
 - Tabs: 2 to 8 tabs, a label pattern (`Tab {n}`), orientation, variant, size and icon.
 - Typography: the sample text, family, size, weight, color (main or muted), alignment and max width. It has no back button or arrows; the specimens stay under the playground.
+- Overlays start closed and open from a trigger in the preview. The Toast page mounts its own toaster and fires from a button.
+- The Sidebar preview is contained in its frame: it takes the frame's height, keeps no cookie and has no keyboard shortcut, so the side panel beside it is never touched.
+- A preview's links go nowhere, so the address keeps the settings.
 - The other components offer their own props. Button-like sizes keep "Icon only" as its own switch. Counts start at 2 (input OTP slots at 4, calendar months and toggle spacing below that).
 - Select and Combobox offer a fixed list of fruits. Combobox is single choice only.
 - Colors: a sample card (heading, text, button, badge) with its background, text and accent picked from fixed token classes, and the contrast of the text and the accent as badges. The swatches stay under the playground.

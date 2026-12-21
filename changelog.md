@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T117** `feat` Add playgrounds for the Navigation, Overlays and Feedback components: each of the 21 pages shows a live preview with controls and its code in place of the examples, overlays open from the preview, and the Sidebar stays inside its frame.
 - **T116** `feat` Add playgrounds for the Actions and Inputs components and the Colors page: each of the 19 other pages in those sections shows a live preview with controls and its code in place of the examples, and Colors has a sample card with its contrast above the swatches.
 - **T115** `feat` Turn showcase pages into playgrounds: Button, Tabs and Typography show a live preview with controls, its code and a shareable address in place of the examples, the side panel always stays visible on wide screens, and component pages no longer have an "All components" button.
 - **T114** `ux` Refine the showcase side panel: Introduction and Showcase sit above a line and Typography and Colors, section names match the other rows and use an up chevron, component names slide on hover, and hovered and selected rows take the section headers' purple tint.

@@ -89,7 +89,7 @@ test.describe("Lists that scroll", () => {
   }) => {
     // Menubar, dropdown and context menu share one set of parts. (The
     // dropdown page has menus left open that block clicks.)
-    await page.goto(`${showcase}#/menubar`)
+    await page.goto(`${showcase}#/menubar/stories`)
     await page
       .locator('[data-story="Scrollable"]')
       .getByRole("menuitem", { name: "File" })
@@ -118,7 +118,7 @@ test.describe("Lists that scroll", () => {
   })
 
   test("a sub-menu fades where it has more", async ({ page }) => {
-    await page.goto(`${showcase}#/menubar`)
+    await page.goto(`${showcase}#/menubar/stories`)
     await page
       .locator('[data-story="Scrollable"]')
       .getByRole("menuitem", { name: "File" })
@@ -185,7 +185,7 @@ test.describe("Lists that scroll", () => {
   test("a command list fades where it has more and keeps its row clear", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/command`)
+    await page.goto(`${showcase}#/command/stories`)
     await page
       .locator('[data-story="Scrollable"]')
       .getByRole("button", { name: "Open Menu" })
@@ -203,7 +203,7 @@ test.describe("Lists that scroll", () => {
   test("a sidebar's content fades where it has more and keeps a focused row clear", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/sidebar`)
+    await page.goto(`${showcase}#/sidebar/stories`)
     const story = page.locator('[data-story="Scrollable"]')
     const scroller = story.locator("[data-slot=sidebar-content]")
     await expectEdges(scroller)
@@ -221,7 +221,7 @@ test.describe("Lists that scroll", () => {
   test("a list that does not scroll has no fade and no scrollbar", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/menubar`)
+    await page.goto(`${showcase}#/menubar/stories`)
     await page
       .locator('[data-story="Default"]')
       .getByRole("menuitem")

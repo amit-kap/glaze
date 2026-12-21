@@ -67,7 +67,7 @@ test.describe("Components", () => {
     page,
   }) => {
     await page.clock.install({ time: 0 })
-    await page.goto(`${showcase}#/spinner`)
+    await page.goto(`${showcase}#/spinner/stories`)
     const card = page.locator('[data-story="Delayed"]')
     const spinner = card.getByRole("status")
     await expect(spinner).toHaveCount(1)
@@ -105,7 +105,7 @@ test.describe("Components", () => {
   })
 
   test("a progress threshold sits at its value", async ({ page }) => {
-    await page.goto(`${showcase}#/progress`)
+    await page.goto(`${showcase}#/progress/stories`)
     const card = page.locator('[data-story="Threshold"]')
     const track = (await card
       .locator('[data-slot="progress-track"]')
@@ -387,7 +387,7 @@ test.describe("Components", () => {
     }
 
     // Empty's title is body-sized: no letter-spacing and balanced, too.
-    await page.goto(`${showcase}#/empty`)
+    await page.goto(`${showcase}#/empty/stories`)
     const empty = page.locator('[data-slot="empty-title"]').first()
     await expect(empty).toBeVisible()
     await expect(empty).toHaveCSS("letter-spacing", "normal")
@@ -397,7 +397,7 @@ test.describe("Components", () => {
   test("the NavigationMenu popup wears the floating shadow in light and dark", async ({
     page,
   }) => {
-    await page.goto(`${showcase}#/navigation-menu`)
+    await page.goto(`${showcase}#/navigation-menu/stories`)
     await page.locator("[data-slot=navigation-menu-trigger]").first().click()
     const content = page.locator("[data-slot=navigation-menu-content]")
     await expect(content).toBeVisible()
@@ -454,7 +454,7 @@ test.describe("Components", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 800 })
-    await page.goto(`${showcase}#/sidebar`)
+    await page.goto(`${showcase}#/sidebar/stories`)
     const story = page.locator('[data-story="Contained"]')
     await expect(story).toBeVisible()
     const trigger = story.getByRole("button", { name: "Toggle Sidebar" })

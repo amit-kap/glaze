@@ -174,6 +174,8 @@ test.describe("Showcase", () => {
     await page.locator("[data-cell=badge] > a").click()
     await expect(page).toHaveURL(/#\/badge$/)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Badge")
+    // Badge is a playground; its stories are on the dev server.
+    await page.goto(`${showcase}#/badge/stories`)
     await expect(page.locator("[data-testid=story-group] > h2")).toHaveText([
       "Variants",
       "Sizes",
@@ -201,7 +203,7 @@ test.describe("Showcase", () => {
     )
 
     // A group with no stories is left out.
-    await page.goto(`${showcase}#/pagination`)
+    await page.goto(`${showcase}#/pagination/stories`)
     await expect(page.locator("[data-testid=story-group] > h2")).toHaveText([
       "Variants",
     ])
@@ -425,7 +427,7 @@ test.describe("Showcase", () => {
   })
 
   test("deep links and back/forward work", async ({ page }) => {
-    await page.goto(`${showcase}#/alert-dialog`)
+    await page.goto(`${showcase}#/alert-dialog/stories`)
     await expect(page.getByTestId("story-example").first()).toBeVisible()
     // Nothing opens by itself and covers the page.
     await expect(page.getByRole("alertdialog")).toHaveCount(0)
@@ -435,14 +437,14 @@ test.describe("Showcase", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Badge")
     await page.goBack()
     await page.goBack()
-    await expect(page).toHaveURL(/#\/alert-dialog$/)
+    await expect(page).toHaveURL(/#\/alert-dialog\/stories$/)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Alert Dialog"
     )
   })
 
   test("a variant's trigger still opens its dialog", async ({ page }) => {
-    await page.goto(`${showcase}#/alert-dialog`)
+    await page.goto(`${showcase}#/alert-dialog/stories`)
     await page
       .getByTestId("story-example")
       .first()

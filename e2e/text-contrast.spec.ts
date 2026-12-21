@@ -17,12 +17,12 @@ const cases = [
     sel: "[data-slot=segmented-control] [role=radio]:not([data-checked]):not([data-disabled])",
   },
   {
-    page: "sidebar",
+    page: "sidebar/stories",
     name: "Sidebar group label",
     sel: "[data-story] [data-slot=sidebar-group-label]",
   },
   {
-    page: "alert",
+    page: "alert/stories",
     name: "Alert error description",
     sel: '[data-slot=alert][class*="text-destructive"] [data-slot=alert-description]',
   },
