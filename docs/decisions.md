@@ -168,3 +168,7 @@ Agents search this file for a number; they never read it whole.
 ## Options that take attributes
 
 71. A `SegmentedControl` option's own attributes sit in one `attrs` field, and `attrs.id` is set on the radio, not on Base UI's hidden input, so `<label htmlFor>` does not apply to an option. Reason: a named field cannot collide with `value`, `label` or `icon`, and an id is asked for to address the visible control. The option sizes are chosen from the props, not by data-attribute variants, so `size-8` replaces them without `!`. Not chosen: spreading unknown keys of the option onto the radio; a tooltip field on the option (`render` covers any trigger); and a new rail size or token (`lg` is already 40px in comfortable density, and a rail that wants 32px items in compact sets a class).
+
+## Gradient stops
+
+72. `GradientEditor` tells which stop is which by what the stop holds (colour and position, then position, then colour, then order), against the stops it last rendered or reported, and takes the pointer back when a handle moves in the DOM. Reason: a caller whose source of truth is CSS cannot keep an id, and this needs no change from any caller. Not chosen: an `id` on `GradientEditorStop` (every caller would have to keep it through serialisation); handles keyed by their place in the list (focus and the drag would have to be moved by hand at every crossing).

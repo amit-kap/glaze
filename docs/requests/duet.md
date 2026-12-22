@@ -4,15 +4,6 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
 
-## GradientEditor loses pointer capture when stops are rebuilt
-
-_Duet, filed 2026-12-20 (T26, the swap to 0.8.0)._
-
-- **What:** `GradientEditor` gives each stop a key from a `WeakMap` keyed by the stop object (`stopId` in `components/gradient-editor.tsx`). Duet stores the gradient as CSS and re-derives `{ color, position }` objects on every render, so after the first pointer move the stop object changes, the button is keyed afresh, React replaces the element and pointer capture is lost: the dragged stop stops at the first step. Duet fixed it by keeping the editor's last stop objects in `FillSection` and reusing them by value across the round trip; any caller deriving gradient state from serialised CSS will hit the same bug.
-- **Where:** `src/renderer/editor/properties/sections/FillSection.tsx` (`liveGradients`, `editorGradient`), using `src/renderer/ui/glaze-candidates/fill-field.tsx`. Test: `tests/e2e/glaze-controls.spec.ts` "stops are dragged, added by a click on the track, and removed with Delete".
-- **Why:** Duet's design is CSS as the source of truth, so the editor value is always serialised and read back; a drag must keep its pointer capture through that round trip.
-- **Suggested API:** let a stop carry an optional stable `id` that the caller keeps across updates, or keep the DOM node keyed by position while dragging, as menus keep their highlight row.
-
 ## FontFamilyPicker opens with no highlight after its value changed
 
 _Duet, filed 2026-12-20 (T29, the swap to 0.8.0). Glaze Inbox T102._

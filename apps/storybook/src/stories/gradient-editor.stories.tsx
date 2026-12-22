@@ -56,6 +56,32 @@ export const Default: Story = {
   },
 }
 
+/* A parent whose source of truth is serialised (CSS, a file, a URL): the stops are new
+   objects on every render, and a drag still holds on to its stop. */
+export const Serialised: Story = {
+  render: () => {
+    const [saved, setSaved] = useState(() =>
+      JSON.stringify({
+        ...BLUE_PINK,
+        stops: [
+          BLUE_PINK.stops[0],
+          { color: "#8B5CF6", position: 50 },
+          BLUE_PINK.stops[1],
+        ],
+      })
+    )
+    return (
+      <div className="w-60">
+        <GradientEditor
+          aria-label="Saved gradient"
+          value={JSON.parse(saved) as GradientEditorValue}
+          onValueChange={(value) => setSaved(JSON.stringify(value))}
+        />
+      </div>
+    )
+  },
+}
+
 export const Disabled: Story = {
   render: () => (
     <div className="w-60">

@@ -81,38 +81,57 @@ function clampPosition(position: number): number {
   return Math.min(100, Math.max(0, position))
 }
 
-/** Puts the stops in order. Returns where the stop that was at `track` ended up. */
-function sortStops(
-  stops: readonly GradientEditorStop[],
-  track: number
-): { stops: GradientEditorStop[]; index: number } {
-  const entries = stops.map((stop, index) => ({ stop, index }))
-  entries.sort((a, b) => a.stop.position - b.stop.position)
-  return {
-    stops: entries.map((entry) => entry.stop),
-    index: entries.findIndex((entry) => entry.index === track),
-  }
+/** A stop with the key of its handle. */
+interface KeyedStop {
+  key: number
+  stop: GradientEditorStop
 }
 
-// A stable identity per stop, kept across the clones made while dragging, so
-// React moves the handle instead of reusing the wrong button when stops cross.
-let nextStopId = 1
-const stopIds = new WeakMap<object, string>()
-function stopId(stop: object): string {
-  let id = stopIds.get(stop)
-  if (!id) {
-    id = String(nextStopId++)
-    stopIds.set(stop, id)
+// How a stop is recognised in a new value, the surest way first. The last takes
+// whatever is left, in order.
+const SAME_STOP: ((a: GradientEditorStop, b: GradientEditorStop) => boolean)[] =
+  [
+    (a, b) => a.position === b.position && a.color === b.color,
+    (a, b) => a.position === b.position,
+    (a, b) => a.color === b.color,
+    () => true,
+  ]
+
+/**
+ * Gives each stop the key it had in `known`. It goes by what a stop holds, not by the
+ * object, so a caller that rebuilds its stops (from CSS, say) keeps the same handles:
+ * a handle that is replaced loses the drag and the focus.
+ */
+function keyStops(
+  stops: readonly GradientEditorStop[],
+  known: readonly KeyedStop[]
+): KeyedStop[] {
+  const free = [...known]
+  const keys: (number | undefined)[] = stops.map(() => undefined)
+  for (const same of SAME_STOP) {
+    stops.forEach((stop, index) => {
+      if (keys[index] !== undefined) return
+      const at = free.findIndex((entry) => same(entry.stop, stop))
+      if (at >= 0) keys[index] = free.splice(at, 1)[0]!.key
+    })
   }
-  return id
+  let next = Math.max(0, ...known.map((entry) => entry.key))
+  return stops.map((stop, index) => ({ key: keys[index] ?? ++next, stop }))
 }
-function cloneStop(
-  stop: GradientEditorStop,
-  changes: Partial<GradientEditorStop>
-): GradientEditorStop {
-  const next = { ...stop, ...changes }
-  stopIds.set(next, stopId(stop))
-  return next
+
+function sameKeyedStops(
+  a: readonly KeyedStop[],
+  b: readonly KeyedStop[]
+): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      (entry, i) =>
+        entry.key === b[i]!.key &&
+        entry.stop.color === b[i]!.stop.color &&
+        entry.stop.position === b[i]!.stop.position
+    )
+  )
 }
 
 function GradientEditor({
@@ -129,18 +148,33 @@ function GradientEditor({
   const selected = Math.min(selectedState, stops.length - 1)
   const stop = stops[selected]
 
+  // The stops as last rendered or reported, each with the key of its handle.
+  const [known, setKnown] = React.useState(() => keyStops(stops, []))
+  const keyed = keyStops(stops, known)
+  if (!sameKeyedStops(keyed, known)) setKnown(keyed)
+
   const trackRef = React.useRef<HTMLDivElement>(null)
-  const handleRefs = React.useRef<Record<string, HTMLButtonElement | null>>({})
-  // The index of the stop being dragged. It changes when the stop passes another.
-  const dragIndex = React.useRef<number | null>(null)
+  const handleRefs = React.useRef<Record<number, HTMLButtonElement | null>>({})
+  // The stop being dragged, by its key, and the pointer that drags it.
+  const drag = React.useRef<{ key: number; pointerId: number } | null>(null)
   // A stop to focus once the render that moved it is done.
-  const pendingFocus = React.useRef<string | null>(null)
+  const pendingFocus = React.useRef<number | null>(null)
 
   React.useEffect(() => {
-    const id = pendingFocus.current
-    if (id !== null) {
+    const key = pendingFocus.current
+    if (key !== null) {
       pendingFocus.current = null
-      handleRefs.current[id]?.focus()
+      handleRefs.current[key]?.focus()
+    }
+  })
+
+  // A stop that passes another moves in the DOM, which lets the pointer go.
+  React.useLayoutEffect(() => {
+    if (!drag.current) return
+    const { key, pointerId } = drag.current
+    const handle = handleRefs.current[key]
+    if (handle && !handle.hasPointerCapture(pointerId)) {
+      handle.setPointerCapture(pointerId)
     }
   })
 
@@ -148,6 +182,12 @@ function GradientEditor({
     next: GradientEditorValue,
     reason: GradientEditorChangeReason
   ) => onValueChange(next, { reason })
+
+  /** Reports new stops, remembering which handle each one belongs to. */
+  const emitStops = (next: KeyedStop[], reason: GradientEditorChangeReason) => {
+    setKnown(next)
+    emit({ ...value, stops: next.map((entry) => entry.stop) }, reason)
+  }
 
   const positionAt = (clientX: number): number => {
     const track = trackRef.current
@@ -158,21 +198,34 @@ function GradientEditor({
     return Math.round(clampPosition((offset / rect.width) * 100))
   }
 
-  /** Moves the stop at `index` to `position`. Returns its new index. */
+  /** Changes the stop at `index` and keeps the stops in order. */
+  const updateStop = (
+    index: number,
+    change: Partial<GradientEditorStop>,
+    reason: GradientEditorChangeReason
+  ) => {
+    const changed = keyed[index]
+    if (!changed) return
+    const next = keyed.map((entry) =>
+      entry === changed
+        ? { key: entry.key, stop: { ...entry.stop, ...change } }
+        : entry
+    )
+    if (change.position !== undefined) {
+      next.sort((a, b) => a.stop.position - b.stop.position)
+      setSelected(next.findIndex((entry) => entry.key === changed.key))
+    }
+    emitStops(next, reason)
+  }
+
+  /** Moves the stop at `index` to `position`. */
   const moveStop = (
     index: number,
     position: number,
     reason: GradientEditorChangeReason
-  ): number => {
-    const current = stops[index]
-    if (!current || current.position === position) return index
-    const next = stops.map((item, i) =>
-      i === index ? cloneStop(item, { position }) : item
-    )
-    const sorted = sortStops(next, index)
-    setSelected(sorted.index)
-    emit({ ...value, stops: sorted.stops }, reason)
-    return sorted.index
+  ) => {
+    if (stops[index]?.position === position) return
+    updateStop(index, { position }, reason)
   }
 
   const addStop = (position: number) => {
@@ -187,50 +240,29 @@ function GradientEditor({
       }
     }
     if (!nearest) return
-    const added = [...stops, { color: nearest.color, position }]
-    const sorted = sortStops(added, added.length - 1)
-    setSelected(sorted.index)
-    emit({ ...value, stops: sorted.stops }, "type")
+    const key = Math.max(0, ...keyed.map((entry) => entry.key)) + 1
+    const next = [
+      ...keyed,
+      { key, stop: { color: nearest.color, position } },
+    ].sort((a, b) => a.stop.position - b.stop.position)
+    setSelected(next.findIndex((entry) => entry.key === key))
+    emitStops(next, "type")
     onValueCommitted?.()
   }
 
   const removeStop = (index: number) => {
     if (stops.length <= 2) return
-    const next = stops.filter((_, i) => i !== index)
+    const next = keyed.filter((_, i) => i !== index)
     const neighbour = Math.max(0, index - 1)
     setSelected(neighbour)
-    if (next[neighbour]) pendingFocus.current = stopId(next[neighbour])
-    emit({ ...value, stops: next }, "type")
+    pendingFocus.current = next[neighbour]?.key ?? null
+    emitStops(next, "type")
     onValueCommitted?.()
   }
 
-  const updateSelected = (
-    change: Partial<GradientEditorStop>,
-    reason: GradientEditorChangeReason
-  ) => {
-    if (change.position !== undefined) {
-      const next = stops.map((item, i) =>
-        i === selected ? cloneStop(item, change) : item
-      )
-      const sorted = sortStops(next, selected)
-      setSelected(sorted.index)
-      emit({ ...value, stops: sorted.stops }, reason)
-    } else {
-      emit(
-        {
-          ...value,
-          stops: stops.map((item, i) =>
-            i === selected ? cloneStop(item, change) : item
-          ),
-        },
-        reason
-      )
-    }
-  }
-
   const endDrag = () => {
-    if (dragIndex.current === null) return
-    dragIndex.current = null
+    if (!drag.current) return
+    drag.current = null
     onValueCommitted?.()
   }
 
@@ -261,13 +293,13 @@ function GradientEditor({
           addStop(positionAt(event.clientX))
         }}
       >
-        {stops.map((item, index) => {
+        {keyed.map(({ key, stop: item }, index) => {
           const isSelected = index === selected
           return (
             <button
-              key={stopId(item)}
+              key={key}
               ref={(element) => {
-                handleRefs.current[stopId(item)] = element
+                handleRefs.current[key] = element
               }}
               type="button"
               data-slot="gradient-editor-stop"
@@ -283,15 +315,16 @@ function GradientEditor({
               onPointerDown={(event) => {
                 if (event.button !== 0) return
                 event.currentTarget.setPointerCapture(event.pointerId)
-                dragIndex.current = index
+                drag.current = { key, pointerId: event.pointerId }
                 setSelected(index)
               }}
               onPointerMove={(event) => {
-                if (dragIndex.current === null) return
+                if (!drag.current) return
                 if (!event.currentTarget.hasPointerCapture(event.pointerId))
                   return
-                dragIndex.current = moveStop(
-                  dragIndex.current,
+                const dragged = drag.current.key
+                moveStop(
+                  keyed.findIndex((entry) => entry.key === dragged),
                   positionAt(event.clientX),
                   "scrub"
                 )
@@ -383,7 +416,7 @@ function GradientEditor({
             disabled={disabled}
             value={stop.position}
             onValueChange={(position, { reason }) =>
-              updateSelected({ position }, reason)
+              updateStop(selected, { position }, reason)
             }
             onValueCommitted={() => onValueCommitted?.()}
           />
@@ -393,7 +426,7 @@ function GradientEditor({
             disabled={disabled}
             value={stop.color}
             onValueChange={(color, _rgba, { reason }) =>
-              updateSelected({ color }, reason)
+              updateStop(selected, { color }, reason)
             }
             onValueCommitted={() => onValueCommitted?.()}
           />

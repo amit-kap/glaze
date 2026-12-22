@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T101** `bug` GradientEditor loses pointer capture when stops are rebuilt (from Duet): handles are matched to stops by what they hold, not by object, so a caller that rebuilds its stops keeps the drag and focus, also when a stop crosses another.
 - **T100** `feat` SegmentedControl options take per-option attributes (from Duet): an option takes `attrs` for its radio (id, `aria-label`, `data-*`, handlers, `render` for a tooltip), and `itemClassName` sizes every option, so an icon rail needs no child selectors.
 - **T118** `feat` Add playgrounds for the Data display, Conversation, Layout and Editor panels components: 28 more pages show a live preview with controls and its code in place of the examples, so only Chart and Data Table still show examples.
 - **T117** `feat` Add playgrounds for the Navigation, Overlays and Feedback components: each of the 21 pages shows a live preview with controls and its code in place of the examples, overlays open from the preview, and the Sidebar stays inside its frame.

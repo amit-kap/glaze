@@ -1126,6 +1126,9 @@
     "Default": {
       "label": "Default"
     },
+    "Serialised": {
+      "label": "Serialised value"
+    },
     "Disabled": {
       "label": "Disabled",
       "code": "disabled"

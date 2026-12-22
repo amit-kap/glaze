@@ -305,7 +305,7 @@
     "States": ["Mixed"]
   },
   "gradient-editor": {
-    "Variants": ["Default"],
+    "Variants": ["Default", "Serialised"],
     "States": ["Disabled"]
   },
   "input-group": {

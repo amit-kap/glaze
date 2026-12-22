@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T101** `bug` **GradientEditor loses pointer capture when stops are rebuilt**
-
-  (from Duet) The editor keys each stop's DOM node by a WeakMap on the stop object. A caller that stores CSS and rebuilds the stop objects each render loses pointer capture after the first move of a drag, so a stop stops at the first step. Detail: `docs/requests/duet.md`
-
-  Done when: a drag keeps its pointer capture while a parent rebuilds stop objects by value, or stops carry a stable id the caller keeps.
-
 - **T102** `bug` **FontFamilyPicker opens unhighlighted after a value change**
 
   (from Duet) When `value` changes before the list has ever opened, the first opening marks the family but does not highlight it, so the arrow keys do not move on from it. Base UI filters by the search text it took from the first value. Detail: `docs/requests/duet.md`
