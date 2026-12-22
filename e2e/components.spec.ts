@@ -63,6 +63,26 @@ test.describe("Components", () => {
     await expect(page.getByText("No fonts found")).toBeVisible()
   })
 
+  test("a font picker highlights a family set from outside on its first opening", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/font-picker/stories`)
+    const card = page.locator('[data-story="ChangedOutside"]')
+    // The list has never been opened when the value changes.
+    await card.getByRole("button", { name: "Set Verdana" }).click()
+    await expect(card.getByRole("combobox")).toHaveText("Verdana")
+    await card.getByRole("combobox").click()
+    const list = page.getByRole("listbox")
+    const current = list.getByRole("option", { name: "Verdana" })
+    await expect(current).toHaveAttribute("aria-selected", "true")
+    await expect(current).toHaveAttribute("data-highlighted", "")
+    // Nothing is typed in the search, so every family is offered.
+    await expect(page.getByRole("combobox", { name: "Search fonts" })).toHaveValue(
+      ""
+    )
+    await expect(list.getByRole("option")).toHaveCount(8)
+  })
+
   test("a delayed spinner is not on the page until the delay passes", async ({
     page,
   }) => {

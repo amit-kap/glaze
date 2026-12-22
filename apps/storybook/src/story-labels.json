@@ -1117,6 +1117,9 @@
       "label": "Families in groups",
       "code": "groups"
     },
+    "ChangedOutside": {
+      "label": "Changed from outside"
+    },
     "Mixed": {
       "label": "Mixed values",
       "code": "value={null}"

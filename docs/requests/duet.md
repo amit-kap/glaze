@@ -4,15 +4,6 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
 
-## FontFamilyPicker opens with no highlight after its value changed
-
-_Duet, filed 2026-12-20 (T29, the swap to 0.8.0). Glaze Inbox T102._
-
-- **What:** `FontFamilyPicker` gives `Combobox` no `inputValue` or `defaultInputValue`, so Base UI takes the mounted `value` as its first search text. The text is cleared only once the list has opened and closed. If `value` changes before that, the closed list is filtered by the old family, the new one is not found, `selectedIndex` is null, and the first opening highlights nothing.
-- **Where:** `src/renderer/editor/properties/sections/TextSection.tsx` mounts the picker again with a new `key` until it has opened once. Test: `tests/e2e/font-picker.spec.ts` "the current family is highlighted after it changed from outside".
-- **Why:** the family of a selected text changes from outside through undo and through agents.
-- **Suggested API:** none; pass `defaultInputValue=""` to the combobox.
-
 ## FontFamilyPicker shrinks near the bottom of the window
 
 _Duet, filed 2026-12-20 (T29, the swap to 0.8.0). Glaze Inbox T103._

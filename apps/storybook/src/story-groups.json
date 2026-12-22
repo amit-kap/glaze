@@ -301,7 +301,7 @@
     ]
   },
   "font-picker": {
-    "Variants": ["Default", "Grouped"],
+    "Variants": ["Default", "Grouped", "ChangedOutside"],
     "States": ["Mixed"]
   },
   "gradient-editor": {

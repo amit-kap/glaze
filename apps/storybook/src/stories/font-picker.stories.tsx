@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 
+import { Button } from "@amit-kap/glaze/components/button"
 import {
   FontFamilyPicker,
   FontWeightPicker,
@@ -50,6 +51,25 @@ export const Default: Story = {
           onValueChange={setWeight}
           className="w-28"
         />
+      </div>
+    )
+  },
+}
+
+// The value also changes from outside the picker, as with undo.
+export const ChangedOutside: Story = {
+  render: () => {
+    const [family, setFamily] = useState<string | null>("Arial")
+    return (
+      <div className="flex w-64 flex-col gap-2">
+        <FontFamilyPicker
+          families={FAMILIES}
+          value={family}
+          onValueChange={setFamily}
+        />
+        <Button variant="outline" onClick={() => setFamily("Verdana")}>
+          Set Verdana
+        </Button>
       </div>
     )
   },

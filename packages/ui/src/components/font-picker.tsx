@@ -132,6 +132,9 @@ function FontFamilyPicker({
       items={opened ?? offered}
       virtualized
       value={value}
+      // The search starts empty. Otherwise it starts as the first value, which
+      // filters the closed list and loses a value set from outside.
+      defaultInputValue=""
       onValueChange={(next: string | null) => {
         if (next !== null) onValueChange(next)
       }}
