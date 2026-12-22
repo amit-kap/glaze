@@ -4,15 +4,6 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
 
-## An end slot in ColorField
-
-_Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox T107._
-
-- **What:** `ColorField` has no place for a word after the value.
-- **Where:** the Page section of Duet's Inspector (`src/renderer/editor/properties/sections/PageSection.tsx`) shows a page's inherited colour with "Default"; it sits as a caption under the field for now.
-- **Why:** a value that comes from elsewhere should say so where the value is, as "Default" or "Mixed" would.
-- **Suggested API:** `endAdornment?: ReactNode`, drawn muted at the field's end, before any clear button.
-
 ## Read a theme token's colour in script
 
 _Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox T108._

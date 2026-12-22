@@ -30,6 +30,9 @@ import { NumberField } from "@amit-kap/glaze/components/number-field"
  * A value the field cannot read as a fixed colour (a variable, `currentColor`) is shown as
  * it is written and can be replaced by picking or typing one.
  *
+ * A word after the value (`endAdornment`, such as "Default") says where the value comes
+ * from. It takes its room from the text field, so nothing else moves.
+ *
  * `format` is the notation of the value the field writes: `#RRGGBB(AA)` in capitals for
  * hex, the CSS function for the rest. The text field always reads and shows hex.
  */
@@ -54,6 +57,11 @@ type ColorFieldProps = Omit<
   /** The notation of the value written to `onValueChange`. Default `"hex"`. */
   format?: ColorFormat
   placeholder?: string
+  /**
+   * A word or a small icon at the end of the value's box, muted, for example "Default"
+   * or "Mixed". It also describes the text field to assistive tech.
+   */
+  endAdornment?: React.ReactNode
   /** Leaves out the opacity field, for colours that are always opaque. */
   hideOpacity?: boolean
   disabled?: boolean
@@ -82,6 +90,7 @@ function ColorField({
   onValueCommitted,
   format = "hex",
   placeholder,
+  endAdornment,
   hideOpacity = false,
   disabled = false,
   "aria-invalid": ariaInvalid,
@@ -92,6 +101,12 @@ function ColorField({
   const shown = color ? hexDigits(color) : (value ?? "")
   // The text being typed, until it is entered. Null means the field shows the value.
   const [draft, setDraft] = React.useState<string | null>(null)
+  const endId = React.useId()
+  // `false` too, so `inherited && "Default"` leaves no empty slot.
+  const hasEnd =
+    endAdornment != null &&
+    typeof endAdornment !== "boolean" &&
+    endAdornment !== ""
 
   const emit = (next: Rgba, reason: ColorFieldChangeReason) =>
     onValueChange(
@@ -158,6 +173,7 @@ function ColorField({
           spellCheck={false}
           disabled={disabled}
           aria-invalid={ariaInvalid}
+          aria-describedby={hasEnd ? endId : undefined}
           placeholder={placeholder}
           value={draft ?? shown}
           className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-caption tabular-nums outline-none placeholder:text-muted-foreground"
@@ -176,6 +192,16 @@ function ColorField({
             }
           }}
         />
+        {hasEnd ? (
+          <span
+            id={endId}
+            data-slot="color-field-end"
+            // At most half the box, so a long word never hides the value.
+            className="max-w-1/2 shrink-0 truncate pe-1.5 text-caption text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-(--icon-size)"
+          >
+            {endAdornment}
+          </span>
+        ) : null}
       </div>
       {hideOpacity ? null : (
         <NumberField

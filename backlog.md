@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T107** `feat` **An end slot in ColorField**
-
-  (from Duet) A colour field cannot show a short word after its value, so Duet puts "Default" on a line under the field. Detail: `docs/requests/duet.md`
-
-  Done when: `ColorField` takes an `endAdornment` that sits inside the field after the value, muted, without moving the value or the swatch.
-
 - **T108** `feat` **Read a theme token's colour in script**
 
   (from Duet) Duet needs the real colour of `--sunken` in light and in dark to show it in a colour field, and reads it from a hidden element in each theme scope. Detail: `docs/requests/duet.md`

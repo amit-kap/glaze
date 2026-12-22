@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T107** `feat` An end slot in ColorField (from Duet): `ColorField` takes `endAdornment`, a muted word such as "Default" inside the field after the value, which moves neither the value nor the swatch.
 - **T106** `feat` Checkerboard tokens for a transparent surface (from Duet): the theme gives `--checker-a`, `--checker-b` and `--checker-size`, painted by the `bg-checker` utility, which `ColorSwatch` and the opacity track now use and look as before.
 - **T105** `feat` AlignmentGrid shows every flex alignment (from Duet): `value` also takes space between, around and evenly along the direction and stretch and baseline across it, drawn as bars; a pick still gives one of the nine points.
 - **T104** `feat` A theme token for icon line width (from Duet): the optional `--icon-stroke` input (`space.icon-stroke`, "Icon line width" in Studio) draws every Lucide icon at one line width at any size; unset, icons look as before.

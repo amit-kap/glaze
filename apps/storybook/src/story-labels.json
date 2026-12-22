@@ -687,6 +687,10 @@
     "Disabled": {
       "label": "Disabled",
       "code": "disabled"
+    },
+    "EndAdornment": {
+      "label": "Where a value comes from",
+      "code": "endAdornment"
     }
   },
   "color-picker": {

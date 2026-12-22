@@ -102,6 +102,26 @@ export const Disabled: Story = {
   ),
 }
 
+// A word after the value says where it comes from. A long value gives way to it.
+export const EndAdornment: Story = {
+  render: () => (
+    <div className="flex w-56 flex-col gap-2">
+      <ColorField
+        aria-label="Inherited colour"
+        value="#FFFFFF"
+        endAdornment="Default"
+        onValueChange={() => {}}
+      />
+      <ColorField
+        aria-label="Inherited variable"
+        value="var(--muted-foreground)"
+        endAdornment="Default"
+        onValueChange={() => {}}
+      />
+    </div>
+  ),
+}
+
 // The value written follows `format`; the text field still takes hex.
 export const Format: Story = {
   render: () => {

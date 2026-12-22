@@ -184,3 +184,7 @@ Agents search this file for a number; they never read it whole.
 ## Checkerboard
 
 75. The checkerboard defaults are the recipe `ColorSwatch` already drew: `--checker-a: var(--background)`, `--checker-b: var(--border)` and 4px squares, so a swatch and the opacity track look as before and a theme's own background and border still reach them. `--checker-size` is the side of one square, not of the repeating tile. `bg-checker` sets no background colour, and paints an image from `--checker-over` (not inherited) above the squares, so a swatch's colour and the opacity ramp use the same utility. The `checker` string stays exported for inline styles. Not chosen: Duet's `--sunken` squares of 8px (every swatch would change; Duet can set the three variables on its canvas).
+
+## Colour field end slot
+
+76. `ColorField`'s `endAdornment` sits inside the hex code's box, not after the opacity field, and is capped at half that box. Reason: it says something about the colour, the box is where the value is, and a long word must not hide the code. Text in it is not a control: it has no click behaviour, like a NumberField unit. Not chosen: a general `end` slot on every field (only this one was asked for); letting the adornment push the field wider (a panel row would jump when a value becomes inherited).

@@ -175,7 +175,8 @@
   },
   "color-field": {
     "Variants": ["Default", "Translucent", "HideOpacity", "Variable", "Format"],
-    "States": ["Mixed", "Disabled"]
+    "States": ["Mixed", "Disabled"],
+    "Compositions": ["EndAdornment"]
   },
   "color-picker": {
     "Variants": [
