@@ -3,6 +3,7 @@ import { useState } from "react"
 
 import {
   AlignmentGrid,
+  type AlignmentGridShownValue,
   type AlignmentGridValue,
 } from "@amit-kap/glaze/components/alignment-grid"
 
@@ -13,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A 3 × 3 pad that picks horizontal and vertical alignment together: one radio group, one tab stop, arrow keys move the choice. The chosen cell draws three bars for the direction content flows. A null value (mixed, or space-between) chooses no cell. `fill` fills the container's width.",
+          "A 3 × 3 pad that picks horizontal and vertical alignment together: one radio group, one tab stop, arrow keys move the choice. The chosen cell draws three bars for the direction content flows. A null value (mixed) chooses no cell. The value can also be `between`, `around` or `evenly` along the direction and `stretch` or `baseline` across it: those are drawn across the cells, and a click picks a point again. `fill` fills the container's width.",
       },
     },
   },
@@ -65,6 +66,60 @@ export const Mixed: Story = {
       value={null}
       onValueChange={() => {}}
     />
+  ),
+}
+
+function Shown({
+  direction,
+  initial,
+  label,
+}: {
+  direction: "row" | "column"
+  initial: AlignmentGridShownValue
+  label: string
+}) {
+  const [value, setValue] = useState<AlignmentGridShownValue>(initial)
+  return (
+    <AlignmentGrid
+      aria-label={label}
+      direction={direction}
+      value={value}
+      onValueChange={setValue}
+    />
+  )
+}
+
+// Spread values along the direction, stretch and baseline across it.
+export const BeyondPoints: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {(["row", "column"] as const).map((direction) => (
+        <div key={direction} className="flex flex-wrap gap-4">
+          {(
+            [
+              ["between", "center"],
+              ["around", "center"],
+              ["evenly", "center"],
+              ["center", "stretch"],
+              ["center", "baseline"],
+              ["between", "stretch"],
+              ["between", "baseline"],
+            ] as const
+          ).map(([main, cross]) => (
+            <Shown
+              key={`${main}-${cross}`}
+              label={`${direction} ${main} ${cross}`}
+              direction={direction}
+              initial={
+                direction === "row"
+                  ? { x: main, y: cross }
+                  : { x: cross, y: main }
+              }
+            />
+          ))}
+        </div>
+      ))}
+    </div>
   ),
 }
 

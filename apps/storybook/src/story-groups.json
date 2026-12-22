@@ -17,7 +17,7 @@
   },
   "alignment-grid": {
     "Variants": ["Row", "Column", "Fill"],
-    "States": ["Mixed", "Disabled"]
+    "States": ["BeyondPoints", "Mixed", "Disabled"]
   },
   "attachment": {
     "Sizes": ["SizeExtraSmall", "SizeSmall", "SizeDefault"],

@@ -70,6 +70,10 @@
       "label": "Fills its container",
       "code": "fill"
     },
+    "BeyondPoints": {
+      "label": "Space, stretch and baseline",
+      "code": "value={{ x: \"between\", y: \"stretch\" }}"
+    },
     "Mixed": {
       "label": "Mixed values",
       "code": "value={null}"

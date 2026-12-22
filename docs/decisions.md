@@ -176,3 +176,7 @@ Agents search this file for a number; they never read it whole.
 ## Icon line width
 
 73. `--icon-stroke` is applied by a style query in `base.css` (`@container style(--icon-stroke)`) on `.lucide`, with `vector-effect: non-scaling-stroke` on its shapes, and has no default anywhere. Reason: with the input unset no rule applies, so every theme looks as before and a `strokeWidth` prop keeps working; a `var()` with a fallback would have had to replace Lucide's own stroke. The price is that a browser without style queries ignores the input. Nothing may declare it empty, since an empty custom property counts as set. Not chosen: a second input for the vector effect; a data attribute set by `ThemeProvider` (exported CSS needs no runtime).
+
+## Alignment grid
+
+74. `AlignmentGrid` keeps `x` and `y` for the values beyond its nine points: `value` takes the wider `AlignmentGridShownValue`, and `onValueChange` still gives an `AlignmentGridValue`. Baseline bars end on a drawn line, or baseline would read as end. Reason: no existing caller changes, and what goes in and what comes out use the same two names. Not chosen: `{ main, cross }`, which Duet suggested (a second value shape, in, beside `x` and `y`, out); a separate prop for the spread and cross options (two sources for one drawing).

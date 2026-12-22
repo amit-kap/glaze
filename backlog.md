@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T105** `feat` **AlignmentGrid shows every flex alignment**
-
-  (from Duet) The grid takes only start, center and end, so a frame set to space between, space around, space evenly, stretch or baseline shows nothing. Duet built its own grid that draws these as bars. Detail: `docs/requests/duet.md`
-
-  Done when: the grid draws the three space options along the direction and stretch and baseline across it, for a row and a column, with the same nine points, keys and one tab stop.
-
 - **T106** `feat` **Checkerboard tokens for a transparent surface**
 
   (from Duet) Nothing in Glaze draws "transparent": Duet's canvas shows a checkerboard when its background is cleared and had to define its own two colours and square size. Detail: `docs/requests/duet.md`
