@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T103** `bug` **FontFamilyPicker shrinks near the window bottom**
-
-  (from Duet) With little room below the trigger the list opens there as a sliver instead of above, where there is more room. Detail: `docs/requests/duet.md`
-
-  Done when: a picker near the bottom of the window opens its list above the trigger at full height.
-
 - **T104** `feat` **A theme token for icon line width**
 
   (from Duet) Glaze draws Lucide icons at stroke 2 on a 24 box, so the line gets thinner with the icon: 1.33 px at 16 px, 1.17 at 14 and 1.0 at 12. Icons of different sizes side by side look like different sets. Detail: `docs/requests/duet.md`

@@ -4,15 +4,6 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
 
-## FontFamilyPicker shrinks near the bottom of the window
-
-_Duet, filed 2026-12-20 (T29, the swap to 0.8.0). Glaze Inbox T103._
-
-- **What:** the list's height follows `--available-height`, so it never overflows and the positioner never flips it. Near the bottom of the window it opens below the trigger as a sliver. Duet's old candidate chose the top side when there was under 320 px below and more above.
-- **Where:** the Text section of Duet's properties panel, when it is scrolled low.
-- **Why:** a list of 2,000 families needs its full height to be useful.
-- **Suggested API:** none; pick the side on opening from the room on each side, or give the list a minimum height before it flips.
-
 ## A theme token for the icon line width
 
 _Duet, filed 2026-12-20 (T19, one icon line in the chrome). Glaze Inbox T104._
