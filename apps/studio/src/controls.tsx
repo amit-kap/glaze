@@ -111,14 +111,15 @@ export function NumberField({
   label: string
   /** Shown on hover: what the number is, for a unit that needs it. */
   hint: string
-  value: number
+  /** Null is a setting left unset: the field is empty. */
+  value: number | null
   min: number
   max: number
   step: number
   className?: string
   onCommit: (value: number) => void
 }) {
-  const shown = String(+value.toFixed(3))
+  const shown = value === null ? "" : String(+value.toFixed(3))
   // The typed text wins while the field is being edited; otherwise the value.
   const [typed, setTyped] = React.useState<string | null>(null)
 
@@ -130,6 +131,7 @@ export function NumberField({
       aria-label={label}
       title={hint}
       value={typed ?? shown}
+      placeholder={value === null ? "Auto" : undefined}
       min={min}
       max={max}
       step={step}

@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T104** `feat` **A theme token for icon line width**
-
-  (from Duet) Glaze draws Lucide icons at stroke 2 on a 24 box, so the line gets thinner with the icon: 1.33 px at 16 px, 1.17 at 14 and 1.0 at 12. Icons of different sizes side by side look like different sets. Detail: `docs/requests/duet.md`
-
-  Done when: a theme input sets one line width, and every icon in Glaze's components draws at it at any size.
-
 - **T105** `feat` **AlignmentGrid shows every flex alignment**
 
   (from Duet) The grid takes only start, center and end, so a frame set to space between, space around, space evenly, stretch or baseline shows nothing. Duet built its own grid that draws these as bars. Detail: `docs/requests/duet.md`

@@ -14,6 +14,21 @@ const base = `:where(:root), [data-theme="nova"] {
 `
 
 describe("generateThemeCss", () => {
+  it("writes the icon line width, an optional input", () => {
+    const css = generateThemeCss(
+      parseConfig({
+        version: 1,
+        name: "ocean",
+        space: { "icon-stroke": "1.25px" },
+      }),
+      base
+    )
+    expect(readThemeCss(css).light.get("--icon-stroke")).toBe("1.25px")
+    expect(
+      generateThemeCss(parseConfig({ version: 1, name: "ocean" }), base)
+    ).not.toContain("--icon-stroke")
+  })
+
   it("writes the theme rule under its own name", () => {
     const css = generateThemeCss(
       parseConfig({

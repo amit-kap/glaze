@@ -42,7 +42,7 @@ const groupTokens: Record<string, string[]> = {
     "shape-floating",
     "shape-container",
   ],
-  spacing: ["space-base", "control-height"],
+  spacing: ["space-base", "control-height", "icon-stroke"],
   shadows: [
     "elevation-raised",
     "elevation-floating",
@@ -64,15 +64,18 @@ export const shapeGroups: ShapeGroup[] = Object.entries(groupTokens).map(
       id,
       title: section?.title ?? id,
       note: section?.note ?? "",
-      rows: tokens.map((token) => {
-        const setting = settingOf[token]
-        return {
-          token,
-          label: setting.label,
-          note: setting.note,
-          kind: setting.kind === "shadow" ? "shadow" : "length",
-        }
-      }),
+      // A published release's catalog may not have the newest settings yet.
+      rows: tokens
+        .filter((token) => token in settingOf)
+        .map((token) => {
+          const setting = settingOf[token]
+          return {
+            token,
+            label: setting.label,
+            note: setting.note,
+            kind: setting.kind === "shadow" ? "shadow" : "length",
+          }
+        }),
     }
   }
 )
@@ -329,11 +332,13 @@ export function shapeVars(
   mode: Mode = "light",
   shadowDark: ShadowValues = shadowDarkDefaults
 ) {
+  // An optional setting left unset has no value, and must not be declared: an
+  // empty custom property still counts as set for a style query.
   return Object.fromEntries(
-    shapeTokens.map((token) => [
-      `--${token}`,
-      shapeFor(token, mode, values, shadowDark),
-    ])
+    shapeTokens.flatMap((token) => {
+      const value = shapeFor(token, mode, values, shadowDark)
+      return value ? [[`--${token}`, value]] : []
+    })
   ) as Record<string, string>
 }
 

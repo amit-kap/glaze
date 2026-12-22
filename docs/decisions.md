@@ -172,3 +172,7 @@ Agents search this file for a number; they never read it whole.
 ## Gradient stops
 
 72. `GradientEditor` tells which stop is which by what the stop holds (colour and position, then position, then colour, then order), against the stops it last rendered or reported, and takes the pointer back when a handle moves in the DOM. Reason: a caller whose source of truth is CSS cannot keep an id, and this needs no change from any caller. Not chosen: an `id` on `GradientEditorStop` (every caller would have to keep it through serialisation); handles keyed by their place in the list (focus and the drag would have to be moved by hand at every crossing).
+
+## Icon line width
+
+73. `--icon-stroke` is applied by a style query in `base.css` (`@container style(--icon-stroke)`) on `.lucide`, with `vector-effect: non-scaling-stroke` on its shapes, and has no default anywhere. Reason: with the input unset no rule applies, so every theme looks as before and a `strokeWidth` prop keeps working; a `var()` with a fallback would have had to replace Lucide's own stroke. The price is that a browser without style queries ignores the input. Nothing may declare it empty, since an empty custom property counts as set. Not chosen: a second input for the vector effect; a data attribute set by `ThemeProvider` (exported CSS needs no runtime).

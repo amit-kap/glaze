@@ -173,6 +173,12 @@ export const settingGroups: SettingGroup[] = [
     note: "Space between the rows of Command lists, menus and stacked list rows.",
   },
   {
+    id: "spacing.icons",
+    section: "spacing",
+    title: "Icons",
+    note: "One line width for icons at every size.",
+  },
+  {
     id: "spacing.density",
     section: "spacing",
     title: "Density",
@@ -624,6 +630,14 @@ export const settings: Setting[] = [
     group: "spacing.list-gap",
     source: "input",
     fallback: "0px",
+  },
+  {
+    token: "--icon-stroke",
+    label: "Icon line width",
+    note: "The drawn line of every icon, the same at any size; unset, the line scales with the icon.",
+    kind: "length",
+    group: "spacing.icons",
+    source: "input",
   },
   {
     token: "--density",

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T104** `feat` A theme token for icon line width (from Duet): the optional `--icon-stroke` input (`space.icon-stroke`, "Icon line width" in Studio) draws every Lucide icon at one line width at any size; unset, icons look as before.
 - **T103** `bug` FontFamilyPicker shrinks near the window bottom (from Duet): could not be reproduced, so no component code changed; a test now checks that near the bottom the list opens above at full height.
 - **T102** `bug` FontFamilyPicker opens unhighlighted after a value change (from Duet): the search starts empty rather than as the first value, so a family set from outside is highlighted on the first opening.
 - **T101** `bug` GradientEditor loses pointer capture when stops are rebuilt (from Duet): handles are matched to stops by what they hold, not by object, so a caller that rebuilds its stops keeps the drag and focus, also when a stop crosses another.

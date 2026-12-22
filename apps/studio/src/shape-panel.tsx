@@ -25,6 +25,7 @@ const ranges: Record<string, [number, number, number]> = {
   "shape-container": [0, 48, 1],
   "space-base": [2, 8, 0.5],
   "control-height": [24, 56, 1],
+  "icon-stroke": [0.5, 3, 0.25],
 }
 
 // What each group's numbers are measured in, said under its title.
@@ -99,11 +100,19 @@ export function Shape({
                 <NumberField
                   label={`${row.label} in px`}
                   hint="Size in pixels"
-                  value={toPx(shape[row.token], shape)}
+                  value={
+                    shape[row.token] ? toPx(shape[row.token], shape) : null
+                  }
                   min={min}
                   max={max}
                   step={step}
-                  onCommit={(value) => setShape(row.token, toCss(value))}
+                  onCommit={(value) =>
+                    setShape(
+                      row.token,
+                      // a hairline is a pixel width, not a share of the text size
+                      row.token === "icon-stroke" ? `${value}px` : toCss(value)
+                    )
+                  }
                 />
               </SettingItem>
             )

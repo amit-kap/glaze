@@ -195,7 +195,7 @@ export const slug = (name: string) =>
 const groupOf = (key: string) =>
   key === "radius" || key.startsWith("shape-")
     ? "shape"
-    : key === "space-base" || key === "control-height"
+    : ["space-base", "control-height", "icon-stroke"].includes(key)
       ? "space"
       : /^(typeface|type|weight)-/.test(key)
         ? "type"

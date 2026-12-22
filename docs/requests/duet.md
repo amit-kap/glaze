@@ -4,15 +4,6 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
 
-## A theme token for the icon line width
-
-_Duet, filed 2026-12-20 (T19, one icon line in the chrome). Glaze Inbox T104._
-
-- **What:** Glaze's icons are Lucide's, stroke 2 on a 24 box, so the drawn line follows the icon size: 1.33 px at 16 px, 1.17 at 14, 1.0 at 12 (the chevrons). Nothing in the theme sets it.
-- **Where:** Duet defines `--icon-stroke: 1.25px` in `src/renderer/ui/glaze-candidates/tokens.css` and uses it in `src/renderer/app/styles.css`: `.lucide { stroke-width: var(--icon-stroke) } .lucide * { vector-effect: non-scaling-stroke }`. Test: `tests/e2e/icon-stroke.spec.ts`.
-- **Why:** 12, 14 and 16 px icons sit side by side in Duet's panels, and their lines looked uneven.
-- **Suggested API:** a theme input `icon.stroke` written as `--icon-stroke`, and the two rules above in `base.css`.
-
 ## AlignmentGrid shows every flex alignment
 
 _Duet, filed 2026-12-20 (T23, every flex alignment option). Glaze Inbox T105._
