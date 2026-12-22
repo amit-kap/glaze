@@ -20,7 +20,7 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 ## Grid page
 
 - One framed, centred column beside the side panel, up to 1536px wide, with 24px around it in smaller windows. 6 columns when a cell gets 248px or more (a window of about 1800px), else 4, 2 or 1. Rows of 184px, 80px of space under the last section. A cell can span columns and rows.
-- All 72 components, in nine sections. The last section, "Editor panels", holds the parts for an app with a panel of properties. A section header is 64px high, lightly tinted with the brand purple, with a chevron, the name and the count, and opens or closes its section. All start open.
+- All 73 components, in nine sections. The last section, "Editor panels", holds the parts for an app with a panel of properties. A section header is 64px high, lightly tinted with the brand purple, with a chevron, the name and the count, and opens or closes its section. All start open.
 - A cell has 28px of padding, the component's name on top, in grey, and a small demo below: one example of the component, never several side by side. On hover or keyboard focus the name takes the normal text colour and an arrow shows right after it.
 - Density, Surface Levels and Typeset are not in the grid, the counts or search. Their pages open by direct link only.
 

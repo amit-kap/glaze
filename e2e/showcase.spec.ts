@@ -138,7 +138,7 @@ test.describe("Showcase", () => {
     expect([...grid].sort()).toEqual(
       components.filter((id) => !unlisted.includes(id))
     )
-    expect(grid).toHaveLength(72)
+    expect(grid).toHaveLength(73)
 
     await page.goto(`${showcase}#/${grid[0]}`)
     const title = page.getByRole("heading", { level: 1 })
@@ -151,7 +151,7 @@ test.describe("Showcase", () => {
       await expect(title).toHaveText(name)
       seen.push(name)
     }
-    expect(new Set(seen).size).toBe(72)
+    expect(new Set(seen).size).toBe(73)
     // And back round the start, by keyboard.
     await page.getByRole("link", { name: /^Previous: / }).press("Enter")
     await expect(page).toHaveURL(`${showcase}#/${grid.at(-1)}`)

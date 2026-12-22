@@ -522,6 +522,24 @@
     "Variants": ["Default", "Vertical"],
     "Compositions": ["Menu", "List", "WithLabel"]
   },
+  "shortcut-recorder": {
+    "Variants": [
+      "Default",
+      "Ghost"
+    ],
+    "Sizes": [
+      "Sizes"
+    ],
+    "States": [
+      "Empty",
+      "Recording",
+      "Refused",
+      "Disabled"
+    ],
+    "Compositions": [
+      "InDialog"
+    ]
+  },
   "sidebar": {
     "Variants": [
       "Default",

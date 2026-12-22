@@ -61,6 +61,7 @@ export const ALIASES: Partial<Record<ComponentId, string[]>> = {
   separator: ["divider", "rule", "hr"],
   sidebar: ["side nav", "navigation drawer", "nav rail"],
   skeleton: ["placeholder", "shimmer"],
+  "shortcut-recorder": ["keybinding", "hotkey input", "key capture"],
   slider: ["range"],
   spinner: ["loader", "loading", "activity indicator"],
   "status-dot": ["indicator", "presence"],

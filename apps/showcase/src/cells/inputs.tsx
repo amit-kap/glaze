@@ -43,11 +43,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@amit-kap/glaze/components/select"
+import {
+  ShortcutRecorder,
+  shortcutKeys,
+} from "@amit-kap/glaze/components/shortcut-recorder"
 import { Slider } from "@amit-kap/glaze/components/slider"
 import { Switch } from "@amit-kap/glaze/components/switch"
 import { Textarea } from "@amit-kap/glaze/components/textarea"
 
 import type { Cells } from "./cell"
+
+function ShortcutRecorderCell() {
+  // Literal chips, as the grid is pre-rendered without a platform to read.
+  const [keys, setKeys] = React.useState(["⌘", "K"])
+  const [recording, setRecording] = React.useState(false)
+  return (
+    <ShortcutRecorder
+      label="Search"
+      keys={keys}
+      recording={recording}
+      onRecordingChange={setRecording}
+      onStroke={(stroke) => {
+        setKeys(shortcutKeys(stroke))
+        setRecording(false)
+      }}
+      onClear={() => {
+        setKeys([])
+        setRecording(false)
+      }}
+    />
+  )
+}
 
 function InputCell() {
   return (
@@ -281,7 +307,8 @@ export const inputCells = {
   checkbox: { demo: CheckboxCell },
   "radio-group": { demo: RadioGroupCell },
   switch: { demo: SwitchCell },
-  slider: { demo: SliderCell, cols: 2 },
+  slider: { demo: SliderCell },
+  "shortcut-recorder": { demo: ShortcutRecorderCell },
   field: { demo: FieldCell, cols: 2 },
   label: { demo: LabelCell },
 } satisfies Cells

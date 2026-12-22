@@ -42,7 +42,7 @@ test.describe("Cells", () => {
         ids: [...ids].sort(),
       }))
     )
-    expect(sections.flatMap(({ ids }) => ids)).toHaveLength(72)
+    expect(sections.flatMap(({ ids }) => ids)).toHaveLength(73)
   })
 
   test("the cells fill every row of their section", async ({ page }) => {
@@ -306,7 +306,7 @@ test.describe("Cells", () => {
         ),
         `at ${width}px`
       ).toBeLessThanOrEqual(0)
-      await expect(page.locator("[data-cell]")).toHaveCount(72)
+      await expect(page.locator("[data-cell]")).toHaveCount(73)
     }
   })
 

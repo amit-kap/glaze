@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   BotIcon,
   EyeIcon,
@@ -31,6 +32,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@amit-kap/glaze/components/select"
+import {
+  ShortcutRecorder,
+  shortcutKeys,
+} from "@amit-kap/glaze/components/shortcut-recorder"
 import { Slider } from "@amit-kap/glaze/components/slider"
 import { Switch } from "@amit-kap/glaze/components/switch"
 
@@ -256,6 +261,41 @@ export function SelectDemo() {
 }
 
 // Stories: Default, Range, Disabled.
+function ShortcutRow({ name, start }: { name: string; start: string[] }) {
+  const [keys, setKeys] = React.useState(start)
+  const [recording, setRecording] = React.useState(false)
+  return (
+    <div className="flex items-center justify-between gap-3 text-body">
+      {name}
+      <ShortcutRecorder
+        label={name}
+        keys={keys}
+        recording={recording}
+        onRecordingChange={setRecording}
+        onStroke={(stroke) => {
+          setKeys(shortcutKeys(stroke))
+          setRecording(false)
+        }}
+        onClear={() => {
+          setKeys([])
+          setRecording(false)
+        }}
+      />
+    </div>
+  )
+}
+
+// Mirrors shortcut-recorder.stories.tsx: Default, Empty.
+export function ShortcutRecorderDemo() {
+  return (
+    <div className="flex w-full max-w-64 flex-col gap-2">
+      <ShortcutRow name="Duplicate" start={["⌘", "D"]} />
+      <ShortcutRow name="Command menu" start={["⌘", "K"]} />
+      <ShortcutRow name="Archive" start={[]} />
+    </div>
+  )
+}
+
 export function SliderDemo() {
   return (
     <Stack loose>

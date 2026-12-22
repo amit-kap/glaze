@@ -1910,6 +1910,40 @@
       "label": "With a label"
     }
   },
+  "shortcut-recorder": {
+    "Default": {
+      "label": "Outline",
+      "code": "variant=\"outline\""
+    },
+    "Ghost": {
+      "label": "Ghost",
+      "code": "variant=\"ghost\""
+    },
+    "Sizes": {
+      "label": "Extra small, default, large",
+      "code": "size=\"xs\" | \"default\" | \"lg\""
+    },
+    "Empty": {
+      "label": "No shortcut",
+      "code": "keys={[]}"
+    },
+    "Recording": {
+      "label": "Recording",
+      "code": "recording"
+    },
+    "Refused": {
+      "label": "Refused key",
+      "code": "aria-invalid"
+    },
+    "Disabled": {
+      "label": "Disabled",
+      "code": "disabled"
+    },
+    "InDialog": {
+      "label": "In a dialog",
+      "code": "Dialog"
+    }
+  },
   "sidebar": {
     "Default": {
       "label": "Collapses to icons",

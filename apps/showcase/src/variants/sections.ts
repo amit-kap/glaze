@@ -29,6 +29,7 @@ const sections = [
       "radio-group",
       "switch",
       "slider",
+      "shortcut-recorder",
       "field",
       "label",
     ],
