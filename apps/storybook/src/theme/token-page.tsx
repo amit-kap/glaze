@@ -258,13 +258,7 @@ function TokenRow({
           {!nested && (
             <>
               {item.kind === "color" && (
-                <div
-                  className="h-8 w-16 rounded-item border border-border"
-                  style={{
-                    background:
-                      "repeating-conic-gradient(var(--border) 0% 25%, transparent 0% 50%) 0 / 8px 8px",
-                  }}
-                >
+                <div className="h-8 w-16 rounded-item border border-border bg-checker [--checker-a:transparent]">
                   <div className="size-full rounded-[inherit]" style={style} />
                 </div>
               )}

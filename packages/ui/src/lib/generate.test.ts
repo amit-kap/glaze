@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { parseConfig } from "./config"
 import { generateThemeCss, readEmbeddedConfig, readThemeCss } from "./generate"
@@ -27,6 +28,38 @@ describe("generateThemeCss", () => {
     expect(
       generateThemeCss(parseConfig({ version: 1, name: "ocean" }), base)
     ).not.toContain("--icon-stroke")
+  })
+
+  it("writes the checkerboard inputs, colours per mode", () => {
+    const nova = readFileSync(
+      new URL("../styles/themes/nova.css", import.meta.url),
+      "utf8"
+    )
+    const follows = readThemeCss(
+      generateThemeCss(parseConfig({ version: 1, name: "ocean" }), nova)
+    )
+    for (const mode of ["light", "dark"] as const) {
+      expect(follows[mode].get("--checker-a")).toBe("var(--background)")
+      expect(follows[mode].get("--checker-b")).toBe("var(--border)")
+    }
+    expect(follows.light.get("--checker-size")).toBe("4px")
+
+    const set = readThemeCss(
+      generateThemeCss(
+        parseConfig({
+          version: 1,
+          name: "ocean",
+          color: { light: { "checker-a": "red", "checker-b": "blue" } },
+          space: { "checker-size": "8px" },
+        }),
+        nova
+      )
+    )
+    expect(set.light.get("--checker-a")).toBe("red")
+    expect(set.light.get("--checker-b")).toBe("blue")
+    expect(set.light.get("--checker-size")).toBe("8px")
+    // a light colour stays out of dark
+    expect(set.dark.get("--checker-a")).toBe("var(--background)")
   })
 
   it("writes the theme rule under its own name", () => {

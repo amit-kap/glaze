@@ -180,3 +180,7 @@ Agents search this file for a number; they never read it whole.
 ## Alignment grid
 
 74. `AlignmentGrid` keeps `x` and `y` for the values beyond its nine points: `value` takes the wider `AlignmentGridShownValue`, and `onValueChange` still gives an `AlignmentGridValue`. Baseline bars end on a drawn line, or baseline would read as end. Reason: no existing caller changes, and what goes in and what comes out use the same two names. Not chosen: `{ main, cross }`, which Duet suggested (a second value shape, in, beside `x` and `y`, out); a separate prop for the spread and cross options (two sources for one drawing).
+
+## Checkerboard
+
+75. The checkerboard defaults are the recipe `ColorSwatch` already drew: `--checker-a: var(--background)`, `--checker-b: var(--border)` and 4px squares, so a swatch and the opacity track look as before and a theme's own background and border still reach them. `--checker-size` is the side of one square, not of the repeating tile. `bg-checker` sets no background colour, and paints an image from `--checker-over` (not inherited) above the squares, so a swatch's colour and the opacity ramp use the same utility. The `checker` string stays exported for inline styles. Not chosen: Duet's `--sunken` squares of 8px (every swatch would change; Duet can set the three variables on its canvas).

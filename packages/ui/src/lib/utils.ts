@@ -21,6 +21,7 @@ export const cn: CnFunction = createCn({
       "font-weight": ["strong"],
     },
     // row-fit sets the block padding, so a caller's py-* or p-* replaces it.
-    classGroups: { py: ["row-fit"] },
+    // bg-checker is an image, so it stays beside a bg-* colour.
+    classGroups: { py: ["row-fit"], "bg-image": ["bg-checker"] },
   },
 })

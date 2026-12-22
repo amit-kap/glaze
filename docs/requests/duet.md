@@ -4,15 +4,6 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
 
-## Checkerboard tokens for a transparent surface
-
-_Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox T106._
-
-- **What:** no token or utility draws a checkerboard, the usual sign for "transparent".
-- **Where:** Duet defines `--checker-a` (`--sunken`), `--checker-b` (`--sunken` mixed 8% with `--foreground`) and `--checker-size` (8px) in `src/renderer/ui/glaze-candidates/tokens.css`, and paints them as two `linear-gradient`s on the canvas element in `src/renderer/editor/canvas/Canvas.tsx`. Test: `tests/e2e/canvas-background.spec.ts`.
-- **Why:** when a user clears the canvas background in Settings, the canvas must read as transparent in light and dark, as colour swatches with alpha do.
-- **Suggested API:** the three tokens in each mode, and a `bg-checker` utility. The squares stay in screen pixels (no scaling with the content).
-
 ## An end slot in ColorField
 
 _Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox T107._

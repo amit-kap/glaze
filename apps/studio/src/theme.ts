@@ -175,6 +175,15 @@ export const rowOf = Object.fromEntries(
   groups.flatMap((group) => group.rows.map((row) => [row.token, row]))
 ) as Record<string, Row>
 
+/**
+ * The colour a row shows. A value that points at another row, as the checker
+ * colours do until they are set, shows that row's colour.
+ */
+export function shownColor(value: Color, colors: Record<string, Color>): Color {
+  const source = value.match(/^var\(--([\w-]+)\)$/)?.[1]
+  return (source && colors[source]) || value
+}
+
 // --- Surface levels --------------------------------------------------------
 
 /**

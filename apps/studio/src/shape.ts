@@ -42,7 +42,7 @@ const groupTokens: Record<string, string[]> = {
     "shape-floating",
     "shape-container",
   ],
-  spacing: ["space-base", "control-height", "icon-stroke"],
+  spacing: ["space-base", "control-height", "icon-stroke", "checker-size"],
   shadows: [
     "elevation-raised",
     "elevation-floating",

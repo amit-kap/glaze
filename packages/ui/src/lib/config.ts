@@ -64,6 +64,8 @@ const colorInputs = [
   "brand",
   "brand-ink",
   "overlay",
+  "checker-a",
+  "checker-b",
   // a number, not a colour: lightness per surface level, light and dark apart
   "surface-step",
   "severity-critical",
@@ -91,6 +93,7 @@ const spaceInputs = [
   "control-height",
   "list-gap",
   "icon-stroke",
+  "checker-size",
 ] as const
 const typeInputs = [
   "typeface-sans",

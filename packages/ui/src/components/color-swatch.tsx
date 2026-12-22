@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 
@@ -14,11 +15,12 @@ const sizes = {
   md: "size-9 rounded-pill",
 } as const
 
-// A checkerboard under the colour, so transparency reads as transparency
-// instead of as whatever is behind the swatch. ColorPicker reuses it for its
-// opacity track.
+/**
+ * The checkerboard as a `background` value, for an inline style. In class
+ * names, use the `bg-checker` utility.
+ */
 const checker =
-  "repeating-conic-gradient(var(--border) 0 25%, var(--background) 0 50%) 0 0 / 8px 8px"
+  "repeating-conic-gradient(var(--checker-b) 0 25%, var(--checker-a) 0 50%) 0 0 / calc(var(--checker-size) * 2) calc(var(--checker-size) * 2)"
 
 /**
  * A colour, drawn. The only way Glaze shows a colour value on its own: use it
@@ -49,13 +51,17 @@ function ColorSwatch({
         "aria-hidden": label ? undefined : true,
         "aria-label": label,
         className: cn(
-          "inline-block shrink-0 border border-foreground/20 bg-muted",
+          // a checkerboard under the colour, so transparency reads as
+          // transparency instead of as whatever is behind the swatch
+          "inline-block shrink-0 border border-foreground/20 bg-checker",
           sizes[size],
           className
         ),
         style: fill
-          ? { background: `linear-gradient(${fill}, ${fill}), ${checker}` }
-          : { background: checker },
+          ? ({
+              "--checker-over": `linear-gradient(${fill}, ${fill})`,
+            } as React.CSSProperties)
+          : undefined,
       },
       props
     ),

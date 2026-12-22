@@ -179,6 +179,12 @@ export const settingGroups: SettingGroup[] = [
     note: "One line width for icons at every size.",
   },
   {
+    id: "spacing.checkerboard",
+    section: "spacing",
+    title: "Checkerboard",
+    note: "The squares that stand for a transparent surface.",
+  },
+  {
     id: "spacing.density",
     section: "spacing",
     title: "Density",
@@ -356,6 +362,24 @@ export const settings: Setting[] = [
     kind: "number",
     group: "colors.surfaces",
     source: "input",
+  },
+  {
+    token: "--checker-a",
+    label: "Checker base",
+    note: "First square of the checkerboard that stands for transparent; follows Background unless set.",
+    kind: "color",
+    group: "colors.surfaces",
+    source: "input",
+    fallback: "var(--background)",
+  },
+  {
+    token: "--checker-b",
+    label: "Checker square",
+    note: "Second square of the checkerboard; follows Border unless set.",
+    kind: "color",
+    group: "colors.surfaces",
+    source: "input",
+    fallback: "var(--border)",
   },
   {
     token: "--foreground",
@@ -638,6 +662,15 @@ export const settings: Setting[] = [
     kind: "length",
     group: "spacing.icons",
     source: "input",
+  },
+  {
+    token: "--checker-size",
+    label: "Checker size",
+    note: "Side of one checkerboard square.",
+    kind: "length",
+    group: "spacing.checkerboard",
+    source: "input",
+    fallback: "4px",
   },
   {
     token: "--density",

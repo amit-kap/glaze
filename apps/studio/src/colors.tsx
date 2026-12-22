@@ -23,6 +23,7 @@ import { SelectorCard } from "./selector-card"
 import {
   groups,
   rowOf,
+  shownColor,
   surfaceLadder,
   type Color,
   type Group,
@@ -191,6 +192,7 @@ function GroupSection({
       {group.rows.map((row) => {
         const pair = pairs[row.token]
         const value = colors[row.token]
+        const shown = shownColor(value, colors)
         if (row.kind === "number") {
           const step = Number(value) || 0
           return (
@@ -227,22 +229,22 @@ function GroupSection({
         }
         const dependents = row.feeds.map((token) => ({
           label: rowOf[token]?.label ?? token,
-          value: colors[token] ?? value,
+          value: shownColor(colors[token] ?? value, colors),
         }))
         return (
           <SelectorCard
             key={row.token}
             label={row.label}
             note={row.note}
-            preview={<ColorSwatch value={value} size="xs" />}
-            readout={readout(value, format)}
+            preview={<ColorSwatch value={shown} size="xs" />}
+            readout={readout(shown, format)}
             edited={overridden(mode, row.token)}
             onReset={() => resetColor(mode, row.token)}
             open={open === row.token}
             onOpenChange={(next) => setOpen(next ? row.token : null)}
           >
             <ColorPicker
-              value={value}
+              value={shown}
               onValueChange={(next: Color) => setColor(mode, row.token, next)}
               card={false}
               compact

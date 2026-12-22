@@ -216,6 +216,10 @@ for (const [, name, token] of globalsCss.matchAll(
 ))
   addUtility(token, [`ease-${name}`])
 
+// bg-checker is a utility of its own, not a theme colour or size.
+for (const token of ["--checker-a", "--checker-b", "--checker-size"])
+  addUtility(token, ["bg-checker"])
+
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)

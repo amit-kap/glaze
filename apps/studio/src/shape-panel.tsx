@@ -26,6 +26,7 @@ const ranges: Record<string, [number, number, number]> = {
   "space-base": [2, 8, 0.5],
   "control-height": [24, 56, 1],
   "icon-stroke": [0.5, 3, 0.25],
+  "checker-size": [2, 32, 1],
 }
 
 // What each group's numbers are measured in, said under its title.
@@ -109,8 +110,10 @@ export function Shape({
                   onCommit={(value) =>
                     setShape(
                       row.token,
-                      // a hairline is a pixel width, not a share of the text size
-                      row.token === "icon-stroke" ? `${value}px` : toCss(value)
+                      // screen pixels, not a share of the text size
+                      ["icon-stroke", "checker-size"].includes(row.token)
+                        ? `${value}px`
+                        : toCss(value)
                     )
                   }
                 />

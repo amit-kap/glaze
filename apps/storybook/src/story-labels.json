@@ -729,6 +729,10 @@
     "Translucent": {
       "label": "Translucent colors"
     },
+    "TransparentSurface": {
+      "label": "Transparent surface",
+      "code": "className=\"bg-checker\""
+    },
     "SizeExtraSmall": {
       "label": "Extra small, 16px",
       "code": "size=\"xs\""

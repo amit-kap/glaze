@@ -190,7 +190,7 @@
     "Compositions": ["Controlled"]
   },
   "color-swatch": {
-    "Variants": ["Formats", "Translucent"],
+    "Variants": ["Formats", "Translucent", "TransparentSurface"],
     "Sizes": ["SizeExtraSmall", "SizeSmall", "SizeMedium"],
     "Compositions": ["InARow", "Interactive"]
   },

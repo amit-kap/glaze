@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T106** `feat` Checkerboard tokens for a transparent surface (from Duet): the theme gives `--checker-a`, `--checker-b` and `--checker-size`, painted by the `bg-checker` utility, which `ColorSwatch` and the opacity track now use and look as before.
 - **T105** `feat` AlignmentGrid shows every flex alignment (from Duet): `value` also takes space between, around and evenly along the direction and stretch and baseline across it, drawn as bars; a pick still gives one of the nine points.
 - **T104** `feat` A theme token for icon line width (from Duet): the optional `--icon-stroke` input (`space.icon-stroke`, "Icon line width" in Studio) draws every Lucide icon at one line width at any size; unset, icons look as before.
 - **T103** `bug` FontFamilyPicker shrinks near the window bottom (from Duet): could not be reproduced, so no component code changed; a test now checks that near the bottom the list opens above at full height.

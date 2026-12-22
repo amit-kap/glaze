@@ -19,7 +19,7 @@ import {
 } from "@amit-kap/glaze/lib/color"
 import { Button } from "@amit-kap/glaze/components/button"
 import { Card, CardContent } from "@amit-kap/glaze/components/card"
-import { ColorSwatch, checker } from "@amit-kap/glaze/components/color-swatch"
+import { ColorSwatch } from "@amit-kap/glaze/components/color-swatch"
 import { Input } from "@amit-kap/glaze/components/input"
 import {
   Select,
@@ -318,9 +318,9 @@ function ColorPicker({
               commit({ ...hsva, a: (Array.isArray(v) ? v[0] : v) / 100 })
             }
             style={{
-              ["--alpha-track" as string]: `linear-gradient(to right, transparent, ${solid}), ${checker}`,
+              ["--alpha-track" as string]: `linear-gradient(to right, transparent, ${solid})`,
             }}
-            className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--alpha-track)]!"
+            className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:bg-transparent! **:data-[slot=slider-track]:bg-checker! **:data-[slot=slider-track]:[--checker-over:var(--alpha-track)]"
           />
         </div>
         {!hidePreview && (

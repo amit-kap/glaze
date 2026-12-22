@@ -110,3 +110,16 @@ export const Interactive: Story = {
     </Tooltip>
   ),
 }
+
+// --- A transparent surface -------------------------------------------------
+
+// The same checkerboard on a surface of your own, such as a canvas with no
+// background colour. --checker-a, --checker-b and --checker-size set it.
+export const TransparentSurface: Story = {
+  render: () => (
+    <div
+      data-testid="checker-surface"
+      className="h-32 w-64 rounded-container border border-border bg-checker"
+    />
+  ),
+}

@@ -149,6 +149,21 @@
 @utility opacity-disabled {
   opacity: var(--opacity-disabled);
 }
+/* A transparent surface: squares of --checker-size in --checker-a and
+   --checker-b, in screen pixels. An image in --checker-over is painted on top
+   (a swatch's colour, the picker's opacity ramp) and is not inherited. */
+@property --checker-over {
+  syntax: "*";
+  inherits: false;
+}
+@utility bg-checker {
+  background-image:
+    var(--checker-over, linear-gradient(transparent, transparent)),
+    repeating-conic-gradient(var(--checker-b) 0 25%, var(--checker-a) 0 50%);
+  background-size:
+    auto,
+    calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
+}
 @utility tracking-shortcut {
   letter-spacing: var(--tracking-shortcut);
 }
