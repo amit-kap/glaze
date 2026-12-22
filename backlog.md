@@ -1,5 +1,9 @@
 ## Inbox
 
+---
+
+## Open items
+
 - **T100** `feat` **SegmentedControl options take per-option attributes**
 
   (from Duet) `SegmentedControl` option objects take only value, label, icon and disabled, so a consumer cannot put `data-testid`, `aria-label`, an id or a tooltip trigger on the radio. Duet's toolbar, rail and layout direction control need per-option test hooks, accessible names and tooltips, and the 40 px rail needs its 32 px items on the grid. Detail: `docs/requests/duet.md`
@@ -59,10 +63,6 @@
   (from Duet) Glaze shows keys with `Kbd` but has nothing that records a key press, so Duet built its own for its editable shortcuts. Detail: `docs/requests/duet.md`
 
   Done when: a button of Kbd chips records the next key press while it records, Esc leaves, Backspace alone clears, a lone modifier is reported, and nothing else on the page hears the keys meanwhile.
-
----
-
-## Open items
 
 ---
 
