@@ -4,11 +4,19 @@ import {
   AlignCenterIcon,
   AlignLeftIcon,
   AlignRightIcon,
+  LayersIcon,
+  MessageSquareIcon,
   MoonIcon,
+  PaletteIcon,
   SunIcon,
 } from "lucide-react"
 
 import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@amit-kap/glaze/components/tooltip"
 
 const viewports = [
   { value: "fit", label: "Fit" },
@@ -120,6 +128,68 @@ export const FullWidth: Story = {
         <SegmentedControl {...args} value={value} onValueChange={setValue} />
       </div>
     )
+  },
+}
+
+// --- Attributes and an icon rail -------------------------------------------
+
+const panels = [
+  { value: "layers", label: "Layers", icon: <LayersIcon /> },
+  { value: "theme", label: "Theme", icon: <PaletteIcon /> },
+  { value: "comments", label: "Comments", icon: <MessageSquareIcon /> },
+]
+
+// `attrs` reaches an option's radio: an id, a test hook, a name, a title.
+// `render` takes an element too.
+export const OptionAttributes: Story = {
+  args: {
+    ...Default.args,
+    options: [
+      { value: "fit", label: "Fit", attrs: { id: "preview-fit" } },
+      {
+        value: "768",
+        label: "768",
+        attrs: { "data-testid": "preview-768", "aria-label": "Tablet" },
+      },
+      {
+        value: "390",
+        label: "390",
+        attrs: { id: "preview-390", render: <span title="Phone" /> },
+      },
+    ],
+  },
+  render: Default.render,
+}
+
+// `render` can draw the radio through a tooltip trigger, and `itemClassName`
+// sizes every option, here 32px in a 40px rail at either density.
+export const IconRail: Story = {
+  args: {
+    label: "Panel",
+    value: "layers",
+    iconOnly: true,
+    orientation: "vertical",
+    itemClassName: "size-8",
+    className: "gap-1 p-1",
+    options: panels.map((panel) => ({
+      ...panel,
+      attrs: {
+        id: `rail-${panel.value}`,
+        "data-testid": `rail-${panel.value}`,
+        "aria-label": `${panel.label} panel`,
+        render: (props) => (
+          <Tooltip>
+            <TooltipTrigger {...props} render={<span />} />
+            <TooltipContent side="right">{panel.label}</TooltipContent>
+          </Tooltip>
+        ),
+      },
+    })),
+    onValueChange: () => {},
+  },
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    return <SegmentedControl {...args} value={value} onValueChange={setValue} />
   },
 }
 

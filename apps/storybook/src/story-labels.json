@@ -1812,6 +1812,14 @@
       "label": "Large, 40px",
       "code": "size=\"lg\""
     },
+    "OptionAttributes": {
+      "label": "Attributes on options",
+      "code": "attrs"
+    },
+    "IconRail": {
+      "label": "Icon rail with tooltips",
+      "code": "attrs, itemClassName"
+    },
     "DisabledOption": {
       "label": "Disabled option",
       "code": "disabled"

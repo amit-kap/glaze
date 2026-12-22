@@ -4,15 +4,6 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
 
-## SegmentedControl options take no attributes of their own
-
-_Duet, filed 2026-12-20 (T26, the swap to 0.8.0)._
-
-- **What:** `SegmentedControl`'s option objects are `{ value, label, icon, disabled }` only. A consumer cannot put `data-testid`, `aria-label`, an `id`, or a tooltip trigger on an option's radio. Duet's toolbar, rail and layout direction control need per-option test ids, accessible names and tooltips (the toolbar shows the tool key on hover), and the 40 px rail needs its 32 px items to keep the 4 px grid. Today Duet wraps `SegmentedControl` in `src/renderer/ui/segmented-control.tsx` and puts attributes on the rendered `[role=radio]` elements after render, and overrides item size and rail padding through arbitrary child selectors.
-- **Where:** `src/renderer/ui/segmented-control.tsx`, `src/renderer/editor/panels/Toolbar.tsx`, `src/renderer/editor/panels/Rail.tsx` and `src/renderer/editor/properties/sections/LayoutSection.tsx`.
-- **Why:** Duet's e2e tests and tooltips address each option, and the rail's 32 px buttons 4 px from each side of its 40 px strip are a product spec (PRD 8.3 item 1).
-- **Suggested API:** spread extra props (or an `attrs` field such as `data-testid`, `aria-label`, `onPointerEnter`) onto each option's radio, and an `itemClassName` or vertical rail size so an icon rail can size its items without reaching into the track.
-
 ## GradientEditor loses pointer capture when stops are rebuilt
 
 _Duet, filed 2026-12-20 (T26, the swap to 0.8.0)._

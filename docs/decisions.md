@@ -164,3 +164,7 @@ Agents search this file for a number; they never read it whole.
 69. A control can say when it shows (`when`), for props that only one variant has, such as the inset slider's `ticks`. Not chosen: showing them all, which leaves switches that do nothing.
 
 70. A playground page's stories stay reachable on the dev server, at `#/<id>/stories`, and nowhere in the built site. Reason: the tests of the components' own behaviour (combobox sizes, scroll fades, right-to-left, every story rendering) run on showcase stories. Not chosen: a Storybook server in the Playwright config, or dropping those checks.
+
+## Options that take attributes
+
+71. A `SegmentedControl` option's own attributes sit in one `attrs` field, and `attrs.id` is set on the radio, not on Base UI's hidden input, so `<label htmlFor>` does not apply to an option. Reason: a named field cannot collide with `value`, `label` or `icon`, and an id is asked for to address the visible control. The option sizes are chosen from the props, not by data-attribute variants, so `size-8` replaces them without `!`. Not chosen: spreading unknown keys of the option onto the radio; a tooltip field on the option (`render` covers any trigger); and a new rail size or token (`lg` is already 40px in comfortable density, and a rail that wants 32px items in compact sets a class).
