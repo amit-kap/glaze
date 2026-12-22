@@ -188,3 +188,7 @@ Agents search this file for a number; they never read it whole.
 ## Colour field end slot
 
 76. `ColorField`'s `endAdornment` sits inside the hex code's box, not after the opacity field, and is capped at half that box. Reason: it says something about the colour, the box is where the value is, and a long word must not hide the code. Text in it is not a control: it has no click behaviour, like a NumberField unit. Not chosen: a general `end` slot on every field (only this one was asked for); letting the adornment push the field wider (a panel row would jump when a value becomes inherited).
+
+## Reading a token in script
+
+77. `resolveToken` reads a probe element: with no class for the mode on screen, and with `.light` or `.dark` for the other one, and lets the browser convert the colour with `color(from … srgb)`. Reason: the mode on screen is then exactly what the page paints, root overrides included, and the other one is what a section in that mode paints. The browser does every notation, and the alpha keeps its channels exact. It returns `null` instead of the suggested bare `string`, for the server and for non-colours. Not chosen: toggling `dark` on `<html>` to read the other mode (it can start transitions and wakes observers); painting into a canvas (it rounds translucent colours); a hook (the function is what was asked for, and `useTheme` already says when to read again).

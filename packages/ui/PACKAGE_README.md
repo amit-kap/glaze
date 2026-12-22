@@ -70,6 +70,22 @@ setDensity("compact") // "comfortable" | "compact"
 
 `setTheme("my-theme")` switches to a custom theme you have imported.
 
+## Read a token's colour in script
+
+`resolveToken(name, mode)` gives the colour the browser paints for a token, as `#RRGGBB`, or `#RRGGBBAA` when it is translucent:
+
+```tsx
+import { resolveToken, useTheme } from "@amit-kap/glaze/theme"
+
+const { theme, mode } = useTheme()
+const [sunken, setSunken] = React.useState<string | null>(null)
+React.useEffect(() => {
+  setSunken(resolveToken("sunken", "dark"))
+}, [theme, mode])
+```
+
+It follows your theme, `var()`, `color-mix()` and `oklch()`. The mode on screen is read as the page has it, including values you set on `<html>`; the other mode is read as a `class="light"` or `class="dark"` part of the page paints it, so a value you override on `:root` alone does not reach it. It is `null` on the server, and for a token that is not set or is not a colour. A colour outside sRGB is clipped to it. It reads the page at the moment of the call: call it in an effect, after your stylesheets have loaded, and again when the theme changes.
+
 ## No flash on load
 
 Add the inline script to `<head>` so the saved mode applies before the page paints. Pass the same options as the provider:

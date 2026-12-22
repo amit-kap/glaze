@@ -1,5 +1,6 @@
 "use client"
 
+import { formatColor, parseColor } from "@amit-kap/glaze/lib/color"
 import * as React from "react"
 
 // Applies the three Glaze switches (theme, mode, density) to <html> and
@@ -125,6 +126,46 @@ export function useTheme() {
   const context = React.useContext(ThemeContext)
   if (!context) throw new Error("useTheme must be used inside <ThemeProvider>")
   return context
+}
+
+/**
+ * The colour the browser paints for a token in a mode, as `#RRGGBB`, or
+ * `#RRGGBBAA` when it is translucent. `name` is with or without the dashes:
+ * `"sunken"` or `"--sunken"`. The mode on screen is read as the page has it;
+ * the other one as a `.light` or `.dark` part of the page paints it.
+ *
+ * `null` on the server, and for a token that is not set or is not a colour. It
+ * reads the page as it is now, so call it in an effect, and again after the
+ * theme or the mode changes.
+ */
+export function resolveToken(
+  name: string,
+  mode: "light" | "dark"
+): string | null {
+  if (typeof document === "undefined") return null
+  const token = name.startsWith("--") ? name : `--${name}`
+  const host = document.body ?? document.documentElement
+  const shown = host.closest(".dark, .light")?.classList.contains("dark")
+  const probe = document.createElement("div")
+  // No class for the mode on screen: a `.light` or `.dark` scope would declare
+  // the theme's inputs again, over a value the app set on the root.
+  if (mode !== (shown ? "dark" : "light")) probe.className = mode
+  probe.style.display = "none"
+  // for a token that says currentColor
+  probe.style.color = "var(--foreground)"
+  host.append(probe)
+  const style = getComputedStyle(probe)
+  const value = style.getPropertyValue(token).trim()
+  let painted = ""
+  if (CSS.supports("color", value)) {
+    // The browser converts every colour notation to sRGB, keeping the alpha;
+    // a canvas would round the channels of a translucent colour.
+    probe.style.backgroundColor = `color(from var(${token}) srgb r g b / alpha)`
+    painted = style.backgroundColor
+  }
+  probe.remove()
+  const color = parseColor(painted)
+  return color && formatColor(color, "hex")
 }
 
 /**

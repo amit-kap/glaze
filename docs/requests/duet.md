@@ -4,15 +4,6 @@ Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/due
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
 
-## Read a theme token's colour in script
-
-_Duet, filed 2026-12-20 (T16, a default background for every page). Glaze Inbox T108._
-
-- **What:** there is no way to get a token's real colour for a mode from script.
-- **Where:** `src/renderer/app/theme-colors.ts` in Duet puts a hidden `div.light.bg-sunken` (and `.dark`) in the page, reads its computed colour and turns it into a hex through a 2D canvas.
-- **Why:** Settings and the Inspector show the theme's canvas colour as a real value in a colour field, in both modes, without copying a hex.
-- **Suggested API:** `resolveToken(name, mode): string` in `@amit-kap/glaze/theme`, returning `#rrggbb` or `#rrggbbaa`.
-
 ## A shortcut recorder
 
 _Duet, filed 2026-12-20 (T17, editable shortcuts). Glaze Inbox T109._

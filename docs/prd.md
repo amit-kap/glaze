@@ -59,6 +59,7 @@ Glaze 1.0 means a team restyles every component from one place and ships the res
 - A `--delay-loading` theme input (150ms) and a `loading-delay` utility that keeps a loading mark invisible for that long, then fades it in; `Spinner` takes `delayed` to stay off the page until then, so nothing is announced either (off by default; the `useLoadingDelay` hook does the same for any mark) and `label` for its accessible name (default "Loading").
 - Nova's mono stack is `Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace`, so code and data use the same face on every Mac, Windows and Linux machine.
 - Dense row heights `--row-md` (22px at the 4px spacing unit) and `--row-sm` (20px), derived from the spacing unit and scaled by density in whole pixels, with `h-row-md` and `h-row-sm` utilities. They are separate from the control heights; no component uses them yet.
+- `resolveToken(name, mode)` in `@amit-kap/glaze/theme` gives the colour the browser paints for a token in light or dark as `#RRGGBB` (`#RRGGBBAA` when translucent), and `null` on the server or for what is not a colour.
 - Scoped theming: a custom theme can apply to one section of a page.
 - Nova, the one built-in theme.
 - Glaze Studio: files page, templates (Nova, Folio, Volt), Archive, side panel, Advanced panel (every colour, type, shape, shadow and motion setting), preview screens, theme library, Reset all and Export.

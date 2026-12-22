@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T108** `feat` Read a theme token's colour in script (from Duet): `resolveToken(name, mode)` from `@amit-kap/glaze/theme` gives the colour the browser paints for a token in light or dark as a hex, and `null` on the server.
 - **T107** `feat` An end slot in ColorField (from Duet): `ColorField` takes `endAdornment`, a muted word such as "Default" inside the field after the value, which moves neither the value nor the swatch.
 - **T106** `feat` Checkerboard tokens for a transparent surface (from Duet): the theme gives `--checker-a`, `--checker-b` and `--checker-size`, painted by the `bg-checker` utility, which `ColorSwatch` and the opacity track now use and look as before.
 - **T105** `feat` AlignmentGrid shows every flex alignment (from Duet): `value` also takes space between, around and evenly along the direction and stretch and baseline across it, drawn as bars; a pick still gives one of the nine points.
