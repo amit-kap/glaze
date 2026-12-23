@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T126** `bug` **CommandDialog scrolls short while still opening**
-
-  Pressing End in a `CommandDialog` while it is still zooming in scrolls 12px short, leaving the last row under the fade until the next key.
-
-  Done when: End pressed during the opening leaves the last row clear of the fade.
-
 - **T127** `bug` **Import line is reversed in right-to-left**
 
   On showcase component pages the import line is laid out right-to-left: the closing quote jumps to the start, and at 768px the start of the code is cut off.

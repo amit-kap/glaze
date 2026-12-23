@@ -97,10 +97,15 @@ function scrollRowInList(row: Element, list: HTMLElement) {
   const rowRect = row.getBoundingClientRect()
   const listRect = list.getBoundingClientRect()
   const style = getComputedStyle(list)
-  const top = listRect.top + (parseFloat(style.scrollPaddingTop) || 0)
-  const bottom = listRect.bottom - (parseFloat(style.scrollPaddingBottom) || 0)
-  if (rowRect.top < top) list.scrollTop += rowRect.top - top
-  else if (rowRect.bottom > bottom) list.scrollTop += rowRect.bottom - bottom
+  // The rects are as drawn, so smaller while a dialog is still zooming open;
+  // scrollTop and the scroll padding are not.
+  const scale = listRect.height / list.offsetHeight || 1
+  const above = (rowRect.top - listRect.top) / scale
+  const below = (rowRect.bottom - listRect.bottom) / scale
+  const top = above - (parseFloat(style.scrollPaddingTop) || 0)
+  const bottom = below + (parseFloat(style.scrollPaddingBottom) || 0)
+  if (top < 0) list.scrollTop += top
+  else if (bottom > 0) list.scrollTop += bottom
 }
 
 function keepScrollInList(list: HTMLElement) {

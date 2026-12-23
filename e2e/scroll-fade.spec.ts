@@ -211,6 +211,56 @@ test.describe("Lists that scroll", () => {
     for (const key of ["End", "Home"]) await walk(page, scroller, row, key, 1)
   })
 
+  test("a command dialog still opening scrolls all the way to its row", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/command/stories`)
+    // Long enough to be caught, then held at its first frame, the smallest.
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty(
+        "--duration-fade-moderate",
+        "60s"
+      )
+    )
+    await page
+      .locator('[data-story="Scrollable"]')
+      .getByRole("button", { name: "Open Menu" })
+      .click()
+    const dialog = page.getByRole("dialog")
+    const scroller = dialog.locator("[cmdk-list]")
+    await expect(dialog.getByRole("combobox")).toBeFocused()
+    const held = await dialog.evaluate((node) => {
+      const opening = node.getAnimations()
+      for (const animation of opening) {
+        animation.pause()
+        animation.currentTime = 0
+      }
+      return opening.length
+    })
+    expect(held).toBeGreaterThan(0)
+    const scale = () =>
+      scroller.evaluate(
+        (n) =>
+          n.getBoundingClientRect().height / (n as HTMLElement).offsetHeight
+      )
+    expect(await scale()).toBeLessThan(0.99)
+
+    const row = "[cmdk-item][data-selected=true]"
+    for (const key of ["End", "Home", "End"]) {
+      await page.keyboard.press(key)
+      await nextFrame(page)
+      // Read once the dialog has its full size, then held small again.
+      await dialog.evaluate((node) =>
+        node.getAnimations().forEach((a) => (a.currentTime = 60_000))
+      )
+      await nextFrame(page)
+      expect(await clearance(scroller, row), key).toBeGreaterThanOrEqual(-0.5)
+      await dialog.evaluate((node) =>
+        node.getAnimations().forEach((a) => (a.currentTime = 0))
+      )
+    }
+  })
+
   test("the gliding highlight never stretches the list past its end", async ({
     page,
   }) => {
