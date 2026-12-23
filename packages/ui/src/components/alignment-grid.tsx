@@ -8,6 +8,7 @@ import * as React from "react"
  * one radio group with one tab stop; arrow keys move the choice and stop at the edges.
  * The chosen cell shows a small glyph of three bars, drawn for the direction content flows.
  * A value no single cell can stand for (spread, stretch, baseline) is drawn across the cells.
+ * No radio is checked then, so the tab stop's description says the value in words.
  */
 
 type AlignmentAxisValue = "start" | "center" | "end"
@@ -59,6 +60,16 @@ const X_LABEL: Record<AlignmentAxisValue, string> = {
   center: "centre",
   end: "right",
 }
+
+/** The words for the values beyond the points, for screen readers. */
+const BEYOND_LABEL: Record<AlignmentSpreadValue | AlignmentCrossValue, string> =
+  {
+    between: "space between",
+    around: "space around",
+    evenly: "space evenly",
+    stretch: "stretch",
+    baseline: "baseline",
+  }
 
 function isPoint(value: string | undefined): value is AlignmentAxisValue {
   return AXIS.includes(value as AlignmentAxisValue)
@@ -167,6 +178,8 @@ function AlignmentGrid({
   disabled = false,
   fill = false,
   onKeyDown,
+  onFocus,
+  onBlur,
   ...props
 }: AlignmentGridProps) {
   const cellRefs = React.useRef<(HTMLButtonElement | null)[]>([])
@@ -196,6 +209,38 @@ function AlignmentGrid({
   const col = isRow ? mainTrack : crossTrack
   const row = isRow ? crossTrack : mainTrack
 
+  // A value no radio stands for, in words; worded like the cells' names.
+  const description =
+    over && value
+      ? `Vertical ${
+          isPoint(value.y)
+            ? Y_LABEL[value.y].toLowerCase()
+            : BEYOND_LABEL[value.y]
+        }, horizontal ${
+          isPoint(value.x) ? X_LABEL[value.x] : BEYOND_LABEL[value.x]
+        }`
+      : undefined
+  const descriptionId = React.useId()
+
+  // A screen reader does not reread a description that changes under focus, so
+  // a change while focus is inside the grid is also said by a live region.
+  const [within, setWithin] = React.useState(false)
+  const [said, setSaid] = React.useState({ description, live: "" })
+  if (said.description !== description)
+    setSaid({ description, live: within ? (description ?? "") : "" })
+
+  function handleFocus(event: React.FocusEvent<HTMLDivElement>) {
+    onFocus?.(event)
+    setWithin(true)
+  }
+
+  function handleBlur(event: React.FocusEvent<HTMLDivElement>) {
+    onBlur?.(event)
+    if (event.currentTarget.contains(event.relatedTarget)) return
+    setWithin(false)
+    setSaid({ description, live: "" })
+  }
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event)
     if (event.defaultPrevented || disabled) return
@@ -222,6 +267,8 @@ function AlignmentGrid({
       data-slot="alignment-grid"
       data-fill={fill ? "true" : undefined}
       onKeyDown={handleKeyDown}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       className={cn(
         "relative grid-cols-3 grid-rows-3 rounded-control bg-muted",
         fill ? "grid w-full" : "inline-grid w-fit",
@@ -236,6 +283,7 @@ function AlignmentGrid({
             (row === null || row === rowIndex)
           const selected = value?.x === x && value?.y === y
           const label = `${Y_LABEL[y]} ${X_LABEL[x]}`
+          const tabStop = x === focusX && y === focusY
           return (
             <button
               key={`${x}-${y}`}
@@ -246,7 +294,10 @@ function AlignmentGrid({
               role="radio"
               aria-checked={selected}
               aria-label={label}
-              tabIndex={x === focusX && y === focusY ? 0 : -1}
+              aria-describedby={
+                tabStop && description ? descriptionId : undefined
+              }
+              tabIndex={tabStop ? 0 : -1}
               disabled={disabled}
               data-slot="alignment-grid-cell"
               data-x={x}
@@ -297,6 +348,14 @@ function AlignmentGrid({
           />
         </span>
       ) : null}
+      {description ? (
+        <span id={descriptionId} hidden>
+          {description}
+        </span>
+      ) : null}
+      <span aria-live="polite" aria-atomic="true" className="sr-only">
+        {said.live}
+      </span>
     </div>
   )
 }

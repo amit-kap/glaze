@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T124** `ux` AlignmentGrid announces spread and stretch values: with a spread, stretch or baseline value the grid's tab stop now describes it in words ("Vertical top, horizontal space between"), and a change is announced while the grid has focus. Nothing visible changes.
 - **T123** `bug` ColorField shows a long value from its end: in right-to-left an unfocused long value such as `var(--muted-foreground)` now shows its start, and a short one stays where it was.
 - **T122** `bug` Search-in-popup comboboxes may lose an outside value: they did. Pass `defaultInputValue=""` to a `Combobox` with its search inside the popup, so a value set from outside is highlighted on the first opening; the doc comment and the popup stories now say so.
 - **T121** `bug` Showcase side panel covers content in right-to-left: in right-to-left the side panel now stands on the right, beside the content, and the phone sheet opens from the right.

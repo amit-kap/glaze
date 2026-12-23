@@ -84,10 +84,19 @@ function Preview({
   disabled,
 }: Values<typeof controls>) {
   // Kept along and across, so a change of direction turns the drawing with it.
+  const controlled = mixed ? null : { main: along, cross: across }
   const [value, setValue] = React.useState<{
     main: Shown["x"]
     cross: Shown["x"]
-  } | null>(mixed ? null : { main: along, cross: across })
+  } | null>(controlled)
+  // A control replaces a picked value without remounting the grid, so focus on
+  // it stays, as when an app changes the value of the grid in use.
+  const key = `${along}-${across}-${mixed}`
+  const [from, setFrom] = React.useState(key)
+  if (from !== key) {
+    setFrom(key)
+    setValue(controlled)
+  }
   const row = direction === "row"
   const main = value?.main ?? "start"
   const cross = value?.cross ?? "start"
@@ -130,8 +139,7 @@ function Preview({
 export default definePlayground({
   controls,
   render(values) {
-    const { along, across, mixed } = values
-    return <Preview key={`${along}-${across}-${mixed}`} {...values} />
+    return <Preview {...values} />
   },
   code({ direction, along, across, mixed, fill, disabled }) {
     const { x, y } = toShown(direction, along, across)

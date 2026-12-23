@@ -212,3 +212,7 @@ Agents search this file for a number; they never read it whole.
 ## ColorField's value in right-to-left
 
 82. `ColorField`'s text input is `dir="ltr"` while it has a value, and `text-align: match-parent` keeps a value that fits on the side the field starts from. It is written as `-webkit-match-parent`, the only form Chrome takes, with the standard value behind `@supports`. Reason: a CSS value is left-to-right text, and a right-to-left input shows the end of it; an app that reads right to left sees short values where they were. Not chosen: `rtl:text-right` (wrong in a left-to-right part of a right-to-left page); `dir="ltr"` alone (moves every short value to the left); scrolling the input from script.
+
+## AlignmentGrid for screen readers
+
+83. A value beyond the nine points is the description of the tab stop radio, and a plain `aria-live` span repeats it when it changes while focus is in the grid. Reason: the description is read as focus arrives and the radio group keeps its name and nine radios, but a description that changes under focus is not reread. A grid without focus stays quiet, or every change of selection in an editor would speak. The words are English, like the cells' names. Not chosen: adding the value to the group's `aria-label` (it renames the control, breaking callers' queries); describing the group as well (some screen readers would read it twice); an extra checked radio for these values (it is not one of the choices).
