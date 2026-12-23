@@ -176,7 +176,11 @@ function ColorField({
           aria-describedby={hasEnd ? endId : undefined}
           placeholder={placeholder}
           value={draft ?? shown}
-          className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-caption tabular-nums outline-none placeholder:text-muted-foreground"
+          // A colour reads left to right in any language, so a long one shows its start.
+          // Empty, the placeholder keeps the page's direction.
+          dir={(draft ?? shown) ? "ltr" : undefined}
+          // A value that fits stays on the side the field around it starts from.
+          className="h-full min-w-0 flex-1 bg-transparent px-1.5 [text-align:-webkit-match-parent] text-caption tabular-nums outline-none placeholder:text-muted-foreground supports-[text-align:match-parent]:[text-align:match-parent]"
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => setDraft(event.currentTarget.value)}
           onBlur={(event) => {

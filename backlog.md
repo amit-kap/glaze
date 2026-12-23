@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T123** `bug` **ColorField shows a long value from its end**
-
-  In right-to-left, a value too long for the box, such as `var(--muted-foreground)`, shows its tail instead of its start.
-
-  Done when: a long value in a right-to-left ColorField shows its start.
-
 - **T124** `ux` **AlignmentGrid announces spread and stretch values**
 
   With a spread, stretch or baseline value no radio is checked, so a screen reader hears no current alignment.

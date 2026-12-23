@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 
 import { ports } from "../playwright.config"
 import { trackErrors } from "./helpers"
@@ -83,7 +83,10 @@ test.describe("ColorField end slot", () => {
     const tracked = trackErrors(page)
     await page.goto(`${showcase}#/color-field?end=Default`)
     const preview = page.getByTestId("playground-preview")
-    const input = preview.getByRole("textbox", { name: "Fill color", exact: true })
+    const input = preview.getByRole("textbox", {
+      name: "Fill color",
+      exact: true,
+    })
     const end = preview.locator('[data-slot="color-field-end"]')
     await expect(end).toHaveText("Default")
     await expect(input).toHaveAccessibleDescription("Default")
@@ -109,14 +112,109 @@ test.describe("ColorField end slot", () => {
     page,
   }) => {
     await page.goto(`${showcase}#/color-field/stories`)
-    const field = page
-      .locator('[data-slot="color-field"]')
-      .filter({
-        has: page.getByRole("textbox", { name: "Inherited variable" }),
-      })
+    const field = page.locator('[data-slot="color-field"]').filter({
+      has: page.getByRole("textbox", { name: "Inherited variable" }),
+    })
     await expect(field).toBeVisible()
     const { input, end, group } = await layout(field)
     expect(input.x + input.width).toBeLessThanOrEqual(end!.x + 0.5)
     expect(end!.x + end!.width).toBeLessThanOrEqual(group.x + group.width)
+  })
+})
+
+// A CSS value reads left to right, also in a right-to-left field.
+test.describe("ColorField long value in right-to-left", () => {
+  const long = "var(--muted-foreground)"
+  const open = async (page: Page, dir: "ltr" | "rtl") => {
+    // A new document each time: a change of hash alone would keep the focus.
+    await page.goto("about:blank")
+    await page.goto(`${showcase}#/color-field/stories`)
+    const input = page.getByRole("textbox", {
+      name: "Inherited variable",
+      exact: true,
+    })
+    await expect(input).toHaveValue(long)
+    await page.evaluate(async (dir) => {
+      document.documentElement.dir = dir
+      await document.fonts.ready
+    }, dir)
+    // Too long for the box, or there is nothing to test.
+    expect(
+      await input.evaluate((node) => node.scrollWidth - node.clientWidth)
+    ).toBeGreaterThan(0)
+    return input
+  }
+
+  // Focused and edited, a long value scrolls as the browser does it left-to-right.
+  for (const state of [
+    "unfocused",
+    "focused",
+    "clicked",
+    "left after editing",
+  ]) {
+    test(`shows the same part as left-to-right, ${state}`, async ({ page }) => {
+      const shot = async (dir: "ltr" | "rtl") => {
+        const input = await open(page, dir)
+        // The box lands on other fractions of a pixel in each direction, so
+        // the input is drawn at one whole-pixel place to compare the two.
+        await input.evaluate((node: HTMLElement) =>
+          Object.assign(node.style, {
+            position: "fixed",
+            inset: "0 auto auto 0",
+            width: "90px",
+            height: "22px",
+            background: "white",
+            zIndex: "100",
+          })
+        )
+        if (state === "focused") await input.focus()
+        if (state === "clicked") await input.click({ position: { x: 7, y: 8 } })
+        if (state === "left after editing") {
+          await input.focus()
+          await input.press("End")
+          await input.blur()
+        }
+        // Without the focus, the start is what shows.
+        if (state === "unfocused" || state === "left after editing") {
+          expect(await input.evaluate((node) => node.scrollLeft)).toBe(0)
+          await expect(input).toHaveCSS("direction", "ltr")
+        }
+        return input.screenshot()
+      }
+      const ltr = await shot("ltr")
+      const rtl = await shot("rtl")
+      await test.info().attach("ltr", { body: ltr, contentType: "image/png" })
+      await test.info().attach("rtl", { body: rtl, contentType: "image/png" })
+      expect(rtl.equals(ltr)).toBe(true)
+    })
+  }
+
+  test("a value that fits stays on the right, also in a left-to-right part", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/color-field/stories`)
+    const input = page.getByRole("textbox", {
+      name: "Inherited colour",
+      exact: true,
+    })
+    await expect(input).toHaveValue("FFFFFF")
+    const align = () =>
+      input.evaluate((node) => {
+        const style = getComputedStyle(node)
+        // `start` and `end` follow the input's own direction.
+        const rtl = style.direction === "rtl"
+        const side: Record<string, string> = {
+          start: rtl ? "right" : "left",
+          end: rtl ? "left" : "right",
+        }
+        return side[style.textAlign] ?? style.textAlign
+      })
+    expect(await align()).toBe("left")
+    await page.evaluate(() => (document.documentElement.dir = "rtl"))
+    expect(await align()).toBe("right")
+    await input.evaluate((node) => {
+      node.closest<HTMLElement>('[data-slot="color-field"]')!.dir = "ltr"
+    })
+    expect(await align()).toBe("left")
   })
 })

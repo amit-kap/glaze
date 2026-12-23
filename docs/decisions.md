@@ -208,3 +208,7 @@ Agents search this file for a number; they never read it whole.
 ## Combobox with its search in the popup
 
 81. A `Combobox` with its search inside the popup needs `defaultInputValue=""` from the caller; the shared root does not set it. Reason: Base UI starts the search text as the mounted value's label, and until the list has opened once that text filters the closed list, so a value set from outside is not found. The root cannot see where its input will be (the popup is not mounted), and an empty start on every root would leave a field-style combobox blank although it has a value. `Combobox` says so in its doc comment, and the popup stories pass it. Not chosen: a default on the root; reading the root's children to guess the layout (a wrapper component around the input would defeat it); a second root component for the popup layout (one prop does it).
+
+## ColorField's value in right-to-left
+
+82. `ColorField`'s text input is `dir="ltr"` while it has a value, and `text-align: match-parent` keeps a value that fits on the side the field starts from. It is written as `-webkit-match-parent`, the only form Chrome takes, with the standard value behind `@supports`. Reason: a CSS value is left-to-right text, and a right-to-left input shows the end of it; an app that reads right to left sees short values where they were. Not chosen: `rtl:text-right` (wrong in a left-to-right part of a right-to-left page); `dir="ltr"` alone (moves every short value to the left); scrolling the input from script.
