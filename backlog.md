@@ -1,5 +1,9 @@
 ## Inbox
 
+---
+
+## Open items
+
 - **T119** `bug` **SegmentedControl fullWidth ignores icon-only options**
 
   `fullWidth` says the options share the width, but with `iconOnly` they stay square.
@@ -41,10 +45,6 @@
   `themeScript` and `themeScriptHash` live in a `"use client"` module, so calling them from a Next.js server component would likely throw (not checked in a Next app).
 
   Done when: a Next.js server component calls both and builds.
-
----
-
-## Open items
 
 ---
 
