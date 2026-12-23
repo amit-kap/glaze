@@ -63,6 +63,7 @@
     "./theme/consumers": "./src/theme/consumers.ts",
     "./lib/menu-parts": "./src/lib/menu-parts.tsx",
     "./lib/popup-scope": "./src/lib/popup-scope.tsx",
+    "./lib/theme-provider": "./src/lib/theme-provider.tsx",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts"

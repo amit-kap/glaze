@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T125** `bug` Theme script helpers may fail in server components: they did: calling `themeScript` in a Next.js server component failed the build. It and `themeScriptHash` now work there, and every import path is unchanged.
 - **T124** `ux` AlignmentGrid announces spread and stretch values: with a spread, stretch or baseline value the grid's tab stop now describes it in words ("Vertical top, horizontal space between"), and a change is announced while the grid has focus. Nothing visible changes.
 - **T123** `bug` ColorField shows a long value from its end: in right-to-left an unfocused long value such as `var(--muted-foreground)` now shows its start, and a short one stays where it was.
 - **T122** `bug` Search-in-popup comboboxes may lose an outside value: they did. Pass `defaultInputValue=""` to a `Combobox` with its search inside the popup, so a value set from outside is highlighted on the first opening; the doc comment and the popup stories now say so.

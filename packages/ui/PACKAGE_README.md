@@ -88,7 +88,7 @@ It follows your theme, `var()`, `color-mix()` and `oklch()`. The mode on screen 
 
 ## No flash on load
 
-Add the inline script to `<head>` so the saved mode applies before the page paints. Pass the same options as the provider:
+Add the inline script to `<head>` so the saved mode applies before the page paints. Pass the same options as the provider. It works in a Next.js server component, such as the root layout:
 
 ```tsx
 import { themeScript } from "@amit-kap/glaze/theme"

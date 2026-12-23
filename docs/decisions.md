@@ -216,3 +216,7 @@ Agents search this file for a number; they never read it whole.
 ## AlignmentGrid for screen readers
 
 83. A value beyond the nine points is the description of the tab stop radio, and a plain `aria-live` span repeats it when it changes while focus is in the grid. Reason: the description is read as focus arrives and the radio group keeps its name and nine radios, but a description that changes under focus is not reread. A grid without focus stays quiet, or every change of selection in an editor would speak. The words are English, like the cells' names. Not chosen: adding the value to the group's `aria-label` (it renames the control, breaking callers' queries); describing the group as well (some screen readers would read it twice); an extra checked radio for these values (it is not one of the choices).
+
+## Theme script in a server component
+
+84. `themeScript` and `themeScriptHash` live in `lib/theme-script`, which has no `"use client"`; the provider, `useTheme` and `resolveToken` live in `lib/theme-provider`, which has it; `lib/theme` only re-exports both by name. Reason: whatever a `"use client"` file exports, re-exports included, is a client reference that a server component cannot call, and both `@amit-kap/glaze/theme` and `@amit-kap/glaze/lib/theme` must keep every name they had. `lib/theme.test.ts` fails if the entry or the script gets the directive. Not chosen: a new import path for the two helpers (existing server code would still fail); an `export *` entry (names stay explicit).
