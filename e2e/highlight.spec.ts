@@ -315,6 +315,57 @@ test.describe("Sidebar highlight", () => {
   })
 })
 
+// The options change places when `dir` does, with nothing else to say so.
+test.describe("Highlight after a live direction change", () => {
+  for (const { name, id, scope, row, layer } of [
+    {
+      name: "SegmentedControl",
+      id: "segmented-control",
+      scope: "[data-slot=segmented-control]",
+      row: "[data-checked]",
+      layer: layerOf,
+    },
+    {
+      name: "Tabs",
+      id: "tabs",
+      scope: "[data-slot=tabs-list]",
+      row: "[data-slot=tabs-trigger][data-active]",
+      layer: (list: Locator) =>
+        boxOf(list.locator("[data-slot=tabs-indicator]")),
+    },
+  ])
+    for (const on of ["<html>", "an ancestor"]) {
+      test(`${name} stays on the selected option, dir on ${on}`, async ({
+        page,
+      }) => {
+        await page.goto(`${showcase}#/${id}/stories`)
+        const list = page.locator(scope).first()
+        const selected = list.locator(row)
+        const target =
+          on === "<html>"
+            ? page.locator("html")
+            : list.locator("xpath=ancestor::*[@data-story]")
+        const onSelected = () =>
+          expect(async () =>
+            expectOn(await layer(list), await boxOf(selected))
+          ).toPass({ timeout: 3000 })
+
+        await onSelected()
+        const start = (await boxOf(selected)).x
+        for (const dir of ["rtl", "ltr"]) {
+          await target.evaluate(
+            (node, dir) => node.setAttribute("dir", dir),
+            dir
+          )
+          // The option itself has moved, so the check below means something.
+          if (dir === "rtl")
+            expect((await boxOf(selected)).x).not.toBeCloseTo(start, 0)
+          await onSelected()
+        }
+      })
+    }
+})
+
 // An outline Button's hover and open tint must show on every surface, in light
 // and dark, including a fill whose own text colour is set against it (T56: a
 // tint of --foreground, light in dark mode, changed a light fill by 0.006).

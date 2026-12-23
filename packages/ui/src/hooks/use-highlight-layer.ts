@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { observeDirection } from "@amit-kap/glaze/lib/observe-direction"
 
 type HighlightLayerOptions = {
   /**
@@ -107,14 +108,16 @@ export function useHighlightLayer<T extends HTMLElement>(
         }
       }
 
-      // Rows reflow (a combobox filters, or the popup resizes):
-      // re-measure. The list's first child is observed too: a scroller whose
-      // height is capped does not resize when its content does.
-      const resize = new ResizeObserver(() => {
+      // Rows reflow (a combobox filters, or the popup resizes) or swap sides
+      // (`dir` changes): re-measure. The list's first child is observed too: a
+      // scroller whose height is capped does not resize when its content does.
+      const remeasure = () => {
         if (current?.isConnected) place(current, true)
-      })
+      }
+      const resize = new ResizeObserver(remeasure)
       resize.observe(scope)
       if (scope.firstElementChild) resize.observe(scope.firstElementChild)
+      const unwatchDirection = observeDirection(scope, remeasure)
 
       if (follow === "highlighted") {
         const sync = () => place(scope.querySelector<HTMLElement>(selector))
@@ -130,6 +133,7 @@ export function useHighlightLayer<T extends HTMLElement>(
           scope.removeEventListener("transitionend", faded)
           mutations.disconnect()
           resize.disconnect()
+          unwatchDirection()
           setRef(forwardedRef, null)
         }
       }
@@ -147,6 +151,7 @@ export function useHighlightLayer<T extends HTMLElement>(
         scope.removeEventListener("pointerleave", leave)
         scope.removeEventListener("transitionend", faded)
         resize.disconnect()
+        unwatchDirection()
         setRef(forwardedRef, null)
       }
     },

@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T128** `bug` **SegmentedControl highlight stays after a direction switch**
-
-  If `dir` changes while the page is open, the highlight stays at its old place, on an option that is not selected.
-
-  Done when: after a live change of `dir` the highlight is on the selected option.
-
 - **T129** `bug` **Other pure helpers fail in server components**
 
   `contrastLevel`, `shortcutKeys`, `gradientCss`, `navigationMenuTriggerStyle`, `tabsListVariants`, `numberFieldVariants`, `checker` and `FONT_WEIGHTS` sit in `"use client"` files, so a Next.js server component can't use them (tried in a real app). `resolveToken`'s docs promise `null` on the server, but calling it from a server component throws.

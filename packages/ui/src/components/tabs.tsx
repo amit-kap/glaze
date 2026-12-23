@@ -1,9 +1,11 @@
 "use client"
 
+import * as React from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { reserveWeight } from "@amit-kap/glaze/lib/label"
+import { observeDirection } from "@amit-kap/glaze/lib/observe-direction"
 
 function Tabs({
   className,
@@ -75,9 +77,31 @@ function TabsList({
 // --active-tab-*; the indicator moves on translate and resizes to match.
 // It is anchored at inline-start, so RTL measures from --active-tab-right.
 // Rendered before the triggers, so they paint above it.
-function TabsIndicator({ className, ...props }: TabsPrimitive.Indicator.Props) {
+function TabsIndicator({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.Indicator>) {
+  // Base UI measures while rendering and on a resize, and a change of `dir`
+  // is neither: render again then.
+  const [, remeasure] = React.useReducer((count: number) => count + 1, 0)
+  const watch = React.useCallback(
+    (node: HTMLSpanElement | null) => {
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+      if (!node) return
+      const unwatch = observeDirection(node, remeasure)
+      return () => {
+        unwatch()
+        if (typeof ref === "function") ref(null)
+        else if (ref) ref.current = null
+      }
+    },
+    [ref]
+  )
   return (
     <TabsPrimitive.Indicator
+      ref={watch}
       data-slot="tabs-indicator"
       className={cn(
         "pointer-events-none absolute inset-s-0 top-0 transition-[translate,width,height] duration-(--duration-moderate) ease-spring",
