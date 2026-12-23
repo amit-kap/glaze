@@ -6,7 +6,7 @@
 
 Glaze is built on [shadcn/ui](https://ui.shadcn.com) and [Base UI](https://base-ui.com). Every color, corner, size, font, shadow and motion value is a CSS custom property, so one set of settings restyles everything.
 
-**Where it stands:** the latest release is [`@amit-kap/glaze` 0.8.0](https://www.npmjs.com/package/@amit-kap/glaze), and Studio is in alpha.
+**Where it stands:** the latest release is [`@amit-kap/glaze` 0.9.0](https://www.npmjs.com/package/@amit-kap/glaze), and Studio is in alpha.
 
 - **73 components**, from buttons and forms to charts, chat and color tools, each with a story and a live demo. They support right-to-left pages.
 - **Nova**, the one built-in theme, in light and dark and in two densities. A theme can also apply to just part of a page.
