@@ -1,5 +1,9 @@
 ## Inbox
 
+---
+
+## Open items
+
 - **T135** `bug` **KbdGroup may reverse keys in right-to-left**
 
   `KbdGroup` follows the page direction, so a combination such as ⌘ K may show as K ⌘ (from reading the code, not tried). `ShortcutRecorder` already keeps its keys left to right.
@@ -17,10 +21,6 @@
   `NumberField` selects its text on focus as `ColorField` did before T130, so a number wider than its box may show its end when a script moves focus there (not tried).
 
   Done when: a long number focused by script shows its start.
-
----
-
-## Open items
 
 ---
 
