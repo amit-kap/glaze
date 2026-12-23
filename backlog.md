@@ -34,12 +34,6 @@
 
 ## Open items
 
-- **T133** `bug` **Grey box and grid flash on reload**
-
-  Reloading a component page, Colors or Typography flashes the grid of all components and then holds a grey placeholder box for about 300ms.
-
-  Done when: a reload of those pages shows neither the grid nor the grey box.
-
 ---
 
 ## Needs input

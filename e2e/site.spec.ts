@@ -23,6 +23,27 @@ test.describe("One site", () => {
     tracked.expectNone()
   })
 
+  test("a showcase page reloads without the overview or a placeholder", async ({
+    page,
+  }) => {
+    // What each frame shows, before it is painted.
+    await page.addInitScript(() => {
+      const look = () => {
+        const overview = document.querySelector("[data-testid=overview-grid]")
+        if (
+          (overview && getComputedStyle(overview).visibility !== "hidden") ||
+          document.querySelector("[data-testid=page-loading]")
+        )
+          document.documentElement?.setAttribute("data-flashed", "")
+        requestAnimationFrame(look)
+      }
+      requestAnimationFrame(look)
+    })
+    await page.goto(`${site}/showcase/#/button`)
+    await expect(page.getByTestId("playground")).toBeVisible()
+    await expect(page.locator("html")).not.toHaveAttribute("data-flashed", "")
+  })
+
   test("/studio/ is Studio", async ({ page }) => {
     const tracked = trackErrors(page)
     await page.goto(`${site}/studio/`)

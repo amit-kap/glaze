@@ -240,7 +240,9 @@ function Top({ id }: { id: string }) {
   return (
     <div className="pb-8">
       <ErrorBoundary message="Couldn't load the playground.">
-        <React.Suspense fallback={<Skeleton className="h-120" />}>
+        <React.Suspense
+          fallback={<Skeleton data-testid="page-loading" className="h-120" />}
+        >
           <Loaded id={id} />
         </React.Suspense>
       </ErrorBoundary>

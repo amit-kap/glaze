@@ -328,6 +328,33 @@ test.describe("Showcase", () => {
     tracked.expectNone()
   })
 
+  test("a reload shows the page without a loading placeholder", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.addInitScript(() =>
+      new MutationObserver(() => {
+        if (document.querySelector("[data-testid=page-loading]"))
+          document.documentElement.dataset.placeholder = "shown"
+      }).observe(document, { childList: true, subtree: true })
+    )
+    for (const id of ["button", "chart", "colors", "typography"]) {
+      const content = page
+        .getByTestId(id === "chart" ? "story-group" : "playground")
+        .first()
+      // A first visit, so the dev server has compiled what the reload asks for.
+      await page.goto(`${showcase}#/${id}`)
+      await expect(content).toBeVisible()
+      await page.reload()
+      await expect(content).toBeVisible()
+      await expect(page.locator("html")).not.toHaveAttribute(
+        "data-placeholder",
+        "shown"
+      )
+    }
+    tracked.expectNone()
+  })
+
   test("the side panel does not scroll sideways", async ({ page }) => {
     await page.goto(`${showcase}#/button`)
     const panel = page.locator("[data-slot=sidebar-content]")

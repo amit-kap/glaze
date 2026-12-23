@@ -2,6 +2,7 @@
 
 import storyGroups from "../../../storybook/src/story-groups.json"
 import storyLabels from "../../../storybook/src/story-labels.json"
+import { tracked } from "../tracked"
 import { findPage } from "./sections"
 
 type Args = Record<string, unknown>
@@ -116,7 +117,7 @@ const cache = new Map<string, Promise<LoadedComponent>>()
 export function loadComponent(id: string) {
   let pending = cache.get(id)
   if (!pending) {
-    pending = load(id)
+    pending = tracked(load(id))
     cache.set(id, pending)
   }
   return pending

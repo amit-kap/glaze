@@ -150,7 +150,11 @@ export function ComponentView({
           message="Couldn't load this component."
           className="mt-8"
         >
-          <React.Suspense fallback={<Skeleton className="mt-4 h-72" />}>
+          <React.Suspense
+            fallback={
+              <Skeleton data-testid="page-loading" className="mt-4 h-72" />
+            }
+          >
             <Body entry={entry} playground={playground} />
           </React.Suspense>
         </ErrorBoundary>

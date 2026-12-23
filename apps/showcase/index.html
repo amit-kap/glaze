@@ -8,6 +8,17 @@
       content="Glaze: one component library, any look. shadcn/ui on Base UI, themed entirely through tokens."
     />
     <title>Glaze</title>
+    <!-- The build pre-renders the overview into #root. On any other page it
+         would flash before the app draws, so it starts hidden. -->
+    <script>
+      if (location.hash.replace(/^#\/?/, ""))
+        document.documentElement.setAttribute("data-loading", "")
+    </script>
+    <style>
+      html[data-loading] #root {
+        visibility: hidden;
+      }
+    </style>
     <script
       defer
       src="https://cloud.umami.is/script.js"

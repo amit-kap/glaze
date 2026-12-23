@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T133** `bug` Grey box and grid flash on reload: a reload of a component page, Colors or Typography now opens straight on the page, without the grid or a loading box first.
 - **T132** `ux` Calmer component pages with default-size controls: no line under the heading block, and the playground's controls are the default size.
 - **T131** `bug` The side panel scrolls sideways: `SidebarSeparator` no longer overflows its sidebar by 16px, so a sidebar with one does not scroll sideways.
 - **T125** `bug` Theme script helpers may fail in server components: they did: calling `themeScript` in a Next.js server component failed the build. It and `themeScriptHash` now work there, and every import path is unchanged.
