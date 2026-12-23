@@ -328,6 +328,16 @@ test.describe("Showcase", () => {
     tracked.expectNone()
   })
 
+  test("the side panel does not scroll sideways", async ({ page }) => {
+    await page.goto(`${showcase}#/button`)
+    const panel = page.locator("[data-slot=sidebar-content]")
+    const closed = panel.locator("button[aria-expanded=false]")
+    while (await closed.count()) await closed.first().click()
+    await expect
+      .poll(() => panel.evaluate((node) => node.scrollWidth - node.clientWidth))
+      .toBe(0)
+  })
+
   test("on phones the side panel is a sheet that closes on a choice", async ({
     page,
   }) => {

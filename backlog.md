@@ -34,12 +34,6 @@
 
 ## Open items
 
-- **T131** `bug` **The side panel scrolls sideways**
-
-  The side panel's divider lines are 16px wider than the panel, so it scrolls sideways and cuts off its left padding.
-
-  Done when: the side panel cannot scroll sideways with every section open.
-
 - **T132** `ux` **Calmer component pages with default-size controls**
 
   Component pages draw a line under the heading block, and the playground's controls are extra small.
