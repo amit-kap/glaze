@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T121** `bug` **Showcase side panel covers content in right-to-left**
-
-  With `dir="rtl"` on the whole showcase page, the side panel lies over the left edge of the content.
-
-  Done when: in right-to-left the content is fully visible beside the side panel.
-
 - **T122** `bug` **Search-in-popup comboboxes may lose an outside value**
 
   FontFamilyPicker lost the highlight for a value set before its first opening, and other comboboxes with the search inside the popup may do the same (not tested).

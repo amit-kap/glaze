@@ -277,6 +277,57 @@ test.describe("Showcase", () => {
     tracked.expectNone()
   })
 
+  test("in right-to-left the side panel sits beside the content, not on it", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    // the grid, a component page and a foundation page
+    for (const route of ["#/", "#/chart", "#/button", "#/introduction"]) {
+      // wide, and the narrowest window that keeps the panel on screen
+      for (const width of [1440, 768]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(`${showcase}${route}`)
+        const panel = page.locator("[data-slot=sidebar-container]")
+        const content = page.locator("[data-slot=sidebar] + div")
+        // the panel's distance from the content: negative when it covers it
+        const gap = async (dir: "ltr" | "rtl") => {
+          const a = (await panel.boundingBox())!
+          const b = (await content.boundingBox())!
+          return dir === "ltr" ? b.x - (a.x + a.width) : a.x - (b.x + b.width)
+        }
+        for (const dir of ["rtl", "ltr"] as const) {
+          await page.evaluate((d) => (document.documentElement.dir = d), dir)
+          // polled: the panel slides to its side
+          await expect
+            .poll(() => gap(dir), `${route} at ${width}, ${dir}`)
+            .toBeGreaterThanOrEqual(0)
+          await expect
+            .poll(
+              () =>
+                page.evaluate(
+                  () => document.documentElement.scrollWidth - innerWidth
+                ),
+              `${route} at ${width}, ${dir}: sideways scroll`
+            )
+            .toBeLessThanOrEqual(0)
+        }
+      }
+    }
+    // on a phone the sheet comes from the same side
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto(showcase)
+    await page.evaluate(() => (document.documentElement.dir = "rtl"))
+    await page.getByRole("button", { name: "Toggle Sidebar" }).click()
+    const sheet = page.locator("[data-slot=sidebar][data-mobile=true]")
+    await expect
+      .poll(async () => {
+        const box = (await sheet.boundingBox())!
+        return Math.round(box.x + box.width)
+      })
+      .toBe(375)
+    tracked.expectNone()
+  })
+
   test("on phones the side panel is a sheet that closes on a choice", async ({
     page,
   }) => {

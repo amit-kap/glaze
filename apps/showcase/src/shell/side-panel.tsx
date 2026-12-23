@@ -33,6 +33,14 @@ const TOP = [
   [page("typography"), page("colors")],
 ]
 
+// A Sidebar's side is physical, so in right-to-left the panel has to be told to
+// stand on the right, where the layout leaves its room.
+function subscribeDir(callback: () => void) {
+  const observer = new MutationObserver(callback)
+  observer.observe(document.documentElement, { attributeFilter: ["dir"] })
+  return () => observer.disconnect()
+}
+
 /** The top pages, then every component under its section, each with its page. */
 export function SidePanel({
   activeId,
@@ -42,6 +50,11 @@ export function SidePanel({
 }) {
   const { setOpenMobile } = useSidebar()
   const close = () => setOpenMobile(false)
+  const rtl = React.useSyncExternalStore(
+    subscribeDir,
+    () => document.documentElement.dir === "rtl",
+    () => false
+  )
 
   // Sections start closed. The one holding the open page opens, so the current
   // component is always in the tree.
@@ -64,7 +77,10 @@ export function SidePanel({
   }
 
   return (
-    <Sidebar className="top-20 h-[calc(100svh-(--spacing(20)))]">
+    <Sidebar
+      side={rtl ? "right" : "left"}
+      className="top-20 h-[calc(100svh-(--spacing(20)))]"
+    >
       {/* Hover takes the same tint as the selected row. */}
       <SidebarContent
         role="navigation"

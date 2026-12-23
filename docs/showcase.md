@@ -7,7 +7,7 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 - The top bar is 80px high and purple (`#370277`) in light and dark. These are fixed brand colours, because Nova's `--brand` is black or near white.
 - Left: the logo at the home page's size (a 32px pink mark and "Glaze" in 16px bold white). Centre: the search field, 480px wide and 40px high. Right: the info button (ghost), the mode button and a pink (`#fe6ccb`) "Customize" button that opens Glaze Studio.
 - The info button opens a popover: "Glaze" with the package version, a "GitHub" link to the repo, the command `npx @amit-kap/glaze init` with a copy button, and "Prerequisites" with React 19 and Tailwind 4, each with its logo.
-- A side panel on the left of every page, always visible on wide screens, is a tree: "Introduction" and "Showcase" (the grid), a line, "Typography" and "Colors", a line, then the nine sections with their components under them. A component opens its page. Sections start closed, open and close by their names, and the one holding the open page opens by itself. On phones it is a sheet, opened from the top bar, and closes on a choice.
+- A side panel on the left of every page (on the right in right-to-left), always visible on wide screens, is a tree: "Introduction" and "Showcase" (the grid), a line, "Typography" and "Colors", a line, then the nine sections with their components under them. A component opens its page. Sections start closed, open and close by their names, and the one holding the open page opens by itself. On phones it is a sheet, opened from the top bar, and closes on a choice.
 - There is no theme menu, view options or Tokens tab.
 
 ## Foundation pages

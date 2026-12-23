@@ -200,3 +200,7 @@ Agents search this file for a number; they never read it whole.
 ## Highlight at the end of a list
 
 79. The highlight layer lands with `--motion-ease-standard` in place of `--motion-ease-spring` when it moves down and the room below its row is less than a quarter of the distance. Reason: the layer is part of the list's scroll range, so the overshoot (5% in Nova, 35px on a jump to the end) made the list scrollable past its end for a moment and a `scroll-list` faded over the highlighted row. Not chosen: clamping the position in CSS (it needs a registered property and gives up `translate`); a non-overshooting travel everywhere (the glide is meant to feel physical); leaving the component and waiting longer in the test.
+
+## Showcase side panel in right-to-left
+
+80. The showcase reads `dir` from `<html>` and passes its `Sidebar` `side="right"` in right-to-left. `Sidebar`'s `side` stays physical. Reason: that is how shadcn's Sidebar is used in right-to-left, and an app that asked for `left` keeps getting left. Not chosen: a logical `side` in the library (it would move the panel of every right-to-left app that uses it today); holding the panel on the left (the page would not mirror).
