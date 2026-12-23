@@ -4,7 +4,7 @@ import { Button } from "@amit-kap/glaze/components/button"
 import { CodeBlock } from "@amit-kap/glaze/components/code-block"
 import { ControlRow } from "./controls"
 import type { Spec, Value } from "./types"
-import { defaultsOf, hashOf, readValues } from "./url"
+import { defaultsOf, hashOf, readValues, routeOf } from "./url"
 
 // The address holds the settings. It is replaced, not pushed, so Back leaves
 // the page instead of undoing one change at a time.
@@ -14,11 +14,14 @@ function useSettings(id: string, spec: Spec) {
   )
   React.useEffect(() => {
     // The address changed from outside: a link, or typed.
-    const read = () =>
-      setValues(readValues(spec.controls, window.location.hash))
+    const read = () => {
+      // Another page's address leaves this one as it is until it goes.
+      if (routeOf(window.location.hash)[0] === id)
+        setValues(readValues(spec.controls, window.location.hash))
+    }
     window.addEventListener("hashchange", read)
     return () => window.removeEventListener("hashchange", read)
-  }, [spec])
+  }, [id, spec])
 
   const write = (next: Record<string, Value>) => {
     setValues(next)

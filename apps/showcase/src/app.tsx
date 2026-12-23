@@ -2,6 +2,8 @@ import * as React from "react"
 
 import { SidebarProvider } from "@amit-kap/glaze/components/sidebar"
 import { Toaster } from "@amit-kap/glaze/components/toast"
+import { routeOf } from "./playground/url"
+import { ready } from "./preload"
 import { FOUNDATIONS } from "./shell/foundations"
 import { GridPage } from "./shell/grid-page"
 import { SidePanel } from "./shell/side-panel"
@@ -9,11 +11,28 @@ import { TopBar } from "./shell/top-bar"
 import { ComponentView } from "./variants/component-view"
 import { findPage, type Component } from "./variants/sections"
 
+// The address of the page on screen. It follows the address bar once what the
+// next page shows has loaded, so going there shows no placeholder.
+let shown = typeof window === "undefined" ? "" : window.location.hash
+let latest = 0
+
 // Hash routes, so the static site needs no server rules: #/ is the overview,
 // #/button is the Button page. Foundation pages work the same way.
 function subscribe(callback: () => void) {
-  window.addEventListener("hashchange", callback)
-  return () => window.removeEventListener("hashchange", callback)
+  const follow = () => {
+    const turn = ++latest
+    const hash = window.location.hash
+    void ready(hash).then(() => {
+      // A later change of address has its own turn.
+      if (turn !== latest) return
+      shown = hash
+      callback()
+    })
+  }
+  window.addEventListener("hashchange", follow)
+  // The address may have changed before anything listened.
+  if (window.location.hash !== shown) follow()
+  return () => window.removeEventListener("hashchange", follow)
 }
 
 function useRoute(): {
@@ -22,12 +41,12 @@ function useRoute(): {
 } {
   const hash = React.useSyncExternalStore(
     subscribe,
-    () => window.location.hash,
+    () => shown,
     // The build pre-renders the overview (scripts/prerender.mjs).
     () => ""
   )
   // What follows "?" is a playground's settings, not part of the page.
-  const [id, part] = hash.replace(/^#\/?/, "").split("?")[0].split("/")
+  const [id, part] = routeOf(hash)
   return {
     active: FOUNDATIONS.find((page) => page.id === id) ?? findPage(id),
     // For the tests only, on the dev server: `#/<id>/stories` shows the

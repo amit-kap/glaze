@@ -34,12 +34,6 @@
 
 ## Open items
 
-- **T134** `bug` **Grey box on a first click**
-
-  Clicking to a component page, Colors or Typography for the first time shows a grey placeholder box for about 300ms.
-
-  Done when: a first click to such a page shows no grey box and no empty page.
-
 ---
 
 ## Needs input

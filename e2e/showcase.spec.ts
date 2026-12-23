@@ -355,6 +355,42 @@ test.describe("Showcase", () => {
     tracked.expectNone()
   })
 
+  test("a first click to a page shows no loading placeholder", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    const content = page.getByTestId("playground")
+    // A first visit to each, so the dev server has compiled what a click asks.
+    for (const id of ["button", "button-group", "colors"]) {
+      await page.goto(`${showcase}#/${id}`)
+      await expect(content.first()).toBeVisible()
+    }
+    // A new document: the clicks below are its first to these pages.
+    await page.goto("about:blank")
+    await page.addInitScript(() =>
+      new MutationObserver(() => {
+        if (document.querySelector("[data-testid=page-loading]"))
+          document.documentElement.dataset.placeholder = "shown"
+      }).observe(document, { childList: true, subtree: true })
+    )
+    await page.goto(showcase)
+    const heading = page.getByRole("heading", { level: 1 })
+    for (const [link, title] of [
+      [page.getByRole("link", { name: "Button", exact: true }), "Button"],
+      [page.getByRole("link", { name: "Next: Button Group" }), "Button Group"],
+      [page.getByRole("link", { name: "Colors", exact: true }), "Colors"],
+    ] as const) {
+      await link.first().click()
+      await expect(heading).toHaveText(title)
+      await expect(content.first()).toBeVisible()
+    }
+    await expect(page.locator("html")).not.toHaveAttribute(
+      "data-placeholder",
+      "shown"
+    )
+    tracked.expectNone()
+  })
+
   test("the side panel does not scroll sideways", async ({ page }) => {
     await page.goto(`${showcase}#/button`)
     const panel = page.locator("[data-slot=sidebar-content]")

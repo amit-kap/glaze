@@ -8,6 +8,10 @@ type Controls = Record<string, Control>
 
 export const TEXT_LIMIT = 200
 
+/** The page an address names and, after a slash, the part of it. */
+export const routeOf = (hash: string) =>
+  hash.replace(/^#\/?/, "").split("?")[0].split("/")
+
 export const defaultsOf = (controls: Controls): Record<string, Value> =>
   Object.fromEntries(
     Object.entries(controls).map(([name, control]) => [name, control.default])
