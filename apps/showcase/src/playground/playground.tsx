@@ -64,7 +64,7 @@ export function Playground({ id, spec }: { id: string; spec: Spec }) {
           >
             <div className="flex items-center justify-between">
               <h2 className="text-body font-strong">Controls</h2>
-              <Button variant="ghost" size="xs" onClick={reset}>
+              <Button variant="ghost" onClick={reset}>
                 Reset
               </Button>
             </div>

@@ -40,7 +40,7 @@ Every component, and the Typography and Colors foundation pages. Chart, Data Tab
 - The page column is up to 1280px wide.
 - Title row, description and import line as on a component page. Then the playground: a framed preview, at least 480px high, with a 280px panel of controls beside it, which stays in view while the preview and code scroll past. The panel moves under the preview when the column is narrower than 768px, as on phones.
 - Under the preview, the code for what it shows, with a copy button. Only what differs from the defaults is written.
-- The panel has a Reset button. Its controls are choices (a segmented control, or chips past four options), switches, text, a count with − and + buttons, and an icon that is on or off, at the start or end. Switches come last. A control that would do nothing is left out (the inset slider's on the default one, and the other way round).
+- The panel has a Reset button. Its controls, all the default size, are choices (a segmented control, or chips past four options), switches, text, a count with − and + buttons, and an icon that is on or off, at the start or end. Switches come last. A control that would do nothing is left out (the inset slider's on the default one, and the other way round).
 - The address holds what differs from the defaults (`#/button?variant=outline&size=lg`). It is replaced, not added to the history, and a value a control does not offer is ignored.
 - A playground page has no Variants, Sizes, States or Compositions; its stories stay in Storybook. On the dev server only, `#/<id>/stories` shows them in the showcase, for the tests.
 - Button: variant, size, icon only, disabled, loading, label and icon. "Icon only" takes the matching icon size and shows only the icon, named by the label.

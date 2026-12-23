@@ -34,12 +34,6 @@
 
 ## Open items
 
-- **T132** `ux` **Calmer component pages with default-size controls**
-
-  Component pages draw a line under the heading block, and the playground's controls are extra small.
-
-  Done when: there is no line between the heading block and what follows, and every playground control is the default size.
-
 ---
 
 ## Needs input

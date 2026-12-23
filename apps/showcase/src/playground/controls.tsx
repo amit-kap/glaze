@@ -43,7 +43,6 @@ function Choice({
     return (
       <SegmentedControl
         label={label}
-        size="xs"
         fullWidth
         value={value}
         onValueChange={onChange}
@@ -54,7 +53,6 @@ function Choice({
     <ToggleGroup
       aria-label={label}
       variant="outline"
-      size="xs"
       spacing={1}
       className="w-full flex-wrap"
       value={[value]}
@@ -96,7 +94,6 @@ function Field({ control, value, onChange }: Props) {
     case "boolean":
       return (
         <Switch
-          size="sm"
           aria-label={label}
           checked={value as boolean}
           onCheckedChange={onChange}
@@ -108,7 +105,7 @@ function Field({ control, value, onChange }: Props) {
         <ButtonGroup aria-label={label} className="self-start">
           <Button
             variant="outline"
-            size="icon-xs"
+            size="icon"
             aria-label="Fewer"
             disabled={count <= control.min}
             onClick={() => onChange(count - 1)}
@@ -120,7 +117,7 @@ function Field({ control, value, onChange }: Props) {
           </ButtonGroupText>
           <Button
             variant="outline"
-            size="icon-xs"
+            size="icon"
             aria-label="More"
             disabled={count >= control.max}
             onClick={() => onChange(count + 1)}
@@ -140,7 +137,6 @@ function Field({ control, value, onChange }: Props) {
         />
       ) : (
         <Input
-          size="xs"
           aria-label={label}
           maxLength={TEXT_LIMIT}
           value={value as string}

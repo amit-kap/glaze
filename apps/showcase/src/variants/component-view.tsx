@@ -76,7 +76,7 @@ function Body({
     </section>
   ))
   return (
-    <div className="divide-y">
+    <div>
       <div className="mt-3 flex flex-col items-start gap-4 pb-10">
         {description && <Description text={description} />}
         {loaded.importLine && (
@@ -90,11 +90,9 @@ function Body({
         )}
       </div>
       {spec ? (
-        <div className="pt-10">
-          <Playground id={entry.id} spec={spec} />
-        </div>
+        <Playground id={entry.id} spec={spec} />
       ) : (
-        groups
+        <div className="divide-y [&>:first-child]:pt-0">{groups}</div>
       )}
     </div>
   )

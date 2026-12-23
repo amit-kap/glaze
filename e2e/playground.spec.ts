@@ -445,3 +445,39 @@ test.describe("Playground", () => {
     })
   }
 })
+
+test("a component page has no line under its heading, and default-size controls", async ({
+  page,
+}) => {
+  await page.goto(`${showcase}#/button`)
+  const playground = page.getByTestId("playground")
+  await expect(playground).toBeVisible()
+  // nothing between the import line and the playground draws a line
+  expect(
+    await playground.evaluate((node) => {
+      let lines = 0
+      for (
+        let el: Element | null = node;
+        el?.tagName !== "MAIN";
+        el = el!.parentElement
+      )
+        for (const part of [el!, el!.previousElementSibling])
+          if (part && part !== node) {
+            const style = getComputedStyle(part)
+            lines += parseFloat(style.borderTopWidth)
+            lines += parseFloat(style.borderBottomWidth)
+          }
+      return lines
+    })
+  ).toBe(0)
+
+  // the default size is 32px
+  const controls = page.getByTestId("playground-controls")
+  for (const part of [
+    controls.getByRole("button", { name: "Reset" }),
+    controls.getByRole("button", { name: "outline" }),
+    controls.getByRole("radiogroup", { name: "Size" }),
+    controls.getByRole("textbox", { name: "Label" }),
+  ])
+    expect((await part.boundingBox())!.height).toBe(32)
+})
