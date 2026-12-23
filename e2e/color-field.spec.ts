@@ -145,7 +145,7 @@ test.describe("ColorField long value in right-to-left", () => {
     return input
   }
 
-  // Focused and edited, a long value scrolls as the browser does it left-to-right.
+  // Focused, clicked or edited, a long value looks the same as left-to-right.
   for (const state of [
     "unfocused",
     "focused",
@@ -179,7 +179,17 @@ test.describe("ColorField long value in right-to-left", () => {
           expect(await input.evaluate((node) => node.scrollLeft)).toBe(0)
           await expect(input).toHaveCSS("direction", "ltr")
         }
-        return input.screenshot()
+        // Just moved, the field may be captured blank or half painted: take it
+        // until two pictures in a row agree and are not blank (under 200 bytes).
+        let picture = await input.screenshot()
+        await expect
+          .poll(async () => {
+            const before = picture
+            picture = await input.screenshot()
+            return picture.length > 200 && picture.equals(before)
+          })
+          .toBe(true)
+        return picture
       }
       const ltr = await shot("ltr")
       const rtl = await shot("rtl")
@@ -216,5 +226,83 @@ test.describe("ColorField long value in right-to-left", () => {
       node.closest<HTMLElement>('[data-slot="color-field"]')!.dir = "ltr"
     })
     expect(await align()).toBe("left")
+  })
+})
+
+// The keyboard focus selects all of a value; what shows of it is its start.
+test.describe("ColorField long value focused with the keyboard", () => {
+  const long = "var(--muted-foreground)"
+  const open = async (page: Page, dir: "ltr" | "rtl") => {
+    await page.goto(`${showcase}#/color-field/stories`)
+    const input = page.getByRole("textbox", {
+      name: "Inherited variable",
+      exact: true,
+    })
+    await expect(input).toHaveValue(long)
+    await page.evaluate(async (dir) => {
+      document.documentElement.dir = dir
+      await document.fonts.ready
+    }, dir)
+    // Too long for the box, or there is nothing to test.
+    expect(
+      await input.evaluate((node) => node.scrollWidth - node.clientWidth)
+    ).toBeGreaterThan(0)
+    return input
+  }
+  const state = (input: Locator) =>
+    input.evaluate((node: HTMLInputElement) => ({
+      scrolled: node.scrollLeft,
+      selected: [node.selectionStart, node.selectionEnd],
+    }))
+  const start = { scrolled: 0, selected: [0, long.length] }
+
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`shows its start after Tab, ${dir}`, async ({ page }) => {
+      const input = await open(page, dir)
+      // The swatch is the tab stop before the text field.
+      await input
+        .locator("xpath=preceding-sibling::button")
+        .evaluate((node: HTMLElement) => node.focus())
+      await page.keyboard.press("Tab")
+      await expect(input).toBeFocused()
+      expect(await state(input)).toEqual(start)
+    })
+
+    // A dialog's focus trap wraps Tab round by calling `focus()`, and the
+    // browser then scrolls to the caret, which a new value has at its end.
+    test(`shows its start when Tab moves focus by script, ${dir}`, async ({
+      page,
+    }) => {
+      const input = await open(page, dir)
+      await input.evaluate((node) => {
+        const stop = document.createElement("button")
+        stop.textContent = "Last stop"
+        stop.onkeydown = (event) => {
+          if (event.key !== "Tab") return
+          event.preventDefault()
+          node.focus()
+        }
+        document.body.append(stop)
+        stop.focus()
+      })
+      await page.keyboard.press("Tab")
+      await expect(input).toBeFocused()
+      expect(await state(input)).toEqual(start)
+    })
+  }
+
+  test("a caret put there afterwards stays", async ({ page }) => {
+    const input = await open(page, "ltr")
+    await input.focus()
+    await input.press("End")
+    expect((await state(input)).scrolled).toBeGreaterThan(0)
+    const end = await state(input)
+    // A click in the focused field moves the caret, not the text.
+    await input.click({ position: { x: 30, y: 8 } })
+    const clicked = await state(input)
+    expect(clicked.scrolled).toBe(end.scrolled)
+    expect(clicked.selected[0]).toBe(clicked.selected[1])
+    expect(clicked.selected[0]).toBeGreaterThan(0)
+    expect(clicked.selected[0]).toBeLessThan(long.length)
   })
 })

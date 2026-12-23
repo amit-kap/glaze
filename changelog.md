@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T130** `bug` ColorField shows a value's end on focus: a long value now shows its start when focus is moved by script, as when Tab wraps round a dialog (an ordinary Tab already did).
 - **T129** `bug` Other pure helpers fail in server components: `contrastLevel`, `shortcutKeys`, `gradientCss`, `navigationMenuTriggerStyle`, `tabsListVariants`, `numberFieldVariants`, `checker` and `FONT_WEIGHTS` now work in a Next.js server component from the same import paths.
 - **T128** `bug` SegmentedControl highlight stays after a direction switch: when `dir` changes while the page is open, the sliding highlight and the `Tabs` indicator now move to the selected option.
 - **T127** `bug` Import line is reversed in right-to-left: code blocks and the code the showcase shows now read left to right on a right-to-left page.
