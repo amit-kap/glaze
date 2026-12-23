@@ -76,6 +76,19 @@ export function useHighlightLayer<T extends HTMLElement>(
         const entering = snap || !scope.hasAttribute("data-highlight")
         if (entering) scope.setAttribute("data-highlight-entering", "")
         const { x, y } = offsetWithin(row, scope)
+        // The spring overshoots, and past the last row that stretches the
+        // scroll range for a moment (a scroll-list's fade then flashes over
+        // the row). A move down with no room for the overshoot lands without.
+        const travel =
+          y -
+          (parseFloat(
+            getComputedStyle(scope, "::after").translate.split(" ")[1] ?? ""
+          ) || 0)
+        const room = contentEnd(scope) - y - row.offsetHeight
+        scope.toggleAttribute(
+          "data-highlight-landing",
+          room < travel * OVERSHOOT
+        )
         scope.style.setProperty("--highlight-x", `${x}px`)
         scope.style.setProperty("--highlight-y", `${y}px`)
         scope.style.setProperty("--highlight-w", `${row.offsetWidth}px`)
@@ -138,6 +151,20 @@ export function useHighlightLayer<T extends HTMLElement>(
       }
     },
     [forwardedRef, follow, rows, selector, attribute]
+  )
+}
+
+// More than a spring overshoots, as a share of the distance (Nova's: 5%).
+const OVERSHOOT = 0.25
+
+/** Where the list's own content ends, without the layer. */
+function contentEnd(scope: HTMLElement) {
+  return Math.max(
+    0,
+    ...Array.from(
+      scope.children as HTMLCollectionOf<HTMLElement>,
+      (child) => child.offsetTop + child.offsetHeight || 0
+    )
   )
 }
 

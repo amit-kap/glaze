@@ -914,28 +914,37 @@ test.describe("Studio Advanced panel", () => {
     tracked.expectNone()
   })
 
-  test("Weights shows the weight in use at every Tone step", async ({
-    page,
-  }) => {
+  /** A new theme with the Tone slider at the quietest step. */
+  async function newThemeAtQuietest(page: Page) {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(studio)
     await page.getByTestId("new-theme").click()
-    const tone = page
+    await page
       .getByRole("group", { name: "Tone, quiet to bold" })
       .getByRole("slider")
-    const seen = new Set<string>()
-    for (let step = 0; step <= 10; step++) {
-      await tone.focus()
-      await page.keyboard.press("Home")
+      .focus()
+    await page.keyboard.press("Home")
+  }
+
+  /** The weights the preview wears: normal, medium, strong. */
+  const weights = (page: Page) =>
+    preview(page)
+      .first()
+      .evaluate((el) => {
+        const css = getComputedStyle(el)
+        return ["normal", "medium", "strong"].map((name) =>
+          css.getPropertyValue(`--weight-${name}`).trim()
+        )
+      })
+
+  // One test a step, so each has a test's time of its own.
+  for (let step = 0; step <= 10; step++) {
+    test(`Weights shows the weight in use at Tone step ${step}`, async ({
+      page,
+    }) => {
+      await newThemeAtQuietest(page)
       for (let i = 0; i < step; i++) await page.keyboard.press("ArrowRight")
-      const wanted = await preview(page)
-        .first()
-        .evaluate((el) => {
-          const css = getComputedStyle(el)
-          return ["normal", "medium", "strong"].map((name) =>
-            css.getPropertyValue(`--weight-${name}`).trim()
-          )
-        })
+      const wanted = await weights(page)
       await openTool(page, "Type", "Weights")
       for (const [i, name] of ["Normal", "Medium", "Strong"].entries()) {
         const group = page.getByRole("radiogroup", { name, exact: true })
@@ -947,14 +956,17 @@ test.describe("Studio Advanced panel", () => {
         expect(
           await group.evaluate((el) => el.scrollWidth - el.clientWidth)
         ).toBeLessThanOrEqual(0)
-        seen.add(wanted[i])
       }
-      await page
-        .getByRole("button", { name: "Back", exact: true })
-        .first()
-        .click()
+    })
+  }
+
+  test("Tone makes weights between the hundreds", async ({ page }) => {
+    await newThemeAtQuietest(page)
+    const seen = new Set(await weights(page))
+    for (let step = 1; step <= 10; step++) {
+      await page.keyboard.press("ArrowRight")
+      for (const weight of await weights(page)) seen.add(weight)
     }
-    // Tone does make weights between the hundreds.
     expect([...seen]).toContain("450")
   })
 

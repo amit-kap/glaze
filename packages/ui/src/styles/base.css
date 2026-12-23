@@ -392,6 +392,11 @@
     opacity: 1;
   }
 
+  /* no overshoot where it would run past the end of the list */
+  &[data-highlight-landing]::after {
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
   /* a fresh entry appears on its row instead of travelling from the last one */
   &[data-highlight-entering]::after {
     transition-property: opacity;

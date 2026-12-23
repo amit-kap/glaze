@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T120** `chore` Steady the browser tests that flake: the browser suite passes under load with no retries. One cause was in the library: the highlight in Command, menus and Select overshot the end of a list on a jump to the last row, flashing the bottom fade over it, and now lands there without overshoot; the two longest tests are split.
 - **T119** `bug` SegmentedControl fullWidth ignores icon-only options: a horizontal `fullWidth` control with `iconOnly` now shares its width equally between the options, which are square otherwise.
 - **T109** `feat` A shortcut recorder (from Duet): the new `ShortcutRecorder` is a button of `Kbd` chips that records the next key press while nothing else on the page hears it; `shortcutKeys` names the keys for macOS or elsewhere.
 - **T108** `feat` Read a theme token's colour in script (from Duet): `resolveToken(name, mode)` from `@amit-kap/glaze/theme` gives the colour the browser paints for a token in light or dark as a hex, and `null` on the server.

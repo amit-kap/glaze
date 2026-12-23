@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T120** `chore` **Steady the browser tests that flake**
-
-  Under load three tests passed only on a rerun or retry: the scroll-fade command list, the Studio Tone step test, and the icon-width test that walks every component in one go and timed out.
-
-  Done when: the full browser suite passes repeatedly with no retries while the machine is busy.
-
 - **T121** `bug` **Showcase side panel covers content in right-to-left**
 
   With `dir="rtl"` on the whole showcase page, the side panel lies over the left edge of the content.

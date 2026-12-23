@@ -60,6 +60,16 @@ async function clearance(scroller: Locator, row: string) {
   }, row)
 }
 
+// Resolves after a whole frame: the second callback runs once the first
+// one's frame is out.
+const nextFrame = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done()))
+      )
+  )
+
 // Presses a key and checks the highlighted row stays clear of the fade, for
 // every step. A step with no highlighted row (a combobox hands it back to the
 // input between the last and first row) is skipped.
@@ -73,8 +83,9 @@ async function walk(
   let checked = 0
   for (let i = 0; i < steps; i++) {
     await page.keyboard.press(key)
-    // The scroll and the animation it drives settle within a frame or two.
-    await page.waitForTimeout(60)
+    // The fade is driven by the scroll position, so it has caught up with the
+    // key's scroll once a frame has been rendered.
+    await nextFrame(page)
     const gap = await clearance(scroller, row)
     if (gap === null) continue
     expect(gap, `${key} #${i + 1}`).toBeGreaterThanOrEqual(-0.5)
@@ -198,6 +209,42 @@ test.describe("Lists that scroll", () => {
     await walk(page, scroller, row, "ArrowDown", 32)
     await walk(page, scroller, row, "ArrowUp", 32)
     for (const key of ["End", "Home"]) await walk(page, scroller, row, key, 1)
+  })
+
+  test("the gliding highlight never stretches the list past its end", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/command/stories`)
+    await page
+      .locator('[data-story="Scrollable"]')
+      .getByRole("button", { name: "Open Menu" })
+      .click()
+    const scroller = page.getByRole("dialog").locator("[cmdk-list]")
+    await expect(scroller).toHaveAttribute("data-highlight", "")
+    // Long enough for the travel to be held still and stepped through.
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty("--duration-fast", "10s")
+    )
+    const height = await scroller.evaluate((node) => node.scrollHeight)
+
+    // From the first row to the last, where the spring has nowhere to go.
+    await page.keyboard.press("End")
+    const tallest = await scroller.evaluate((node) => {
+      const travel = node
+        .getAnimations({ subtree: true })
+        .filter(
+          (a) =>
+            a instanceof CSSTransition && a.transitionProperty === "translate"
+        )
+      let tallest = travel.length ? 0 : Number.NaN
+      for (const animation of travel) animation.pause()
+      for (let ms = 0; ms <= 10_000; ms += 100) {
+        for (const animation of travel) animation.currentTime = ms
+        tallest = Math.max(tallest, node.scrollHeight)
+      }
+      return tallest
+    })
+    expect(tallest).toBe(height)
   })
 
   test("a sidebar's content fades where it has more and keeps a focused row clear", async ({

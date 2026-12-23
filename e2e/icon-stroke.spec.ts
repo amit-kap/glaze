@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
+import { findPage } from "../apps/showcase/src/variants/sections"
 import { ports } from "../playwright.config"
 import { storiesRoute } from "./helpers"
 
@@ -14,6 +15,8 @@ const components = readdirSync(
 )
   .filter((file) => file.endsWith(".stories.tsx"))
   .map((file) => file.replace(".stories.tsx", ""))
+
+const groupSize = 10
 
 const scale = 8
 test.use({ deviceScaleFactor: scale })
@@ -123,20 +126,31 @@ test.describe("Icon line width", () => {
     expect((await audit(page, "1.25px")).wrong).toEqual([])
   })
 
-  test("every icon of every component takes it", async ({ page }) => {
-    test.slow()
-    await page.goto(showcase)
-    let icons = 0
-    for (const id of components) {
-      await page.goto(`${showcase}#/${storiesRoute(id)}`)
-      await expect(page.getByTestId("story-example").first()).toBeVisible()
-      await setStroke(page, "1.25px")
-      const found = await audit(page, "1.25px")
-      expect(found.wrong, id).toEqual([])
-      icons += found.count
-    }
-    expect(icons).toBeGreaterThan(100)
-  })
+  // In groups, so each part has a test's time of its own.
+  for (let start = 0; start < components.length; start += groupSize) {
+    const group = components.slice(start, start + groupSize)
+    test(`every icon of every component takes it: ${group[0]} to ${group.at(-1)}`, async ({
+      page,
+    }) => {
+      await page.goto(showcase)
+      let icons = 0
+      for (const id of group) {
+        await page.goto(`${showcase}#/${storiesRoute(id)}`)
+        // This component's page, not the one before it, with its stories in.
+        // The dev server compiles a page on its first visit, which on a busy
+        // machine takes longer than an assertion's usual wait.
+        await expect(page.locator("h1").first()).toHaveText(findPage(id)!.name)
+        await expect(page.getByTestId("story-example").first()).toBeVisible({
+          timeout: 20_000,
+        })
+        await setStroke(page, "1.25px")
+        const found = await audit(page, "1.25px")
+        expect(found.wrong, id).toEqual([])
+        icons += found.count
+      }
+      expect(icons).toBeGreaterThan(100)
+    })
+  }
 
   test("Studio sets it on the preview only, and exports it", async ({
     page,
