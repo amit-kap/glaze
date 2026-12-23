@@ -12,13 +12,15 @@ export const themeOptions = {
 } as const
 
 /** The showcase, as the client renders it and the build pre-renders it. */
-export function Root() {
+export function Root({ waiting = false }: { waiting?: boolean }) {
   return (
     <StrictMode>
       <ThemeProvider {...themeOptions}>
-        <TooltipProvider>
-          <App />
-        </TooltipProvider>
+        {waiting ? null : (
+          <TooltipProvider>
+            <App />
+          </TooltipProvider>
+        )}
       </ThemeProvider>
     </StrictMode>
   )
