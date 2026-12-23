@@ -176,7 +176,10 @@ function Colors() {
                   data-swatch={token}
                   className={cn("h-16 rounded-control border", fill)}
                 />
-                <code className="font-mono text-caption text-muted-foreground">
+                <code
+                  dir="ltr"
+                  className="font-mono text-caption text-muted-foreground"
+                >
                   --{token}
                 </code>
               </li>
@@ -218,7 +221,10 @@ function Specimens({ rows, base }: { rows: string[][]; base?: string }) {
         >
           <div className="flex w-32 flex-col">
             <span className="text-body font-medium">{name}</span>
-            <code className="font-mono text-caption text-muted-foreground">
+            <code
+              dir="ltr"
+              className="font-mono text-caption text-muted-foreground"
+            >
               {className}
             </code>
           </div>

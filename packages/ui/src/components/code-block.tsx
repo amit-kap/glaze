@@ -67,7 +67,9 @@ function CodeBlock({
       )}
       {...props}
     >
+      {/* code reads left to right in any language */}
       <pre
+        dir="ltr"
         data-slot="code-block-text"
         className={cn(
           "min-w-0 flex-1 p-2 font-mono text-caption select-text",

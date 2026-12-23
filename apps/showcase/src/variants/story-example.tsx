@@ -71,7 +71,9 @@ export function StoryExample({ id, entry, meta }: Props) {
           {entry.name}
         </span>
         {entry.code && (
-          <code className="font-mono text-muted-foreground">{entry.code}</code>
+          <code dir="ltr" className="font-mono text-muted-foreground">
+            {entry.code}
+          </code>
         )}
       </div>
       <div

@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T127** `bug` **Import line is reversed in right-to-left**
-
-  On showcase component pages the import line is laid out right-to-left: the closing quote jumps to the start, and at 768px the start of the code is cut off.
-
-  Done when: in right-to-left the import line reads left to right and shows its start.
-
 - **T128** `bug` **SegmentedControl highlight stays after a direction switch**
 
   If `dir` changes while the page is open, the highlight stays at its old place, on an option that is not selected.

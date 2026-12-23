@@ -106,7 +106,7 @@ These hold for every change.
 12. Exported CSS starts with a comment naming the theme format and the Glaze baseline.
 13. A theme can be saved, exported as a file and reopened in Studio with the same result.
 14. Merges to `main` are squash merges.
-15. Every component works under `dir="rtl"`: sides use logical utilities (`ms-`, `pe-`, `inset-s`, `text-start`), and a transform or arrow that has a direction mirrors with `rtl:`. `e2e/rtl.spec.ts` checks it.
+15. Every component works under `dir="rtl"`: sides use logical utilities (`ms-`, `pe-`, `inset-s`, `text-start`), and a transform or arrow that has a direction mirrors with `rtl:`. Code is the exception and reads left to right in any language: `CodeBlock`'s text, `typeset`'s code blocks and inline code, and the code the showcase shows. `e2e/rtl.spec.ts` checks it.
 
 ## Success test
 

@@ -19,7 +19,11 @@ function Description({ text }: { text: string }) {
       {text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
         if (part.startsWith("`"))
           return (
-            <code key={i} className="font-mono text-caption text-foreground">
+            <code
+              key={i}
+              dir="ltr"
+              className="font-mono text-caption text-foreground"
+            >
               {part.slice(1, -1)}
             </code>
           )

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T127** `bug` Import line is reversed in right-to-left: code blocks and the code the showcase shows now read left to right on a right-to-left page.
 - **T126** `bug` CommandDialog scrolls short while still opening: a key pressed while a `CommandDialog` is still zooming open now scrolls all the way to its row.
 - **T134** `bug` Grey box on a first click: a click to a component page, Colors or Typography now opens straight on the page, as a reload does.
 - **T133** `bug` Grey box and grid flash on reload: a reload of a component page, Colors or Typography now opens straight on the page, without the grid or a loading box first.

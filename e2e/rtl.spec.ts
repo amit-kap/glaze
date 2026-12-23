@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 
 import { ports } from "../playwright.config"
 import { storiesRoute, trackErrors } from "./helpers"
@@ -154,5 +154,65 @@ test.describe("RTL", () => {
     await handle.focus()
     await page.keyboard.press("ArrowRight")
     await expect(handle).toBeFocused()
+  })
+
+  // Code reads left to right in any language (decision 55): the characters of
+  // each line run from left to right, and the first one is in view.
+  const codeOrder = (locator: Locator) =>
+    locator.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      const range = document.createRange()
+      const chars: DOMRect[] = []
+      let node: Node | null
+      while ((node = walker.nextNode())) {
+        for (let i = 0; i < node.textContent!.length; i++) {
+          if (!node.textContent![i].trim()) continue
+          range.setStart(node, i)
+          range.setEnd(node, i + 1)
+          chars.push(range.getBoundingClientRect())
+        }
+      }
+      const reversed = chars.some((c, i) => {
+        const prev = chars[i - 1]
+        return prev && Math.abs(c.top - prev.top) < 2 && c.left < prev.left
+      })
+      const startShows =
+        chars[0].left >= box.left - 1 && chars[0].right <= box.right + 1
+      return { reversed, startShows }
+    })
+  const leftToRight = { reversed: false, startShows: true }
+
+  const openRtl = async (page: Page, route: string) => {
+    await page.setViewportSize({ width: 768, height: 900 })
+    await page.goto(`${showcase}#/${route}`)
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl"
+    })
+  }
+
+  test("a component page's code reads left to right", async ({ page }) => {
+    await openRtl(page, "button")
+    const importLine = page.getByTestId("import-line").locator("pre")
+    expect(await codeOrder(importLine)).toEqual(leftToRight)
+    const code = page.getByTestId("playground-code").locator("pre")
+    expect(await codeOrder(code)).toEqual(leftToRight)
+    await page.getByRole("button", { name: "About Glaze" }).click()
+    const install = page.getByText("npx @amit-kap/glaze init")
+    expect(await codeOrder(install)).toEqual(leftToRight)
+  })
+
+  test("a story's label code reads left to right", async ({ page }) => {
+    await openRtl(page, storiesRoute("button"))
+    const labels = page.getByTestId("story-label").locator("code")
+    await expect(labels.first()).toBeVisible()
+    for (const label of await labels.all())
+      expect(await codeOrder(label)).toEqual(leftToRight)
+  })
+
+  test("token names read left to right", async ({ page }) => {
+    await openRtl(page, "colors")
+    const name = page.locator("code", { hasText: "--primary" }).first()
+    expect(await codeOrder(name)).toEqual(leftToRight)
   })
 })
