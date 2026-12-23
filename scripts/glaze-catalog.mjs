@@ -262,7 +262,11 @@ const componentsDir = join(ui, "components")
 const consumers = new Map()
 for (const file of walk(componentsDir)) {
   const source = withShared(read(file))
-  const name = relative(componentsDir, file).replace(/\.tsx?$/, "")
+  // name.client and name.shared are parts of the component "name".
+  const name = relative(componentsDir, file).replace(
+    /(\.client|\.shared)?\.tsx?$/,
+    ""
+  )
   for (const [token, utilities] of utilityOf) {
     const used = [...utilities].some((utility) =>
       new RegExp(`${utility}(?![\\w-])`).test(source)

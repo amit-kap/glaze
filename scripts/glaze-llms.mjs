@@ -8,6 +8,7 @@
 // example taken from its stories.
 
 import {
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -73,13 +74,19 @@ function dedent(code, column) {
     .join("\n")
 }
 
-function readComponent(file) {
-  const sf = parse(file)
+// A component is name.tsx, plus name.client.tsx and name.shared.tsx where it is
+// split for server components. Its exports are the ones name.tsx has.
+function readComponent(slug) {
   const exports = []
   const variants = {}
   const slots = new Set()
-  walk(sf, (n) => {
+  const [main, ...parts] = ["", ".client", ".shared"]
+    .map((part) => join(componentsDir, `${slug}${part}.tsx`))
+    .filter((file) => existsSync(file))
+    .map(parse)
+  const visit = (sf) => (n) => {
     if (
+      sf === main &&
       ts.isExportDeclaration(n) &&
       n.exportClause &&
       ts.isNamedExports(n.exportClause)
@@ -116,10 +123,11 @@ function readComponent(file) {
       const v = text(n.initializer)
       if (v) slots.add(v)
     }
-  })
+  }
+  for (const sf of [main, ...parts]) walk(sf, visit(sf))
   // The menus take their parts from lib/menu-parts, which puts the menu's own
   // name in front of each part's slot.
-  const menu = sf.text.match(/createMenuParts\("([\w-]+)"/)?.[1]
+  const menu = main.text.match(/createMenuParts\("([\w-]+)"/)?.[1]
   if (menu) {
     const shared = readFileSync(
       join(root, "packages/ui/src/lib/menu-parts.tsx"),
@@ -196,14 +204,14 @@ const storyId = (title, name = "docs") =>
 
 const storyFiles = new Set(readdirSync(storiesDir))
 const entries = readdirSync(componentsDir)
-  .filter((f) => f.endsWith(".tsx"))
+  .filter((f) => f.endsWith(".tsx") && !/\.(client|shared)\./.test(f))
   .sort()
   .map((f) => {
     const slug = f.replace(/\.tsx$/, "")
     const story = storyFiles.has(`${slug}.stories.tsx`)
       ? readStory(join(storiesDir, `${slug}.stories.tsx`))
       : {}
-    return { slug, ...readComponent(join(componentsDir, f)), ...story }
+    return { slug, ...readComponent(slug), ...story }
   })
 
 const site = "https://glaze.amitkap.com"

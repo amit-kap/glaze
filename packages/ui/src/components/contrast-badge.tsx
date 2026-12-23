@@ -1,5 +1,3 @@
-"use client"
-
 import { contrastRatio, parseColor } from "@amit-kap/glaze/lib/color"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { Badge } from "@amit-kap/glaze/components/badge"

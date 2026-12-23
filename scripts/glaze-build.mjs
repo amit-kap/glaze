@@ -33,7 +33,7 @@ const walk = (dir) =>
     statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]
   )
 const self = new RegExp(
-  `(["'])${pkg.name}/((?:components|lib|hooks)/[\\w-]+)\\1`,
+  `(["'])${pkg.name}/((?:components|lib|hooks)/[\\w.-]+)\\1`,
   "g"
 )
 for (const file of walk(dist).filter((f) => /\.(js|d\.ts)$/.test(f))) {

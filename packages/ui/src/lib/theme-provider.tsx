@@ -134,9 +134,11 @@ export function useTheme() {
  * `"sunken"` or `"--sunken"`. The mode on screen is read as the page has it;
  * the other one as a `.light` or `.dark` part of the page paints it.
  *
- * `null` on the server, and for a token that is not set or is not a colour. It
- * reads the page as it is now, so call it in an effect, and again after the
- * theme or the mode changes.
+ * Call it in a client component, not in a server component: a Next.js server
+ * component that calls it throws. While a client component renders on the
+ * server it gives `null`, and so does a token that is not set or is not a
+ * colour. It reads the page as it is now, so call it in an effect, and again
+ * after the theme or the mode changes.
  */
 export function resolveToken(
   name: string,
