@@ -501,7 +501,14 @@
     ]
   },
   "segmented-control": {
-    "Variants": ["Default", "WithIcons", "IconOnly", "Vertical", "FullWidth"],
+    "Variants": [
+      "Default",
+      "WithIcons",
+      "IconOnly",
+      "Vertical",
+      "FullWidth",
+      "FullWidthIconOnly"
+    ],
     "Sizes": ["SizeExtraSmall", "SizeDefault", "SizeLarge"],
     "States": ["DisabledOption"],
     "Compositions": ["OptionAttributes", "IconRail"]

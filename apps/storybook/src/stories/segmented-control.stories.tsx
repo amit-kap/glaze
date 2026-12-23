@@ -131,6 +131,12 @@ export const FullWidth: Story = {
   },
 }
 
+// Icon-only options of a `fullWidth` control share the width too.
+export const FullWidthIconOnly: Story = {
+  args: { ...IconOnly.args, fullWidth: true },
+  render: FullWidth.render,
+}
+
 // --- Attributes and an icon rail -------------------------------------------
 
 const panels = [

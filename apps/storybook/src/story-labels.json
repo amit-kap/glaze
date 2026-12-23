@@ -1818,6 +1818,10 @@
     "FullWidth": {
       "label": "Full width"
     },
+    "FullWidthIconOnly": {
+      "label": "Full width, icons only",
+      "code": "fullWidth, iconOnly"
+    },
     "SizeExtraSmall": {
       "label": "Extra small, 24px",
       "code": "size=\"xs\""

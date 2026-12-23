@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T119** `bug` SegmentedControl fullWidth ignores icon-only options: a horizontal `fullWidth` control with `iconOnly` now shares its width equally between the options, which are square otherwise.
 - **T109** `feat` A shortcut recorder (from Duet): the new `ShortcutRecorder` is a button of `Kbd` chips that records the next key press while nothing else on the page hears it; `shortcutKeys` names the keys for macOS or elsewhere.
 - **T108** `feat` Read a theme token's colour in script (from Duet): `resolveToken(name, mode)` from `@amit-kap/glaze/theme` gives the colour the browser paints for a token in light or dark as a hex, and `null` on the server.
 - **T107** `feat` An end slot in ColorField (from Duet): `ColorField` takes `endAdornment`, a muted word such as "Default" inside the field after the value, which moves neither the value nor the swatch.

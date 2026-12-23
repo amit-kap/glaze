@@ -101,3 +101,31 @@ test.describe("SegmentedControl options", () => {
     })
   }
 })
+
+test.describe("SegmentedControl fullWidth", () => {
+  test("shares the width equally between icon-only options", async ({
+    page,
+  }) => {
+    const story = await open(page, "FullWidthIconOnly")
+    const control = story.locator("[data-slot=segmented-control]")
+    // How far the options are from each other in width, and how much of the
+    // track they leave empty beyond its 2px padding on each side.
+    await expect
+      .poll(() =>
+        control.evaluate((node) => {
+          const widths = [...node.querySelectorAll("[role=radio]")].map(
+            (item) => item.getBoundingClientRect().width
+          )
+          return {
+            options: widths.length,
+            uneven: Math.round(Math.max(...widths) - Math.min(...widths)),
+            empty: Math.round(
+              node.getBoundingClientRect().width -
+                widths.reduce((sum, width) => sum + width, 4)
+            ),
+          }
+        })
+      )
+      .toEqual({ options: 3, uneven: 0, empty: 0 })
+  })
+})

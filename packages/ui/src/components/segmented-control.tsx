@@ -132,8 +132,11 @@ function SegmentedControl<T extends string>({
               orientation === "vertical"
                 ? [columnHeight[size], "w-full flex-none justify-start"]
                 : "h-full",
+              iconOnly && "px-0 group-data-[size=xs]/segmented-control:px-0",
+              // Square, unless a full-width row shares its width between them.
               iconOnly &&
-                "aspect-square flex-none px-0 group-data-[size=xs]/segmented-control:px-0",
+                !(fullWidth && orientation === "horizontal") &&
+                "aspect-square flex-none",
               iconOnly && orientation === "vertical" && "justify-center",
               itemClassName,
               className

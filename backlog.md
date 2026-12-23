@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T119** `bug` **SegmentedControl fullWidth ignores icon-only options**
-
-  `fullWidth` says the options share the width, but with `iconOnly` they stay square.
-
-  Done when: icon-only options of a `fullWidth` control share the width equally.
-
 - **T120** `chore` **Steady the browser tests that flake**
 
   Under load three tests passed only on a rerun or retry: the scroll-fade command list, the Studio Tone step test, and the icon-width test that walks every component in one go and timed out.
