@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T135** `bug` **KbdGroup may reverse keys in right-to-left**
-
-  `KbdGroup` follows the page direction, so a combination such as ⌘ K may show as K ⌘ (from reading the code, not tried). `ShortcutRecorder` already keeps its keys left to right.
-
-  Done when: in right-to-left a `KbdGroup` shows its keys in the order written.
-
 - **T136** `bug` **Sidebar highlight is 1px off on sub-buttons**
 
   `SidebarMenuSub` is shifted by 1px with a transform, which the highlight layer's measurement ignores.

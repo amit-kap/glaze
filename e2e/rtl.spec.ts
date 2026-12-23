@@ -215,4 +215,48 @@ test.describe("RTL", () => {
     const name = page.locator("code", { hasText: "--primary" }).first()
     expect(await codeOrder(name)).toEqual(leftToRight)
   })
+
+  test("a KbdGroup shows its keys in the order written", async ({ page }) => {
+    await openRtl(page, storiesRoute("kbd"))
+    const group = page.locator("[data-slot=kbd-group]").first()
+    await expect(group).toBeVisible()
+    /** The keys as they stand from left to right. */
+    const shown = () =>
+      group.evaluate((el) =>
+        [...el.querySelectorAll("[data-slot=kbd]")]
+          .sort(
+            (a, b) =>
+              a.getBoundingClientRect().left - b.getBoundingClientRect().left
+          )
+          .map((key) => key.textContent)
+      )
+    const written = await group.locator("[data-slot=kbd]").allTextContents()
+    expect(written.length).toBeGreaterThan(1)
+    for (const each of await page.locator("[data-slot=kbd-group]").all()) {
+      const lefts = await each
+        .locator("[data-slot=kbd]")
+        .evaluateAll((keys) =>
+          keys.map((key) => key.getBoundingClientRect().left)
+        )
+      expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+    }
+
+    // A caller's own `dir` wins.
+    await group.evaluate((el) => el.setAttribute("dir", "rtl"))
+    expect(await shown()).toEqual([...written].reverse())
+    await group.evaluate((el) => el.setAttribute("dir", "ltr"))
+    expect(await shown()).toEqual(written)
+
+    // A left-to-right part of a right-to-left page keeps the order too.
+    await group.evaluate((el) => {
+      el.removeAttribute("dir")
+      el.parentElement!.setAttribute("dir", "ltr")
+    })
+    expect(await shown()).toEqual(written)
+
+    // The group keeps the page's direction, so a margin on its start side
+    // (`ms-auto`) stays on the right.
+    await group.evaluate((el) => el.parentElement!.removeAttribute("dir"))
+    await expect(group).toHaveCSS("direction", "rtl")
+  })
 })

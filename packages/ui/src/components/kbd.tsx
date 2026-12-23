@@ -20,7 +20,13 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <kbd
       data-slot="kbd-group"
-      className={cn("inline-flex items-center gap-1", className)}
+      // A combination reads left to right in any language. The row is turned
+      // round, not the direction, so the group's own logical margins (`ms-auto`)
+      // still follow the page. A group with its own `dir` follows that.
+      className={cn(
+        "inline-flex items-center gap-1 [&:dir(rtl):not([dir])]:flex-row-reverse",
+        className
+      )}
       {...props}
     />
   )
