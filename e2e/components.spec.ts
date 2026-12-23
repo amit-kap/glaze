@@ -374,13 +374,15 @@ test.describe("Components", () => {
     page,
   }) => {
     const pages = [
-      ["card/stories", "card-title"],
-      ["", "dialog-title"], // the grid's Dialog cell, opened below
-      ["questionnaire/stories", "questionnaire-title"],
+      ["card/stories", "card-title", "Card · Glaze"],
+      ["", "dialog-title", "Glaze"], // the grid's Dialog cell, opened below
+      ["questionnaire/stories", "questionnaire-title", "Questionnaire · Glaze"],
     ] as const
     for (const leading of [1.5, 2]) {
-      for (const [route, slot] of pages) {
+      for (const [route, slot, title] of pages) {
         await page.goto(`${showcase}#/${route}`)
+        // The page before stays up until this one has loaded.
+        await expect(page).toHaveTitle(title)
         if (slot === "dialog-title")
           await page
             .locator("[data-cell=dialog]")

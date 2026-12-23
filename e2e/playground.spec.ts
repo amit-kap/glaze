@@ -198,8 +198,13 @@ test.describe("Playground", () => {
     page,
   }) => {
     const tracked = trackErrors(page)
-    for (const id of ["select", "combobox"]) {
+    for (const [id, name] of [
+      ["select", "Select"],
+      ["combobox", "Combobox"],
+    ]) {
       await page.goto(`${showcase}#/${id}`)
+      // The page before stays up until this one has loaded.
+      await expect(page).toHaveTitle(`${name} · Glaze`)
       const field = parts(page).preview.getByRole("combobox")
       await field.click()
       await page.getByRole("option", { name: "Banana" }).click()
@@ -272,8 +277,13 @@ test.describe("Playground", () => {
   }
 
   test("side and align move the popup", async ({ page }) => {
-    for (const id of ["popover", "dropdown-menu", "tooltip"]) {
+    for (const [id, name] of [
+      ["popover", "Popover"],
+      ["dropdown-menu", "Dropdown Menu"],
+      ["tooltip", "Tooltip"],
+    ]) {
       await page.goto(`${showcase}#/${id}?side=right&align=end`)
+      await expect(page).toHaveTitle(`${name} · Glaze`)
       const target = parts(page).preview.getByRole("button")
       if (id === "tooltip") await target.hover()
       else await target.click()
