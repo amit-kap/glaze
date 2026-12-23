@@ -190,6 +190,82 @@ export const slab = (shape: THREE.Shape, thick: number, round: number) =>
     curveSegments: 40,
   }).translate(0, 0, round)
 
+/**
+ * A pipe that comes down from the ceiling into a lid at y = 0: a collar, a
+ * straight or stepped run with couplings, and a valve wheel facing the viewer.
+ * `sight` shows what runs through it, in a glass length above the collar.
+ */
+export function feed(
+  kit: Kit,
+  radius: number,
+  { step = 0, sight }: { step?: number; sight?: Role } = {}
+) {
+  const group = new THREE.Group()
+  const long = 40
+  const plain = { cast: false } as const
+  const coupling = (x: number, y: number) =>
+    put(
+      group,
+      kit.mesh(kit.drum(radius * 1.45, radius, radius * 0.3), "metal", plain),
+      x,
+      y
+    )
+  put(
+    group,
+    kit.mesh(kit.drum(radius * 1.9, radius * 0.9, radius * 0.35), "metal")
+  )
+  const high = sight ? 3.6 : 4.4
+  if (step) {
+    // Up, across and up again.
+    const turn = 2.6
+    const path = [
+      new THREE.Vector3(0, 0.1, 0),
+      new THREE.Vector3(0, turn, 0),
+      new THREE.Vector3(step, turn, 0),
+      new THREE.Vector3(step, high + 0.1, 0),
+    ]
+    put(group, kit.mesh(kit.pipe(path, radius, 0.6), "pipe", plain))
+  }
+  const from = step ? high : 0
+  put(
+    group,
+    kit.mesh(
+      new THREE.CylinderGeometry(radius, radius, long, 32),
+      "pipe",
+      plain
+    ),
+    step,
+    from + long / 2
+  )
+  if (sight) {
+    const r = radius * 1.12
+    const tube = new THREE.CylinderGeometry(r, r, 1.2, 40)
+    put(group, kit.mesh(tube, sight, plain), 0, 1.5)
+    const shine = new THREE.CapsuleGeometry(0.05, 0.6, 6, 16)
+    const mark = kit.mesh(shine, "glassMark", { ink: 0, cast: false })
+    put(group, mark, -r * 0.62, 1.55, r * 0.78)
+    coupling(0, 0.75)
+    coupling(0, 2)
+  }
+  for (const y of [high, high + 5, high + 10]) coupling(step, y)
+  // The valve, between the first two couplings.
+  const valve = put(group, new THREE.Group(), step, high + 1.6)
+  const stem = kit.drum(radius * 0.4, radius + 0.45, 0.05).rotateX(Math.PI / 2)
+  put(valve, kit.mesh(stem, "metal", plain))
+  const wheel = new THREE.Group()
+  put(valve, wheel, 0, 0, radius + 0.45)
+  const rim = radius * 1.35
+  put(
+    wheel,
+    kit.mesh(new THREE.TorusGeometry(rim, 0.09, 14, 40), "paint", plain)
+  )
+  for (const a of [0.4, 0.4 + Math.PI / 2]) {
+    const spoke = new THREE.CylinderGeometry(0.06, 0.06, rim * 2, 12)
+    put(wheel, kit.mesh(spoke.rotateZ(a), "paint", { ...plain, ink: 0.6 }))
+  }
+  return group
+}
+
 /** A belt from x = from to x = to in its own frame, with rollers and legs. */
 export function belt(kit: Kit, from: number, to: number, depth: Depth) {
   const group = new THREE.Group()
@@ -376,7 +452,7 @@ export function shaker(kit: Kit, depth: Depth, seed: number, turn: number) {
   )
   add(kit.drum(1.44, 0.34, 0.13), "metal", 6.16)
   add(kit.dome(1.2, 0.8), "frame", 6.32)
-  add(new THREE.SphereGeometry(0.24, 28, 18), "pipe", 7.2)
+  put(group, feed(kit, 0.26, { step: 1.5 }), 0, 7.02).rotation.y = turn
 
   // The glass: its far wall seen from inside, and a line round its edges.
   const glass = new THREE.CylinderGeometry(1.28, 1.28, 1.8, 64, 1, true)

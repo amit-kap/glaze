@@ -28,21 +28,20 @@ export function oven(kit: Kit) {
     0,
     foot + h
   )
-  // A stubby chimney.
-  put(
-    group,
-    kit.mesh(kit.drum(0.5, 1.35, 0.1), "pipe"),
-    -0.45,
-    foot + h + 0.1,
-    -0.9
-  )
-  put(
-    group,
-    kit.mesh(kit.drum(0.7, 0.3, 0.12), "metal"),
-    -0.45,
-    foot + h + 1.3,
-    -0.9
-  )
+  // The chimney: a wide foot on the roof, a short stack and a rain cap.
+  const chimney = put(group, new THREE.Group(), 0, foot + h + 0.15, 0)
+  const stack = (
+    radius: number,
+    height: number,
+    y: number,
+    role: "pipe" | "metal"
+  ) => put(chimney, kit.mesh(kit.drum(radius, height, 0.12), role), 0, y)
+  stack(0.74, 0.34, 0, "metal")
+  stack(0.45, 2.2, 0.2, "pipe")
+  stack(0.62, 0.32, 2.1, "metal")
+  stack(0.26, 0.5, 2.25, "pipe")
+  const cap = new THREE.ConeGeometry(0.82, 0.52, 48)
+  put(chimney, kit.mesh(cap, "metal"), 0, 2.9)
 
   // The mouth, glowing.
   const mouth = new THREE.Group()

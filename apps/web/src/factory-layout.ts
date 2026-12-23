@@ -30,7 +30,7 @@ export const defaultLayout = {
   wall: -22,
   back: -27,
   items: {
-    boxes: { ...place(-7.8, 0, -24.4), size: 1.02, turn: 32 },
+    boxes: { ...place(-11.6, 0, -24.4), size: 1.02, turn: 32 },
     scooter: { ...place(4.4, 0, -24.2), turn: -19 },
     door: place(9.2, 0, -19),
     moonWindow: place(-15.4, 1.95, -19),

@@ -1,7 +1,7 @@
 import * as THREE from "three"
 
 import { sheet } from "./factory-donut"
-import { HEADER, TANK_RADIUS, put, type Kit } from "./factory-machines"
+import { feed, HEADER, TANK_RADIUS, put, type Kit } from "./factory-machines"
 
 /*
  * The tank of glaze: a glass drum on chunky legs with metal bands, a wavy
@@ -189,7 +189,6 @@ export function tank(kit: Kit) {
     )
   }
   put(group, kit.mesh(new THREE.LatheGeometry(dome, 96), "frame"))
-  put(group, kit.mesh(kit.drum(0.55, 0.28, 0.12), "metal"), 0, 7.95)
-  put(group, kit.mesh(new THREE.SphereGeometry(0.28, 32, 20), "pipe"), 0, 8.42)
+  put(group, feed(kit, 0.42, { sight: "glaze" }), 0, 7.9)
   return { group, materials: [sheenMaterial] }
 }

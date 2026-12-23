@@ -172,6 +172,24 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
   // A fresh donut is on its way out of the oven's mouth.
   const mouth = spot(-1) - 0.7
   put(factory, oven(kit), mouth - OVEN / 2)
+  // Its pipe: up out of the floor behind it, then into its back.
+  const ovenBack = mouth - OVEN
+  const [pipeX, pipeY] = [ovenBack - 5, 2.5]
+  const bend = [
+    new THREE.Vector3(pipeX, -0.2, 0),
+    new THREE.Vector3(pipeX, pipeY, 0),
+    new THREE.Vector3(ovenBack + 0.3, pipeY, 0),
+  ]
+  factory.add(kit.mesh(kit.pipe(bend, 0.5, 0.9), "pipe"))
+  put(factory, kit.mesh(kit.drum(0.9, 0.3, 0.12), "metal"), pipeX, 0)
+  put(factory, kit.mesh(kit.drum(0.68, 0.4, 0.12), "metal"), pipeX, 0.95)
+  for (const [x, radius] of [
+    [0.28, 0.75],
+    [2.9, 0.68],
+  ]) {
+    const collar = kit.drum(radius, 0.36, 0.12).rotateZ(-Math.PI / 2)
+    put(factory, kit.mesh(collar, "metal"), ovenBack - x, pipeY)
+  }
   put(factory, openBox(kit, donuts, TURN), box)
 
   // Around it: flour by the oven, boxes waiting, the scooter by the door.
