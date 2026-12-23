@@ -204,3 +204,7 @@ Agents search this file for a number; they never read it whole.
 ## Showcase side panel in right-to-left
 
 80. The showcase reads `dir` from `<html>` and passes its `Sidebar` `side="right"` in right-to-left. `Sidebar`'s `side` stays physical. Reason: that is how shadcn's Sidebar is used in right-to-left, and an app that asked for `left` keeps getting left. Not chosen: a logical `side` in the library (it would move the panel of every right-to-left app that uses it today); holding the panel on the left (the page would not mirror).
+
+## Combobox with its search in the popup
+
+81. A `Combobox` with its search inside the popup needs `defaultInputValue=""` from the caller; the shared root does not set it. Reason: Base UI starts the search text as the mounted value's label, and until the list has opened once that text filters the closed list, so a value set from outside is not found. The root cannot see where its input will be (the popup is not mounted), and an empty start on every root would leave a field-style combobox blank although it has a value. `Combobox` says so in its doc comment, and the popup stories pass it. Not chosen: a default on the root; reading the root's children to guess the layout (a wrapper component around the input would defeat it); a second root component for the popup layout (one prop does it).

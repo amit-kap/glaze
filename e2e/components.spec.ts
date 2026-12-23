@@ -77,10 +77,25 @@ test.describe("Components", () => {
     await expect(current).toHaveAttribute("aria-selected", "true")
     await expect(current).toHaveAttribute("data-highlighted", "")
     // Nothing is typed in the search, so every family is offered.
-    await expect(page.getByRole("combobox", { name: "Search fonts" })).toHaveValue(
-      ""
-    )
+    await expect(
+      page.getByRole("combobox", { name: "Search fonts" })
+    ).toHaveValue("")
     await expect(list.getByRole("option")).toHaveCount(8)
+  })
+
+  test("a combobox with its search in the popup highlights a value set from outside on its first opening", async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/combobox/stories`)
+    const card = page.locator('[data-story="PopupChangedOutside"]')
+    // The list has never been opened when the value changes.
+    await card.getByRole("button", { name: "Set Australia" }).click()
+    await expect(card.getByRole("combobox")).toHaveText("Australia")
+    await card.getByRole("combobox").click()
+    const list = page.getByRole("listbox")
+    const current = list.getByRole("option", { name: "Australia" })
+    await expect(current).toHaveAttribute("aria-selected", "true")
+    await expect(current).toHaveAttribute("data-highlighted", "")
   })
 
   test("a delayed spinner is not on the page until the delay passes", async ({

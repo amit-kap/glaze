@@ -780,6 +780,10 @@
       "label": "Search inside the popup",
       "code": "<ComboboxTrigger>"
     },
+    "PopupChangedOutside": {
+      "label": "Value set from outside",
+      "code": "value"
+    },
     "ExtraSmall": {
       "label": "Extra small, 24px",
       "code": "size=\"xs\""

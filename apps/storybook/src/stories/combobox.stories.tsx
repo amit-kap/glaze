@@ -60,7 +60,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Autocomplete input with a list of suggestions, for single or multiple (chips) selection. `Combobox` re-exports the Base UI root unchanged, so its props are documented at https://base-ui.com/react/components/combobox.",
+          'Autocomplete input with a list of suggestions, for single or multiple (chips) selection. `Combobox` re-exports the Base UI root unchanged, so its props are documented at https://base-ui.com/react/components/combobox. With the search inside the popup, pass `defaultInputValue=""` to `Combobox`, so a value set from outside is highlighted on the first opening.',
       },
     },
   },
@@ -366,10 +366,16 @@ export const AutoHighlight: Story = {
   ),
 }
 
-// A button trigger with the search input inside the popup, like a select.
+// A button trigger with the search input inside the popup, like a select. The
+// search starts empty (`defaultInputValue=""`). Otherwise it starts as the
+// first value, which filters the closed list and loses a value set from outside.
 export const Popup: Story = {
   render: () => (
-    <Combobox items={countries} defaultValue={countries[0]}>
+    <Combobox
+      items={countries}
+      defaultValue={countries[0]}
+      defaultInputValue=""
+    >
       <ComboboxTrigger
         render={
           <Button
@@ -393,6 +399,48 @@ export const Popup: Story = {
       </ComboboxContent>
     </Combobox>
   ),
+}
+
+// The value also changes from outside the popup, as with undo.
+export const PopupChangedOutside: Story = {
+  render: function Render() {
+    const [country, setCountry] = React.useState<Country | null>(countries[0])
+    return (
+      <div className="flex w-64 flex-col gap-2">
+        <Combobox
+          items={countries}
+          value={country}
+          onValueChange={setCountry}
+          defaultInputValue=""
+        >
+          <ComboboxTrigger
+            render={
+              <Button
+                variant="outline"
+                className="w-full justify-between font-normal"
+              />
+            }
+          >
+            <ComboboxValue />
+          </ComboboxTrigger>
+          <ComboboxContent>
+            <ComboboxInput showTrigger={false} placeholder="Search" />
+            <ComboboxEmpty>No items found.</ComboboxEmpty>
+            <ComboboxList>
+              {(item: Country) => (
+                <ComboboxItem key={item.code} value={item}>
+                  {item.label}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+        <Button variant="outline" onClick={() => setCountry(countries[2])}>
+          Set {countries[2].label}
+        </Button>
+      </div>
+    )
+  },
 }
 
 // --- States ---------------------------------------------------------------

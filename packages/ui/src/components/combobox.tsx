@@ -25,6 +25,12 @@ import {
 import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
 import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
 
+/**
+ * The Base UI combobox root. With the search inside the popup (a
+ * `ComboboxTrigger`, then `ComboboxInput` in `ComboboxContent`), pass
+ * `defaultInputValue=""`. Otherwise the search starts as the first value, and a
+ * value set from outside is not highlighted on the first opening.
+ */
 const Combobox = ComboboxPrimitive.Root
 
 /** The same three sizes as Select, Input and Button. */

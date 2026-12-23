@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T122** `bug` **Search-in-popup comboboxes may lose an outside value**
-
-  FontFamilyPicker lost the highlight for a value set before its first opening, and other comboboxes with the search inside the popup may do the same (not tested).
-
-  Done when: a test shows such a Combobox highlights a value set from outside on its first opening.
-
 - **T123** `bug` **ColorField shows a long value from its end**
 
   In right-to-left, a value too long for the box, such as `var(--muted-foreground)`, shows its tail instead of its start.

@@ -202,7 +202,8 @@
       "Multiple",
       "ClearButton",
       "AutoHighlight",
-      "Popup"
+      "Popup",
+      "PopupChangedOutside"
     ],
     "Sizes": ["ExtraSmall", "SizeDefault", "Large"],
     "States": ["Disabled", "Invalid"],

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T122** `bug` Search-in-popup comboboxes may lose an outside value: they did. Pass `defaultInputValue=""` to a `Combobox` with its search inside the popup, so a value set from outside is highlighted on the first opening; the doc comment and the popup stories now say so.
 - **T121** `bug` Showcase side panel covers content in right-to-left: in right-to-left the side panel now stands on the right, beside the content, and the phone sheet opens from the right.
 - **T120** `chore` Steady the browser tests that flake: the browser suite passes under load with no retries. One cause was in the library: the highlight in Command, menus and Select overshot the end of a list on a jump to the last row, flashing the bottom fade over it, and now lands there without overshoot; the two longest tests are split.
 - **T119** `bug` SegmentedControl fullWidth ignores icon-only options: a horizontal `fullWidth` control with `iconOnly` now shares its width equally between the options, which are square otherwise.
