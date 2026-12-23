@@ -197,7 +197,7 @@ function SidebarFooter({ className, ref, ...props }) {
     return (_jsx("div", { ref: layerRef, "data-slot": "sidebar-footer", "data-sidebar": "footer", "data-sidebar-scope": "", className: cn("highlight-scope flex flex-col gap-2 p-2", className), ...props }));
 }
 function SidebarSeparator({ className, ...props }) {
-    return (_jsx(Separator, { "data-slot": "sidebar-separator", "data-sidebar": "separator", className: cn("mx-2 w-auto bg-sidebar-border", className), ...props }));
+    return (_jsx(Separator, { "data-slot": "sidebar-separator", "data-sidebar": "separator", className: cn("mx-2 bg-sidebar-border data-horizontal:w-auto", className), ...props }));
 }
 function SidebarContent({ className, ref, ...props }) {
     const layerRef = useSidebarHighlight(ref);

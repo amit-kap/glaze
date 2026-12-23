@@ -1,12 +1,12 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { type VariantProps } from "class-variance-authority";
+import { TabsIndicator } from "./tabs.client.js";
 declare function Tabs({ className, orientation, ...props }: TabsPrimitive.Root.Props): import("react").JSX.Element;
 declare const tabsListVariants: (props?: ({
     variant?: "default" | "line" | null | undefined;
     size?: "default" | "xs" | "lg" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 declare function TabsList({ className, variant, size, children, ...props }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>): import("react").JSX.Element;
-declare function TabsIndicator({ className, ...props }: TabsPrimitive.Indicator.Props): import("react").JSX.Element;
 declare function TabsTrigger({ className, children, ...props }: TabsPrimitive.Tab.Props): import("react").JSX.Element;
 declare function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props): import("react").JSX.Element;
 export { Tabs, TabsList, TabsTrigger, TabsContent, TabsIndicator, tabsListVariants, };

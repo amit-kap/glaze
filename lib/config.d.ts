@@ -5,7 +5,7 @@ export declare const builtInThemes: readonly ["nova"];
  * Glaze release this config format and its generated CSS are written against.
  * Keep in step with `packages/ui/package.json`; `npm run check:catalog` does.
  */
-export declare const glazeBaseline = "0.8.0";
+export declare const glazeBaseline = "0.9.0";
 export declare const glazeConfigSchema: z.ZodObject<{
     $schema: z.ZodOptional<z.ZodString>;
     version: z.ZodLiteral<1>;
@@ -61,6 +61,8 @@ export declare const glazeConfigSchema: z.ZodObject<{
             brand: z.ZodOptional<z.ZodString>;
             "brand-ink": z.ZodOptional<z.ZodString>;
             overlay: z.ZodOptional<z.ZodString>;
+            "checker-a": z.ZodOptional<z.ZodString>;
+            "checker-b": z.ZodOptional<z.ZodString>;
             "surface-step": z.ZodOptional<z.ZodString>;
             "severity-critical": z.ZodOptional<z.ZodString>;
             "severity-high": z.ZodOptional<z.ZodString>;
@@ -107,6 +109,8 @@ export declare const glazeConfigSchema: z.ZodObject<{
             brand: z.ZodOptional<z.ZodString>;
             "brand-ink": z.ZodOptional<z.ZodString>;
             overlay: z.ZodOptional<z.ZodString>;
+            "checker-a": z.ZodOptional<z.ZodString>;
+            "checker-b": z.ZodOptional<z.ZodString>;
             "surface-step": z.ZodOptional<z.ZodString>;
             "severity-critical": z.ZodOptional<z.ZodString>;
             "severity-high": z.ZodOptional<z.ZodString>;
@@ -130,6 +134,8 @@ export declare const glazeConfigSchema: z.ZodObject<{
         "space-base": z.ZodOptional<z.ZodString>;
         "control-height": z.ZodOptional<z.ZodString>;
         "list-gap": z.ZodOptional<z.ZodString>;
+        "icon-stroke": z.ZodOptional<z.ZodString>;
+        "checker-size": z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     type: z.ZodOptional<z.ZodObject<{
         "typeface-sans": z.ZodOptional<z.ZodString>;
@@ -241,6 +247,8 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
             brand?: string | undefined;
             "brand-ink"?: string | undefined;
             overlay?: string | undefined;
+            "checker-a"?: string | undefined;
+            "checker-b"?: string | undefined;
             "surface-step"?: string | undefined;
             "severity-critical"?: string | undefined;
             "severity-high"?: string | undefined;
@@ -287,6 +295,8 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
             brand?: string | undefined;
             "brand-ink"?: string | undefined;
             overlay?: string | undefined;
+            "checker-a"?: string | undefined;
+            "checker-b"?: string | undefined;
             "surface-step"?: string | undefined;
             "severity-critical"?: string | undefined;
             "severity-high"?: string | undefined;
@@ -310,6 +320,8 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
         "space-base"?: string | undefined;
         "control-height"?: string | undefined;
         "list-gap"?: string | undefined;
+        "icon-stroke"?: string | undefined;
+        "checker-size"?: string | undefined;
     } | undefined;
     type?: {
         "typeface-sans"?: string | undefined;

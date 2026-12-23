@@ -1,11 +1,9 @@
-"use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu";
 import { cva } from "class-variance-authority";
 import { cn } from "../lib/utils.js";
 import { ChevronDownIcon } from "lucide-react";
-import { usePopupMount } from "../lib/popup-scope.js";
-import { popupLayer, popupSurface } from "../lib/popup-styles.js";
+import { NavigationMenuPositioner } from "./navigation-menu.client.js";
 function NavigationMenu({ align = "start", className, children, ...props }) {
     return (_jsxs(NavigationMenuPrimitive.Root, { "data-slot": "navigation-menu", className: cn("group/navigation-menu relative flex max-w-max flex-1 items-center justify-center", className), ...props, children: [children, _jsx(NavigationMenuPositioner, { align: align })] }));
 }
@@ -21,10 +19,6 @@ function NavigationMenuTrigger({ className, children, ...props }) {
 }
 function NavigationMenuContent({ className, ...props }) {
     return (_jsx(NavigationMenuPrimitive.Content, { "data-slot": "navigation-menu-content", className: cn("data-ending-style:data-activation-direction=left:translate-x-1/2 data-ending-style:data-activation-direction=right:-translate-x-1/2 data-starting-style:data-activation-direction=left:-translate-x-1/2 data-starting-style:data-activation-direction=right:translate-x-1/2 h-full w-auto p-1 transition-[opacity,transform,translate] duration-(--navigation-menu-duration) ease-enter data-ending-style:opacity-0 data-starting-style:opacity-0 data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none", className), ...props }));
-}
-function NavigationMenuPositioner({ className, side = "bottom", sideOffset = 8, align = "start", alignOffset = 0, ...props }) {
-    const { container, scope } = usePopupMount();
-    return scope.wrap(_jsx(NavigationMenuPrimitive.Portal, { container: container, children: _jsx(NavigationMenuPrimitive.Positioner, { side: side, sideOffset: sideOffset, align: align, alignOffset: alignOffset, className: cn(`${popupLayer} h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-(--navigation-menu-duration) ease-enter data-instant:transition-none data-[side=bottom]:before:inset-x-0 data-[side=bottom]:before:-top-2.5`, className), ...props, children: _jsx(NavigationMenuPrimitive.Popup, { ...scope.props, className: cn(popupSurface, "xs:w-(--popup-width) relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) transition-[opacity,transform,width,height,scale,translate] duration-(--navigation-menu-duration) ease-enter outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-(--duration-base) data-starting-style:scale-90 data-starting-style:opacity-0"), children: _jsx(NavigationMenuPrimitive.Viewport, { className: "relative size-full overflow-hidden" }) }) }) }));
 }
 function NavigationMenuLink({ className, ...props }) {
     return (_jsx(NavigationMenuPrimitive.Link, { "data-slot": "navigation-menu-link", className: cn("flex items-center gap-2 rounded-control p-2 text-body transition outline-none hover:bg-hover-fill focus:bg-hover-fill focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid in-data-[slot=navigation-menu-content]:rounded-item data-active:bg-selected-fill data-active:hover:bg-selected-fill data-active:focus:bg-selected-fill [&_svg:not([class*='size-'])]:size-(--icon-size)", className), ...props }));

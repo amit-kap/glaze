@@ -1,5 +1,11 @@
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+/**
+ * The Base UI combobox root. With the search inside the popup (a
+ * `ComboboxTrigger`, then `ComboboxInput` in `ComboboxContent`), pass
+ * `defaultInputValue=""`. Otherwise the search starts as the first value, and a
+ * value set from outside is not highlighted on the first opening.
+ */
 declare const Combobox: typeof ComboboxPrimitive.Root;
 /** The same three sizes as Select, Input and Button. */
 type ComboboxSize = "xs" | "default" | "lg";

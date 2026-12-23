@@ -70,9 +70,25 @@ setDensity("compact") // "comfortable" | "compact"
 
 `setTheme("my-theme")` switches to a custom theme you have imported.
 
+## Read a token's colour in script
+
+`resolveToken(name, mode)` gives the colour the browser paints for a token, as `#RRGGBB`, or `#RRGGBBAA` when it is translucent:
+
+```tsx
+import { resolveToken, useTheme } from "@amit-kap/glaze/theme"
+
+const { theme, mode } = useTheme()
+const [sunken, setSunken] = React.useState<string | null>(null)
+React.useEffect(() => {
+  setSunken(resolveToken("sunken", "dark"))
+}, [theme, mode])
+```
+
+It follows your theme, `var()`, `color-mix()` and `oklch()`. The mode on screen is read as the page has it, including values you set on `<html>`; the other mode is read as a `class="light"` or `class="dark"` part of the page paints it, so a value you override on `:root` alone does not reach it. It works in client components only: a Next.js server component that calls it throws, because the colour is read from the page. While a client component renders on the server it is `null`, and it is also `null` for a token that is not set or is not a colour. A colour outside sRGB is clipped to it. It reads the page at the moment of the call: call it in an effect, after your stylesheets have loaded, and again when the theme changes.
+
 ## No flash on load
 
-Add the inline script to `<head>` so the saved mode applies before the page paints. Pass the same options as the provider:
+Add the inline script to `<head>` so the saved mode applies before the page paints. Pass the same options as the provider. It works in a Next.js server component, such as the root layout:
 
 ```tsx
 import { themeScript } from "@amit-kap/glaze/theme"
@@ -92,6 +108,24 @@ import { CSPProvider } from "@amit-kap/glaze/components/csp-provider"
 
 ;<CSPProvider nonce={nonce}>{app}</CSPProvider>
 ```
+
+## Helpers in server components
+
+These run in a Next.js server component as well as in a client one:
+
+| Helper                           | From                           |
+| -------------------------------- | ------------------------------ |
+| `themeScript`, `themeScriptHash` | `theme`                        |
+| `contrastLevel`                  | `components/contrast-badge`    |
+| `shortcutKeys`                   | `components/shortcut-recorder` |
+| `gradientCss`                    | `components/gradient-editor`   |
+| `navigationMenuTriggerStyle`     | `components/navigation-menu`   |
+| `tabsListVariants`               | `components/tabs`              |
+| `numberFieldVariants`            | `components/number-field`      |
+| `checker`                        | `components/color-swatch`      |
+| `FONT_WEIGHTS`                   | `components/font-picker`       |
+
+A server has no `navigator`, so pass `shortcutKeys` the platform there. `resolveToken` needs the page: call it in a client component.
 
 ## Switches
 

@@ -10,6 +10,12 @@ import { Button } from "./button.js";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, } from "./input-group.js";
 import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react";
 import { usePopupMount } from "../lib/popup-scope.js";
+/**
+ * The Base UI combobox root. With the search inside the popup (a
+ * `ComboboxTrigger`, then `ComboboxInput` in `ComboboxContent`), pass
+ * `defaultInputValue=""`. Otherwise the search starts as the first value, and a
+ * value set from outside is not highlighted on the first opening.
+ */
 const Combobox = ComboboxPrimitive.Root;
 // The icon buttons inside the field follow its size: a step under the field at
 // `xs` (so they sit inside its border), a default button at `lg`.

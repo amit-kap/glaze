@@ -67,6 +67,10 @@
 :where(:root, [data-theme], .dark, .light) {
   /* colour: shadcn's plain aliases. Nova writes the rest as values. */
   --popover: var(--card);
+  /* colour: the checkerboard of the bg-checker utility, declared here too so
+     a section with its own theme follows its own colours */
+  --checker-a: var(--background);
+  --checker-b: var(--border);
   /* --popover as the theme wrote it (its own value, or the card), kept under a
      second name because a popup re-derives --popover on its own element and a
      property cannot refer to itself there */

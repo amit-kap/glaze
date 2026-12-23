@@ -148,6 +148,21 @@
 @utility opacity-disabled {
   opacity: var(--opacity-disabled);
 }
+/* A transparent surface: squares of --checker-size in --checker-a and
+   --checker-b, in screen pixels. An image in --checker-over is painted on top
+   (a swatch's colour, the picker's opacity ramp) and is not inherited. */
+@property --checker-over {
+  syntax: "*";
+  inherits: false;
+}
+@utility bg-checker {
+  background-image:
+    var(--checker-over, linear-gradient(transparent, transparent)),
+    repeating-conic-gradient(var(--checker-b) 0 25%, var(--checker-a) 0 50%);
+  background-size:
+    auto,
+    calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
+}
 @utility tracking-shortcut {
   letter-spacing: var(--tracking-shortcut);
 }
@@ -376,6 +391,11 @@
     opacity: 1;
   }
 
+  /* no overshoot where it would run past the end of the list */
+  &[data-highlight-landing]::after {
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
   /* a fresh entry appears on its row instead of travelling from the last one */
   &[data-highlight-entering]::after {
     transition-property: opacity;
@@ -470,6 +490,18 @@
 @layer base {
   * {
     @apply border-border outline-ring;
+  }
+  /* --icon-stroke (optional theme input): one drawn line width for every
+     Lucide icon, at any size. A style query, so that with the input unset no
+     rule applies and each icon keeps its own stroke. In the base layer, so a
+     stroke utility on one icon still wins. */
+  @container style(--icon-stroke) {
+    .lucide {
+      stroke-width: var(--icon-stroke);
+    }
+    .lucide * {
+      vector-effect: non-scaling-stroke;
+    }
   }
   /* Anything focusable that a component doesn't style itself gets the same
      1px edge in the ring colour that components draw as a border. */

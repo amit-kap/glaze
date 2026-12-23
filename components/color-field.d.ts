@@ -14,12 +14,17 @@ type ColorFieldProps = Omit<React.ComponentProps<"div">, "onChange" | "defaultVa
     /** The notation of the value written to `onValueChange`. Default `"hex"`. */
     format?: ColorFormat;
     placeholder?: string;
+    /**
+     * A word or a small icon at the end of the value's box, muted, for example "Default"
+     * or "Mixed". It also describes the text field to assistive tech.
+     */
+    endAdornment?: React.ReactNode;
     /** Leaves out the opacity field, for colours that are always opaque. */
     hideOpacity?: boolean;
     disabled?: boolean;
     /** Names the colour, for example "Fill colour". */
     "aria-label": string;
 };
-declare function ColorField({ className, value, onValueChange, onValueCommitted, format, placeholder, hideOpacity, disabled, "aria-invalid": ariaInvalid, "aria-label": ariaLabel, ...props }: ColorFieldProps): React.JSX.Element;
+declare function ColorField({ className, value, onValueChange, onValueCommitted, format, placeholder, endAdornment, hideOpacity, disabled, "aria-invalid": ariaInvalid, "aria-label": ariaLabel, ...props }: ColorFieldProps): React.JSX.Element;
 export type { ColorFieldChangeReason, ColorFieldProps };
 export { ColorField };

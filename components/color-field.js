@@ -21,11 +21,16 @@ function readHex(text, alpha) {
     const color = parseColor(`#${digits}`);
     return color ? { ...color, a: alpha } : null;
 }
-function ColorField({ className, value, onValueChange, onValueCommitted, format = "hex", placeholder, hideOpacity = false, disabled = false, "aria-invalid": ariaInvalid, "aria-label": ariaLabel, ...props }) {
+function ColorField({ className, value, onValueChange, onValueCommitted, format = "hex", placeholder, endAdornment, hideOpacity = false, disabled = false, "aria-invalid": ariaInvalid, "aria-label": ariaLabel, ...props }) {
     const color = value === null ? null : parseColor(value);
     const shown = color ? hexDigits(color) : (value ?? "");
     // The text being typed, until it is entered. Null means the field shows the value.
     const [draft, setDraft] = React.useState(null);
+    const endId = React.useId();
+    // `false` too, so `inherited && "Default"` leaves no empty slot.
+    const hasEnd = endAdornment != null &&
+        typeof endAdornment !== "boolean" &&
+        endAdornment !== "";
     const emit = (next, reason) => onValueChange(format === "hex"
         ? formatColor(next, "hex").toUpperCase()
         : formatColor(next, format), next, { reason });
@@ -46,7 +51,16 @@ function ColorField({ className, value, onValueChange, onValueCommitted, format 
                                 , { 
                                     // As the picker writes it, or it would take its own change for
                                     // an outside one and lose the hue on a grey.
-                                    value: color ? formatColor(color, format) : "#000000", defaultFormat: format, onValueChange: (_text, next) => emit(next, "pick") }) })] }), _jsx("input", { "data-slot": "color-field-input", "aria-label": ariaLabel, spellCheck: false, disabled: disabled, "aria-invalid": ariaInvalid, placeholder: placeholder, value: draft ?? shown, className: "h-full min-w-0 flex-1 bg-transparent px-1.5 text-caption tabular-nums outline-none placeholder:text-muted-foreground", onFocus: (event) => event.currentTarget.select(), onChange: (event) => setDraft(event.currentTarget.value), onBlur: (event) => {
+                                    value: color ? formatColor(color, format) : "#000000", defaultFormat: format, onValueChange: (_text, next) => emit(next, "pick") }) })] }), _jsx("input", { "data-slot": "color-field-input", "aria-label": ariaLabel, spellCheck: false, disabled: disabled, "aria-invalid": ariaInvalid, "aria-describedby": hasEnd ? endId : undefined, placeholder: placeholder, value: draft ?? shown, 
+                        // A colour reads left to right in any language, so a long one shows its start.
+                        // Empty, the placeholder keeps the page's direction.
+                        dir: (draft ?? shown) ? "ltr" : undefined, 
+                        // A value that fits stays on the side the field around it starts from.
+                        className: "h-full min-w-0 flex-1 bg-transparent px-1.5 [text-align:-webkit-match-parent] text-caption tabular-nums outline-none placeholder:text-muted-foreground supports-[text-align:match-parent]:[text-align:match-parent]", onFocus: (event) => {
+                            event.currentTarget.select();
+                            // Focus by script, as a focus trap does, scrolls to the caret at the end.
+                            event.currentTarget.scrollLeft = 0;
+                        }, onChange: (event) => setDraft(event.currentTarget.value), onBlur: (event) => {
                             if (draft !== null)
                                 enter(event.currentTarget.value);
                         }, onKeyDown: (event) => {
@@ -58,7 +72,9 @@ function ColorField({ className, value, onValueChange, onValueCommitted, format 
                                 event.preventDefault();
                                 setDraft(null);
                             }
-                        } })] }), hideOpacity ? null : (_jsx(NumberField, { size: "xs", "data-slot": "color-field-opacity", "aria-label": `${ariaLabel}: opacity`, className: "w-16 shrink-0", unit: "%", min: 0, max: 100, "aria-invalid": ariaInvalid, disabled: disabled || color === null, value: color ? Math.round(color.a * 100) : null, onValueChange: (percent, { reason }) => {
+                        } }), hasEnd ? (_jsx("span", { id: endId, "data-slot": "color-field-end", 
+                        // At most half the box, so a long word never hides the value.
+                        className: "max-w-1/2 shrink-0 truncate pe-1.5 text-caption text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-(--icon-size)", children: endAdornment })) : null] }), hideOpacity ? null : (_jsx(NumberField, { size: "xs", "data-slot": "color-field-opacity", "aria-label": `${ariaLabel}: opacity`, className: "w-16 shrink-0", unit: "%", min: 0, max: 100, "aria-invalid": ariaInvalid, disabled: disabled || color === null, value: color ? Math.round(color.a * 100) : null, onValueChange: (percent, { reason }) => {
                     if (color)
                         emit({ ...color, a: percent / 100 }, reason);
                 }, onValueCommitted: () => onValueCommitted?.() }))] }));
