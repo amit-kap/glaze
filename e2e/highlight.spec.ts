@@ -315,6 +315,31 @@ test.describe("Sidebar highlight", () => {
   })
 })
 
+// A sub-menu draws a border and sits in the list's own flow; the layer must
+// still lie exactly on its button, not a pixel beside it.
+test.describe("Sidebar highlight on a sub-button", () => {
+  for (const dir of ["ltr", "rtl"])
+    test(`lies exactly on it, ${dir}`, async ({ page }) => {
+      await page.goto(`${showcase}#/sidebar/stories`)
+      await page.evaluate((dir) => (document.documentElement.dir = dir), dir)
+      const scope = page.locator(
+        "[data-story=Sizes] [data-slot=sidebar-content]"
+      )
+      await scope.evaluate((node) => node.scrollIntoView({ block: "center" }))
+      const row = scope
+        .locator("[data-slot=sidebar-menu-sub-button]:not([data-active])")
+        .first()
+      await row.hover()
+      await page.waitForTimeout(400)
+      const layer = await layerOf(scope)
+      expect(layer.lit).toBe(true)
+      const box = await boxOf(row)
+      // Exactly: expectOn's tolerance would let most of a pixel through.
+      for (const key of ["x", "y", "w", "h"] as const)
+        expect(layer[key] - box[key], key).toBeCloseTo(0, 1)
+    })
+})
+
 // The options change places when `dir` does, with nothing else to say so.
 test.describe("Highlight after a live direction change", () => {
   for (const { name, id, scope, row, layer } of [

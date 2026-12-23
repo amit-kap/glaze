@@ -238,3 +238,7 @@ Agents search this file for a number; they never read it whole.
 ## KbdGroup in right-to-left
 
 89. In right-to-left, a `KbdGroup` with no `dir` of its own reverses its row (`[&:dir(rtl):not([dir])]:flex-row-reverse`), so the keys show in the order written, and keeps the page's direction. A group with `dir="rtl"` runs right to left. Reason: a combination is read like code (55, 86), and a logical margin follows the element's own direction, so `dir="ltr"` on the group would move an `ms-auto` to the wrong side. Not chosen: `dir="ltr"` on the group, as above (`ShortcutRecorder` keeps it on the group it places itself); Tailwind's `rtl:` variant (it also matches a left-to-right part of a right-to-left page).
+
+## Highlight on a sidebar sub-button
+
+90. The sidebar sub-menu and its button take their 1px shifts as relative offsets (`inset-s`), not `translate`, and the highlight layer adds the border of each element it measures through. Reason: `offset*` ignores transforms and counts from inside a border, so the layer sat 1px off a sub-button in left-to-right and 2px in right-to-left. The sidebar looks as before. Not chosen: reading computed `translate` in the hook (browsers disagree on whether a translated element is an `offsetParent`, and a popup's rows can be measured mid-animation).
