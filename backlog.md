@@ -24,6 +24,12 @@
 
   Done when: each of those fields takes an action that shows on hover and keyboard focus inside its frame, without moving or covering the value.
 
+- **T142** `feat` **NumberField steps from zero when empty**
+
+  (from Duet) With `value={null}`, an arrow key or a scrub counts from 0, so a width that reads "Fill" and is drawn 320 wide jumps to 1. Duet handles the keys and the pointer itself, around the field. Detail in `docs/requests/duet.md`.
+
+  Done when: a caller can say what an empty field steps from, and an arrow key and a scrub start there while the placeholder still shows.
+
 ---
 
 ## Open items
