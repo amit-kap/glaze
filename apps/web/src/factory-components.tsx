@@ -65,7 +65,7 @@ function Stacks() {
         if (!event.currentTarget.contains(event.relatedTarget)) hide()
       }}
     >
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-3 justify-items-center px-5 pt-12 pb-20 sm:px-8">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-3 justify-items-center px-8 pt-12 pb-20">
         {stacks.map((boxes, s) => (
           <ul key={s} data-stack className="relative z-1 w-60">
             {boxes.map(({ id, name }, row) => (
@@ -104,7 +104,7 @@ export function ComponentsSection() {
       aria-label="Components"
       className="relative isolate overflow-x-clip pt-64"
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-start justify-between gap-6 px-5 sm:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-start justify-between gap-6 px-8">
         {/* On one line, so that the stacks are in sight with it. */}
         <ComponentsTitle className="max-w-none" />
         <BrowseAll className="mt-1.5" />

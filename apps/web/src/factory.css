@@ -9,9 +9,8 @@
   font-weight: 600;
 }
 
-/* 64px from a laptop up, and three lines that fit a phone. */
 .text-display {
-  font-size: clamp(2.75rem, 4.45vw, 4rem);
+  font-size: 4rem;
   line-height: 1.05;
 }
 
@@ -28,4 +27,12 @@
 }
 .hero-second:hover {
   --mix: 34%;
+}
+
+/* On a tall screen the hero would grow to a tower: a phone's is as high as the
+   window of a laptop. */
+@media (orientation: portrait) {
+  .factory-hero {
+    max-height: max(67.5rem, 75vw);
+  }
 }

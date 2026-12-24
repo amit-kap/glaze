@@ -150,7 +150,7 @@ export function FlavourSection({
   return (
     <section
       aria-label="Themes"
-      className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 pt-24 sm:px-8"
+      className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6 px-8 pt-24"
     >
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div className="flex max-w-3xl flex-col gap-4">
@@ -222,7 +222,7 @@ export function FlavourSection({
             data-theme={flavour.id}
             data-testid="flavour-preview"
             style={{ "--radius": `${radius}rem` } as React.CSSProperties}
-            className="light grid h-88 grid-cols-[1fr_auto_1.15fr] gap-x-12 bg-background px-10 py-10 font-sans text-foreground min-[70rem]:gap-x-18 min-[70rem]:px-14"
+            className="light grid h-88 grid-cols-[1fr_auto_1.15fr] gap-x-18 bg-background px-14 py-10 font-sans text-foreground"
           >
             <Order onSprinkles={(some) => counter.current?.sprinkle(some)} />
             <Day />

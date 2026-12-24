@@ -111,11 +111,9 @@ function frame(
   marks: Marks,
   layout: Layout["scene"]
 ) {
-  // Drawn for 1440 by 900.
-  const scale = Math.min(
-    height / 900,
-    width < 1024 ? width / 900 : (Math.min(width, 1280) / 2 - 32) / 536
-  )
+  // Drawn for 1440 by 900. The words' column has one width, so only the height
+  // of the window sizes the factory, up to where it would reach the words.
+  const scale = Math.min(height / 900, 608 / 536)
   const unit = 34.65 * scale * layout.zoom
   const lens = 2 * Math.tan(THREE.MathUtils.degToRad(FOV) / 2)
   const back = new THREE.Vector3(0, Math.sin(PITCH), Math.cos(PITCH))
@@ -136,8 +134,7 @@ function frame(
   // The words keep their size in a low window while the factory shrinks towards
   // them, so there it steps aside, as far as its last box stays in the picture.
   const low = Math.max(0, 1 - scale)
-  const aside =
-    width < 1024 ? 0 : Math.min(low * 900, Math.max(0, width / 2 - 690 * scale))
+  const aside = Math.min(low * 900, Math.max(0, width / 2 - 690 * scale))
   const x = tank.x - width / 2 - layout.x * scale - aside
   const y =
     tank.y -
@@ -256,7 +253,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
       object.rotation.y = own[i].r + THREE.MathUtils.degToRad(turn)
       object.visible = !hidden
     })
-    room.setCorner(host.clientWidth < 1024 ? -60 : layout.wall, layout.back)
+    room.setCorner(layout.wall, layout.back)
   }
   arrange()
 

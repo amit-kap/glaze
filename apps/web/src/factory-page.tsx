@@ -27,67 +27,55 @@ import type { FlavourState } from "./v2-flavours"
 /*
  * Dev only: the next home page. The donut factory is its hero, and every
  * section below has one thing from the factory in it.
+ *
+ * It is laid out for 1440px and up, and never gets narrower: a smaller window
+ * scrolls sideways, and a phone shows it scaled down (factory.html).
  */
 
-// The lone drip on the left only where it hangs beside the headline, and
-// shorter drips on a phone.
-const drips = defaultIcing.drips.map((drip) => ({
-  ...drip,
-  on: drip.on && (innerWidth >= 1280 || drip.offset < 1000),
-}))
-const icing =
-  innerWidth < 640
-    ? {
-        ...defaultIcing,
-        scale: 0.35,
-        drips: drips.map((drip) => ({
-          ...drip,
-          length: Math.min(drip.length, 80),
-        })),
-      }
-    : { ...defaultIcing, drips }
-
+// It sticks rather than being fixed, so that it scrolls sideways with the page.
 function TopBar() {
   return (
-    <div
-      data-theme="glaze"
-      className="poster fixed inset-x-0 top-0 z-fixed bg-background text-foreground"
-    >
-      <Icing settings={icing} />
-      <header
-        className="relative mx-auto flex w-full max-w-7xl items-center gap-1 px-5 sm:px-8"
-        style={{ height: defaultIcing.barHeight }}
+    <div className="sticky top-0 z-fixed h-0">
+      <div
+        data-theme="glaze"
+        className="poster absolute inset-x-0 top-0 bg-background text-foreground"
       >
-        <a
-          href="./"
-          className="font-wordmark me-auto flex h-control-md items-center gap-2 rounded-control"
+        <Icing settings={defaultIcing} />
+        <header
+          className="relative mx-auto flex w-full max-w-7xl items-center gap-1 px-8"
+          style={{ height: defaultIcing.barHeight }}
         >
-          <Mark className="size-8" />
-          Glaze
-        </a>
-        <nav aria-label="Main" className="hidden items-center gap-4 sm:flex">
-          {siteLinks.map(({ label, href }) => (
+          <a
+            href="./"
+            className="font-wordmark me-auto flex h-control-md items-center gap-2 rounded-control"
+          >
+            <Mark className="size-8" />
+            Glaze
+          </a>
+          <nav aria-label="Main" className="flex items-center gap-4">
+            {siteLinks.map(({ label, href }) => (
+              <Button
+                key={label}
+                variant="ghost"
+                className="font-normal"
+                nativeButton={false}
+                render={<a href={href} />}
+              >
+                {label}
+              </Button>
+            ))}
             <Button
-              key={label}
-              variant="ghost"
+              variant="outline"
               className="font-normal"
               nativeButton={false}
-              render={<a href={href} />}
+              render={<a href={links.github} />}
             >
-              {label}
+              <StarIcon />
+              Star
             </Button>
-          ))}
-          <Button
-            variant="outline"
-            className="font-normal"
-            nativeButton={false}
-            render={<a href={links.github} />}
-          >
-            <StarIcon />
-            Star
-          </Button>
-        </nav>
-      </header>
+          </nav>
+        </header>
+      </div>
     </div>
   )
 }
@@ -124,7 +112,7 @@ function Hero() {
   }, [setLayout])
   return (
     <section
-      className="relative isolate h-svh min-h-200 overflow-hidden"
+      className="factory-hero relative isolate h-svh min-h-200 overflow-hidden"
       style={{ paddingTop: defaultIcing.barHeight }}
     >
       <div
@@ -139,7 +127,7 @@ function Hero() {
           the scene is being arranged, drags go through it. */}
       <div
         className={cn(
-          "mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pt-40 pb-24 sm:px-8 lg:grid-cols-2",
+          "mx-auto grid w-full max-w-7xl grid-cols-2 items-center gap-12 px-8 pt-40 pb-24",
           open
             ? "pointer-events-none *:pointer-events-none [&_*]:pointer-events-none"
             : "pointer-events-none *:pointer-events-auto"
@@ -224,7 +212,8 @@ function Page() {
   }
 
   return (
-    <div className="min-h-svh overflow-x-clip bg-background text-foreground">
+    // 16px under 1440, so that a scroll bar never makes that width scroll.
+    <div className="min-h-svh min-w-356 overflow-x-clip bg-background text-foreground">
       <TopBar />
       <Hero />
       <FlavourSection state={look} onChange={changeLook} />
