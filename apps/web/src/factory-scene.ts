@@ -133,8 +133,17 @@ function frame(
   }
   const tank = flat(marks.tank)
   const foot = Math.max(...marks.box.map((p) => flat(p).y)) - tank.y
-  const x = tank.x - width / 2 - layout.x * scale
-  const y = tank.y - (height * 0.965 - foot / layout.zoom) - layout.y * scale
+  // The words keep their size in a low window while the factory shrinks towards
+  // them, so there it steps aside, as far as its last box stays in the picture.
+  const low = Math.max(0, 1 - scale)
+  const aside =
+    width < 1024 ? 0 : Math.min(low * 900, Math.max(0, width / 2 - 690 * scale))
+  const x = tank.x - width / 2 - layout.x * scale - aside
+  const y =
+    tank.y -
+    (height * 0.965 - foot / layout.zoom) -
+    layout.y * scale -
+    aside * 0.25
   camera.setViewOffset(width, height, x, y, width, height)
   camera.updateProjectionMatrix()
   return { unit, scale }
@@ -578,7 +587,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
     const { unit, scale } = frame(camera, width, height, marks, layout.scene)
-    room.closeLight(camera, height, 32)
+    room.closeLight(camera, height, 32, layout.light)
     frameScale = scale
     arrange()
     renderer.getDrawingBufferSize(m.resolution)

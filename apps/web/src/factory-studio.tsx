@@ -14,7 +14,7 @@ export function StudioSection() {
   return (
     <section
       aria-label="Glaze Studio"
-      className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pt-64 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
     >
       <StudioText />
       <div className="relative aspect-4/3">

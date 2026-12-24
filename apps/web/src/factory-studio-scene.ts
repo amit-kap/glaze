@@ -119,7 +119,7 @@ export function createStudio(host: HTMLElement) {
     },
   })
 
-  letter(fontFamily, [500], () => {
+  letter([[fontFamily, 500]], () => {
     screen.write()
     loop.redraw()
   })

@@ -102,16 +102,14 @@ export function ComponentsSection() {
   return (
     <section
       aria-label="Components"
-      className="relative isolate overflow-x-clip py-24"
+      className="relative isolate overflow-x-clip pt-64"
     >
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-start justify-between gap-6 px-5 sm:px-8">
         {/* On one line, so that the stacks are in sight with it. */}
         <ComponentsTitle className="max-w-none" />
+        <BrowseAll className="mt-1.5" />
       </div>
       <Stacks />
-      <div className="mx-auto flex w-full max-w-7xl px-5 sm:px-8">
-        <BrowseAll />
-      </div>
     </section>
   )
 }

@@ -1,0 +1,31 @@
+/*
+ * The factory page's own face, for the headline, the section titles and the
+ * logo's name. It is unlayered, so it wins over the utilities beside it.
+ */
+.text-display,
+.text-hero,
+.font-wordmark {
+  font-family: "Fredoka Variable", var(--typeface-sans);
+  font-weight: 600;
+}
+
+/* 64px from a laptop up, and three lines that fit a phone. */
+.text-display {
+  font-size: clamp(2.75rem, 4.45vw, 4rem);
+  line-height: 1.05;
+}
+
+/* The hero's second button, in the purple of the machines: mixed from the same
+   two colours as they are (factory-materials.ts), so it holds in every flavour. */
+.hero-second {
+  --mix: 45%;
+  background: color-mix(
+    in srgb,
+    var(--factory-light, #a78bf0) var(--mix),
+    var(--factory-shade, var(--brand-ink, #370277))
+  );
+  color: var(--foreground);
+}
+.hero-second:hover {
+  --mix: 34%;
+}

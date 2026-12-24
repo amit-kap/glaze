@@ -23,12 +23,15 @@ const place = (x: number, y: number, z: number): Place => ({
   hidden: false,
 })
 
-export const defaultLayout = {
+/** The setup for laptops. */
+const laptop = {
   /** The whole picture: pixels on a 1440 by 900 frame, and its size. */
-  scene: { x: 322, y: -133, zoom: 1.17 },
+  scene: { x: 231, y: -65, zoom: 0.85 },
   /** Where the left wall meets the back wall, and how far back that is. */
   wall: -22,
   back: -27,
+  /** The pool of light on the floor, against its own size. */
+  light: { width: 0.68, depth: 0.78 },
   items: {
     boxes: { ...place(-11.6, 0, -24.4), size: 1.02, turn: 32 },
     scooter: { ...place(4.4, 0, -24.2), turn: -19 },
@@ -42,7 +45,21 @@ export const defaultLayout = {
   },
 }
 
-export type Layout = typeof defaultLayout
+export type Layout = typeof laptop
+
+/** Windows at least this wide get the setup for large screens. */
+export const LARGE = 2200
+
+export type Screen = "laptop" | "large"
+export const defaultLayouts: Record<Screen, Layout> = {
+  laptop,
+  large: {
+    ...laptop,
+    scene: { x: 303, y: -148, zoom: 1 },
+    light: { width: 0.64, depth: 0.85 },
+  },
+}
+
 export type Item = keyof Layout["items"]
 
 /** These stand against the back wall, wherever it is. */

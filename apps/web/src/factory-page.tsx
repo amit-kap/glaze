@@ -1,10 +1,12 @@
 import * as React from "react"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-import { CopyIcon, StarIcon } from "lucide-react"
+import { ArrowUpRightIcon, CopyIcon, StarIcon } from "lucide-react"
 
 import "@fontsource-variable/figtree"
+import "@fontsource-variable/fredoka"
 import "./app.css"
+import "./factory.css"
 import { Button } from "@amit-kap/glaze/components/button"
 import { TooltipProvider } from "@amit-kap/glaze/components/tooltip"
 import { ThemeProvider, useTheme } from "@amit-kap/glaze/theme"
@@ -18,7 +20,7 @@ import { createFactory } from "./factory-scene"
 import { StudioSection } from "./factory-studio"
 import { flavours } from "./flavours"
 import { defaultIcing, Icing } from "./icing"
-import { installCommand, links, siteLinks } from "./links"
+import { installCommand, links, newTab, siteLinks } from "./links"
 import { Mark } from "./mark"
 import type { FlavourState } from "./v2-flavours"
 
@@ -93,7 +95,7 @@ function TopBar() {
 function Hero() {
   const scene = React.useRef<HTMLDivElement>(null)
   const factory = React.useRef<ReturnType<typeof createFactory>>(null)
-  const [layout, setLayout] = useLayout()
+  const [layout, setLayout, screen] = useLayout()
   const [item, setItem] = React.useState<Item>("scooter")
   const [open, setOpen] = React.useState(false)
   const latest = React.useRef(layout)
@@ -133,8 +135,8 @@ function Hero() {
           !open && "pointer-events-none"
         )}
       />
-      {/* The live hero's text, exactly (v2-hero.tsx). While the scene is being
-          arranged, drags go through it. */}
+      {/* The live hero's words (v2-hero.tsx), bigger, in three set lines. While
+          the scene is being arranged, drags go through it. */}
       <div
         className={cn(
           "mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pt-40 pb-24 sm:px-8 lg:grid-cols-2",
@@ -144,10 +146,12 @@ function Hero() {
         )}
       >
         <div className="flex flex-col items-start gap-6">
-          <h1 className="max-w-3xl text-display font-medium text-balance">
-            The style layer for your components.
+          <h1 className="text-display">
+            <span className="block">The style layer </span>
+            <span className="block">for your </span>
+            <span className="block">components.</span>
           </h1>
-          <p className="text-hero-body max-w-xl text-muted-foreground">
+          <p className="text-hero-body max-w-md text-balance text-muted-foreground">
             A React component library where every colour, corner and typeface is
             a setting. Change one and every component follows.
           </p>
@@ -156,18 +160,20 @@ function Hero() {
               size="lg"
               className="h-12 px-6 text-title"
               nativeButton={false}
-              render={<a href={links.showcase} />}
+              render={<a href={links.showcase} {...newTab} />}
             >
               Browse components
+              <ArrowUpRightIcon data-icon="inline-end" />
             </Button>
             <Button
               size="lg"
-              className="h-12 px-6 text-title"
+              className="hero-second h-12 px-6 text-title"
               variant="secondary"
               nativeButton={false}
-              render={<a href={links.studio} />}
+              render={<a href={links.studio} {...newTab} />}
             >
               Open Studio
+              <ArrowUpRightIcon data-icon="inline-end" />
             </Button>
           </div>
           <div className="flex h-control-lg w-fit max-w-full items-center gap-2 rounded-control border ps-3 pe-1">
@@ -187,6 +193,7 @@ function Hero() {
       <Panel
         layout={layout}
         setLayout={setLayout}
+        screen={screen}
         item={item}
         setItem={setItem}
         open={open}

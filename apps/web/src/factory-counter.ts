@@ -1,7 +1,7 @@
 import * as THREE from "three"
 
 import { donutMaker, sprinkleRoles } from "./factory-donut"
-import { letter, lettering } from "./factory-lettering"
+import { letter, lettering, TITLE } from "./factory-lettering"
 import { createKit, put, type Kit } from "./factory-machines"
 import { createPalette, type Palette, type Role } from "./factory-materials"
 import {
@@ -318,7 +318,7 @@ function sign(
   const words = lettering(kit, [w, h], {
     ...{ unit: UNIT, font },
     lines: [
-      { text: name, weight: 600, size: 18, foot: 0.45 },
+      { text: name, font: TITLE, weight: 600, size: 20, foot: 0.45 },
       { text: note, weight: 400, size: 12, foot: 0.77 },
     ],
   })
@@ -620,7 +620,11 @@ export function createCounter(host: HTMLElement) {
     },
     draw,
   })
-  letter(fontFamily, [400, 600], () => {
+  const faces: [string, number][] = [
+    [fontFamily, 400],
+    [TITLE, 600],
+  ]
+  letter(faces, () => {
     for (const { name } of samples) name.write()
     loop.redraw()
   })

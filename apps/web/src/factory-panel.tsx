@@ -11,15 +11,25 @@ import { Button } from "@amit-kap/glaze/components/button"
 import { Label } from "@amit-kap/glaze/components/label"
 import { Slider } from "@amit-kap/glaze/components/slider"
 import { Switch } from "@amit-kap/glaze/components/switch"
-import { defaultLayout, type Item, type Layout } from "./factory-layout"
+import {
+  defaultLayouts,
+  LARGE,
+  type Item,
+  type Layout,
+  type Screen,
+} from "./factory-layout"
 
 /*
  * Dev only: places the factory by hand. Drag a thing to move it, or drag
  * anywhere else to move the whole scene; the sliders do the rest. The layout
- * persists in this browser, and "Copy" hands it back as JSON.
+ * persists in this browser, and "Copy" hands it back as JSON. Laptops and large
+ * screens each have their own; the panel changes the one that shows.
  */
 
-export const storageKey = "glaze-factory-layout-3"
+const storageKeys: Record<Screen, string> = {
+  laptop: "glaze-factory-layout-3",
+  large: "glaze-factory-layout-large",
+}
 
 type Tree = { [key: string]: Tree | number | boolean }
 
@@ -48,22 +58,51 @@ function merge(base: Tree, over: Tree): Tree {
   return out
 }
 
+type Layouts = Record<Screen, Layout>
+
+const large = matchMedia(`(min-width: ${LARGE}px)`)
+const currentScreen = (): Screen => (large.matches ? "large" : "laptop")
+const watchScreen = (changed: () => void) => {
+  large.addEventListener("change", changed)
+  return () => large.removeEventListener("change", changed)
+}
+
+function savedLayout(screen: Screen) {
+  const base = defaultLayouts[screen]
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKeys[screen]) ?? "{}")
+    return merge(base, saved) as Layout
+  } catch {
+    return base
+  }
+}
+
+/** The layout for this window's width, a way to change it, and which it is. */
 export function useLayout() {
-  const [layout, setLayout] = React.useState<Layout>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}")
-      return merge(defaultLayout, saved) as Layout
-    } catch {
-      return defaultLayout
-    }
-  })
+  const screen = React.useSyncExternalStore(watchScreen, currentScreen)
+  const [layouts, setLayouts] = React.useState<Layouts>(() => ({
+    laptop: savedLayout("laptop"),
+    large: savedLayout("large"),
+  }))
   React.useEffect(() => {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify(changes(layout, defaultLayout))
-    )
-  }, [layout])
-  return [layout, setLayout] as const
+    for (const each of ["laptop", "large"] as const)
+      localStorage.setItem(
+        storageKeys[each],
+        JSON.stringify(changes(layouts[each], defaultLayouts[each]))
+      )
+  }, [layouts])
+  const setLayout = React.useCallback(
+    (next: React.SetStateAction<Layout>) =>
+      setLayouts((all) => {
+        const now = currentScreen()
+        return {
+          ...all,
+          [now]: typeof next === "function" ? next(all[now]) : next,
+        }
+      }),
+    []
+  )
+  return [layouts[screen], setLayout, screen] as const
 }
 
 const names: Record<Item, string> = {
@@ -118,6 +157,7 @@ function Control({
 export function Panel({
   layout,
   setLayout,
+  screen,
   item,
   setItem,
   open,
@@ -125,6 +165,7 @@ export function Panel({
 }: {
   layout: Layout
   setLayout: React.Dispatch<React.SetStateAction<Layout>>
+  screen: Screen
   item: Item
   setItem: (item: Item) => void
   open: boolean
@@ -142,7 +183,7 @@ export function Panel({
     }))
   async function copy() {
     try {
-      await navigator.clipboard.writeText(JSON.stringify(layout))
+      await navigator.clipboard.writeText(JSON.stringify({ screen, ...layout }))
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
@@ -163,10 +204,17 @@ export function Panel({
   return (
     <aside
       aria-label="Arrange the scene"
-      className="fixed inset-e-4 bottom-4 z-fixed flex w-60 flex-col gap-4 rounded-container border bg-card p-4 text-card-foreground"
+      className="fixed inset-e-4 bottom-4 z-fixed flex max-h-[calc(100svh-2rem)] w-60 flex-col gap-4 overflow-y-auto rounded-container border bg-card p-4 text-card-foreground"
     >
       <div className="flex items-center justify-between">
-        <span className="font-medium">Whole scene</span>
+        <div className="flex flex-col">
+          <span className="font-medium">
+            {screen === "large" ? "Large screens" : "Laptops"}
+          </span>
+          <span className="text-body text-muted-foreground">
+            {screen === "large" ? `${LARGE}px and wider` : `Under ${LARGE}px`}
+          </span>
+        </div>
         <Button
           variant="ghost"
           size="icon-xs"
@@ -216,6 +264,19 @@ export function Panel({
         step={0.1}
         onChange={(wall) => setLayout((l) => ({ ...l, wall }))}
       />
+      {(["width", "depth"] as const).map((side) => (
+        <Control
+          key={side}
+          label={`Light ${side}`}
+          value={layout.light[side]}
+          min={0.3}
+          max={2}
+          step={0.01}
+          onChange={(value) =>
+            setLayout((l) => ({ ...l, light: { ...l.light, [side]: value } }))
+          }
+        />
+      ))}
       <select
         aria-label="Object"
         value={item}
@@ -260,10 +321,10 @@ export function Panel({
         <Button
           variant="secondary"
           className="flex-1"
-          onClick={() => setLayout(defaultLayout)}
+          onClick={() => setLayout(defaultLayouts[screen])}
         >
           <RotateCcwIcon />
-          Reset all
+          Reset
         </Button>
       </div>
     </aside>

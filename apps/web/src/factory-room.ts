@@ -1,5 +1,7 @@
 import * as THREE from "three"
 
+import type { Layout } from "./factory-layout"
+
 import { archShape, put, slab, type Kit } from "./factory-machines"
 import { between, CYCLE, loose, smooth, TAU, type Beat } from "./factory-motion"
 
@@ -35,7 +37,8 @@ const surfaceFragment = /* glsl */ `
   uniform vec3 page;
   uniform vec3 into;
   uniform vec2 fade;
-  uniform float near;
+  // Half its width, and how far it reaches from its middle: back and front.
+  uniform vec3 reach;
   varying vec3 vAt;
   #include <common>
   #include <lights_pars_begin>
@@ -52,7 +55,7 @@ const surfaceFragment = /* glsl */ `
     // 1 inside the pool of light under the line.
     float lit() {
       vec2 p = vAt.xz - vec2(3.0, -9.0);
-      float d = length(p / vec2(29.0, p.y > 0.0 ? near : 20.0));
+      float d = length(p / vec2(reach.x, p.y > 0.0 ? reach.z : reach.y));
       return 1.0 - smoothstep(1.0 - fwidth(d), 1.0, d);
     }
   #endif
@@ -332,8 +335,7 @@ export function createRoom(kit: Kit) {
   const { m } = kit
   const group = new THREE.Group()
   const materials: THREE.Material[] = []
-  // How far the pool of light reaches from its middle towards the viewer.
-  const near = { value: 20 }
+  const reach = { value: new THREE.Vector3(29, 20, 20) }
 
   const surface = (
     geometry: THREE.BufferGeometry,
@@ -349,7 +351,7 @@ export function createRoom(kit: Kit) {
       page: { value: new THREE.Color() },
       into: { value: new THREE.Color() },
       fade: { value: new THREE.Vector2(...fade) },
-      near,
+      reach,
     }
     const material = new THREE.ShaderMaterial({
       lights: true,
@@ -448,28 +450,34 @@ export function createRoom(kit: Kit) {
       for (const run of runs) run.position.x = x + long / 2
     },
     /**
-     * Ends the pool of light inside the frame, in a curve this many pixels above
+     * Sizes the pool of light, and ends it inside the frame, in a curve this many pixels above
      * its foot at the lowest.
      */
-    closeLight(camera: THREE.Camera, height: number, above: number) {
+    closeLight(
+      camera: THREE.Camera,
+      height: number,
+      above: number,
+      { width, depth }: Layout["light"]
+    ) {
+      const half = 29 * width
       const p = new THREE.Vector3()
-      const fits = (reach: number) => {
+      const fits = (front: number) => {
         for (let i = 0; i <= 64; i++) {
           const a = (i / 64) * Math.PI
-          p.set(3 + 29 * Math.cos(a), 0, reach * Math.sin(a) - 9)
+          p.set(3 + half * Math.cos(a), 0, front * Math.sin(a) - 9)
           group.localToWorld(p).project(camera)
           const y = ((p.y + 1) / 2) * height
           if (Math.abs(p.x) <= 1 && y < above) return false
         }
         return true
       }
-      let [least, most] = [2, 24]
+      let [least, most] = [2, 24 * depth]
       for (let i = 0; i < 12; i++) {
-        const reach = (least + most) / 2
-        if (fits(reach)) least = reach
-        else most = reach
+        const front = (least + most) / 2
+        if (fits(front)) least = front
+        else most = front
       }
-      near.value = least
+      reach.value.set(half, 20 * depth, least)
     },
     dispose() {
       for (const material of materials) material.dispose()

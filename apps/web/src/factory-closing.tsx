@@ -16,7 +16,7 @@ export function Closing() {
     <>
       <section
         aria-label="Install"
-        className="mx-auto flex w-full max-w-7xl flex-col items-center gap-8 px-5 pt-24 pb-28 text-center sm:px-8"
+        className="mx-auto flex w-full max-w-7xl flex-col items-center gap-8 px-5 pt-64 pb-28 text-center sm:px-8"
       >
         <div className="flex flex-col items-center gap-4">
           <h2 className="text-hero font-medium text-balance">

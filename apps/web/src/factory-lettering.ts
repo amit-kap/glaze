@@ -3,8 +3,13 @@ import * as THREE from "three"
 import type { Kit } from "./factory-machines"
 import { loose } from "./factory-motion"
 
+/** The face of the page's titles, for a canvas (see factory.css). */
+export const TITLE = '"Fredoka Variable"'
+
 type Line = {
   text: string
+  /** Its own face, where it is not the board's. */
+  font?: string
   weight: number
   /** In pixels, where a unit is `unit` pixels. */
   size: number
@@ -36,8 +41,8 @@ export function lettering(
       const c = canvas.getContext("2d")!
       c.clearRect(0, 0, canvas.width, canvas.height)
       Object.assign(c, { textAlign: "center", fillStyle: "#fff" })
-      for (const { text, weight, size, foot } of lines) {
-        c.font = `${weight} ${4 * size}px ${font}`
+      for (const { text, weight, size, foot, font: own } of lines) {
+        c.font = `${weight} ${4 * size}px ${own ?? font}`
         c.fillText(text, canvas.width / 2, foot * canvas.height)
       }
       picture.needsUpdate = true
@@ -49,9 +54,11 @@ export function lettering(
   }
 }
 
-/** Draws words now, and again once the page's own font is here. */
-export function letter(font: string, weights: number[], write: () => void) {
+/** Draws words now, and again once their fonts are here. */
+export function letter(faces: [string, number][], write: () => void) {
   write()
-  const coming = weights.map((w) => document.fonts.load(`${w} 20px ${font}`))
+  const coming = faces.map(([font, weight]) =>
+    document.fonts.load(`${weight} 20px ${font}`)
+  )
   void Promise.allSettled(coming).then(write)
 }

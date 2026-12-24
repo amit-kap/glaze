@@ -1,5 +1,6 @@
 import * as React from "react"
 import { flushSync } from "react-dom"
+import { ArrowUpRightIcon } from "lucide-react"
 import { Bar, BarChart, XAxis } from "recharts"
 
 import { Button } from "@amit-kap/glaze/components/button"
@@ -16,6 +17,7 @@ import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 import { Switch } from "@amit-kap/glaze/components/switch"
 import { useScene } from "./factory-stage"
 import { type Flavour, flavours } from "./flavours"
+import { links, newTab } from "./links"
 import { type FlavourState, wipeTheme } from "./v2-flavours"
 
 /*
@@ -150,20 +152,32 @@ export function FlavourSection({
       aria-label="Themes"
       className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 pt-24 sm:px-8"
     >
-      <div className="flex max-w-3xl flex-col gap-4">
-        <h2 className="text-hero font-medium text-balance">
-          One library. Pick a flavour.
-        </h2>
-        {/* One sentence a line, so a wrap never lands mid-thought. */}
-        <p className="text-hero-body text-balance text-muted-foreground">
-          <span className="block">
-            Pick one and this whole page changes with it, the factory above
-            included.
-          </span>
-          <span className="block">
-            A theme is a short block of CSS on one attribute.
-          </span>
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-6">
+        <div className="flex max-w-3xl flex-col gap-4">
+          <h2 className="text-hero font-medium text-balance">
+            One library. Pick a flavour.
+          </h2>
+          {/* One sentence a line, so a wrap never lands mid-thought. */}
+          <p className="text-hero-body text-balance text-muted-foreground">
+            <span className="block">
+              Pick one and this whole page changes with it, the factory above
+              included.
+            </span>
+            <span className="block">
+              A theme is a short block of CSS on one attribute.
+            </span>
+          </p>
+        </div>
+        <Button
+          size="lg"
+          variant="outline"
+          className="mt-1.5"
+          nativeButton={false}
+          render={<a href={links.showcase} {...newTab} />}
+        >
+          Browse Showcase
+          <ArrowUpRightIcon />
+        </Button>
       </div>
 
       {/* The counter is as wide as the words' column, with its top, which juts

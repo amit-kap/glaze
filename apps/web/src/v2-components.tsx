@@ -264,12 +264,12 @@ export function ComponentNames() {
   )
 }
 
-export function BrowseAll() {
+export function BrowseAll({ className }: { className?: string }) {
   return (
     <Button
       size="lg"
       variant="outline"
-      className="self-start"
+      className={cn("self-start", className)}
       nativeButton={false}
       render={
         <a href={links.showcase} data-umami-event="glaze-components-browse" />
