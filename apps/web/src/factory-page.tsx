@@ -7,18 +7,24 @@ import "@fontsource-variable/figtree"
 import "./app.css"
 import { Button } from "@amit-kap/glaze/components/button"
 import { TooltipProvider } from "@amit-kap/glaze/components/tooltip"
-import { ThemeProvider } from "@amit-kap/glaze/theme"
+import { ThemeProvider, useTheme } from "@amit-kap/glaze/theme"
 import { cn } from "@amit-kap/glaze/lib/utils"
+import { Closing } from "./factory-closing"
+import { ComponentsSection } from "./factory-components"
+import { FlavourSection } from "./factory-flavours"
 import type { Item } from "./factory-layout"
 import { Panel, useLayout } from "./factory-panel"
 import { createFactory } from "./factory-scene"
+import { StudioSection } from "./factory-studio"
+import { flavours } from "./flavours"
 import { defaultIcing, Icing } from "./icing"
 import { installCommand, links, siteLinks } from "./links"
 import { Mark } from "./mark"
+import type { FlavourState } from "./v2-flavours"
 
 /*
- * Dev only: the donut factory behind a copy of the home page's top bar and
- * hero text, so the frame is judged with the words on it.
+ * Dev only: the next home page. The donut factory is its hero, and every
+ * section below has one thing from the factory in it.
  */
 
 // The lone drip on the left only where it hangs beside the headline, and
@@ -89,7 +95,7 @@ function Hero() {
   const factory = React.useRef<ReturnType<typeof createFactory>>(null)
   const [layout, setLayout] = useLayout()
   const [item, setItem] = React.useState<Item>("scooter")
-  const [open, setOpen] = React.useState(true)
+  const [open, setOpen] = React.useState(false)
   const latest = React.useRef(layout)
   React.useEffect(() => {
     latest.current = layout
@@ -119,7 +125,14 @@ function Hero() {
       className="relative isolate h-svh min-h-200 overflow-hidden"
       style={{ paddingTop: defaultIcing.barHeight }}
     >
-      <div ref={scene} className="absolute inset-0 -z-10" />
+      <div
+        ref={scene}
+        className={cn(
+          "absolute inset-0 -z-10",
+          // The scene can only be dragged while it is being arranged.
+          !open && "pointer-events-none"
+        )}
+      />
       {/* The live hero's text, exactly (v2-hero.tsx). While the scene is being
           arranged, drags go through it. */}
       <div
@@ -183,14 +196,43 @@ function Hero() {
   )
 }
 
+function Page() {
+  const { setTheme } = useTheme()
+  const [look, setLook] = React.useState<FlavourState>({
+    flavour: flavours[0],
+    radius: flavours[0].radius,
+  })
+
+  // Glaze derives every corner token from --radius on <html>, so the Corners
+  // setting goes there too. A layout effect, so a flavour wipe's new
+  // snapshot already has it.
+  React.useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--radius", `${look.radius}rem`)
+  }, [look.radius])
+
+  // The flavour is the page's theme; the top bar keeps the brand.
+  function changeLook(next: FlavourState) {
+    setLook(next)
+    setTheme(next.flavour.id)
+  }
+
+  return (
+    <div className="min-h-svh overflow-x-clip bg-background text-foreground">
+      <TopBar />
+      <Hero />
+      <FlavourSection state={look} onChange={changeLook} />
+      <ComponentsSection look={look} />
+      <StudioSection />
+      <Closing />
+    </div>
+  )
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="glaze" defaultMode="dark" storageKey={false}>
       <TooltipProvider>
-        <div className="min-h-svh bg-background text-foreground">
-          <TopBar />
-          <Hero />
-        </div>
+        <Page />
       </TooltipProvider>
     </ThemeProvider>
   </StrictMode>

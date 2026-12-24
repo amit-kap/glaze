@@ -35,7 +35,7 @@ const surfaceFragment = /* glsl */ `
   uniform vec3 page;
   uniform vec3 into;
   uniform vec2 fade;
-  uniform vec2 resolution;
+  uniform float near;
   varying vec3 vAt;
   #include <common>
   #include <lights_pars_begin>
@@ -51,7 +51,8 @@ const surfaceFragment = /* glsl */ `
     }
     // 1 inside the pool of light under the line.
     float lit() {
-      float d = length((vAt.xz - vec2(3.0, -9.0)) / vec2(29.0, 20.0));
+      vec2 p = vAt.xz - vec2(3.0, -9.0);
+      float d = length(p / vec2(29.0, p.y > 0.0 ? near : 20.0));
       return 1.0 - smoothstep(1.0 - fwidth(d), 1.0, d);
     }
   #endif
@@ -59,13 +60,14 @@ const surfaceFragment = /* glsl */ `
     vec3 c = tone;
     #ifdef FLOOR
       float on = lit();
-      c = mix(tone, pool, on);
-      c = mix(c, page, tiles(vAt.xz / 2.3) * mix(0.2, 0.26, on));
+      c = mix(pool, page, tiles(vAt.xz / 2.3) * 0.26);
     #endif
     if (getShadowMask() < 0.5) c = mix(c, shadow, 0.72);
-    // Into the dark towards the viewer, and into the page at the frame's foot.
     c = mix(c, into, smoothstep(fade.x, fade.y, vAt.z));
-    c = mix(page, c, smoothstep(0.0, 0.14, gl_FragCoord.y / resolution.y));
+    #ifdef FLOOR
+      // Beyond the light is the page itself, so the scene ends in a clean line.
+      c = mix(page, c, on);
+    #endif
     gl_FragColor = vec4(c, 1.0);
     #include <colorspace_fragment>
   }
@@ -330,6 +332,8 @@ export function createRoom(kit: Kit) {
   const { m } = kit
   const group = new THREE.Group()
   const materials: THREE.Material[] = []
+  // How far the pool of light reaches from its middle towards the viewer.
+  const near = { value: 20 }
 
   const surface = (
     geometry: THREE.BufferGeometry,
@@ -345,7 +349,7 @@ export function createRoom(kit: Kit) {
       page: { value: new THREE.Color() },
       into: { value: new THREE.Color() },
       fade: { value: new THREE.Vector2(...fade) },
-      resolution: { value: m.resolution },
+      near,
     }
     const material = new THREE.ShaderMaterial({
       lights: true,
@@ -376,8 +380,7 @@ export function createRoom(kit: Kit) {
     new THREE.PlaneGeometry(long, long)
       .rotateX(-Math.PI / 2)
       .translate(0, 0, FAR + long / 2),
-    "floor",
-    [1, 13]
+    "floor"
   )
   const wall = surface(
     new THREE.PlaneGeometry(long, 80).translate(0, 40, 0),
@@ -443,6 +446,30 @@ export function createRoom(kit: Kit) {
       for (const { object, out } of back) object.position.z = z + out
       side.position.x = x
       for (const run of runs) run.position.x = x + long / 2
+    },
+    /**
+     * Ends the pool of light inside the frame, in a curve this many pixels above
+     * its foot at the lowest.
+     */
+    closeLight(camera: THREE.Camera, height: number, above: number) {
+      const p = new THREE.Vector3()
+      const fits = (reach: number) => {
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI
+          p.set(3 + 29 * Math.cos(a), 0, reach * Math.sin(a) - 9)
+          group.localToWorld(p).project(camera)
+          const y = ((p.y + 1) / 2) * height
+          if (Math.abs(p.x) <= 1 && y < above) return false
+        }
+        return true
+      }
+      let [least, most] = [2, 24]
+      for (let i = 0; i < 12; i++) {
+        const reach = (least + most) / 2
+        if (fits(reach)) least = reach
+        else most = reach
+      }
+      near.value = least
     },
     dispose() {
       for (const material of materials) material.dispose()

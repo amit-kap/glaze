@@ -414,9 +414,15 @@ export function donutMaker(kit: Kit) {
 
   /**
    * A donut of an outer radius in scene units, sitting on y = 0, that can be
-   * glazed and sprinkled as it goes. `turn` faces its long drip anywhere.
+   * glazed and sprinkled as it goes. `turn` faces its long drip anywhere, and
+   * `kinds` are the colours of its sprinkles.
    */
-  function rider(seed: number, radius: number, turn: number) {
+  function rider(
+    seed: number,
+    radius: number,
+    turn: number,
+    kinds = sprinkleRoles
+  ) {
     const group = new THREE.Group()
     const body = new THREE.Group()
     const scale = radius / OUTER
@@ -489,7 +495,8 @@ export function donutMaker(kit: Kit) {
             (cue.still - cue.shake - 0.28),
       }
     })
-    const roles = spots.map((_, n) => sprinkleRoles[n % 4])
+    const mixed = kinds.length ? kinds : sprinkleRoles
+    const roles = spots.map((_, n) => mixed[n % mixed.length])
     const shades = kit.many(sprinkle, Array<Role>(count).fill("glazeShade"), {
       ink: 0,
     })

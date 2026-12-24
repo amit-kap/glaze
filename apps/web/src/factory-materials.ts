@@ -6,15 +6,15 @@ import * as THREE from "three"
  */
 
 /** sRGB 0..1, the space the tones are mixed in. */
-type Rgb = [number, number, number]
+export type Rgb = [number, number, number]
 
-const hex = (value: string): Rgb => [
+export const hex = (value: string): Rgb => [
   parseInt(value.slice(1, 3), 16) / 255,
   parseInt(value.slice(3, 5), 16) / 255,
   parseInt(value.slice(5, 7), 16) / 255,
 ]
 
-const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
+export const blend = (a: Rgb, b: Rgb, t: number): Rgb => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
@@ -31,6 +31,7 @@ export type Role =
   | "box"
   | "boxInside"
   | "table"
+  | "counter"
   | "trim"
   | "door"
   | "paint"
@@ -63,6 +64,8 @@ const cuts: Partial<Record<Role, [number, number]>> = {
   glaze: [0.28, 1.01],
   rubber: [0.3, 0.99],
   table: [0.3, 0.99],
+  // Its top is lit, its edge is not, all the way round.
+  counter: [0.705, 1.01],
   sprinkleYellow: [0.4, 0.94],
   sprinkleRed: [0.4, 0.94],
   sprinkleLavender: [0.4, 0.94],
@@ -71,17 +74,25 @@ const cuts: Partial<Record<Role, [number, number]>> = {
   fume: [0.02, 0.72],
 }
 
-/** Room, outline and every material's three tones, from the theme's colours. */
-function palette(background: Rgb, ink: Rgb, brand: Rgb) {
-  const white: Rgb = [1, 1, 1]
+/**
+ * Room, outline and every material's three tones, from the theme's colours:
+ * machines run from `ink` to `light`, and lines go from `ink` towards `night`.
+ */
+function palette(
+  background: Rgb,
+  ink: Rgb,
+  brand: Rgb,
   // A lilac that lifts the indigo family without greying it.
-  const lilac = hex("#a78bf0")
+  light = hex("#a78bf0"),
+  night = hex("#14003a")
+) {
+  const white: Rgb = [1, 1, 1]
   // Light themes have a pale brand ink on some flavours: keep a deep accent.
   const deep =
     Math.abs(luma(ink) - luma(background)) < 0.06 && luma(background) > 0.5
-      ? mix(ink, hex("#370277"), 0.8)
+      ? blend(ink, hex("#370277"), 0.8)
       : ink
-  const tone = (t: number) => mix(deep, lilac, t)
+  const tone = (t: number) => blend(deep, light, t)
   const set = (t: number, spread = 0.2): Tones => [
     tone(t - spread),
     tone(t),
@@ -90,10 +101,10 @@ function palette(background: Rgb, ink: Rgb, brand: Rgb) {
   const flat = (c: Rgb): Tones => [c, c, c]
   const outline =
     luma(deep) < 0.5
-      ? mix(deep, hex("#14003a"), 0.25)
-      : mix(background, hex("#000000"), 0.4)
+      ? blend(deep, night, 0.25)
+      : blend(background, hex("#000000"), 0.4)
   // The line round something small lying on the glaze: softer than ink.
-  const seam = mix(brand, deep, 0.72)
+  const seam = blend(brand, deep, 0.72)
 
   const roles: Record<Role, Tones> = {
     metal: set(0.44, 0.22),
@@ -105,32 +116,37 @@ function palette(background: Rgb, ink: Rgb, brand: Rgb) {
     box: set(0.82, 0.22),
     boxInside: set(0.6, 0.16),
     table: set(0.27, 0.14),
+    counter: set(0.46, 0.13),
     trim: set(0.2, 0.1),
     door: set(0.3, 0.14),
     // The scooter, labels and anything else in the brand's own colour.
     paint: [
-      mix(brand, deep, 0.4),
-      mix(brand, deep, 0.08),
-      mix(brand, white, 0.38),
+      blend(brand, deep, 0.4),
+      blend(brand, deep, 0.08),
+      blend(brand, white, 0.38),
     ],
     sack: set(0.74, 0.24),
     glow: flat(hex("#ffdc9f")),
     ember: flat(hex("#f0955f")),
     sky: flat(tone(0.36)),
     skyline: flat(tone(0.1)),
-    moon: flat(mix(brand, white, 0.7)),
+    moon: flat(blend(brand, white, 0.7)),
     dough: [hex("#ac725c"), hex("#e1a259"), hex("#f3d7b4")],
-    glaze: [mix(brand, deep, 0.24), brand, mix(brand, white, 0.42)],
-    glazeShine: flat(mix(brand, white, 0.62)),
+    glaze: [blend(brand, deep, 0.24), brand, blend(brand, white, 0.42)],
+    glazeShine: flat(blend(brand, white, 0.62)),
     // Under a sprinkle.
-    glazeShade: flat(mix(brand, deep, 0.36)),
+    glazeShade: flat(blend(brand, deep, 0.36)),
     glassBack: [tone(0.02), tone(0.14), tone(0.24)],
-    glassMark: flat(mix(tone(1), white, 0.55)),
+    glassMark: flat(blend(tone(1), white, 0.55)),
     sprinkleYellow: [hex("#cf9a45"), hex("#f6df7a"), hex("#fff8d6")],
     sprinkleRed: [hex("#9d2169"), hex("#e2437d"), hex("#ffa3c0")],
     sprinkleLavender: [hex("#7c49b0"), hex("#bf84dc"), hex("#ecd2f8")],
     sprinkleWhite: [hex("#bba4e6"), hex("#f7f1ff"), hex("#ffffff")],
-    steam: [tone(0.94), mix(tone(1), white, 0.5), mix(tone(1), white, 0.86)],
+    steam: [
+      tone(0.94),
+      blend(tone(1), white, 0.5),
+      blend(tone(1), white, 0.86),
+    ],
     // Steam that passes behind the words.
     fume: set(0.66, 0.2),
   }
@@ -140,20 +156,20 @@ function palette(background: Rgb, ink: Rgb, brand: Rgb) {
   const k = pale ? 0.35 : 1
   const room = {
     // The left wall, in shade: close to the page, for the words on it.
-    side: mix(background, deep, 0.16 * k),
-    sideDado: mix(background, deep, 0.34 * k),
-    trim: mix(background, deep, 0.8 * k),
-    wall: mix(background, deep, 0.36 * k),
-    dado: mix(background, deep, 0.52 * k),
-    floor: mix(background, deep, 0.42 * k),
-    pool: mix(background, deep, 0.95 * k),
-    shadow: mix(background, deep, pale ? 0.42 : 0.06),
+    side: blend(background, deep, 0.16 * k),
+    sideDado: blend(background, deep, 0.34 * k),
+    trim: blend(background, deep, 0.8 * k),
+    wall: blend(background, deep, 0.36 * k),
+    dado: blend(background, deep, 0.52 * k),
+    floor: blend(background, deep, 0.42 * k),
+    pool: blend(background, deep, 0.95 * k),
+    shadow: blend(background, deep, pale ? 0.42 : 0.06),
     page: background,
   }
   return { roles, room, outline, seam }
 }
 
-const color = (c: Rgb) =>
+export const color = (c: Rgb) =>
   new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace)
 
 /**
@@ -289,6 +305,28 @@ const haze: Record<Depth, number> = { near: 0, mid: 0.16, far: 0.4 }
 // Pixels of ink on a 900px tall frame.
 const inkWidth: Record<Depth, number> = { near: 3, mid: 2.3, far: 1.7 }
 
+/**
+ * The colours in an element's custom properties. Themes write them in any CSS
+ * syntax (oklch included), which three.js can't parse; a 1px canvas paints each
+ * one and reads it back.
+ */
+export function coloursOf(element: HTMLElement) {
+  const swatch = document.createElement("canvas").getContext("2d", {
+    willReadFrequently: true,
+  })!
+  swatch.canvas.width = swatch.canvas.height = 1
+  const style = getComputedStyle(element)
+  const has = (name: string) => style.getPropertyValue(name).trim()
+  const get = (name: string, fallback: string): Rgb => {
+    swatch.fillStyle = fallback
+    swatch.fillStyle = has(name) || fallback
+    swatch.fillRect(0, 0, 1, 1)
+    const [r, g, b] = swatch.getImageData(0, 0, 1, 1).data
+    return [r / 255, g / 255, b / 255]
+  }
+  return { has, get }
+}
+
 export function createPalette(key: THREE.Vector3) {
   const made = new Map<string, THREE.ShaderMaterial>()
   const repaint: (() => void)[] = []
@@ -344,9 +382,9 @@ export function createPalette(key: THREE.Vector3) {
         const tones = current.roles[role]
         const into = [uniforms.dark, uniforms.base, uniforms.light]
         into.forEach((u, i) =>
-          u.value.copy(color(mix(tones[i], current.room.floor, haze[depth])))
+          u.value.copy(color(blend(tones[i], current.room.floor, haze[depth])))
         )
-        uniforms.edge.value.copy(color(mix(tones[0], current.outline, 0.8)))
+        uniforms.edge.value.copy(color(blend(tones[0], current.outline, 0.8)))
       }
       paint()
       repaint.push(paint)
@@ -382,7 +420,7 @@ export function createPalette(key: THREE.Vector3) {
       const paint = () =>
         uniforms.ink.value.copy(
           color(
-            mix(
+            blend(
               soft ? current.seam : current.outline,
               current.room.floor,
               haze[depth] * 0.7
@@ -421,7 +459,7 @@ export function createPalette(key: THREE.Vector3) {
       })
       const paint = () =>
         uniforms.ink.value.copy(
-          color(mix(current.outline, current.room.floor, haze[depth] * 0.7))
+          color(blend(current.outline, current.room.floor, haze[depth] * 0.7))
         )
       paint()
       repaint.push(paint)
@@ -440,11 +478,11 @@ export function createPalette(key: THREE.Vector3) {
     /** A role's three tones at a depth, as painted. */
     tones: (role: Role, depth: Depth) =>
       current.roles[role].map((tone) =>
-        color(mix(tone, current.room.floor, haze[depth]))
+        color(blend(tone, current.room.floor, haze[depth]))
       ),
     /** The outline's colour at a depth. */
     outline: (depth: Depth) =>
-      color(mix(current.outline, current.room.floor, haze[depth] * 0.7)),
+      color(blend(current.outline, current.room.floor, haze[depth] * 0.7)),
     /** The outline's width at a depth, as a uniform that follows the frame. */
     inkWidth(depth: Depth) {
       const px = inkWidth[depth]
@@ -464,25 +502,20 @@ export function createPalette(key: THREE.Vector3) {
     },
     /** Reads the theme on `element` and recolours everything. */
     read(element: HTMLElement) {
-      // Themes write colours in any CSS syntax (oklch included), which
-      // three.js can't parse; a 1px canvas paints each one and reads it back.
-      const swatch = document.createElement("canvas").getContext("2d", {
-        willReadFrequently: true,
-      })!
-      swatch.canvas.width = swatch.canvas.height = 1
-      const style = getComputedStyle(element)
-      const get = (name: string, fallback: string): Rgb => {
-        swatch.fillStyle = fallback
-        swatch.fillStyle = style.getPropertyValue(name).trim() || fallback
-        swatch.fillRect(0, 0, 1, 1)
-        const [r, g, b] = swatch.getImageData(0, 0, 1, 1).data
-        return [r / 255, g / 255, b / 255]
-      }
-      current = palette(
-        get("--background", "#14042e"),
-        get("--brand-ink", "#370277"),
-        get("--brand", "#fe6ccb")
-      )
+      const { has, get } = coloursOf(element)
+      const background = get("--background", "#14042e")
+      const brand = get("--brand", "#fe6ccb")
+      // A theme whose ink is as dark as its page brings its own two for the
+      // factory (app.css), or the room could not be seen.
+      current = has("--factory-shade")
+        ? palette(
+            background,
+            get("--factory-shade", "#370277"),
+            brand,
+            get("--factory-light", "#a78bf0"),
+            background
+          )
+        : palette(background, get("--brand-ink", "#370277"), brand)
       for (const paint of repaint) paint()
     },
     dispose() {

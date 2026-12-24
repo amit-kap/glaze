@@ -45,9 +45,9 @@ const LEVEL = 6.2
 const DROP = 3
 const SAG = 0.055
 
-/** Moves the top of anything made for a flat level at LEVEL. */
-function slosh(inner: number) {
-  const tilt = new THREE.Vector4(0, 0, LEVEL, 0.15)
+/** Moves the top of anything made for a flat `level` over a `floor`. */
+export function slosh(inner: number, floor: number, level: number) {
+  const tilt = new THREE.Vector4(0, 0, level, 0.15)
   const phase = { value: 0 }
   return {
     id: "slosh",
@@ -61,9 +61,9 @@ function slosh(inner: number) {
         float a = atan(p.x, p.y);
         float now = tilt.z + dot(tilt.xy, p)
           + tilt.w * dot(p, p) * (sin(3.0 * a + phase) + 0.47 * sin(5.0 * a - 2.0 * phase));
-        now = max(now, ${(FLOOR + 0.3).toFixed(2)});
-        float k = (at.y - ${FLOOR.toFixed(2)}) / ${(LEVEL - FLOOR).toFixed(2)};
-        at.y = mix(${FLOOR.toFixed(2)}, now, k);
+        now = max(now, ${(floor + 0.3).toFixed(2)});
+        float k = (at.y - ${floor.toFixed(2)}) / ${(level - floor).toFixed(2)};
+        at.y = mix(${floor.toFixed(2)}, now, k);
       }
     `,
     tilt,
@@ -77,7 +77,13 @@ const tip = track([0.8, 0], [1.35, 1], [2.45, 1], [2.86, 0])
 const wheel = valve(refill.glaze[0] - 0.5, refill.glaze[4] + 0.05)
 
 /** Curved, round-ended shine on the tank's glass, centred at angle a. */
-function shine(a: number, half: number, y0: number, y1: number, r: number) {
+export function shine(
+  a: number,
+  half: number,
+  y0: number,
+  y1: number,
+  r: number
+) {
   return sheet(
     24,
     6,
@@ -141,7 +147,7 @@ export function tank(kit: Kit) {
 
   // The glaze: a wall with a wavy top, its surface, and a line between them.
   const inner = R * 0.91
-  const wave = slosh(inner)
+  const wave = slosh(inner, FLOOR, LEVEL)
   const wet = { ink: 0, deform: wave }
   const wall = sheet(96, 1, (u, v, out) => {
     const a = -u * TAU

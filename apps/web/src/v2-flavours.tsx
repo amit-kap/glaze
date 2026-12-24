@@ -21,7 +21,7 @@ export type FlavourState = {
   radius: number
 }
 
-const reducedMotion = () =>
+export const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // The wipe: how long it runs, its curve, and how long each element's
@@ -188,7 +188,7 @@ function Declaration({ line }: { line: string }) {
  * The theme's own lines of CSS, with the corner radius as set; long lines
  * wrap under their own indent, as in an editor.
  */
-function ThemeCode({ flavour, radius }: FlavourState) {
+export function ThemeCode({ flavour, radius }: FlavourState) {
   const rem = formatRem(radius)
   const lines = flavour.css.map((line) =>
     line.startsWith("--radius:") ? `--radius: ${rem}rem;` : line
@@ -231,7 +231,7 @@ function Tile({ children }: { children: React.ReactNode }) {
  * Six main components, real ones from the library: four controls on top,
  * the chart and calendar under them.
  */
-function Board() {
+export function Board() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -263,7 +263,7 @@ function Board() {
  * slider is dragged, and glides to the new default over the wipe when the
  * flavour (`key`) changes.
  */
-function useGlide(radius: number, key: string) {
+export function useGlide(radius: number, key: string) {
   const [shown, setShown] = React.useState(radius)
   const shownRef = React.useRef(radius)
   const keyRef = React.useRef(key)
@@ -291,6 +291,54 @@ function useGlide(radius: number, key: string) {
     return () => cancelAnimationFrame(frame)
   }, [radius, key])
   return shown
+}
+
+/** The Corners slider; `shown` is the value on its way to `state.radius`. */
+export function Corners({
+  state: { flavour, radius },
+  shown,
+  onChange,
+}: {
+  state: FlavourState
+  shown: number
+  onChange: (next: FlavourState) => void
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <Label htmlFor="flavour-radius">Corners</Label>
+        <span className="font-mono text-caption text-muted-foreground">
+          {formatRem(shown)}rem
+        </span>
+      </div>
+      <div className="relative">
+        <Slider
+          id="flavour-radius"
+          aria-label="Corners"
+          min={0}
+          max={CORNERS_MAX}
+          step={0.01}
+          value={shown}
+          onValueChange={(value) =>
+            onChange({ flavour, radius: value as number })
+          }
+        />
+        {/* The flavour's own corner value: a dot on the track, like a
+            stop. The thumb sits inside the track's ends, so the dot
+            does too; it hides while the thumb is on it. */}
+        {radius !== flavour.radius && (
+          <span
+            aria-hidden="true"
+            data-testid="corners-default"
+            className="pointer-events-none absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-pill border-2 border-background bg-foreground"
+            style={{
+              left: `calc(var(--slider-thumb-size) / 2 + (100% - var(--slider-thumb-size)) * ${flavour.radius / CORNERS_MAX})`,
+            }}
+          />
+        )}
+      </div>
+    </div>
+  )
 }
 
 export function FlavourSection({
@@ -351,40 +399,7 @@ export function FlavourSection({
             ))}
           </div>
 
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="flavour-radius">Corners</Label>
-              <span className="font-mono text-caption text-muted-foreground">
-                {formatRem(shown)}rem
-              </span>
-            </div>
-            <div className="relative">
-              <Slider
-                id="flavour-radius"
-                aria-label="Corners"
-                min={0}
-                max={CORNERS_MAX}
-                step={0.01}
-                value={shown}
-                onValueChange={(value) =>
-                  onChange({ flavour, radius: value as number })
-                }
-              />
-              {/* The flavour's own corner value: a dot on the track, like a
-                  stop. The thumb sits inside the track's ends, so the dot
-                  does too; it hides while the thumb is on it. */}
-              {radius !== flavour.radius && (
-                <span
-                  aria-hidden="true"
-                  data-testid="corners-default"
-                  className="pointer-events-none absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-pill border-2 border-background bg-foreground"
-                  style={{
-                    left: `calc(var(--slider-thumb-size) / 2 + (100% - var(--slider-thumb-size)) * ${flavour.radius / CORNERS_MAX})`,
-                  }}
-                />
-              )}
-            </div>
-          </div>
+          <Corners state={state} shown={shown} onChange={onChange} />
 
           <ThemeCode flavour={flavour} radius={shown} />
         </div>

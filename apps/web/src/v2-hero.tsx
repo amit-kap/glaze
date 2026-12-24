@@ -11,12 +11,14 @@ import { installCommand, links } from "./links"
  * drips.
  */
 
-function Install() {
+/** The install command with its copy button; `onCopy` hears of a copy. */
+export function Install({ onCopy }: { onCopy?: () => void }) {
   const [copied, setCopied] = React.useState(false)
   async function copy() {
     try {
       await navigator.clipboard.writeText(installCommand)
       setCopied(true)
+      onCopy?.()
       setTimeout(() => setCopied(false), 1600)
     } catch {
       // Clipboard blocked: the command stays selectable.

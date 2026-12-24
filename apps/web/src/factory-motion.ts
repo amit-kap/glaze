@@ -138,6 +138,44 @@ export function track(...keys: Key[]) {
   }
 }
 
+/** How far the belt has gone, of one step: back a bit, off, and past it. */
+export const go = track(
+  [0, 0],
+  [0.12, -0.024],
+  [0.78, 1.028],
+  [0.92, 0.994],
+  [1.04, 1]
+)
+/** What that does to whatever rides it: which way it leans and tips. */
+export const leans = track(
+  [0, 0],
+  [0.12, 0.12],
+  [0.3, -0.4],
+  [0.56, -0.12],
+  [0.82, 0.46],
+  [1, -0.2],
+  [1.16, 0.09],
+  [1.3, 0]
+)
+export const tips = track(
+  [0.1, 0],
+  [0.3, 0.2],
+  [0.58, 0.03],
+  [0.8, -0.24],
+  [0.98, 0.05],
+  [1.08, 0]
+)
+export const heights = track(
+  [0, 1],
+  [0.12, 0.88],
+  [0.3, 1.06],
+  [0.6, 1],
+  [0.82, 0.92],
+  [1, 1.1],
+  [1.16, 0.95],
+  [1.3, 1]
+)
+
 /** Up and down again between a and b, as a ball flies: 1 at the top. */
 export const arc = (t: number, a: number, b: number) => {
   const x = between(t, a, b)

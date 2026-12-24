@@ -6,8 +6,15 @@ import type { Depth, Role } from "./factory-materials"
 import { bend, CYCLE, loose, TAU, type Beat } from "./factory-motion"
 import { steam } from "./factory-steam"
 
-/** The delivery scooter, facing x with its wheels on y = 0, boxes on the back. */
-export function scooter(kit: Kit, depth: Depth) {
+/** Where its smoke comes out. */
+export const EXHAUST = new THREE.Vector3(-2.35, 0.55, 0.62)
+
+/**
+ * The delivery scooter, facing x with its wheels on y = 0, boxes on the back.
+ * One that drives has its stand up, and leaves its smoke to its scene, where the
+ * puffs stay behind.
+ */
+export function scooter(kit: Kit, depth: Depth, { parked = true } = {}) {
   const whole = new THREE.Group()
   const group = put(whole, loose(new THREE.Group()))
   const add = (
@@ -70,7 +77,8 @@ export function scooter(kit: Kit, depth: Depth) {
   add(kit.box(1.7, 0.14, 1.3, 0.07), "metal", -1.9, 2.5)
   put(group, boxStack(kit, 1.9, 3, depth), -1.95, 2.58)
   // Leaning on its stand.
-  add(kit.pipe([at(0.1, 0.8, 0.3), at(-0.05, 0.05, 0.85)], 0.07), "metal")
+  if (parked)
+    add(kit.pipe([at(0.1, 0.8, 0.3), at(-0.05, 0.05, 0.85)], 0.07), "metal")
   kit.bake(group)
 
   // Its engine idles: it puffs, and trembles just enough to see.
@@ -79,17 +87,17 @@ export function scooter(kit: Kit, depth: Depth) {
     kit,
     Array.from({ length: beats }, (_, i) => ({
       at: (i * CYCLE) / beats,
-      from: at(-2.35, 0.55, 0.62),
+      from: EXHAUST,
       go: at(-1.7, 0.75 + (i % 3) * 0.25, 0.25),
       size: 0.24 + (i % 2) * 0.07,
       life: 1,
     })),
     { depth }
   )
-  whole.add(puffs.group)
+  if (parked) whole.add(puffs.group)
   return {
     group: whole,
-    act({ time }: Beat) {
+    act({ time }: Pick<Beat, "time">) {
       const hum = Math.sin((time * TAU * 34) / CYCLE)
       const kick = ((time / CYCLE) * beats) % 1
       bend(group, {

@@ -22,6 +22,9 @@ import {
   clamp,
   cue,
   CYCLE,
+  go,
+  heights,
+  leans,
   mix,
   PACE,
   refill,
@@ -33,6 +36,7 @@ import {
   steady,
   TAU,
   TEMPER,
+  tips,
   track,
 } from "./factory-motion"
 import { dough, doughLine, OVEN, oven, sack } from "./factory-oven"
@@ -71,44 +75,6 @@ const looks = [
   { seed: 12, spin: 0.1 },
   { seed: 4, spin: -0.1 },
 ]
-
-/** How far the belt has gone, of one step: back a bit, off, and past it. */
-const go = track(
-  [0, 0],
-  [0.12, -0.024],
-  [0.78, 1.028],
-  [0.92, 0.994],
-  [1.04, 1]
-)
-// What that does to whatever rides it: which way it leans and tips.
-const leans = track(
-  [0, 0],
-  [0.12, 0.12],
-  [0.3, -0.4],
-  [0.56, -0.12],
-  [0.82, 0.46],
-  [1, -0.2],
-  [1.16, 0.09],
-  [1.3, 0]
-)
-const tips = track(
-  [0.1, 0],
-  [0.3, 0.2],
-  [0.58, 0.03],
-  [0.8, -0.24],
-  [0.98, 0.05],
-  [1.08, 0]
-)
-const heights = track(
-  [0, 1],
-  [0.12, 0.88],
-  [0.3, 1.06],
-  [0.6, 1],
-  [0.82, 0.92],
-  [1, 1.1],
-  [1.16, 0.95],
-  [1.3, 1]
-)
 
 // What rattles the lamp: lumps in the two ceiling pipes, as they go past it and
 // as they land.
@@ -199,8 +165,6 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
     display: "block",
     width: "100%",
     height: "100%",
-    // The room fades out at the very bottom, into the next section.
-    maskImage: "linear-gradient(to bottom, black 96%, transparent)",
   })
   host.append(canvas)
 
@@ -599,8 +563,9 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
     last = performance.now()
     frameId = requestAnimationFrame(tick)
   }
-  const watched = new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting
+  // On a busy page several changes come at once: the last one holds.
+  const watched = new IntersectionObserver((changes) => {
+    seen = changes.at(-1)!.isIntersecting
     run()
   })
 
@@ -613,6 +578,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
     const { unit, scale } = frame(camera, width, height, marks, layout.scene)
+    room.closeLight(camera, height, 32)
     frameScale = scale
     arrange()
     renderer.getDrawingBufferSize(m.resolution)

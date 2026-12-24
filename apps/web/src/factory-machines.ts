@@ -623,7 +623,7 @@ export function belt(kit: Kit, from: number, to: number, pitch: number) {
 }
 
 /** The stream of glaze: a strand between two heights, its loose ends fat. */
-function strand() {
+export function strand() {
   const shape = new THREE.Vector4(0, 0, 0.14, 0)
   const ends = new THREE.Vector2()
   return {
@@ -658,7 +658,7 @@ function strand() {
 }
 
 // How far the nozzle is pulled up: out of the way, then down to pour.
-const dip = track(
+export const dip = track(
   [0, 0.66],
   [0.98, 0.66],
   [1.14, 0.75, slowDown],

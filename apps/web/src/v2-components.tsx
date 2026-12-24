@@ -84,7 +84,7 @@ const starts = groups.map((_, index) =>
 /** Room kept clear around a scaled story, in px: the window's padding. */
 const FIT_INSET = 32
 
-const total = __COMPONENTS__.filter((id) => !HIDDEN.includes(id)).length
+export const total = __COMPONENTS__.filter((id) => !HIDDEN.includes(id)).length
 
 /** The component's first story, live. Its stories load on first hover. */
 function Story({ id, story }: { id: string; story?: string }) {
@@ -96,7 +96,8 @@ function Story({ id, story }: { id: string; story?: string }) {
 
 type Shown = { index: number; from: "start" | "end" | null }
 
-export function ComponentsSection() {
+/** The picked names in columns, each with its live preview on hover. */
+export function ComponentNames() {
   const area = React.useRef<HTMLDivElement>(null)
   const items = React.useRef<(HTMLAnchorElement | null)[]>([])
   const closing = React.useRef(0)
@@ -137,6 +138,112 @@ export function ComponentsSection() {
   }
 
   return (
+    <div
+      ref={area}
+      className="relative border-y py-6"
+      onPointerEnter={prefetch}
+      onPointerLeave={hide}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) hide()
+      }}
+    >
+      <div className="-mx-2 grid grid-cols-2 gap-x-2 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+        {groups.map((group, column) => (
+          <div key={group.title} className="flex flex-col gap-2">
+            <h3 className="px-2 font-mono text-caption text-muted-foreground">
+              {group.title}
+            </h3>
+            <ul className="flex flex-col">
+              {group.items.map(({ id, name }, row) => {
+                const index = starts[column] + row
+                return (
+                  <li key={id}>
+                    <a
+                      ref={(node) => {
+                        items.current[index] = node
+                      }}
+                      href={`${links.showcase}#/${id}`}
+                      data-umami-event="glaze-component"
+                      onPointerEnter={() => show(index)}
+                      onFocus={() => show(index)}
+                      className={cn(
+                        "block w-fit rounded-item px-2 py-1 text-title whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                        shown?.index === index && "text-foreground"
+                      )}
+                    >
+                      {name}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      {shown && (
+        <div
+          data-testid="component-preview"
+          // Centred above the hovered name, kept inside the rows, and moved
+          // to the next name rather than reopened. A look, not a target: the
+          // pointer passes through it to the names it covers.
+          style={{
+            left: `clamp(9rem, ${at.x}px, calc(100% - 9rem))`,
+            top: at.y,
+          }}
+          className="pointer-events-none absolute z-overlay -mt-3 w-72 -translate-x-1/2 -translate-y-full animate-in overflow-hidden rounded-floating border bg-popover text-popover-foreground shadow-floating transition-[left,top] duration-(--duration-moderate) ease-standard fade-in-0 zoom-in-95"
+        >
+          {/* A transform keeps fixed-position stories inside the box;
+              anything bigger is cropped. */}
+          <div className="relative h-44 transform-gpu overflow-hidden">
+            {leaving && (
+              <Layer
+                key={`out-${leaving.index}`}
+                {...picked[leaving.index]}
+                className={cn(
+                  "animate-out fade-out-0 fill-mode-forwards",
+                  shown.from === "end"
+                    ? "slide-out-to-left-8"
+                    : "slide-out-to-right-8"
+                )}
+                onAnimationEnd={() => setLeaving(null)}
+              />
+            )}
+            <Layer
+              key={`in-${shown.index}`}
+              {...picked[shown.index]}
+              className={cn(
+                shown.from && "animate-in fade-in-0",
+                shown.from === "end" && "slide-in-from-right-8",
+                shown.from === "start" && "slide-in-from-left-8"
+              )}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function BrowseAll() {
+  return (
+    <Button
+      size="lg"
+      variant="outline"
+      className="self-start"
+      nativeButton={false}
+      render={
+        <a href={links.showcase} data-umami-event="glaze-components-browse" />
+      }
+    >
+      Browse all {total}
+      <ArrowUpRightIcon />
+    </Button>
+  )
+}
+
+export function ComponentsSection() {
+  return (
     <section
       aria-label="Components"
       className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-5 py-24 sm:px-8"
@@ -155,103 +262,9 @@ export function ComponentsSection() {
         </p>
       </div>
 
-      <div
-        ref={area}
-        className="relative border-y py-6"
-        onPointerEnter={prefetch}
-        onPointerLeave={hide}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) hide()
-        }}
-      >
-        <div className="-mx-2 grid grid-cols-2 gap-x-2 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
-          {groups.map((group, column) => (
-            <div key={group.title} className="flex flex-col gap-2">
-              <h3 className="px-2 font-mono text-caption text-muted-foreground">
-                {group.title}
-              </h3>
-              <ul className="flex flex-col">
-                {group.items.map(({ id, name }, row) => {
-                  const index = starts[column] + row
-                  return (
-                    <li key={id}>
-                      <a
-                        ref={(node) => {
-                          items.current[index] = node
-                        }}
-                        href={`${links.showcase}#/${id}`}
-                        data-umami-event="glaze-component"
-                        onPointerEnter={() => show(index)}
-                        onFocus={() => show(index)}
-                        className={cn(
-                          "block w-fit rounded-item px-2 py-1 text-title whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                          shown?.index === index && "text-foreground"
-                        )}
-                      >
-                        {name}
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
+      <ComponentNames />
 
-        {shown && (
-          <div
-            data-testid="component-preview"
-            // Centred above the hovered name, kept inside the rows, and moved
-            // to the next name rather than reopened. A look, not a target: the
-            // pointer passes through it to the names it covers.
-            style={{
-              left: `clamp(9rem, ${at.x}px, calc(100% - 9rem))`,
-              top: at.y,
-            }}
-            className="pointer-events-none absolute z-overlay -mt-3 w-72 -translate-x-1/2 -translate-y-full animate-in overflow-hidden rounded-floating border bg-popover text-popover-foreground shadow-floating transition-[left,top] duration-(--duration-moderate) ease-standard fade-in-0 zoom-in-95"
-          >
-            {/* A transform keeps fixed-position stories inside the box;
-                anything bigger is cropped. */}
-            <div className="relative h-44 transform-gpu overflow-hidden">
-              {leaving && (
-                <Layer
-                  key={`out-${leaving.index}`}
-                  {...picked[leaving.index]}
-                  className={cn(
-                    "animate-out fade-out-0 fill-mode-forwards",
-                    shown.from === "end"
-                      ? "slide-out-to-left-8"
-                      : "slide-out-to-right-8"
-                  )}
-                  onAnimationEnd={() => setLeaving(null)}
-                />
-              )}
-              <Layer
-                key={`in-${shown.index}`}
-                {...picked[shown.index]}
-                className={cn(
-                  shown.from && "animate-in fade-in-0",
-                  shown.from === "end" && "slide-in-from-right-8",
-                  shown.from === "start" && "slide-in-from-left-8"
-                )}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      <Button
-        size="lg"
-        variant="outline"
-        className="self-start"
-        nativeButton={false}
-        render={
-          <a href={links.showcase} data-umami-event="glaze-components-browse" />
-        }
-      >
-        Browse all {total}
-        <ArrowUpRightIcon />
-      </Button>
+      <BrowseAll />
     </section>
   )
 }
