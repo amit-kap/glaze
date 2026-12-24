@@ -107,6 +107,8 @@ function Hero() {
         setLayout((l) => ({ ...l, scene: { ...l.scene, x, y } })),
     })
     factory.current = made
+    // Lets a script look at one moment: factory.show(1.98).
+    Object.assign(window, { factory: made })
     return () => {
       factory.current = null
       made.dispose()

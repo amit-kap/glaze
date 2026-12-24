@@ -51,6 +51,8 @@ export type Role =
   | "sprinkleRed"
   | "sprinkleLavender"
   | "sprinkleWhite"
+  | "steam"
+  | "fume"
 
 type Tones = [dark: Rgb, base: Rgb, light: Rgb]
 
@@ -65,6 +67,8 @@ const cuts: Partial<Record<Role, [number, number]>> = {
   sprinkleRed: [0.4, 0.94],
   sprinkleLavender: [0.4, 0.94],
   sprinkleWhite: [0.4, 0.94],
+  steam: [0.02, 0.72],
+  fume: [0.02, 0.72],
 }
 
 /** Room, outline and every material's three tones, from the theme's colours. */
@@ -126,6 +130,9 @@ function palette(background: Rgb, ink: Rgb, brand: Rgb) {
     sprinkleRed: [hex("#9d2169"), hex("#e2437d"), hex("#ffa3c0")],
     sprinkleLavender: [hex("#7c49b0"), hex("#bf84dc"), hex("#ecd2f8")],
     sprinkleWhite: [hex("#bba4e6"), hex("#f7f1ff"), hex("#ffffff")],
+    steam: [tone(0.94), mix(tone(1), white, 0.5), mix(tone(1), white, 0.86)],
+    // Steam that passes behind the words.
+    fume: set(0.66, 0.2),
   }
   // A pale page needs far less accent to stay quiet behind the text, and a
   // shadow darker than its floor.
@@ -149,20 +156,39 @@ function palette(background: Rgb, ink: Rgb, brand: Rgb) {
 const color = (c: Rgb) =>
   new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace)
 
-const toonVertex = /* glsl */ `
+/**
+ * A shape that moves as it is drawn: GLSL with a function
+ * `void deform(inout vec3 at, inout vec3 side)`, for a point and its normal,
+ * and whatever that reads.
+ */
+export type Deform = {
+  id: string
+  glsl: string
+  uniforms: Record<string, THREE.IUniform>
+}
+
+const rigid = "void deform(inout vec3 at, inout vec3 side) {}"
+
+const toonVertex = (deform = rigid) => /* glsl */ `
   #include <common>
   #include <shadowmap_pars_vertex>
   varying vec3 vNormalWorld;
   varying vec3 vWorld;
+  ${deform}
   void main() {
-    vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
     #include <beginnormal_vertex>
-    #include <defaultnormal_vertex>
     #include <begin_vertex>
+    deform(transformed, objectNormal);
+    #include <defaultnormal_vertex>
     #include <project_vertex>
     #include <worldpos_vertex>
     #include <shadowmap_vertex>
     vNormalWorld = normalize((vec4(transformedNormal, 0.0) * viewMatrix).xyz);
+    vec4 spot = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+      spot = instanceMatrix * spot;
+    #endif
+    vWorld = (modelMatrix * spot).xyz;
   }
 `
 
@@ -223,12 +249,21 @@ export const inkGlsl = /* glsl */ `
   }
 `
 
-const inkVertex = /* glsl */ `
+const inkVertex = (deform = rigid) => /* glsl */ `
   attribute vec3 hull;
   ${inkGlsl}
+  ${deform}
   void main() {
-    vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    gl_Position = inked(clip, normalize(mat3(modelViewMatrix) * hull));
+    vec3 at = position;
+    vec3 side = hull;
+    deform(at, side);
+    vec4 spot = vec4(at, 1.0);
+    #ifdef USE_INSTANCING
+      spot = instanceMatrix * spot;
+      side = mat3(instanceMatrix) * side;
+    #endif
+    vec4 clip = projectionMatrix * modelViewMatrix * spot;
+    gl_Position = inked(clip, normalize(mat3(modelViewMatrix) * side));
   }
 `
 
@@ -239,6 +274,13 @@ export const inkFragment = /* glsl */ `
     #include <colorspace_fragment>
   }
 `
+
+type Look = {
+  shadowed?: boolean
+  edged?: boolean
+  many?: boolean
+  deform?: Deform
+}
 
 /** Depth of a thing: how far it fades into the room and how heavy its ink is. */
 export type Depth = "near" | "mid" | "far"
@@ -268,16 +310,18 @@ export function createPalette(key: THREE.Vector3) {
   /**
    * A toon material for a role. `shadowed` ones take cast shadows; `edged` ones
    * draw their own outline, for things that touch, where hulls hide each other.
+   * `many` is for shapes drawn in numbers: they need a program of their own.
    */
   function toon(
     role: Role,
     depth: Depth = "near",
-    shadowed = false,
-    edged = false
+    { shadowed = false, edged = false, many = false, deform }: Look = {}
   ) {
-    return cached(`${role}:${depth}:${shadowed}:${edged}`, () => {
+    const id = `${role}:${depth}:${shadowed}:${edged}:${many}:${deform?.id}`
+    return cached(id, () => {
       const uniforms = {
         ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
+        ...deform?.uniforms,
         dark: { value: new THREE.Color() },
         base: { value: new THREE.Color() },
         light: { value: new THREE.Color() },
@@ -288,7 +332,7 @@ export function createPalette(key: THREE.Vector3) {
       }
       const material = new THREE.ShaderMaterial({
         uniforms,
-        vertexShader: toonVertex,
+        vertexShader: toonVertex(deform?.glsl),
         fragmentShader: toonFragment,
         lights: true,
         defines: {
@@ -316,16 +360,22 @@ export function createPalette(key: THREE.Vector3) {
   }
 
   /** The outline's material at a depth, or a thinner, thicker or softer one. */
-  function ink(depth: Depth = "near", weight = 1, soft = false) {
-    return cached(`ink:${depth}:${weight}:${soft}`, () => {
+  function ink(
+    depth: Depth = "near",
+    weight = 1,
+    { soft = false, many = false, deform }: Look & { soft?: boolean } = {}
+  ) {
+    const id = `ink:${depth}:${weight}:${soft}:${many}:${deform?.id}`
+    return cached(id, () => {
       const uniforms = {
+        ...deform?.uniforms,
         ink: { value: new THREE.Color() },
         width: { value: 1 },
         resolution: { value: resolution },
       }
       const material = new THREE.ShaderMaterial({
         uniforms,
-        vertexShader: inkVertex,
+        vertexShader: inkVertex(deform?.glsl),
         fragmentShader: inkFragment,
         side: THREE.BackSide,
       })
@@ -349,15 +399,22 @@ export function createPalette(key: THREE.Vector3) {
   }
 
   /** A plain colour that follows the theme, for lines drawn in ink. */
-  function line(depth: Depth = "near") {
-    const id = `line:${depth}`
+  function line(depth: Depth = "near", deform?: Deform) {
+    const id = `line:${depth}:${deform?.id}`
     return cached(id, () => {
-      const uniforms = { ink: { value: new THREE.Color() } }
+      const uniforms = {
+        ...deform?.uniforms,
+        ink: { value: new THREE.Color() },
+      }
       const material = new THREE.ShaderMaterial({
         uniforms,
         vertexShader: /* glsl */ `
+          ${deform?.glsl ?? rigid}
           void main() {
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            vec3 at = position;
+            vec3 side = normal;
+            deform(at, side);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
           }
         `,
         fragmentShader: inkFragment,

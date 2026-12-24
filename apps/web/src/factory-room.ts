@@ -1,6 +1,16 @@
 import * as THREE from "three"
 
 import { archShape, put, slab, type Kit } from "./factory-machines"
+import {
+  arc,
+  between,
+  CYCLE,
+  loose,
+  ring,
+  slowDown,
+  TAU,
+  type Beat,
+} from "./factory-motion"
 
 /*
  * The room, in the belt's own frame. The back wall, with the windows, a clock
@@ -177,12 +187,13 @@ function archWindow(kit: Kit, moon: boolean) {
     0,
     0.3
   )
-  return group
+  return kit.bake(group)
 }
 
-/** A round wall clock, at ten past ten. */
+/** A round wall clock in a hurry: a jump of its hands at every tick. */
 function clock(kit: Kit) {
-  const group = new THREE.Group()
+  const whole = new THREE.Group()
+  const group = put(whole, loose(new THREE.Group()))
   const flat = { depth: "far", ink: 0, cast: false } as const
   put(
     group,
@@ -198,14 +209,27 @@ function clock(kit: Kit) {
     0,
     0.25
   )
-  for (const [turn, long] of [
-    [Math.PI / 3, 0.4],
-    [-Math.PI / 3, 0.56],
-  ]) {
+  const [hours, minutes] = [0.4, 0.56].map((long) => {
     const hand = kit.box(0.09, long, 0.04, 0.02).translate(0, long / 2, 0)
-    put(group, kit.mesh(hand, "skyline", flat), 0, 0, 0.28).rotation.z = turn
+    return put(group, loose(kit.mesh(hand, "skyline", flat)), 0, 0, 0.28)
+  })
+  kit.bake(group)
+  const ticks = 10
+  return {
+    group: whole,
+    act({ time }: Beat) {
+      const now = (time / CYCLE) * ticks
+      const tick = Math.floor(now)
+      const x = now - tick
+      const age = (x * CYCLE) / ticks
+      const at = tick + slowDown(between(x, 0, 0.3)) + 0.4 * ring(age, 5, 12)
+      minutes.rotation.z = -(at / ticks) * TAU - Math.PI / 3
+      hours.rotation.z = -(at / ticks / 12) * TAU + Math.PI / 3
+      const kick = ring(age, 4, 11) * (tick % 2 ? 1 : -1)
+      group.rotation.z = 0.05 * kick
+      group.scale.setScalar(1 + 0.05 * arc(age, 0, 0.12))
+    },
   }
-  return group
 }
 
 /** The door out: a round-headed leaf with a donut for a porthole. */
@@ -271,12 +295,16 @@ function door(kit: Kit) {
     2.5,
     0.42
   )
-  return group
+  return kit.bake(group)
 }
 
 /** A pendant lamp on a long cable; y = 0 is the shade's rim. */
 export function lamp(kit: Kit) {
-  const group = new THREE.Group()
+  const whole = new THREE.Group()
+  // It swings from the top of its cable.
+  const LONG = 22
+  const swing = put(whole, loose(new THREE.Group()), 0, LONG)
+  const group = put(swing, new THREE.Group(), 0, -LONG)
   const options = { depth: "mid", cast: false } as const
   put(
     group,
@@ -295,7 +323,15 @@ export function lamp(kit: Kit) {
     0,
     13.3
   )
-  return group
+  kit.bake(swing)
+  return {
+    group: whole,
+    /** Knocks set it swinging a little more. */
+    act({ time }: Beat, knock: number) {
+      swing.rotation.z = 0.022 * Math.sin((time * TAU) / CYCLE) + 0.012 * knock
+      swing.rotation.x = 0.014 * Math.sin((time * TAU) / CYCLE + 1.2)
+    },
+  }
 }
 
 export function createRoom(kit: Kit) {
@@ -393,17 +429,23 @@ export function createRoom(kit: Kit) {
     )
 
   // Each stands where the layout puts it.
+  const time = clock(kit)
+  const light = lamp(kit)
   const items = {
     moonWindow: archWindow(kit, true),
     window: archWindow(kit, false),
-    clock: clock(kit),
+    clock: time.group,
     door: door(kit),
-    lamp: lamp(kit),
+    lamp: light.group,
   }
 
   return {
     group,
     items,
+    act(now: Beat, knock: number) {
+      time.act(now)
+      light.act(now, knock)
+    },
     /** Puts the corner of the left wall and the back wall at x and z. */
     setCorner(x: number, z: number) {
       for (const { object, out } of back) object.position.z = z + out

@@ -3,10 +3,13 @@ import * as THREE from "three"
 import { boxStack } from "./factory-boxes"
 import { put, type Kit } from "./factory-machines"
 import type { Depth, Role } from "./factory-materials"
+import { bend, CYCLE, loose, TAU, type Beat } from "./factory-motion"
+import { steam } from "./factory-steam"
 
 /** The delivery scooter, facing x with its wheels on y = 0, boxes on the back. */
 export function scooter(kit: Kit, depth: Depth) {
-  const group = new THREE.Group()
+  const whole = new THREE.Group()
+  const group = put(whole, loose(new THREE.Group()))
   const add = (
     geometry: THREE.BufferGeometry,
     role: Role,
@@ -65,8 +68,38 @@ export function scooter(kit: Kit, depth: Depth) {
   add(ball(0.09, 0.27, 0.27), "glassMark", 1, 4.12, 0.92)
   // The rack and its load.
   add(kit.box(1.7, 0.14, 1.3, 0.07), "metal", -1.9, 2.5)
-  put(group, boxStack(kit, 1.9, 3, depth), -1.95, 2.58)
+  const load = boxStack(kit, 1.9, 3, depth)
+  put(group, load.group, -1.95, 2.58)
   // Leaning on its stand.
   add(kit.pipe([at(0.1, 0.8, 0.3), at(-0.05, 0.05, 0.85)], 0.07), "metal")
-  return group
+  kit.bake(group)
+
+  // Its engine is running: it trembles on its stand and puffs.
+  const beats = 8
+  const puffs = steam(
+    kit,
+    Array.from({ length: beats }, (_, i) => ({
+      at: (i * CYCLE) / beats,
+      from: at(-2.35, 0.55, 0.62),
+      go: at(-1.7, 0.75 + (i % 3) * 0.25, 0.25),
+      size: 0.24 + (i % 2) * 0.07,
+      life: 1,
+    })),
+    { depth }
+  )
+  whole.add(puffs.group)
+  return {
+    group: whole,
+    act({ t, time }: Beat, hop: { at: number; hard: number }) {
+      const hum = Math.sin((time * TAU * 34) / CYCLE)
+      const kick = ((t / CYCLE) * beats) % 1
+      bend(group, {
+        y: 0.018 * Math.abs(hum),
+        tall: 1 + 0.012 * hum - 0.03 * Math.exp(-kick * 7),
+        lean: 0.008 * hum + 0.012 * Math.exp(-kick * 6),
+      })
+      load.act(t, hop.at, hop.hard)
+      puffs.act(t)
+    },
+  }
 }

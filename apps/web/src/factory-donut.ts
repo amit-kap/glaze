@@ -1,20 +1,30 @@
 import * as THREE from "three"
 
+import type { Kit } from "./factory-machines"
 import {
   addHull,
   inkFragment,
   inkGlsl,
   type Depth,
-  type Palette,
   type Role,
 } from "./factory-materials"
+import {
+  arc,
+  between,
+  cue,
+  mix,
+  slowDown,
+  smooth,
+  speedUp,
+} from "./factory-motion"
 
 /*
  * The donut, shaped like the footer's (scripts/footer-donut/donut.py): a
  * chunky superellipse ring with pill sprinkles. Its glaze is a field over the
  * ring's surface, like the top bar's icing: a soft edge and a few drips that
  * flow into each other, worked out for every pixel. The coat's thickness,
- * outline and shine all come from that field, so every edge is a curve.
+ * outline and shine all come from that field, so every edge is a curve, also
+ * while the glaze is still running.
  */
 
 const RING = 1.54
@@ -172,6 +182,8 @@ const fieldGlsl = /* glsl */ `
   uniform vec3 edge;
   // Where the glaze lands: angle, distance over the tube, radius, height.
   uniform vec4 mound;
+  // Where it landed and how far it has run from there. Below 0 is bare dough.
+  uniform vec2 run;
 
   float turned(float a) {
     return mod(a + 0.5 * TAU, TAU) - 0.5 * TAU;
@@ -198,7 +210,10 @@ const fieldGlsl = /* glsl */ `
       d = joined(d, r - length(q), 0.52);
     }
     float hole = s + edge.y + 0.05 * sin(2.0 * t + 2.3 * edge.z);
-    return min(d, hole);
+    // Its front runs both ways round the ring, a fat rounded tongue.
+    float front = run.y - length(vec2(${RING.toFixed(2)} * turned(t - run.x), 0.8 * s))
+      + 0.1 * sin(4.0 * s + edge.z);
+    return -joined(-min(d, hole), -front, 0.42);
   }
 
   // The glaze's height over the dough: a round lip, then an almost even coat
@@ -221,11 +236,14 @@ const donutVertex = /* glsl */ `
   varying vec3 vNormalObject;
   varying vec3 vWorld;
   varying float vRadius;
+  // Turns a normal with the donut, however squashed it is.
+  varying mat3 vTurn;
   ${fieldGlsl}
   void main() {
     vAt = at;
     vNormalObject = normal;
     vRadius = length(position.xz);
+    vTurn = transpose(inverse(mat3(modelMatrix)));
     vec4 world = modelMatrix * vec4(position + normal * coat(at, 1.0), 1.0);
     vWorld = world.xyz;
     gl_Position = projectionMatrix * viewMatrix * world;
@@ -233,7 +251,6 @@ const donutVertex = /* glsl */ `
 `
 
 const donutFragment = /* glsl */ `
-  uniform mat4 modelMatrix;
   uniform vec3 key;
   uniform vec3 doughTones[3];
   uniform vec3 glazeTones[3];
@@ -244,6 +261,7 @@ const donutFragment = /* glsl */ `
   varying vec3 vNormalObject;
   varying vec3 vWorld;
   varying float vRadius;
+  varying mat3 vTurn;
   ${fieldGlsl}
   // A hard step at cut, one pixel soft, so toon edges are never jagged.
   float over(float cut, float x) {
@@ -255,9 +273,8 @@ const donutFragment = /* glsl */ `
     vec3 radial = vec3(cos(vAt.x), 0.0, sin(vAt.x));
     vec3 round3 = vec3(-radial.z, 0.0, radial.x);
     vec3 down3 = radial * out3.y - vec3(0.0, dot(out3, radial), 0.0);
-    mat3 turn = mat3(modelMatrix);
 
-    float bare = dot(normalize(turn * out3), key);
+    float bare = dot(normalize(vTurn * out3), key);
     vec3 dough = mix(doughTones[0], doughTones[1], over(0.3, bare));
     dough = mix(dough, doughTones[2], over(0.9, bare));
 
@@ -265,7 +282,7 @@ const donutFragment = /* glsl */ `
     float h = coat(vAt, 0.5);
     float slopeRound = (coat(vAt + vec2(e / vRadius, 0.0), 0.5) - h) / e;
     float slopeDown = (coat(vAt + vec2(0.0, e), 0.5) - h) / e;
-    vec3 n = normalize(turn * (out3 - slopeRound * round3 - slopeDown * down3));
+    vec3 n = normalize(vTurn * (out3 - slopeRound * round3 - slopeDown * down3));
     vec3 glaze = mix(glazeTones[0], glazeTones[1], over(0.16, dot(n, key)));
     vec3 eye = normalize(cameraPosition - vWorld);
     glaze = mix(glaze, shine, over(0.968, dot(n, normalize(key + eye))));
@@ -291,33 +308,68 @@ const donutInkVertex = /* glsl */ `
 `
 
 /*
- * The glaze's shape. `flow` is how far it has run: 1 is set. Three or four
- * drips run down the front, apart and of different lengths.
+ * A donut's coat of glaze. Three or four drips run down the front, apart and of
+ * different lengths.
  */
-function pour(seed: number, flow: number, landing?: number) {
+function coating(seed: number) {
   const next = random(seed * 977 + 13)
   const front = Math.PI / 2
   const long = 1 + Math.floor(next() * 2)
-  const drips = [-1.15, -0.4, 0.42, 1.2, 2.2, 3.1, 4.0].map((offset, n) => {
+  const set = [-1.15, -0.4, 0.42, 1.2, 2.2, 3.1, 4.0].map((offset, n) => {
     const reach = n === long ? 1.7 : 0.98 + next() * 0.5
     const neck = 0.12 + next() * 0.04
-    return new THREE.Vector4(
-      front + offset + (next() - 0.5) * 0.34,
-      0.68 + (reach - 0.68) * flow,
+    return {
+      angle: front + offset + (next() - 0.5) * 0.34,
+      reach,
       neck,
-      neck + (n === long ? 0.1 : 0.06)
-    )
+      end: neck + (n === long ? 0.1 : 0.06),
+    }
   })
+  const drips = set.map((d) => new THREE.Vector4(d.angle, 0, d.neck, d.end))
+  const edge = new THREE.Vector3(0.58, 0.66, next() * TAU)
+  const mound = new THREE.Vector4(0, 0, 0.26, 0)
+  const run = new THREE.Vector2(0, -1)
+  // Once round the ring, and a little more.
+  const round = 5.5
   return {
-    drips: { value: drips },
-    edge: {
-      value: new THREE.Vector3(0.58 + 0.24 * flow, 0.66, next() * TAU),
+    uniforms: {
+      drips: { value: drips },
+      edge: { value: edge },
+      mound: { value: mound },
+      run: { value: run },
     },
-    mound: {
-      value:
-        landing === undefined
-          ? new THREE.Vector4(0, 0, 1, 0)
-          : new THREE.Vector4(landing, 0, 0.26, 0.8),
+    /**
+     * The coat `since` seconds after glaze first landed at an angle; it stops
+     * landing after `stop` seconds. Below 0 it is bare dough.
+     */
+    flow(since: number, stop: number, landing: number) {
+      if (since <= 0) return void run.set(landing, -1)
+      const ran = (x: number) => 0.2 + round * (1 - (1 - x) ** 1.5)
+      const far = ran(between(since, 0, stop))
+      run.set(landing, far)
+      set.forEach(({ angle, reach }, i) => {
+        // It starts to drip where the glaze has arrived, and swings into place.
+        const way = Math.abs(
+          THREE.MathUtils.euclideanModulo(angle - landing + Math.PI, TAU) -
+            Math.PI
+        )
+        const start =
+          stop * (1 - (1 - Math.min(1, (way * RING) / round)) ** (1 / 1.5))
+        const x = Math.max(0, since - start - 0.12)
+        const down = 1 - Math.exp(-3.4 * x) * Math.cos(4.2 * x)
+        drips[i].y = 0.68 + (reach - 0.68) * down
+      })
+      edge.x = 0.58 + 0.24 * smooth(between(since, 0.2, stop + 0.3))
+      // It piles up under the stream, then sinks into the coat.
+      const pile = smooth(between(since, 0.02, 0.26))
+      const sunk = smooth(between(since, stop + 0.16, stop + 0.6))
+      const pulse = 0.12 * Math.sin(since * 26) * (1 - sunk)
+      mound.set(
+        landing,
+        0,
+        mix(0.26, 0.6, sunk),
+        0.78 * pile * (1 - sunk) * (1 + pulse)
+      )
     },
   }
 }
@@ -329,96 +381,50 @@ const sprinkleRoles: Role[] = [
   "sprinkleWhite",
 ]
 
-export type DonutState = "plain" | "pouring" | "glazed" | "sprinkled"
+const nowhere = new THREE.Matrix4().makeScale(0, 0, 0)
 
-/** Geometries shared by every donut, and the donuts made from them. */
-export function donutMaker(m: Palette) {
-  const owned: THREE.BufferGeometry[] = []
-  const keep = <T extends THREE.BufferGeometry>(g: T) => {
-    owned.push(g)
-    return g
-  }
-
-  const dough = keep(
-    sheet(128, 56, (u, v, out) => surface(u * TAU, v * TAU, 0, out))
-  )
-  const ring = keep(ringGeometry())
+/** Makes the donuts that ride the line; they share their geometry. */
+export function donutMaker(kit: Kit) {
+  const { m } = kit
+  const depth: Depth = "near"
+  const ring = kit.own(ringGeometry())
+  const sprinkle = new THREE.CapsuleGeometry(0.145, 0.29, 8, 20)
   const materials: THREE.Material[] = []
 
-  /** The colours and ink every coated donut at a depth shares. */
-  const painted = new Map<Depth, ReturnType<typeof makePaint>>()
-  function makePaint(depth: Depth) {
-    const tones = () => [0, 1, 2].map(() => new THREE.Color())
-    const uniforms = {
-      key: { value: m.key },
-      doughTones: { value: tones() },
-      glazeTones: { value: tones() },
-      shine: { value: new THREE.Color() },
-      ink: { value: new THREE.Color() },
-      width: m.inkWidth(depth),
-      resolution: { value: m.resolution },
-    }
-    m.onPaint(() => {
-      const dough = m.tones("dough", depth)
-      const glaze = m.tones("glaze", depth)
-      uniforms.doughTones.value.forEach((c, i) => c.copy(dough[i]))
-      uniforms.glazeTones.value.forEach((c, i) => c.copy(glaze[i]))
-      uniforms.shine.value.copy(m.tones("glazeShine", depth)[1])
-      uniforms.ink.value.copy(m.outline(depth))
-    })
-    return uniforms
+  // The colours and ink every donut shares.
+  const tones = () => [0, 1, 2].map(() => new THREE.Color())
+  const paint = {
+    key: { value: m.key },
+    doughTones: { value: tones() },
+    glazeTones: { value: tones() },
+    shine: { value: new THREE.Color() },
+    ink: { value: new THREE.Color() },
+    width: m.inkWidth(depth),
+    resolution: { value: m.resolution },
   }
-  function paint(depth: Depth) {
-    const uniforms = painted.get(depth) ?? makePaint(depth)
-    painted.set(depth, uniforms)
-    return uniforms
-  }
+  m.onPaint(() => {
+    const dough = m.tones("dough", depth)
+    const glaze = m.tones("glaze", depth)
+    paint.doughTones.value.forEach((c, i) => c.copy(dough[i]))
+    paint.glazeTones.value.forEach((c, i) => c.copy(glaze[i]))
+    paint.shine.value.copy(m.tones("glazeShine", depth)[1])
+    paint.ink.value.copy(m.outline(depth))
+  })
 
-  const sprinkle = keep(addHull(new THREE.CapsuleGeometry(0.145, 0.29, 8, 20)))
-
-  /*
-   * `radius` is the outer radius in scene units; the donut sits on y = 0 and
-   * `turn` spins it so its long drip can face anywhere.
+  /**
+   * A donut of an outer radius in scene units, sitting on y = 0, that can be
+   * glazed and sprinkled as it goes. `turn` faces its long drip anywhere.
    */
-  function build(
-    seed: number,
-    state: DonutState,
-    radius: number,
-    depth: Depth,
-    turn = 0
-  ) {
+  function rider(seed: number, radius: number, turn: number) {
     const group = new THREE.Group()
     const body = new THREE.Group()
     const scale = radius / OUTER
     body.scale.setScalar(scale)
     body.position.y = HALF_H * scale
-    body.rotation.y = turn
     group.add(body)
 
-    const add = (
-      geometry: THREE.BufferGeometry,
-      role: Role,
-      weight = 1,
-      shadow = false,
-      soft = false
-    ) => {
-      const mesh = new THREE.Mesh(geometry, m.toon(role, depth))
-      mesh.castShadow = shadow
-      body.add(mesh)
-      if (weight) mesh.add(new THREE.Mesh(geometry, m.ink(depth, weight, soft)))
-      return mesh
-    }
-    if (state === "plain") {
-      add(dough, "dough", 1, true)
-      return group
-    }
-
-    // The stream lands on the ring's left side, whichever way it is turned.
-    const pouring = state === "pouring"
-    const uniforms = {
-      ...paint(depth),
-      ...pour(seed, pouring ? 0.5 : 1, pouring ? Math.PI + turn : undefined),
-    }
+    const coat = coating(seed)
+    const uniforms = { ...paint, ...coat.uniforms }
     const skin = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: donutVertex,
@@ -435,71 +441,115 @@ export function donutMaker(m: Palette) {
     solid.castShadow = true
     body.add(solid, new THREE.Mesh(ring, line))
 
-    if (state === "sprinkled") {
-      const next = random(seed * 31 + 7)
-      const normal = new THREE.Vector3()
-      const along = new THREE.Vector3()
-      const side = new THREE.Vector3()
-      const basis = new THREE.Matrix4()
-      const away = new THREE.Vector3()
-      // Evenly round the ring, scattered across the top.
-      const count = 17
-      for (let n = 0; n < count; n++) {
-        const t = ((n + next() * 0.6) / count) * TAU
-        const p = 0.78 + ((n * 7) % 5) * 0.32 + next() * 0.15
-        const at = surface(t, p, GLAZE)
-        normal
-          .copy(at)
-          .sub(surface(t, p, -0.2))
-          .normalize()
-        along
-          .set(next() - 0.5, 0, next() - 0.5)
-          .projectOnPlane(normal)
-          .normalize()
-        side.crossVectors(along, normal)
+    // Its sprinkles: evenly round the ring, scattered across the top, pressed a
+    // little into the glaze, each with a shadow on it.
+    const next = random(seed * 31 + 7)
+    const count = 17
+    const normal = new THREE.Vector3()
+    const along = new THREE.Vector3()
+    const side = new THREE.Vector3()
+    const basis = new THREE.Matrix4()
+    const away = new THREE.Vector3()
+    const flat = new THREE.Vector3(1.05, 1.02, 0.3)
+    const spots = Array.from({ length: count }, (_, n) => {
+      const t = ((n + next() * 0.6) / count) * TAU
+      const p = 0.78 + ((n * 7) % 5) * 0.32 + next() * 0.15
+      const at = surface(t, p, GLAZE)
+      normal
+        .copy(at)
+        .sub(surface(t, p, -0.2))
+        .normalize()
+      along
+        .set(next() - 0.5, 0, next() - 0.5)
+        .projectOnPlane(normal)
+        .normalize()
+      side.crossVectors(along, normal)
+      const lie = new THREE.Quaternion().setFromRotationMatrix(
         basis.makeBasis(side, along, normal)
-        // Pressed a little into the glaze, with a shadow on it. A donut faces
-        // the camera give or take, so the light's direction holds.
-        away.copy(m.key).negate().projectOnPlane(normal)
-        const shade = add(sprinkle, "glazeShade", 0)
-        shade.position.copy(at).addScaledVector(away, 0.2)
-        shade.quaternion.setFromRotationMatrix(basis)
-        shade.scale.set(1.05, 1.02, 0.3)
-        const mesh = add(sprinkle, sprinkleRoles[n % 4], 0.35, false, true)
-        mesh.position.copy(at).addScaledVector(normal, 0.08)
-        mesh.quaternion.setFromRotationMatrix(basis)
+      )
+      // A donut faces the camera give or take, so the light's direction holds.
+      away.copy(m.key).negate().projectOnPlane(normal)
+      return {
+        at: at.clone().addScaledVector(normal, 0.08),
+        up: normal.clone(),
+        lie,
+        tumble: new THREE.Quaternion().setFromEuler(
+          new THREE.Euler(next() * TAU, next() * TAU, next() * TAU)
+        ),
+        shade: new THREE.Matrix4().compose(
+          at.clone().addScaledVector(away, 0.2),
+          lie,
+          flat
+        ),
+        // They land one by one while the jar shakes.
+        lands:
+          0.3 +
+          ((((n * 7) % count) + next() * 0.8) / count) *
+            (cue.still - cue.shake - 0.28),
       }
-    }
-    return group
-  }
+    })
+    const roles = spots.map((_, n) => sprinkleRoles[n % 4])
+    const shades = kit.many(sprinkle, Array<Role>(count).fill("glazeShade"), {
+      ink: 0,
+    })
+    const pills = kit.many(sprinkle, roles, { ink: 0.35, soft: true })
+    body.add(shades.group, pills.group)
 
-  // Donuts that look the same share their geometry.
-  const built = new Map<string, THREE.Group>()
-  function donut(
-    ...[seed, state, radius, depth, turn]: Parameters<typeof build>
-  ) {
-    const id = `${state === "plain" ? 0 : seed}:${state}:${radius}:${depth}`
-    let first = built.get(id)
-    if (!first) {
-      first = build(seed, state, radius, depth, turn)
-      built.set(id, first)
+    const at = new THREE.Vector3()
+    const facing = new THREE.Quaternion()
+    const one = new THREE.Vector3(1, 1, 1)
+    const place = new THREE.Matrix4()
+    let was: "bare" | "falling" | "done" | undefined
+    return {
+      group,
+      /** Turned by this much more. */
+      spin(by: number) {
+        body.rotation.y = turn + by
+      },
+      /** `since` the first glaze landed on its left, for `stop` seconds. */
+      glaze(since: number, stop: number) {
+        coat.flow(since, stop, Math.PI + turn)
+      },
+      /** `since` the jar began to shake; they drop from `high` above its foot. */
+      sprinkle(since: number, high: number) {
+        const now = since <= 0 ? "bare" : since > 2 ? "done" : "falling"
+        if (now === was && now !== "falling") return
+        was = now
+        const from = high / scale - HALF_H
+        const fall = 0.24
+        spots.forEach((spot, i) => {
+          const age = since - spot.lands
+          if (now === "bare" || age < -fall) {
+            pills.set(i, nowhere)
+            shades.set(i, nowhere)
+            return
+          }
+          const x = between(age, -fall, 0)
+          at.copy(spot.at)
+          if (x < 1) {
+            at.x *= mix(0.3, 1, x)
+            at.z *= mix(0.3, 1, x)
+            at.y = mix(from, spot.at.y, speedUp(x))
+          }
+          const hop = 0.62 * arc(age, 0, 0.2) + 0.2 * arc(age, 0.2, 0.32)
+          at.addScaledVector(spot.up, hop)
+          const settled = slowDown(between(age, -fall, 0.2))
+          facing.slerpQuaternions(spot.tumble, spot.lie, settled)
+          pills.set(i, place.compose(at, facing, one))
+          shades.set(i, age < 0 ? nowhere : spot.shade)
+        })
+      },
     }
-    const copy = first.clone()
-    copy.children[0].rotation.y = turn ?? 0
-    return copy
   }
 
   return {
-    donut,
+    rider,
     /** Top of a donut of this radius, above where it sits. */
     height: (radius: number) => (2 * HALF_H + GLAZE) * (radius / OUTER),
     /** Distance from its middle to the middle of the ring. */
     ring: (radius: number) => (RING / OUTER) * radius,
     dispose() {
-      for (const geometry of owned) geometry.dispose()
       for (const material of materials) material.dispose()
     },
   }
 }
-
-export type DonutMaker = ReturnType<typeof donutMaker>
