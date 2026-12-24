@@ -304,7 +304,7 @@ export function useScene<T extends Scene>(
         void make(host.current!).then((made) => {
           if (gone) return made?.dispose()
           scene.current = made
-          // Lets a script look at one moment: factoryScenes.mixer.show(2).
+          // Lets a script look at one moment: factoryScenes.studio.show(2).
           const all = ((window as { factoryScenes?: object }).factoryScenes ??=
             {})
           Object.assign(all, { [name]: made })

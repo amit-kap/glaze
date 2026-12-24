@@ -1,6 +1,7 @@
 import * as THREE from "three"
 
 import { donutMaker, sprinkleRoles } from "./factory-donut"
+import { letter, lettering } from "./factory-lettering"
 import { createKit, put, type Kit } from "./factory-machines"
 import { createPalette, type Palette, type Role } from "./factory-materials"
 import {
@@ -314,44 +315,22 @@ function sign(
   put(board, plain, 0, h / 2)
   const white = plain.material
 
-  // The words are drawn in white and tinted, so a new theme needs no new
-  // picture, with four dots to a pixel.
-  const canvas = document.createElement("canvas")
-  Object.assign(canvas, { width: 4 * UNIT * w, height: 4 * UNIT * h })
-  const picture = new THREE.CanvasTexture(canvas)
-  picture.colorSpace = THREE.SRGBColorSpace
-  picture.anisotropy = 8
-  const write = () => {
-    const c = canvas.getContext("2d")!
-    c.clearRect(0, 0, canvas.width, canvas.height)
-    Object.assign(c, { textAlign: "center", fillStyle: "#fff" })
-    const lines = [
+  const words = lettering(kit, [w, h], {
+    ...{ unit: UNIT, font },
+    lines: [
       { text: name, weight: 600, size: 18, foot: 0.45 },
       { text: note, weight: 400, size: 12, foot: 0.77 },
-    ]
-    for (const { text, weight, size, foot } of lines) {
-      c.font = `${weight} ${4 * size}px ${font}`
-      c.fillText(text, canvas.width / 2, foot * canvas.height)
-    }
-    picture.needsUpdate = true
-  }
-  const ink = new THREE.MeshBasicMaterial({ map: picture, transparent: true })
-  kit.m.onPaint(() => ink.color.copy(kit.m.outline("near")))
-  const text = new THREE.Mesh(kit.own(new THREE.PlaneGeometry(w, h)), ink)
-  text.position.set(0, h / 2, d / 2 + 0.004)
-  text.renderOrder = 1
-  board.add(text)
+    ],
+  })
+  put(board, words.mesh, 0, h / 2, d / 2 + 0.004)
   return {
     group,
-    write,
+    write: words.write,
     /** Puts it in its flavour's glaze, or back in white. */
     light(on: boolean) {
       plain.material = on ? glaze : white
     },
-    dispose() {
-      picture.dispose()
-      ink.dispose()
-    },
+    dispose: words.dispose,
   }
 }
 
@@ -641,16 +620,10 @@ export function createCounter(host: HTMLElement) {
     },
     draw,
   })
-  // The page's own font may still be on its way.
-  const letter = () => {
+  letter(fontFamily, [400, 600], () => {
     for (const { name } of samples) name.write()
     loop.redraw()
-  }
-  letter()
-  const weights = [400, 600].map((w) =>
-    document.fonts.load(`${w} 20px ${fontFamily}`)
-  )
-  void Promise.allSettled(weights).then(letter)
+  })
   const still = matchMedia("(prefers-reduced-motion: reduce)")
   const now = () => (still.matches ? -99 : loop.now())
 

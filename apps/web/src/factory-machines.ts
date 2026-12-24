@@ -6,6 +6,7 @@ import {
   addHull,
   type Deform,
   type Depth,
+  type Dye,
   type Palette,
   type Role,
 } from "./factory-materials"
@@ -58,6 +59,8 @@ type Options = {
   edged?: boolean
   /** Moves its shape as it is drawn. */
   deform?: Deform
+  /** Colours it by where it is. */
+  dye?: Dye
 }
 
 export function createKit(m: Palette) {
@@ -77,10 +80,11 @@ export function createKit(m: Palette) {
       receive = false,
       edged = false,
       deform,
+      dye,
     }: Options = {}
   ) {
     addHull(own(geometry))
-    const look = { shadowed: receive, edged, deform }
+    const look = { shadowed: receive, edged, deform, dye }
     const solid = new THREE.Mesh(geometry, m.toon(role, depth, look))
     solid.castShadow = cast
     solid.receiveShadow = receive
@@ -103,6 +107,7 @@ export function createKit(m: Palette) {
       receive = false,
       edged = false,
       soft = false,
+      dye,
     }: Options & { soft?: boolean } = {}
   ) {
     addHull(own(geometry))
@@ -116,7 +121,7 @@ export function createKit(m: Palette) {
       group.add(copies)
       return copies
     }
-    const look = { shadowed: receive, edged, many: true }
+    const look = { shadowed: receive, edged, many: true, dye }
     const kinds = new Map<Role, { copies: THREE.InstancedMesh; used: number }>()
     const slots = roles.map((role) => {
       let kind = kinds.get(role)

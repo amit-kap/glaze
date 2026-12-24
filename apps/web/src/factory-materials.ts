@@ -208,7 +208,20 @@ const toonVertex = (deform = rigid) => /* glsl */ `
   }
 `
 
-const toonFragment = /* glsl */ `
+/**
+ * Colours a shape by where in the scene it is, in place of its role: `dye` gets
+ * the point, and its dark, base and light tones and its shine to change.
+ */
+export type Dye = {
+  id: string
+  glsl: string
+  uniforms: Record<string, THREE.IUniform>
+}
+
+export const undyed =
+  "void dye(vec3 at, inout vec3 low, inout vec3 mid, inout vec3 high, inout vec3 shine) {}"
+
+const toonFragment = (dye = undyed) => /* glsl */ `
   uniform vec3 dark;
   uniform vec3 base;
   uniform vec3 light;
@@ -226,13 +239,19 @@ const toonFragment = /* glsl */ `
   float over(float cut, float x) {
     return clamp((x - cut) / max(fwidth(x), 1e-4) + 0.5, 0.0, 1.0);
   }
+  ${dye}
   void main() {
     vec3 n = normalize(vNormalWorld);
     if (!gl_FrontFacing) n = -n;
     float d = dot(n, key);
-    vec3 tone = mix(mix(dark, base, over(cuts.x, d)), light, over(cuts.y, d));
+    vec3 low = dark;
+    vec3 mid = base;
+    vec3 high = light;
+    vec3 shine = light;
+    dye(vWorld, low, mid, high, shine);
+    vec3 tone = mix(mix(low, mid, over(cuts.x, d)), high, over(cuts.y, d));
     #ifdef SHADOWED
-      if (getShadowMask() < 0.5) tone = dark;
+      if (getShadowMask() < 0.5) tone = low;
     #endif
     #ifdef EDGED
       // Pixels in from the silhouette, on a round shape.
@@ -296,6 +315,7 @@ type Look = {
   edged?: boolean
   many?: boolean
   deform?: Deform
+  dye?: Dye
 }
 
 /** Depth of a thing: how far it fades into the room and how heavy its ink is. */
@@ -353,13 +373,14 @@ export function createPalette(key: THREE.Vector3) {
   function toon(
     role: Role,
     depth: Depth = "near",
-    { shadowed = false, edged = false, many = false, deform }: Look = {}
+    { shadowed = false, edged = false, many = false, deform, dye }: Look = {}
   ) {
-    const id = `${role}:${depth}:${shadowed}:${edged}:${many}:${deform?.id}`
+    const id = `${role}:${depth}:${shadowed}:${edged}:${many}:${deform?.id}:${dye?.id}`
     return cached(id, () => {
       const uniforms = {
         ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
         ...deform?.uniforms,
+        ...dye?.uniforms,
         dark: { value: new THREE.Color() },
         base: { value: new THREE.Color() },
         light: { value: new THREE.Color() },
@@ -371,7 +392,7 @@ export function createPalette(key: THREE.Vector3) {
       const material = new THREE.ShaderMaterial({
         uniforms,
         vertexShader: toonVertex(deform?.glsl),
-        fragmentShader: toonFragment,
+        fragmentShader: toonFragment(dye?.glsl),
         lights: true,
         defines: {
           ...(shadowed && { SHADOWED: "" }),

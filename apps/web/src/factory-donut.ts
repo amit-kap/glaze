@@ -5,7 +5,9 @@ import {
   addHull,
   inkFragment,
   inkGlsl,
+  undyed,
   type Depth,
+  type Dye,
   type Role,
 } from "./factory-materials"
 import {
@@ -251,7 +253,7 @@ const donutVertex = /* glsl */ `
   }
 `
 
-const donutFragment = /* glsl */ `
+const donutFragment = (dye = undyed) => /* glsl */ `
   uniform vec3 key;
   uniform vec3 doughTones[3];
   uniform vec3 glazeTones[3];
@@ -264,6 +266,7 @@ const donutFragment = /* glsl */ `
   varying float vRadius;
   varying mat3 vTurn;
   ${fieldGlsl}
+  ${dye}
   // A hard step at cut, one pixel soft, so toon edges are never jagged.
   float over(float cut, float x) {
     return clamp((x - cut) / max(fwidth(x), 1e-4) + 0.5, 0.0, 1.0);
@@ -284,9 +287,14 @@ const donutFragment = /* glsl */ `
     float slopeRound = (coat(vAt + vec2(e / vRadius, 0.0), 0.5) - h) / e;
     float slopeDown = (coat(vAt + vec2(0.0, e), 0.5) - h) / e;
     vec3 n = normalize(vTurn * (out3 - slopeRound * round3 - slopeDown * down3));
-    vec3 glaze = mix(glazeTones[0], glazeTones[1], over(0.16, dot(n, key)));
+    vec3 low = glazeTones[0];
+    vec3 mid = glazeTones[1];
+    vec3 high = glazeTones[2];
+    vec3 bright = shine;
+    dye(vWorld, low, mid, high, bright);
+    vec3 glaze = mix(low, mid, over(0.16, dot(n, key)));
     vec3 eye = normalize(cameraPosition - vWorld);
-    glaze = mix(glaze, shine, over(0.968, dot(n, normalize(key + eye))));
+    glaze = mix(glaze, bright, over(0.968, dot(n, normalize(key + eye))));
 
     // Pixels in from the glaze's edge; the ink sits just outside it.
     float d = inside(vAt);
@@ -385,7 +393,7 @@ export const sprinkleRoles: Role[] = [
 const nowhere = new THREE.Matrix4().makeScale(0, 0, 0)
 
 /** Makes the donuts that ride the line; they share their geometry. */
-export function donutMaker(kit: Kit) {
+export function donutMaker(kit: Kit, dyes?: Record<"glaze" | "shade", Dye>) {
   const { m } = kit
   const depth: Depth = "near"
   const ring = kit.own(ringGeometry())
@@ -431,11 +439,11 @@ export function donutMaker(kit: Kit) {
     group.add(body)
 
     const coat = coating(seed)
-    const uniforms = { ...paint, ...coat.uniforms }
+    const uniforms = { ...paint, ...coat.uniforms, ...dyes?.glaze.uniforms }
     const skin = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: donutVertex,
-      fragmentShader: donutFragment,
+      fragmentShader: donutFragment(dyes?.glaze.glsl),
     })
     const line = new THREE.ShaderMaterial({
       uniforms,
@@ -499,6 +507,7 @@ export function donutMaker(kit: Kit) {
     const roles = spots.map((_, n) => mixed[n % mixed.length])
     const shades = kit.many(sprinkle, Array<Role>(count).fill("glazeShade"), {
       ink: 0,
+      dye: dyes?.shade,
     })
     const pills = kit.many(sprinkle, roles, { ink: 0.35, soft: true })
     body.add(shades.group, pills.group)
