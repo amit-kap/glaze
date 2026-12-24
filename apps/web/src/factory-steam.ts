@@ -3,23 +3,20 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 
 import type { Kit } from "./factory-machines"
 import type { Depth, Role } from "./factory-materials"
-import {
-  between,
-  CYCLE,
-  slowDown,
-  smooth,
-  speedUp,
-  TAU,
-} from "./factory-motion"
+import { between, slowDown, smooth, speedUp, TAU } from "./factory-motion"
 
 /*
  * Cartoon steam: fat puffs that burst out, swell, slow down, and shrink away
- * instead of fading. Each comes round once a cycle.
+ * instead of fading. Each comes again and again.
  */
 
 export type Puff = {
-  /** Seconds into the cycle when it bursts out, and how long it lasts. */
+  /**
+   * Seconds into the cycle when it bursts out, or into the round if it is rare,
+   * and how long it lasts.
+   */
   at: number
+  rare?: boolean
   life: number
   from: THREE.Vector3
   /** How far it drifts in its life. */
@@ -60,11 +57,10 @@ export function steam(
   const angles = new THREE.Euler()
   return {
     group: clouds.group,
-    act(t: number) {
+    /** `ago` says how long it is since a puff last burst out. */
+    act(ago: (puff: Puff) => number) {
       puffs.forEach((puff, i) => {
-        // The last cycle's may still be about.
-        const age = t < puff.at ? t - puff.at + CYCLE : t - puff.at
-        const x = between(age, 0, puff.life)
+        const x = between(ago(puff), 0, puff.life)
         // Pops to full size, swells on, and shrinks away.
         const grown =
           x >= 1

@@ -12,7 +12,7 @@ import {
   slowDown,
   speedUp,
   steady,
-  tossed,
+  TEMPER,
   track,
   type Beat,
 } from "./factory-motion"
@@ -150,13 +150,14 @@ export function openBox(kit: Kit) {
         y:
           TABLE +
           drop +
-          0.35 * arc(t, cue.land + 0.1, cue.land + 0.3) +
-          0.9 * slowDown(gone),
+          TEMPER *
+            (0.35 * arc(t, cue.land + 0.1, cue.land + 0.3) +
+              0.9 * slowDown(gone)),
         tall: crouch(t) - 0.24 * caught,
         long: 1 + 0.55 * gone,
         lean: -0.3 * arc(t, 2.62, 2.92) + 0.14 * caught + 0.12 * landed,
       })
-      lid.rotation.x = lidAngle(t) - 0.42 * caught
+      lid.rotation.x = lidAngle(t) - 0.42 * TEMPER * caught
       bend(table, { tall: 1 - 0.3 * landed - 0.16 * caught })
     },
   }
@@ -206,27 +207,12 @@ export function closedBox(kit: Kit, size: number, depth: Depth) {
 /** Closed boxes on top of each other, none quite straight. */
 export function boxStack(kit: Kit, size: number, count: number, depth: Depth) {
   const group = new THREE.Group()
-  const boxes = Array.from({ length: count }, (_, i) => {
-    const slot = put(
+  for (let i = 0; i < count; i++)
+    put(
       group,
-      loose(new THREE.Group()),
+      closedBox(kit, size, depth),
       [0, 0.08, -0.06, 0.05][i % 4],
       i * size * 0.335
-    )
-    slot.rotation.y = [0.04, -0.12, 0.09, -0.05][i % 4]
-    const box = put(slot, loose(closedBox(kit, size, depth)))
-    kit.bake(box)
-    return box
-  })
-  return {
-    group,
-    /** Thrown up by a knock at `at`: the higher the box, the higher it hops. */
-    act(t: number, at: number, hard: number) {
-      boxes.forEach((box, i) => {
-        const high = hard * (0.1 + 0.16 * i)
-        const { y, tall } = tossed(t, at + 0.03 * i, high)
-        bend(box, { y, tall, roll: 0.05 * high * Math.sin(t * 20 + i) })
-      })
-    },
-  }
+    ).rotation.y = [0.04, -0.12, 0.09, -0.05][i % 4]
+  return kit.bake(group)
 }

@@ -7,33 +7,43 @@ import {
   HEADER,
   TANK_RADIUS,
   put,
+  valve,
   type Kit,
 } from "./factory-machines"
 import {
   bend,
   between,
-  bump,
+  clamp,
   CYCLE,
   cue,
+  emptied,
   loose,
+  mix,
+  refill,
   ring,
   slowDown,
   smooth,
   speedUp,
+  swallow,
   TAU,
+  TEMPER,
   track,
   type Beat,
 } from "./factory-motion"
 
 /*
  * The tank of glaze: a glass drum on chunky legs with metal bands, sloshing
- * glaze, bubbles and a domed lid. It squeezes the glaze out lump by lump, and
- * gulps down more from the ceiling.
+ * glaze, bubbles and a domed lid. It leans into every pour like a teapot, and
+ * sags as it empties over three donuts. Then lumps come down from the ceiling,
+ * and each squeezes the tank as it lands and fills it a step.
  */
 
-// The glaze stands on the bowl; this is its level when full.
+// The glaze stands on the bowl; this is its level when full, how far three
+// donuts bring it down, and how much lower the tank stands then.
 const FLOOR = 2.3
-const LEVEL = 5.95
+const LEVEL = 6.2
+const DROP = 3
+const SAG = 0.055
 
 /** Moves the top of anything made for a flat level at LEVEL. */
 function slosh(inner: number) {
@@ -51,6 +61,7 @@ function slosh(inner: number) {
         float a = atan(p.x, p.y);
         float now = tilt.z + dot(tilt.xy, p)
           + tilt.w * dot(p, p) * (sin(3.0 * a + phase) + 0.47 * sin(5.0 * a - 2.0 * phase));
+        now = max(now, ${(FLOOR + 0.3).toFixed(2)});
         float k = (at.y - ${FLOOR.toFixed(2)}) / ${(LEVEL - FLOOR).toFixed(2)};
         at.y = mix(${FLOOR.toFixed(2)}, now, k);
       }
@@ -60,14 +71,10 @@ function slosh(inner: number) {
   }
 }
 
-// How it squeezes each lump out: a breath up, a push down, and back.
-const squeeze = track(
-  [-0.17, 0],
-  [-0.05, 0.09, slowDown],
-  [0.05, -0.12, speedUp],
-  [0.17, 0.04],
-  [0.27, 0]
-)
+// How far it leans into the pour, and upright again.
+const tip = track([0.8, 0], [1.35, 1], [2.45, 1], [2.86, 0])
+
+const wheel = valve(refill.glaze[0] - 0.5, refill.glaze[4] + 0.05)
 
 /** Curved, round-ended shine on the tank's glass, centred at angle a. */
 function shine(a: number, half: number, y0: number, y1: number, r: number) {
@@ -166,7 +173,15 @@ export function tank(kit: Kit) {
     turns: [1, 2, 3, 2][i % 4],
     start: (i * 0.381) % 1,
   }))
+  // A lump falls in from the lid as a blob, with two drops behind it.
+  const blobs = kit.many(
+    new THREE.SphereGeometry(1, 24, 16),
+    Array.from({ length: refill.glaze.length * 3 }, () => "glaze" as const),
+    { ink: 0.8 }
+  )
+  group.add(blobs.group)
   const place = new THREE.Matrix4()
+  const nowhere = new THREE.Matrix4().makeScale(0, 0, 0)
   const at = new THREE.Vector3()
   const size = new THREE.Vector3()
   const facing = new THREE.Quaternion()
@@ -245,48 +260,60 @@ export function tank(kit: Kit) {
   const pipe = feed(kit, 0.42, { sight: "glaze" })
   put(whole, pipe.group, 0, LID)
 
-  let lift = 0
+  // How far it has carried the pipe on its wall, and how much of that is sag.
+  const moved = new THREE.Vector3()
+  let sunk = 0
   return {
     group: whole,
     materials: [sheenMaterial],
     /** Where steam escapes: round the pipe on its lid. */
     lid: new THREE.Vector3(0, LID + 0.2, 0),
     valve: pipe.valve.clone().setY(pipe.valve.y + LID),
-    /** How far it has lifted the pipe on its wall. */
-    get lift() {
-      return lift
+    moved,
+    get sunk() {
+      return sunk
     },
-    act({ t, time }: Beat) {
-      let tall = 1 + 0.012 * Math.sin((time * TAU * 2) / CYCLE)
+    act(now: Beat) {
+      const { r, t, time } = now
+      let squeezed = 0
       let hit = 0
-      for (const at of cue.glugs) tall += squeeze(t - at)
-      for (const at of cue.gulps) {
-        // The lump lands: it swells, and wobbles till it has settled.
-        hit += ring(t - at, 2.6, 4.2)
-        tall += 0.05 * bump(t - at + 0.12, 0.08)
+      let filled = 0
+      for (const at of refill.glaze) {
+        squeezed += swallow(r - at)
+        // It drops in, the glaze leaps, and its level is up a step.
+        const since = r - at - refill.drop
+        hit += ring(since, 2.6, 4.2)
+        filled += slowDown(between(since, 0, 0.3)) / refill.glaze.length
       }
-      tall -= 0.15 * hit
-      bend(group, {
-        tall,
-        lean:
-          0.03 * ring(t - cue.glugs[0], 1.6, 0.9) * between(t, 4.4, 3.6) +
-          0.045 * hit,
-      })
-      lift = HEADER * (tall - 1)
+      const out = smooth(between(t, cue.glugs[0], cue.cut - 0.2))
+      const low = emptied(now, out, filled)
+      sunk = HEADER * TEMPER * SAG * low
 
-      // The level sinks as it is squeezed out, and two gulps fill it up.
-      const out = smooth(between(t, cue.glugs[0], cue.glugs[4]))
-      const back =
-        cue.gulps.reduce(
-          (sum, at) => sum + slowDown(between(t, at, at + 0.3)),
-          0
-        ) / 2
+      const pouring = tip(t)
+      const rock = pouring * Math.sin((t - 0.8) * TAU * 1.5)
+      const bob = pouring * Math.sin((t - 0.8) * TAU * 3)
+      const last = refill.glaze[4]
+      const lean = 0.028 * hit - 0.034 * pouring - 0.011 * rock
+      const stands = bend(group, {
+        // After the last gulp it wobbles till it has settled.
+        tall:
+          1 +
+          squeezed -
+          SAG * low +
+          0.008 * bob -
+          0.035 * ring(r - last - 0.18, 2.3, 4),
+        lean,
+      })
+      const across = lean * TEMPER * stands
+      moved
+        .set(across * HEADER, HEADER * (stands - 1), 0)
+        .applyAxisAngle(UP, whole.rotation.y)
       wave.phase.value = (time * TAU * 5) / CYCLE
       wave.tilt.set(
-        0.2 * Math.sin((time * TAU * 4) / CYCLE) + 0.42 * hit,
-        0.14 * Math.sin((time * TAU * 3) / CYCLE + 1),
-        LEVEL + 0.25 - 0.95 * (out - back) + 0.2 * hit,
-        0.12 + 0.16 * Math.abs(hit) + 0.05 * (out - back)
+        0.16 * Math.sin((time * TAU * 4) / CYCLE) + 0.3 * hit,
+        0.11 * Math.sin((time * TAU * 3) / CYCLE + 1),
+        LEVEL - DROP * low + 0.14 * hit,
+        0.12 + 0.11 * Math.abs(hit) + 0.03 * low
       )
       climbs.forEach(({ a, r, turns, start }, i) => {
         const x = (time / CYCLE) * turns + start
@@ -294,18 +321,34 @@ export function tank(kit: Kit) {
         const y = FLOOR + 0.5 + (wave.tilt.z - FLOOR - 0.55) * up
         const sway = a + 0.07 * Math.sin(up * 14 + i)
         const pop = 1 + 0.7 * between(up, 0.93, 0.97)
-        const now = r * slowDown(between(up, 0, 0.25)) * pop
+        const now = r * slowDown(between(up, 0, 0.25)) * pop * (1 - 0.45 * low)
         at.set(Math.sin(sway) * inner, y, Math.cos(sway) * inner)
         facing.setFromAxisAngle(UP, sway)
         size.set(now, now, now * 0.5).multiplyScalar(up > 0.97 ? 0 : 1)
         bubbles.set(i, place.compose(at, facing, size))
       })
 
-      pipe.line.foot.set(0, LID * (tall - 1), 0, 2.4)
-      const lumps = cue.gulps.map((end) => (end - t) * 11)
+      for (let i = 0; i < blobs.count; i++) {
+        const part = i % 3
+        const start = refill.glaze[(i - part) / 3] + part * 0.07
+        const x = (r - start) / refill.drop
+        if (x <= 0 || x >= 1.2) {
+          blobs.set(i, nowhere)
+          continue
+        }
+        const big = [0.52, 0.27, 0.17][part]
+        const y = mix(7, wave.tilt.z - big, speedUp(clamp(x)))
+        at.set([0, 0.22, -0.18][part], y, 0.3)
+        // Drawn out by the fall.
+        size.set(big * 0.9, big * (1.15 + 0.5 * x), big * 0.9)
+        blobs.set(i, place.compose(at, facing.identity(), size))
+      }
+
+      pipe.line.foot.set(across * LID, LID * (stands - 1), 0, 2.4)
+      const lumps = refill.glaze.map((end) => (end - r) * 11)
       pipe.act(
         lumps.filter((at) => at > -0.4 && at < 18),
-        TAU * track([2.1, 0], [2.95, 1.08], [3.2, 1])(t)
+        TAU * wheel(r)
       )
     },
   }

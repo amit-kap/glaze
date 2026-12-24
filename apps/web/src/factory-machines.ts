@@ -1,7 +1,7 @@
 import * as THREE from "three"
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
 
-import { random } from "./factory-donut"
+import { random, sprinkleRoles } from "./factory-donut"
 import {
   addHull,
   type Deform,
@@ -16,13 +16,18 @@ import {
   bump,
   clamp,
   cue,
+  emptied,
   loose,
   mix,
+  refill,
   ring,
   slowDown,
+  smooth,
   speedUp,
   steady,
+  swallow,
   TAU,
+  TEMPER,
   track,
   type Beat,
 } from "./factory-motion"
@@ -383,13 +388,15 @@ export const slab = (shape: THREE.Shape, thick: number, round: number) =>
   }).translate(0, 0, round)
 
 let hoses = 0
+/** The most lumps a pipe can show at once. */
+const LUMPS = 6
 
 /**
  * Pipes that bulge as lumps run through them, and whose foot moves with the
  * machine it stands on.
  */
 export function hose() {
-  const lumps = [0, 1, 2, 3].map(() => new THREE.Vector2(-99, 0))
+  const lumps = Array.from({ length: LUMPS }, () => new THREE.Vector2(-99, 0))
   const foot = new THREE.Vector4(0, 0, 0, 1)
   return {
     id: `hose${hoses++}`,
@@ -398,13 +405,13 @@ export function hose() {
       // The pipe's direction here, and the distance along it.
       attribute vec4 run;
       // Each lump's distance along the pipe, and how far it bulges.
-      uniform vec2 lumps[4];
+      uniform vec2 lumps[${LUMPS}];
       // How far the foot has moved, and where the pipe stands still again.
       uniform vec4 foot;
       void deform(inout vec3 at, inout vec3 side) {
         float high = 0.0;
         float steep = 0.0;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < ${LUMPS}; i++) {
           float x = (run.w - lumps[i].x) / 0.6;
           float b = lumps[i].y * exp(-x * x);
           high += b;
@@ -423,6 +430,8 @@ export function hose() {
         lump.set(at, at < -90 ? 0 : size(at))
       })
     },
+    /** How much of the foot's move is left at a distance along it. */
+    carried: (at: number) => 1 - smooth(between(at, 0.2, foot.w)),
     /** How much wider the pipe is at a distance along it. */
     swollen: (at: number) =>
       lumps.reduce((sum, lump) => sum + lump.y * bump(at - lump.x, 0.6), 0),
@@ -430,6 +439,20 @@ export function hose() {
 }
 
 export type Hose = ReturnType<typeof hose>
+
+/**
+ * How far a valve's wheel is turned, on the round's clock: open by the time the
+ * first lump comes past, shut after the last.
+ */
+export const valve = (open: number, shut: number) =>
+  track(
+    [open - 0.6, 0],
+    [open - 0.12, 1.06],
+    [open, 1],
+    [shut, 1],
+    [shut + 0.42, -0.06],
+    [shut + 0.56, 0]
+  )
 
 /** The ring a ceiling pipe stands in, on a lid at y = 0. */
 export const collar = (kit: Kit, radius: number) =>
@@ -448,13 +471,15 @@ export function feed(
   const group = new THREE.Group()
   const line = hose()
   const plain = { cast: false } as const
-  const couplings: { object: THREE.Object3D; at: number }[] = []
+  type Fitting = { object: THREE.Object3D; at: number; home: THREE.Vector3 }
+  const couplings: Fitting[] = []
+  const marks: Fitting[] = []
   const coupling = (x: number, y: number, at = y) => {
     const drum = kit.drum(radius * 1.45, radius, radius * 0.3)
     const object = loose(new THREE.Group())
     object.add(kit.mesh(drum.translate(0, -radius / 2, 0), "metal", plain))
     put(group, object, x, y + radius / 2)
-    couplings.push({ object, at })
+    couplings.push({ object, at, home: object.position.clone() })
   }
   const high = sight ? 3.6 : 4.4
   const long = 40
@@ -472,7 +497,9 @@ export function feed(
     put(group, kit.mesh(tube, sight, { ...plain, deform: line }))
     const shine = new THREE.CapsuleGeometry(0.05, 0.6, 6, 16)
     const mark = kit.mesh(shine, "glassMark", { ink: 0, cast: false })
-    put(group, mark, -radius * 0.7, 1.55, radius * 0.88)
+    const x = -radius * 0.7
+    put(group, loose(mark), x, 1.55, radius * 0.88)
+    marks.push({ object: mark, at: 1.55, home: mark.position.clone() })
     coupling(0, 0.75)
     coupling(0, 2)
   }
@@ -501,6 +528,11 @@ export function feed(
     /** Lumps at these distances up the pipe, and the wheel turned this far. */
     act(places: number[], turned: number) {
       line.fill(places, () => radius * 0.62)
+      for (const { object, at, home } of [...couplings, ...marks]) {
+        const share = line.carried(at)
+        object.position.x = home.x + line.foot.x * share
+        object.position.y = home.y + line.foot.y * share
+      }
       for (const { object, at } of couplings) {
         const wide = 1 + (line.swollen(at) / radius) * 0.75
         object.scale.set(wide, 1 + (wide - 1) * 0.4, wide)
@@ -552,9 +584,12 @@ export function belt(kit: Kit, from: number, to: number, pitch: number) {
     const pin = kit.mesh(kit.box(0.5, 0.13, 0.1, 0.04), "pipe", { ink: 0.6 })
     pins.push(put(group, loose(pin), x, BELT - 0.34, w / 2 + 0.13))
   }
-  const legs = Math.max(2, Math.round(length / 3.2) + 1)
-  for (let i = 0; i < legs; i++) {
-    const x = from + 0.55 + ((length - 1.1) * i) / (legs - 1)
+  const pairs = Math.max(2, Math.round(length / 3.2) + 1)
+  const legs = Array.from(
+    { length: pairs },
+    (_, i) => from + 0.55 + ((length - 1.1) * i) / (pairs - 1)
+  )
+  for (const x of legs) {
     for (const z of [-w / 2 + 0.28, w / 2 - 0.28]) {
       put(group, kit.mesh(kit.drum(0.19, 0.62, 0.08), "leg"), x, 0, z)
       put(group, kit.mesh(kit.drum(0.3, 0.17, 0.08), "metal"), x, 0, z)
@@ -570,6 +605,8 @@ export function belt(kit: Kit, from: number, to: number, pitch: number) {
   kit.bake(group)
   return {
     group,
+    /** Where its legs stand, along x. */
+    legs,
     /** The belt has moved this far since the start, and is this tall. */
     act(travelled: number, tall: number) {
       const over = ((travelled % pitch) + pitch) % pitch
@@ -624,15 +661,15 @@ function strand() {
 const dip = track(
   [0, 0.66],
   [0.98, 0.66],
-  [1.14, 0.84, slowDown],
-  [1.32, 0.34, speedUp],
-  [1.42, 0.6],
-  [1.54, 0.5],
-  [2.56, 0.5],
-  [2.66, 0.36],
-  [2.86, 0.84, slowDown],
-  [3.02, 0.54],
-  [3.18, 0.72],
+  [1.14, 0.75, slowDown],
+  [1.32, 0.48, speedUp],
+  [1.42, 0.61],
+  [1.54, 0.56],
+  [2.56, 0.56],
+  [2.66, 0.48],
+  [2.86, 0.75, slowDown],
+  [3.02, 0.6],
+  [3.18, 0.69],
   [3.34, 0.66]
 )
 
@@ -644,22 +681,26 @@ export function glazeLine(kit: Kit, from: number, land: number) {
   const group = new THREE.Group()
   const line = hose()
   const deform = line
-  // From inside the tank to over the belt, and down.
-  const reach = -from - 1.5
+  // Up from the bottom of the tank like a straw, out over the belt, and down.
+  // Distances along it count from where it turns out of the tank.
+  const reach = -from - 1.25
+  const deep = 2.8
+  const elbow = 0.5
   const run = [
+    new THREE.Vector3(0, deep, -reach),
     new THREE.Vector3(0, HEADER, -reach),
     new THREE.Vector3(0, HEADER, 0),
   ]
-  const drop = [new THREE.Vector3(0, HEADER, 0), new THREE.Vector3(0, 3.25, 0)]
-  put(group, kit.mesh(kit.pipe(run, 0.32), "pipe", { deform }))
+  const start = deep - HEADER + 0.38 * elbow
+  const drop = [new THREE.Vector3(0, HEADER, 0), new THREE.Vector3(0, 3.4, 0)]
+  put(group, kit.mesh(kit.pipe(run, 0.32, elbow, start), "pipe", { deform }))
   put(group, kit.mesh(kit.pipe(drop, 0.27, 0, reach), "pipe", { deform }))
-  put(
-    group,
-    kit.mesh(kit.drum(0.5, 0.34, 0.14).rotateX(Math.PI / 2), "frame"),
-    0,
-    HEADER,
-    from + TANK_RADIUS + 0.02
+  const wall = new THREE.Vector3(0, HEADER, from + TANK_RADIUS + 0.02)
+  const flange = kit.mesh(
+    kit.drum(0.5, 0.34, 0.14).rotateX(Math.PI / 2),
+    "frame"
   )
+  put(group, loose(flange))
   const knee = put(group, loose(new THREE.Group()), 0, HEADER)
   put(knee, kit.mesh(new THREE.SphereGeometry(0.47, 32, 20), "frame"))
   // The tee where it leaves the header.
@@ -718,19 +759,25 @@ export function glazeLine(kit: Kit, from: number, land: number) {
   const thick = 0.19
   return {
     group,
-    /** `lift` is how far the tank has carried the pipe up. */
-    act({ t, time }: Beat, lift: number) {
+    /**
+     * `moved` is how far the tank has carried the pipe's end on its wall, and
+     * `sunk` how much of that is sag, which the nozzle makes up for.
+     */
+    act({ t, time }: Beat, moved: THREE.Vector3, sunk: number) {
+      const { x, y: lift, z } = moved
       group.position.y = lift
+      line.foot.set(x, 0, z, reach)
+      flange.position.set(wall.x + x, wall.y, wall.z + z)
       const places = cue.glugs.map((at) => ((t - at) / cue.glugged) * 4.8)
       line.fill(
-        places.filter((at) => at > 0 && at < 5.6).slice(-4),
-        (at) => 0.24 * between(at, 0, 0.7)
+        places.filter((at) => at > start && at < 5.6).slice(-LUMPS),
+        (at) => 0.24 * between(at, start, start + 0.7)
       )
       const wide = 1 + line.swollen(reach) * 0.9
       knee.scale.setScalar(wide)
 
       // The head swells with every lump, spits it out and trembles.
-      const down = dip(t)
+      const down = dip(t) + sunk
       let swell = 0
       for (const at of cue.glugs) {
         const age = t - at - cue.glugged
@@ -765,7 +812,7 @@ export function glazeLine(kit: Kit, from: number, land: number) {
         place.makeScale(size, size, size).scale(at.setScalar(1 - x ** 3))
         place.setPosition(
           Math.cos(a) * (0.3 + far * x),
-          foot - 0.1 + high * 4 * x * (1 - x) - 0.7 * x * x,
+          foot - 0.1 + TEMPER * high * 4 * x * (1 - x) - 0.7 * x * x,
           Math.sin(a) * (0.3 + far * x)
         )
         drops.set(i, place)
@@ -779,6 +826,48 @@ const size = new THREE.Vector3()
 const facing = new THREE.Quaternion()
 const angles = new THREE.Euler()
 const UP = new THREE.Vector3(0, 1, 0)
+
+/** A loose sprinkle; those on the donuts are smaller still. */
+const pill = () => new THREE.CapsuleGeometry(0.1125, 0.225, 8, 20)
+/** The size of one that misses the donut, against those in the jar. */
+const STRAY = 0.75
+
+/**
+ * Sprinkles that missed, on the floor round x = 0: under the belt's front edge
+ * and before it, clear of the belt's legs.
+ */
+export function spill(kit: Kit, seed: number, legs: number[]) {
+  const next = random(seed)
+  const edge = BELT_WIDTH / 2
+  const spots: THREE.Vector2[] = []
+  for (let i = 0; i < 4000 && spots.length < 26; i++) {
+    // Most lie where they fell; a few rolled away.
+    const far = next() ** 0.8
+    const a = next() * TAU
+    const spot = new THREE.Vector2(
+      3.1 * far * Math.cos(a),
+      edge + 0.45 + 1.8 * far * Math.sin(a)
+    )
+    const free =
+      spot.y > edge - 0.9 &&
+      spots.every((other) => other.distanceTo(spot) > 0.38) &&
+      legs.every((x) => Math.hypot(spot.x - x, spot.y - edge + 0.28) > 0.52)
+    if (free) spots.push(spot)
+  }
+  const pills = kit.many(
+    pill(),
+    spots.map((_, i) => sprinkleRoles[i % 4]),
+    { ink: 0.7, cast: true, receive: true }
+  )
+  spots.forEach(({ x, y }, i) => {
+    angles.set(Math.PI / 2, next() * TAU, 0, "YXZ")
+    at.set(x, 0.1125 * STRAY, y)
+    facing.setFromEuler(angles)
+    pills.set(i, place.compose(at, facing, size.setScalar(STRAY)))
+  })
+  angles.order = "XYZ"
+  return pills.group
+}
 
 // How hard the jar shakes, and how it winds up and slams down first.
 const fury = track(
@@ -802,7 +891,17 @@ const heave = track(
   [3.34, 0]
 )
 
-/** The jar of sprinkles: glass, on an arm over the belt, fed from the ceiling. */
+const jarValve = valve(refill.sprinkles[0] - 0.7, refill.sprinkles[3] + 0.05)
+// The heap in the jar: where it lies on the funnel, how high it is when full,
+// and how far three donuts bring it down.
+const BED = 4.56
+const HEAP = 5.8
+const SINK = 1.14
+
+/**
+ * The jar of sprinkles: glass, on an arm over the belt, fed from the ceiling.
+ * Its heap runs out over three donuts and is then filled up again.
+ */
 export function shaker(kit: Kit, seed: number, turn: number) {
   const group = new THREE.Group()
   const back = -BELT_WIDTH / 2 - 0.7
@@ -871,12 +970,6 @@ export function shaker(kit: Kit, seed: number, turn: number) {
 
   // The heap in it: sprinkles against the glass on the side that shows, more
   // lying on top. No two neighbours look alike.
-  const roles: Role[] = [
-    "sprinkleYellow",
-    "sprinkleRed",
-    "sprinkleLavender",
-    "sprinkleWhite",
-  ]
   const next = random(seed)
   const heap: {
     at: THREE.Vector3
@@ -886,15 +979,17 @@ export function shaker(kit: Kit, seed: number, turn: number) {
   }[] = []
   const lay = (x: number, y: number, z: number, turn: THREE.Euler) => {
     const at = new THREE.Vector3(x, y, z)
-    const near = heap.filter((s) => s.at.distanceTo(at) < 0.5)
-    const order = roles.map((_, i) => roles[(heap.length + i) % 4])
+    const near = heap.filter((s) => s.at.distanceTo(at) < 0.38)
+    const order = sprinkleRoles.map(
+      (_, i) => sprinkleRoles[(heap.length + i) % 4]
+    )
     const role = order.find((r) => near.every((s) => s.role !== r)) ?? order[0]
     heap.push({ at, turn, role, phase: next() * TAU })
   }
   /** Spots scattered over a patch, no two closer than `apart`. */
   const scatter = (apart: number, spot: () => [number, number] | undefined) => {
     const spots: [number, number][] = []
-    for (let i = 0; i < 1200; i++) {
+    for (let i = 0; i < 4000; i++) {
       const at = spot()
       if (
         at &&
@@ -904,40 +999,63 @@ export function shaker(kit: Kit, seed: number, turn: number) {
     }
     return spots
   }
-  const wide = 0.96
-  for (const [a, y] of scatter(0.29, () => [
+  const wide = 1.05
+  for (const [a, y] of scatter(0.22, () => [
     (next() - 0.5) * 3.4,
-    next() * 0.62,
+    next() * (HEAP - BED - 0.12),
   ]))
     lay(
       Math.sin(turn + a) * wide,
-      4.62 + y,
+      BED + y,
       Math.cos(turn + a) * wide,
       new THREE.Euler((next() - 0.5) * 0.8, turn + a, next() * Math.PI, "YXZ")
     )
-  for (const [x, z] of scatter(0.31, () => {
+  for (const [x, z] of scatter(0.235, () => {
     const x = (next() - 0.5) * 2 * wide
     const z = (next() - 0.5) * 2 * wide
     return Math.hypot(x, z) < wide ? [x, z] : undefined
   }))
     lay(
       x,
-      5.36 - 0.14 * (x * x + z * z),
+      HEAP - 0.14 * (x * x + z * z),
       z,
       new THREE.Euler(Math.PI / 2 + (next() - 0.5) * 0.8, 0, next() * Math.PI)
     )
-  const pill = new THREE.CapsuleGeometry(0.15, 0.3, 8, 20)
   const pills = kit.many(
-    pill,
+    pill(),
     heap.map((s) => s.role),
     { edged: true, ink: 0 }
   )
   hung.add(pills.group)
 
+  // What comes in falls from the lid onto the heap.
+  const each = 12
+  const fresh = kit.many(
+    pill(),
+    Array.from(
+      { length: refill.sprinkles.length * each },
+      (_, i) => sprinkleRoles[(i + Math.floor(i / 4)) % 4]
+    ),
+    { ink: 0.7 }
+  )
+  hung.add(fresh.group)
+  const drops = Array.from({ length: fresh.count }, (_, i) => {
+    // By the front of the glass, where they can be seen.
+    const across = (next() - 0.5) * 1.5
+    const near = 0.3 + next() * 0.55
+    return {
+      start: refill.sprinkles[Math.floor(i / each)] + next() * 0.14,
+      x: across * Math.cos(turn) + near * Math.sin(turn),
+      z: near * Math.cos(turn) - across * Math.sin(turn),
+      spin: (next() - 0.5) * 24,
+      turn: next() * TAU,
+    }
+  })
+
   // Some miss the donut, bounce on the belt and are gone.
   const strays = kit.many(
-    pill,
-    Array.from({ length: 16 }, (_, i) => roles[i % 4]),
+    pill(),
+    Array.from({ length: 16 }, (_, i) => sprinkleRoles[i % 4]),
     { ink: 0.7 }
   )
   group.add(strays.group)
@@ -956,26 +1074,36 @@ export function shaker(kit: Kit, seed: number, turn: number) {
     group,
     /** Where steam escapes: at the bend in its pipe. */
     elbow: new THREE.Vector3(0.75, LID + 2.95, 0).applyAxisAngle(UP, turn),
-    act({ t, time }: Beat) {
-      const rage = fury(t)
-      // The refill drops in with a bounce.
-      const fed = ring(t - 3.62, 2.6, 5)
+    act(now: Beat) {
+      const { r, t, time } = now
+      const rage = TEMPER * fury(t)
+      const up = TEMPER * heave(t)
+      let fed = 0
+      let stir = 0
+      let filled = 0
+      for (const at of refill.sprinkles) {
+        fed += swallow(r - at)
+        const since = r - at - refill.drop
+        stir += between(since, 0, 0.04) * Math.exp(-7 * Math.max(0, since))
+        filled += slowDown(between(since, 0, 0.22)) / refill.sprinkles.length
+      }
+      const low = emptied(now, between(t, cue.shake, cue.still), filled)
       const pose = {
         x: 0.2 * rage * Math.sin(time * TAU * 5.4 + 0.6),
         y:
           ARM +
-          heave(t) +
-          0.16 * rage * Math.abs(Math.sin(time * TAU * 5.4)) -
-          0.16 * fed,
+          up +
+          0.16 * rage * Math.abs(Math.sin(time * TAU * 5.4)) +
+          1.2 * TEMPER * fed,
         tall:
           1 +
           0.07 * rage * Math.sin(time * TAU * 10.8) +
-          0.16 * (heave(t) > 0.2 && t < 1.2 ? heave(t) : 0) -
-          0.1 * fed +
+          0.16 * up * between(t, 1.26, 1.14) +
+          fed +
           0.008 * Math.sin(time * 2.3),
         roll:
           0.17 * rage * Math.sin(time * TAU * 5.4) +
-          0.12 * ring(t - 2.5, 2.4, 5),
+          0.12 * TEMPER * ring(t - 2.5, 2.4, 5),
       }
       bend(jar, pose)
       // The hose follows the lid.
@@ -983,32 +1111,40 @@ export function shaker(kit: Kit, seed: number, turn: number) {
       at.y -= LID
       at.applyAxisAngle(UP, -turn)
       pipe.line.foot.set(at.x, at.y, at.z, 2.4)
-      const lumps = [3.42, 3.62].map((end) => (end - t) * 10)
+      const lumps = refill.sprinkles.map((end) => (end - r) * 10)
       pipe.act(
         lumps.filter((at) => at > -0.6 && at < 16),
-        1.2 * Math.sin(time * TAU * 1.8) * rage +
-          TAU * track([2.7, 0], [3.5, 1.06], [3.7, 1])(t)
+        1.2 * Math.sin(time * TAU * 1.8) * rage + TAU * jarValve(r)
       )
 
-      // The heap jumps about, sinks as it empties, and is filled up again.
-      const level = track(
-        [cue.shake, 0],
-        [cue.still, -0.16, steady],
-        [3.5, -0.16],
-        [3.66, 0.1, slowDown],
-        [3.84, 0]
-      )(t)
+      // The heap jumps about as it is shaken and as more lands on it, the top of
+      // it most. What sinks out of the glass stays in the funnel.
+      const level = -SINK * low
       heap.forEach((s, i) => {
         const swing = Math.sin(time * 31 + s.phase)
         const jump = Math.abs(Math.sin(time * 23 + s.phase * 3))
         at.copy(s.at)
         at.x += rage * 0.07 * swing
         at.z += rage * 0.07 * Math.cos(time * 27 + s.phase * 2)
-        at.y += level + rage * 0.3 * jump * between(s.at.y, 4.5, 5.4)
+        const free = between(s.at.y, HEAP - 0.9, HEAP)
+        at.y += level + (0.3 * rage + 0.1 * stir) * jump * free
+        at.y = Math.max(at.y, BED - 0.3)
         angles.copy(s.turn)
         angles.z += rage * 0.7 * swing
         place.compose(at, facing.setFromEuler(angles), size.setScalar(1))
         pills.set(i, place)
+      })
+      drops.forEach(({ start, x, z, spin, turn }, i) => {
+        const down = (r - start) / 0.26
+        if (down <= 0 || down >= 1) return fresh.set(i, nowhere)
+        const heap = HEAP + level - 0.14 * (x * x + z * z)
+        angles.set(turn, turn, spin * (r - start))
+        place.compose(
+          at.set(x, mix(6.3, heap - 0.1, down ** 1.5), z),
+          facing.setFromEuler(angles),
+          size.setScalar(1)
+        )
+        fresh.set(i, place)
       })
       falls.forEach(({ start, x, z, spin, turn }, i) => {
         const age = t - start
@@ -1020,9 +1156,10 @@ export function shaker(kit: Kit, seed: number, turn: number) {
             ? mix(3.3, BELT + 0.08, (age / down) ** 2)
             : BELT +
               0.08 +
-              0.62 * arc(age, down, down + 0.32) +
-              0.2 * arc(age, down + 0.32, down + 0.52)
-        const shrink = 0.75 * (1 - speedUp(between(age, 0.62, 0.86)))
+              TEMPER *
+                (0.62 * arc(age, down, down + 0.32) +
+                  0.2 * arc(age, down + 0.32, down + 0.52))
+        const shrink = STRAY * (1 - speedUp(between(age, 0.62, 0.86)))
         angles.set(turn + spin * age * 0.6, turn, spin * age)
         place.compose(
           at.set(mix(x * 0.2, x, far), y, mix(z * 0.2, z, far)),

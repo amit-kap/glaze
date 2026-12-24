@@ -1,16 +1,7 @@
 import * as THREE from "three"
 
 import { archShape, put, slab, type Kit } from "./factory-machines"
-import {
-  arc,
-  between,
-  CYCLE,
-  loose,
-  ring,
-  slowDown,
-  TAU,
-  type Beat,
-} from "./factory-motion"
+import { between, CYCLE, loose, smooth, TAU, type Beat } from "./factory-motion"
 
 /*
  * The room, in the belt's own frame. The back wall, with the windows, a clock
@@ -190,10 +181,9 @@ function archWindow(kit: Kit, moon: boolean) {
   return kit.bake(group)
 }
 
-/** A round wall clock in a hurry: a jump of its hands at every tick. */
+/** A round wall clock. Only its hands move. */
 function clock(kit: Kit) {
-  const whole = new THREE.Group()
-  const group = put(whole, loose(new THREE.Group()))
+  const group = new THREE.Group()
   const flat = { depth: "far", ink: 0, cast: false } as const
   put(
     group,
@@ -214,20 +204,15 @@ function clock(kit: Kit) {
     return put(group, loose(kit.mesh(hand, "skyline", flat)), 0, 0, 0.28)
   })
   kit.bake(group)
-  const ticks = 10
   return {
-    group: whole,
+    group,
     act({ time }: Beat) {
-      const now = (time / CYCLE) * ticks
+      // Six ticks a cycle, twelve round the dial.
+      const now = (time / CYCLE) * 6
       const tick = Math.floor(now)
-      const x = now - tick
-      const age = (x * CYCLE) / ticks
-      const at = tick + slowDown(between(x, 0, 0.3)) + 0.4 * ring(age, 5, 12)
-      minutes.rotation.z = -(at / ticks) * TAU - Math.PI / 3
-      hours.rotation.z = -(at / ticks / 12) * TAU + Math.PI / 3
-      const kick = ring(age, 4, 11) * (tick % 2 ? 1 : -1)
-      group.rotation.z = 0.05 * kick
-      group.scale.setScalar(1 + 0.05 * arc(age, 0, 0.12))
+      const at = tick + smooth(between(now - tick, 0, 0.25))
+      minutes.rotation.z = -(at / 12) * TAU - Math.PI / 3
+      hours.rotation.z = -(at / 144) * TAU + Math.PI / 3
     },
   }
 }
@@ -300,36 +285,43 @@ function door(kit: Kit) {
 
 /** A pendant lamp on a long cable; y = 0 is the shade's rim. */
 export function lamp(kit: Kit) {
-  const whole = new THREE.Group()
-  // It swings from the top of its cable.
-  const LONG = 22
-  const swing = put(whole, loose(new THREE.Group()), 0, LONG)
-  const group = put(swing, new THREE.Group(), 0, -LONG)
+  const group = new THREE.Group()
+  // The cable hangs from the ceiling, the shade from the cable's end.
+  const CEILING = 22
+  const END = 1.36
+  const cable = put(group, loose(new THREE.Group()), 0, CEILING)
+  const shade = put(cable, loose(new THREE.Group()), 0, END - CEILING)
   const options = { depth: "mid", cast: false } as const
   put(
-    group,
+    shade,
     kit.mesh(new THREE.SphereGeometry(0.5, 32, 20), "glow", options),
     0,
-    -0.4
+    -0.4 - END
   )
-  put(group, kit.mesh(kit.dome(1.35, 1.05), "pipe", options))
-  put(group, kit.mesh(kit.drum(0.34, 0.42, 0.12), "metal", options), 0, 0.96)
+  put(shade, kit.mesh(kit.dome(1.35, 1.05), "pipe", options), 0, -END)
   put(
-    group,
+    shade,
+    kit.mesh(kit.drum(0.34, 0.42, 0.12), "metal", options),
+    0,
+    0.96 - END
+  )
+  kit.bake(shade)
+  put(
+    cable,
     kit.mesh(new THREE.CylinderGeometry(0.06, 0.06, 24, 12), "leg", {
       ...options,
       ink: 0,
     }),
     0,
-    13.3
+    13.3 - CEILING
   )
-  kit.bake(swing)
   return {
-    group: whole,
-    /** Knocks set it swinging a little more. */
-    act({ time }: Beat, knock: number) {
-      swing.rotation.z = 0.022 * Math.sin((time * TAU) / CYCLE) + 0.012 * knock
-      swing.rotation.x = 0.014 * Math.sin((time * TAU) / CYCLE + 1.2)
+    group,
+    /** Rattled this hard, 0 to 1. Left alone it hangs still. */
+    act({ time }: Beat, rattled: number) {
+      cable.rotation.z = 0.004 * rattled * Math.sin(time * TAU * 4.3)
+      shade.rotation.z = 0.12 * rattled * Math.sin(time * TAU * 6.1)
+      shade.rotation.x = 0.07 * rattled * Math.sin(time * TAU * 5.2 + 1)
     },
   }
 }
@@ -442,9 +434,9 @@ export function createRoom(kit: Kit) {
   return {
     group,
     items,
-    act(now: Beat, knock: number) {
+    act(now: Beat, rattled: number) {
       time.act(now)
-      light.act(now, knock)
+      light.act(now, rattled)
     },
     /** Puts the corner of the left wall and the back wall at x and z. */
     setCorner(x: number, z: number) {

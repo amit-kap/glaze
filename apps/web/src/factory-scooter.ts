@@ -68,13 +68,12 @@ export function scooter(kit: Kit, depth: Depth) {
   add(ball(0.09, 0.27, 0.27), "glassMark", 1, 4.12, 0.92)
   // The rack and its load.
   add(kit.box(1.7, 0.14, 1.3, 0.07), "metal", -1.9, 2.5)
-  const load = boxStack(kit, 1.9, 3, depth)
-  put(group, load.group, -1.95, 2.58)
+  put(group, boxStack(kit, 1.9, 3, depth), -1.95, 2.58)
   // Leaning on its stand.
   add(kit.pipe([at(0.1, 0.8, 0.3), at(-0.05, 0.05, 0.85)], 0.07), "metal")
   kit.bake(group)
 
-  // Its engine is running: it trembles on its stand and puffs.
+  // Its engine idles: it puffs, and trembles just enough to see.
   const beats = 8
   const puffs = steam(
     kit,
@@ -90,16 +89,14 @@ export function scooter(kit: Kit, depth: Depth) {
   whole.add(puffs.group)
   return {
     group: whole,
-    act({ t, time }: Beat, hop: { at: number; hard: number }) {
+    act({ time }: Beat) {
       const hum = Math.sin((time * TAU * 34) / CYCLE)
-      const kick = ((t / CYCLE) * beats) % 1
+      const kick = ((time / CYCLE) * beats) % 1
       bend(group, {
-        y: 0.018 * Math.abs(hum),
-        tall: 1 + 0.012 * hum - 0.03 * Math.exp(-kick * 7),
-        lean: 0.008 * hum + 0.012 * Math.exp(-kick * 6),
+        tall: 1 + 0.005 * hum - 0.009 * Math.exp(-kick * 7),
+        lean: 0.003 * hum,
       })
-      load.act(t, hop.at, hop.hard)
-      puffs.act(t)
+      puffs.act(({ at }) => (time - at + CYCLE) % CYCLE)
     },
   }
 }

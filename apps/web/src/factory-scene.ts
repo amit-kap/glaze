@@ -10,22 +10,29 @@ import {
   glazeLine,
   put,
   shaker,
+  spill,
 } from "./factory-machines"
 import { createPalette } from "./factory-materials"
 import {
+  ago,
   arc,
   beat,
   bend,
   between,
+  clamp,
   cue,
   CYCLE,
   mix,
+  PACE,
+  refill,
   ring,
   slowDown,
   smooth,
+  START,
   STILL,
   steady,
   TAU,
+  TEMPER,
   track,
 } from "./factory-motion"
 import { dough, doughLine, OVEN, oven, sack } from "./factory-oven"
@@ -38,8 +45,10 @@ import { tank } from "./factory-tank"
 /*
  * The donut factory behind the home page's hero. The oven spits a donut onto the
  * belt; it gets its glaze, then its sprinkles, leaps into a box of its own and is
- * gone; behind the line are the room, more boxes and the scooter that delivers
- * them. It runs while it is on screen. With reduced motion it is a still.
+ * gone. Three donuts empty the tank and the jar; then the belt waits while they
+ * are filled from the ceiling. Behind the line are the room, more boxes and the
+ * scooter that delivers them. It runs while it is on screen. With reduced motion
+ * it is a still.
  */
 
 // Camera: a long lens, looking down into a corner of the room.
@@ -64,7 +73,13 @@ const looks = [
 ]
 
 /** How far the belt has gone, of one step: back a bit, off, and past it. */
-const go = track([0, 0], [0.12, -0.03], [0.78, 1.035], [0.92, 0.992], [1.04, 1])
+const go = track(
+  [0, 0],
+  [0.12, -0.024],
+  [0.78, 1.028],
+  [0.92, 0.994],
+  [1.04, 1]
+)
 // What that does to whatever rides it: which way it leans and tips.
 const leans = track(
   [0, 0],
@@ -94,6 +109,23 @@ const heights = track(
   [1.16, 0.95],
   [1.3, 1]
 )
+
+// What rattles the lamp: lumps in the two ceiling pipes, as they go past it and
+// as they land.
+const rattles = [
+  ...refill.glaze.map((at) => at - 0.6),
+  ...refill.sprinkles.map((at) => at - 0.88),
+  ...refill.glaze,
+  ...refill.sprinkles,
+]
+const rattled = (r: number) =>
+  clamp(
+    rattles.reduce(
+      (sum, at) =>
+        sum + 0.75 * between(r, at, at + 0.05) * Math.exp(-5 * (r - at)),
+      0
+    )
+  )
 
 /** Points of the scene, in world space, that decide how it is framed. */
 type Marks = {
@@ -202,6 +234,15 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
   put(factory, pour.group, NOZZLE)
   const jar = shaker(kit, 2, TURN)
   put(factory, jar.group, spot(1))
+  put(
+    factory,
+    spill(
+      kit,
+      5,
+      line.legs.map((x) => x - spot(1))
+    ),
+    spot(1)
+  )
   // Fresh donuts come out of the oven's mouth.
   const mouth = spot(-1) - 0.7
   const heat = oven(kit)
@@ -223,7 +264,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
   const sacks = [sack(kit), sack(kit)]
   const items: Record<Item, THREE.Object3D> = {
     ...room.items,
-    boxes: stack.group,
+    boxes: stack,
     scooter: wheels.group,
     backSack: sacks[0].group,
     frontSack: sacks[1].group,
@@ -296,6 +337,12 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
       }
     )
   })
+  // It only simmers while the belt waits.
+  for (const [i, at] of [4.3, 4.85, 5.4].entries())
+    puffs.push({
+      ...{ at, rare: true, life: 1.9, from: chimney },
+      ...{ go: drift(3.7 - i * 0.4, 3.9), size: 0.66 },
+    })
   // The mouth blows out hot air with the donut.
   for (const [i, z] of [-1.25, 1.35, -0.55, 0.7, 1.75].entries())
     puffs.push({
@@ -305,9 +352,11 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
       size: 0.4 + (i % 3) * 0.12,
     })
   // The fresh donut is still hot.
-  for (let i = 0; i < 6; i++)
+  for (let i = 0; i < 9; i++)
     puffs.push({
       ...{ at: 1.2 + i * 0.48, life: 1.3, size: 0.27 + (i % 2) * 0.09 },
+      // The last ones only while the belt waits.
+      rare: i > 5,
       from: new THREE.Vector3(spot(-1) + 0.2 + (i % 3) * 0.3, BELT + 0.6, -0.9),
       go: drift(0.5, 1.9 + (i % 2) * 0.4),
     })
@@ -317,33 +366,42 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
     at: number,
     point: THREE.Vector3,
     size: number,
-    ways: [across: number, up: number][]
+    ways: [across: number, up: number][],
+    rare = false
   ) =>
     ways.forEach(([across, up], i) =>
       list.push({
-        ...{ at: at + i * 0.04, life: 0.7 + (i % 2) * 0.15, from: point },
+        ...{ at: at + i * 0.04, rare, life: 0.7 + (i % 2) * 0.15, from: point },
         ...{ go: drift(across, up), size: size * (i % 2 ? 0.8 : 1) },
       })
     )
   const lid = from(glaze.group, glaze.lid)
   const valve = from(glaze.group, glaze.valve)
-  for (const at of cue.gulps)
-    hiss(puffs, at, lid, 0.46, [
-      [2.3, 0.7],
-      [-2.3, 0.7],
-      [1.7, 1.6],
-      [-1.7, 1.6],
-    ])
-  hiss(puffs, 2.62, valve, 0.3, [
+  // To one side and the other, and a last long breath once it is full.
+  refill.glaze.forEach((at, i) => {
+    const side = i % 2 ? -1 : 1
+    const ways: [number, number][] = [
+      [2.2 * side, 0.8],
+      [-1.2 * side, 1.7],
+    ]
+    hiss(puffs, at, lid, 0.44, ways, true)
+  })
+  puffs.push({
+    ...{ at: refill.glaze[4] + 0.42, rare: true, life: 1.2, from: lid },
+    ...{ go: drift(0.6, 2.9), size: 0.66 },
+  })
+  const opened: [number, number][] = [
     [1.6, 0.5],
     [-1.6, 0.5],
-  ])
+  ]
+  hiss(puffs, 2.62, valve, 0.3, opened, true)
   const elbow = from(jar.group, jar.elbow)
-  for (const at of [3.3, 3.5])
-    hiss(puffs, at, elbow, 0.32, [
-      [1.6, 0.9],
-      [0.9, 1.5],
-    ])
+  const leaks: [number, number][] = [
+    [1.6, 0.9],
+    [0.9, 1.5],
+  ]
+  for (const at of refill.sprinkles)
+    hiss(puffs, at - 0.12, elbow, 0.32, leaks, true)
   const white = steam(kit, puffs)
   const faint: Puff[] = []
   dough.forEach((at, i) => {
@@ -362,15 +420,14 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
   /** Poses everything for a moment. */
   const pose = (time: number) => {
     const now = beat(time)
-    const { n, t } = now
+    const { n, r, t } = now
     const far = STEP * go(t)
-    // Two knocks shake the room: the oven's spit and the next box's landing.
+    // Two knocks shake the flour: the oven's spit and the next box's landing.
     const spat = ring(t - cue.spit, 3, 4.5)
     const landed = ring(t - cue.land, 3, 4.5)
-    const knock = spat + 0.7 * landed
 
     glaze.act(now)
-    pour.act(now, glaze.lift)
+    pour.act(now, glaze.moved, glaze.sunk)
     jar.act(now)
     supply.act(now, heat.act(now))
     crate.act(now)
@@ -378,12 +435,11 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
       n * STEP + far,
       1 - 0.05 * ring(t - cue.spit - 0.32, 3.4, 6) - 0.04 * ring(t - 0.8, 3, 6)
     )
-    room.act(now, knock)
-    stack.act(t, cue.land, 1)
-    wheels.act(now, { at: cue.land + 0.06, hard: 0.5 })
+    room.act(now, rattled(r))
+    wheels.act(now)
     sacks.forEach((s, i) => s.act(spat * (i ? 1 : 0.8) + 0.4 * landed))
-    white.act(t)
-    dim.act(t)
+    white.act(({ at, rare }) => ago(now, at, rare))
+    dim.act(({ at, rare }) => ago(now, at, rare))
 
     // The donuts. Each is a step further on than the one after it.
     riders.forEach((rider, i) => {
@@ -391,7 +447,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
       const { group } = rider
       // Whatever rides the belt is thrown about a little later than the last.
       const late = t - 0.03 * (3 - step)
-      const roll = tips(late)
+      const roll = TEMPER * tips(late)
       const ride = {
         x: spot(step - 2) + far,
         y: BELT + DONUT * 0.86 * Math.abs(Math.sin(roll)),
@@ -427,10 +483,12 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
         const hot = 0.018 * Math.sin((time * TAU * 7) / CYCLE)
         bend(group, {
           x,
-          y: BELT + 0.95 * arc(out, 0, 0.32) + 0.16 * arc(out, 0.42, 0.56),
+          y:
+            BELT +
+            TEMPER * (0.95 * arc(out, 0, 0.32) + 0.16 * arc(out, 0.42, 0.56)),
           tall: tall + (out > 0.9 ? hot : 0),
           long: 1 + 0.4 * between(out, 0.26, 0.04),
-          roll: 0.35 * between(out, 0.3, 0),
+          roll: 0.35 * TEMPER * between(out, 0.3, 0),
           middle: 0.3,
         })
       } else if (step === 1) {
@@ -460,8 +518,8 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
           ...ride,
           y:
             ride.y +
-            0.95 * arc(t, cue.joy, down) +
-            0.14 * arc(t, down, down + 0.17),
+            TEMPER *
+              (0.95 * arc(t, cue.joy, down) + 0.14 * arc(t, down, down + 0.17)),
           tall:
             ride.tall -
             0.055 * pelt * Math.abs(Math.sin(time * 33)) +
@@ -485,14 +543,17 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
         const x = between(t, cue.leap, cue.caught)
         const start = spot(1) + STEP * go(cue.leap)
         const caught = ring(t - cue.caught, 3, 5.5)
-        // The lid is a bit low for it, and squeezes it in.
-        const squeezed = between(t, cue.shut + 0.11, cue.shut + 0.2)
-        group.visible = t < cue.shut + 0.22
+        // The lid is a bit low for it, and presses it down.
+        const squeezed = between(t, cue.shut + 0.1, cue.shut + 0.19)
+        group.visible = t < cue.shut + 0.2
         if (!x) bend(group, ride)
         else
           bend(group, {
             x: mix(start, box, x),
-            y: mix(BELT, TRAY, x) + 3.3 * (4 * x * (1 - x)),
+            y:
+              mix(BELT, TRAY, x) +
+              3.3 * TEMPER * (4 * x * (1 - x)) -
+              0.38 * squeezed,
             tall:
               track(
                 [0, 1.08],
@@ -502,7 +563,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
                 [1, 1.1, steady]
               )(x) -
               0.34 * caught -
-              0.5 * squeezed,
+              0.35 * squeezed,
             roll: ride.roll * (1 - x) - TAU * smooth(between(x, 0.08, 0.95)),
             middle: high / 2,
           })
@@ -511,7 +572,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
   }
 
   const still = matchMedia("(prefers-reduced-motion: reduce)")
-  let time = STILL
+  let time = still.matches ? STILL : START
   const render = () => {
     pose(time)
     renderer.render(scene, camera)
@@ -523,7 +584,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
   let last = 0
   let frameId = 0
   const tick = (now: number) => {
-    time += Math.min(0.1, (now - last) / 1000)
+    time += PACE * Math.min(0.1, (now - last) / 1000)
     last = now
     render()
     frameId = requestAnimationFrame(tick)

@@ -13,6 +13,7 @@ import {
   smooth,
   speedUp,
   TAU,
+  TEMPER,
   track,
   type Beat,
 } from "./factory-motion"
@@ -174,8 +175,8 @@ export function oven(kit: Kit) {
       }
       for (const at of dough) tall += 0.09 * ring(t - at, 3, 6)
       const rumble = between(t, 0.12, 0.42) * between(t, 0.56, 0.5)
-      bend(group, {
-        x: 0.05 * rumble * Math.sin(time * 74),
+      const stands = bend(group, {
+        x: 0.05 * TEMPER * rumble * Math.sin(time * 74),
         tall,
         // It rears back as it spits.
         lean:
@@ -183,8 +184,8 @@ export function oven(kit: Kit) {
           0.11 * ring(t - cue.spit, 1.9, 4.5),
       })
       bend(chimney, { y: roof, tall: 1 + puff, lean: 0.06 * puff })
-      cap.position.y = 2.9 + jump
-      cap.rotation.z = 0.22 * jump * Math.sin(t * 13)
+      cap.position.y = 2.9 + TEMPER * jump
+      cap.rotation.z = 0.22 * TEMPER * jump * Math.sin(t * 13)
       const flare = 0.12 * bump(t - cue.spit, 0.16) + 0.03 * Math.sin(time * 19)
       fire.scale.set(1 + flare, 1 + flare * 0.8, 1)
       heat.scale.setScalar(1 + 0.05 * Math.sin(time * 17 + 1))
@@ -194,7 +195,7 @@ export function oven(kit: Kit) {
         t < cue.spit ? 1.1 : (0.35 + 0.75 * rise) * between(t, 0.8, 0.95)
       )
       baking.rotation.z = 0.16 * Math.sin((time * TAU * 3) / CYCLE)
-      return tall
+      return stands
     },
   }
 }

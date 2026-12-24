@@ -1,13 +1,25 @@
 import * as THREE from "three"
 
 /*
- * The factory's clock and its cartoon moves. The line repeats once a cycle, and
- * everything is posed straight from the time, never from the frame before, so
- * any moment can be drawn on its own.
+ * The factory's clock and its cartoon moves. Every cycle the belt takes a step
+ * and a donut is made; after every third one it waits while the tank and the jar
+ * are filled again. Everything is posed straight from the time, never from the
+ * frame before, so any moment can be drawn on its own.
  */
 
-/** Seconds from one step of the belt to the next. */
+/** Seconds from one step of the belt to the next, by the factory's clock. */
 export const CYCLE = 4.2
+/** How long the belt waits while the tank and the jar are filled. */
+export const REST = 1.7
+/**
+ * Three donuts and the wait. A round starts with the last donut of a filling, so
+ * a refill is soon seen.
+ */
+export const ROUND = 3 * CYCLE + REST
+/** How fast that clock runs: a cycle takes five real seconds. */
+export const PACE = 1 / 1.2
+/** How much of every squash, lean and jump is played; 1 is wild. */
+export const TEMPER = 0.8
 
 /** What happens when, in seconds into a cycle. The belt goes at 0. */
 export const cue = {
@@ -32,27 +44,66 @@ export const cue = {
   go: 2.8,
   gone: 3.2,
   land: 3.5,
-  /** Two gulps of glaze reach the tank from the ceiling. */
-  gulps: [2.95, 3.22],
   /** The oven puffs, faster and faster; the first is the spit. */
   chugs: [0.5, 1.45, 2.1, 2.7, 3.25, 3.7],
 }
 
+/** The refill, in seconds into a round: it comes as the last pour ends. */
+export const refill = {
+  /** Lumps of glaze reach the tank's lid from the ceiling. */
+  glaze: [3.6, 3.95, 4.28, 4.59, 4.88],
+  /** Lumps of sprinkles reach the jar's, right behind them. */
+  sprinkles: [4.46, 4.7, 4.94, 5.18],
+  /** How long either takes to drop from the lid. */
+  drop: 0.18,
+}
+
+/** Where the clock starts. */
+export const START = 0.9
 /** A moment that shows every machine at work, for a still. */
-export const STILL = 1.98
+export const STILL = CYCLE + REST + 1.98
 
 export type Beat = {
-  /** Seconds since the start. */
+  /** Seconds since the start, and into the round. */
   time: number
-  /** The cycle, and the seconds into it. */
+  r: number
+  /** Which donut of the round is being made: 0, 1 or 2. */
+  nth: number
+  /**
+   * How many steps the belt has taken, and the seconds since it took the last;
+   * they stand still at CYCLE while it waits.
+   */
   n: number
   t: number
 }
 
 export function beat(time: number): Beat {
-  const n = Math.floor(time / CYCLE)
-  return { time, n, t: time - n * CYCLE }
+  const round = Math.floor(time / ROUND)
+  const r = time - round * ROUND
+  const later = r - CYCLE - REST
+  if (later < 0) return { time, r, nth: 0, n: 3 * round, t: Math.min(r, CYCLE) }
+  const nth = later < CYCLE ? 1 : 2
+  return { time, r, nth, n: 3 * round + nth, t: later - (nth - 1) * CYCLE }
 }
+
+/**
+ * Seconds since a cue last came: one in every donut's cycle or, if it is `rare`,
+ * one in the round.
+ */
+export function ago({ r, nth }: Beat, at: number, rare = false) {
+  const first = CYCLE + REST
+  const since = rare || !nth ? r : r - first - (nth - 1) * CYCLE
+  const before = rare ? ROUND : nth === 1 ? first : CYCLE
+  return since < at ? since - at + before : since - at
+}
+
+/**
+ * How empty the tank or the jar is, 0 to 1: a third goes into every donut.
+ * `given` is how much of this one's share is out, `filled` how much of the
+ * round's refill is in.
+ */
+export const emptied = ({ nth }: Beat, given: number, filled: number) =>
+  (2 + nth + given) / 3 - filled
 
 export const TAU = Math.PI * 2
 
@@ -100,6 +151,18 @@ export const ring = (age: number, hz: number, fade: number) =>
 /** A round bump, 1 in its middle. */
 export const bump = (x: number, width: number) => Math.exp(-((x / width) ** 2))
 
+/**
+ * What a lump does to the one that swallows it: it reaches up, is pushed down
+ * and wide, and comes back.
+ */
+export const swallow = track(
+  [-0.17, 0],
+  [-0.05, 0.05, slowDown],
+  [0.06, -0.09, speedUp],
+  [0.18, 0.03],
+  [0.29, 0]
+)
+
 /** Marks a part that moves on its own, so it is never joined to the rest. */
 export const loose = <T extends THREE.Object3D>(object: T) => {
   object.userData.loose = true
@@ -124,7 +187,10 @@ export type Pose = {
 const turned = new THREE.Matrix4()
 const moved = new THREE.Matrix4()
 
-/** Bends an object like jelly, its foot where it stands. */
+/**
+ * Bends an object like jelly, its foot where it stands, as far as the factory's
+ * temper goes. Returns how tall it came out.
+ */
 export function bend(
   object: THREE.Object3D,
   {
@@ -138,24 +204,18 @@ export function bend(
     middle = 0,
   }: Pose
 ) {
-  const wide = 1 / Math.sqrt(tall)
+  const high = 1 + (tall - 1) * TEMPER
+  const far = 1 + (long - 1) * TEMPER
+  const wide = 1 / Math.sqrt(high)
   const m = object.matrix.set(
-    ...[wide * long, lean * tall, 0, 0],
-    ...[0, tall, 0, -middle],
-    ...[0, 0, wide / Math.sqrt(long), 0],
+    ...[wide * far, lean * TEMPER * high, 0, 0],
+    ...[0, high, 0, -middle],
+    ...[0, 0, wide / Math.sqrt(far), 0],
     ...[0, 0, 0, 1]
   )
   if (roll) m.premultiply(turned.makeRotationZ(roll))
   m.premultiply(moved.makeTranslation(x, y + middle, z))
   object.matrixAutoUpdate = false
   object.matrixWorldNeedsUpdate = true
-}
-
-/** Thrown up by a knock at `at`: how high it is, and how squashed. */
-export function tossed(t: number, at: number, high: number) {
-  const down = at + 0.3
-  return {
-    y: high * (arc(t, at, down) + 0.2 * arc(t, down, down + 0.16)),
-    tall: 1 + high * (0.35 * arc(t, at, down) - 0.75 * ring(t - down, 3.2, 7)),
-  }
+  return high
 }

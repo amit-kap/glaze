@@ -16,6 +16,7 @@ import {
   slowDown,
   smooth,
   speedUp,
+  TEMPER,
 } from "./factory-motion"
 
 /*
@@ -374,7 +375,7 @@ function coating(seed: number) {
   }
 }
 
-const sprinkleRoles: Role[] = [
+export const sprinkleRoles: Role[] = [
   "sprinkleYellow",
   "sprinkleRed",
   "sprinkleLavender",
@@ -388,7 +389,7 @@ export function donutMaker(kit: Kit) {
   const { m } = kit
   const depth: Depth = "near"
   const ring = kit.own(ringGeometry())
-  const sprinkle = new THREE.CapsuleGeometry(0.145, 0.29, 8, 20)
+  const sprinkle = new THREE.CapsuleGeometry(0.109, 0.218, 8, 20)
   const materials: THREE.Material[] = []
 
   // The colours and ink every donut shares.
@@ -444,7 +445,7 @@ export function donutMaker(kit: Kit) {
     // Its sprinkles: evenly round the ring, scattered across the top, pressed a
     // little into the glaze, each with a shadow on it.
     const next = random(seed * 31 + 7)
-    const count = 17
+    const count = 20
     const normal = new THREE.Vector3()
     const along = new THREE.Vector3()
     const side = new THREE.Vector3()
@@ -470,14 +471,14 @@ export function donutMaker(kit: Kit) {
       // A donut faces the camera give or take, so the light's direction holds.
       away.copy(m.key).negate().projectOnPlane(normal)
       return {
-        at: at.clone().addScaledVector(normal, 0.08),
+        at: at.clone().addScaledVector(normal, 0.06),
         up: normal.clone(),
         lie,
         tumble: new THREE.Quaternion().setFromEuler(
           new THREE.Euler(next() * TAU, next() * TAU, next() * TAU)
         ),
         shade: new THREE.Matrix4().compose(
-          at.clone().addScaledVector(away, 0.2),
+          at.clone().addScaledVector(away, 0.15),
           lie,
           flat
         ),
@@ -531,7 +532,8 @@ export function donutMaker(kit: Kit) {
             at.z *= mix(0.3, 1, x)
             at.y = mix(from, spot.at.y, speedUp(x))
           }
-          const hop = 0.62 * arc(age, 0, 0.2) + 0.2 * arc(age, 0.2, 0.32)
+          const hop =
+            TEMPER * (0.62 * arc(age, 0, 0.2) + 0.2 * arc(age, 0.2, 0.32))
           at.addScaledVector(spot.up, hop)
           const settled = slowDown(between(age, -fall, 0.2))
           facing.slerpQuaternions(spot.tumble, spot.lie, settled)
