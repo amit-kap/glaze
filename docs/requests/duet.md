@@ -3,3 +3,21 @@
 Full detail of Glaze backlog items that came from Duet (`~/Personal/Projects/duet`). The backlog line holds the summary; this file holds what, where in Duet, why, and the suggested API or fix. Search it by ID; don't read it whole.
 
 "Where" paths are in the Duet repo. Duet's own copies (candidates in `src/renderer/ui/glaze-candidates/`, tokens in `glaze-candidates/tokens.css`) are swapped for the Glaze version when a release has it.
+
+## A muted look for inherited values
+
+_Duet, filed 2026-12-24 (T58, inherited text values). Glaze Inbox T140._
+
+- **What:** a state of a value field that says "this value is not set here": the value in `muted-foreground`, everything else as usual. It is not disabled and not a placeholder.
+- **Where:** `src/renderer/editor/properties/InheritedField.tsx` (the `MUTED` classes), used by every field of `sections/TextSection.tsx`. Parts reached today: `color-field-input`, `font-family-picker`, `font-weight-picker`, `number-field-input`, `select-value`.
+- **Why:** the inspector shows the drawn value of every text property, and the colour tells an inherited one from the layer's own. Selectors on `data-slot` break when Glaze changes a part.
+- **Suggested API:** `inherited?: boolean` on `NumberField`, `ColorField`, `FontFamilyPicker`, `FontWeightPicker` and `SelectTrigger`, set on the root as `data-inherited`.
+
+## An action shown on hover in a value field
+
+_Duet, filed 2026-12-24 (T58, inherited text values). Glaze Inbox T141._
+
+- **What:** a slot at the end of a value field for one small icon button that appears on hover and when the field has keyboard focus.
+- **Where:** `src/renderer/editor/properties/InheritedField.tsx` lays an absolutely placed reset button over the field, with an offset per field to miss the chevron or the unit.
+- **Why:** a value that overrides an inherited one can be reset in place. `endAdornment` is for text that always shows, and only `ColorField` has it.
+- **Suggested API:** `hoverAction?: ReactNode` on the same fields, before the unit or chevron.

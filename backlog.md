@@ -12,6 +12,18 @@
 
   Done when: a negative number typed into an empty field in right-to-left reads with the minus first.
 
+- **T140** `feat` **Muted look for inherited field values**
+
+  (from Duet) Duet's inspector shows a value a layer inherits in grey and one it sets itself in the normal colour, but `NumberField`, `ColorField`, `FontFamilyPicker`, `FontWeightPicker` and `Select` have no such look, so Duet colours their parts through `data-slot` selectors. Detail in `docs/requests/duet.md`.
+
+  Done when: each of those fields takes one prop that shows its value in the muted colour, in light and dark, and still edits as usual.
+
+- **T141** `feat` **Hover action slot in value fields**
+
+  (from Duet) A field that overrides an inherited value has a reset button on hover and on focus, and the fields have no place for it, so Duet lays a button over the end of the field. Detail in `docs/requests/duet.md`.
+
+  Done when: each of those fields takes an action that shows on hover and keyboard focus inside its frame, without moving or covering the value.
+
 ---
 
 ## Open items
