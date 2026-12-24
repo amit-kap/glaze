@@ -221,7 +221,7 @@ function Page() {
       <TopBar />
       <Hero />
       <FlavourSection state={look} onChange={changeLook} />
-      <ComponentsSection look={look} />
+      <ComponentsSection />
       <StudioSection />
       <Closing />
     </div>

@@ -74,7 +74,7 @@ const groups: { title: string; items: Picked[] }[] = [
 ]
 
 /** Every picked component in reading order; the preview counts in it. */
-const picked = groups.flatMap((group) => group.items)
+export const picked = groups.flatMap((group) => group.items)
 
 /** Where each column's first item sits in `picked`. */
 const starts = groups.map((_, index) =>
@@ -94,33 +94,22 @@ function Story({ id, story }: { id: string; story?: string }) {
   return <StoryPreview entry={entry} meta={loaded.meta} />
 }
 
+/** Loads every picked component's stories, so a preview rarely waits. */
+export const prefetch = () =>
+  picked.forEach(({ id }) => {
+    if (!previews[id]) loadComponent(id).catch(() => {})
+  })
+
 type Shown = { index: number; from: "start" | "end" | null }
 
-/** The picked names in columns, each with its live preview on hover. */
-export function ComponentNames() {
-  const area = React.useRef<HTMLDivElement>(null)
-  const items = React.useRef<(HTMLAnchorElement | null)[]>([])
+/** Which picked component the window shows, and the one sliding out of it. */
+export function usePreview() {
   const closing = React.useRef(0)
   const [shown, setShown] = React.useState<Shown | null>(null)
   const [leaving, setLeaving] = React.useState<Shown | null>(null)
-  const [at, setAt] = React.useState({ x: 0, y: 0 })
-
-  // Starts loading every picked component's stories as the pointer arrives,
-  // so the preview rarely waits.
-  const prefetch = () =>
-    picked.forEach(({ id }) => {
-      if (!previews[id]) loadComponent(id).catch(() => {})
-    })
 
   function show(index: number) {
     window.clearTimeout(closing.current)
-    const item = items.current[index]
-    const box = area.current
-    if (item && box) {
-      const a = item.getBoundingClientRect()
-      const b = box.getBoundingClientRect()
-      setAt({ x: a.left + a.width / 2 - b.left, y: a.top - b.top })
-    }
     if (shown?.index === index) return
     if (shown) setLeaving(shown)
     setShown({
@@ -135,6 +124,87 @@ export function ComponentNames() {
       setShown(null)
       setLeaving(null)
     }, 150)
+  }
+
+  return { shown, leaving, show, hide, onLeft: () => setLeaving(null) }
+}
+
+/**
+ * The window with the live component. It moves to the next one rather than
+ * reopening. A look, not a target: the pointer passes through it.
+ */
+export function PreviewWindow({
+  preview: { shown, leaving, onLeft },
+  named = false,
+  className,
+  ...props
+}: {
+  preview: ReturnType<typeof usePreview>
+  /** Says which component it is, where nothing else does. */
+  named?: boolean
+} & React.ComponentProps<"div">) {
+  if (!shown) return null
+  return (
+    <div
+      data-testid="component-preview"
+      className={cn(
+        "pointer-events-none absolute z-overlay w-72 animate-in overflow-hidden rounded-floating border bg-popover text-popover-foreground shadow-floating transition-[left,top] duration-(--duration-moderate) ease-standard fade-in-0 zoom-in-95",
+        className
+      )}
+      {...props}
+    >
+      {/* A transform keeps fixed-position stories inside the box;
+          anything bigger is cropped. */}
+      <div className="relative h-44 transform-gpu overflow-hidden">
+        {leaving && (
+          <Layer
+            key={`out-${leaving.index}`}
+            {...picked[leaving.index]}
+            className={cn(
+              "animate-out fade-out-0 fill-mode-forwards",
+              shown.from === "end"
+                ? "slide-out-to-left-8"
+                : "slide-out-to-right-8"
+            )}
+            onAnimationEnd={onLeft}
+          />
+        )}
+        <Layer
+          key={`in-${shown.index}`}
+          {...picked[shown.index]}
+          className={cn(
+            shown.from && "animate-in fade-in-0",
+            shown.from === "end" && "slide-in-from-right-8",
+            shown.from === "start" && "slide-in-from-left-8"
+          )}
+        />
+      </div>
+      {named && (
+        <p className="border-t px-4 py-2.5 text-center text-title font-medium">
+          {picked[shown.index].name}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** The picked names in columns, each with its live preview on hover. */
+export function ComponentNames() {
+  const area = React.useRef<HTMLDivElement>(null)
+  const items = React.useRef<(HTMLAnchorElement | null)[]>([])
+  const preview = usePreview()
+  const { shown, hide } = preview
+  const [at, setAt] = React.useState({ x: 0, y: 0 })
+
+  function show(index: number) {
+    const item = items.current[index]
+    const box = area.current
+    if (item && box) {
+      const a = item.getBoundingClientRect()
+      const b = box.getBoundingClientRect()
+      setAt({ x: a.left + a.width / 2 - b.left, y: a.top - b.top })
+    }
+    preview.show(index)
   }
 
   return (
@@ -181,46 +251,15 @@ export function ComponentNames() {
         ))}
       </div>
 
-      {shown && (
-        <div
-          data-testid="component-preview"
-          // Centred above the hovered name, kept inside the rows, and moved
-          // to the next name rather than reopened. A look, not a target: the
-          // pointer passes through it to the names it covers.
-          style={{
-            left: `clamp(9rem, ${at.x}px, calc(100% - 9rem))`,
-            top: at.y,
-          }}
-          className="pointer-events-none absolute z-overlay -mt-3 w-72 -translate-x-1/2 -translate-y-full animate-in overflow-hidden rounded-floating border bg-popover text-popover-foreground shadow-floating transition-[left,top] duration-(--duration-moderate) ease-standard fade-in-0 zoom-in-95"
-        >
-          {/* A transform keeps fixed-position stories inside the box;
-              anything bigger is cropped. */}
-          <div className="relative h-44 transform-gpu overflow-hidden">
-            {leaving && (
-              <Layer
-                key={`out-${leaving.index}`}
-                {...picked[leaving.index]}
-                className={cn(
-                  "animate-out fade-out-0 fill-mode-forwards",
-                  shown.from === "end"
-                    ? "slide-out-to-left-8"
-                    : "slide-out-to-right-8"
-                )}
-                onAnimationEnd={() => setLeaving(null)}
-              />
-            )}
-            <Layer
-              key={`in-${shown.index}`}
-              {...picked[shown.index]}
-              className={cn(
-                shown.from && "animate-in fade-in-0",
-                shown.from === "end" && "slide-in-from-right-8",
-                shown.from === "start" && "slide-in-from-left-8"
-              )}
-            />
-          </div>
-        </div>
-      )}
+      {/* Centred above the hovered name and kept inside the rows. */}
+      <PreviewWindow
+        preview={preview}
+        style={{
+          left: `clamp(9rem, ${at.x}px, calc(100% - 9rem))`,
+          top: at.y,
+        }}
+        className="-mt-3 -translate-x-1/2 -translate-y-full"
+      />
     </div>
   )
 }
@@ -242,25 +281,31 @@ export function BrowseAll() {
   )
 }
 
+export function ComponentsTitle({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex max-w-3xl flex-col gap-4", className)}>
+      <h2 className="text-hero font-medium text-balance">
+        {total} components, all of them themed.
+      </h2>
+      {/* One sentence a line, so a wrap never lands mid-thought. */}
+      <p className="text-hero-body text-balance text-muted-foreground">
+        <span className="block">
+          Buttons and inputs, charts and calendars, chat bubbles and command
+          menus.
+        </span>
+        <span className="block">Each one has a page with every variant.</span>
+      </p>
+    </div>
+  )
+}
+
 export function ComponentsSection() {
   return (
     <section
       aria-label="Components"
       className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-5 py-24 sm:px-8"
     >
-      <div className="flex max-w-3xl flex-col gap-4">
-        <h2 className="text-hero font-medium text-balance">
-          {total} components, all of them themed.
-        </h2>
-        {/* One sentence a line, so a wrap never lands mid-thought. */}
-        <p className="text-hero-body text-balance text-muted-foreground">
-          <span className="block">
-            Buttons and inputs, charts and calendars, chat bubbles and command
-            menus.
-          </span>
-          <span className="block">Each one has a page with every variant.</span>
-        </p>
-      </div>
+      <ComponentsTitle />
 
       <ComponentNames />
 

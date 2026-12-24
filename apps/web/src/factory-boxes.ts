@@ -171,8 +171,11 @@ const label = (kit: Kit, size: number, depth: Depth) =>
     cast: false,
   })
 
-/** A closed box with a pink label, its lid printed with a donut ring. */
-export function closedBox(kit: Kit, size: number, depth: Depth) {
+/**
+ * A closed box with a pink label, its lid printed with a donut ring. Seen from close
+ * by, the ring needs no `ink` round it.
+ */
+export function closedBox(kit: Kit, size: number, depth: Depth, ink = 0.6) {
   const group = new THREE.Group()
   const h = size * 0.27
   const receive = true
@@ -197,7 +200,7 @@ export function closedBox(kit: Kit, size: number, depth: Depth) {
     .scale(1, 0.3, 1)
   put(
     group,
-    kit.mesh(ring, "paint", { depth, ink: 0.6, cast: false }),
+    kit.mesh(ring, "paint", { depth, ink, cast: false }),
     0,
     h + size * 0.055
   )

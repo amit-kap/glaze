@@ -99,16 +99,16 @@ const groundFragment = /* glsl */ `
       c = mix(pool, page, tiles(vAt.xz / 2.3) * 0.26);
     }
     float dim = getShadowMask() < 0.5 ? strength : 0.0;
-    // The shadow lies on the light, or straight on the page.
-    float a = on + dim * (1.0 - on);
-    gl_FragColor = vec4(mix(mix(c, shade, dim), shade, a > 0.0 ? dim * (1.0 - on) / a : 0.0), a);
+    // The shadow lies on the light; without one, straight on the page.
+    bool lit = spot.z > 0.0;
+    gl_FragColor = vec4(mix(c, shade, lit ? dim : 1.0), lit ? on : dim);
     #include <colorspace_fragment>
   }
 `
 
 /**
- * The floor at y = 0: shadows on the page itself and, if there is a `spot`
- * (its middle and radii in x and z), a tiled pool of light like the hero's.
+ * The floor at y = 0: shadows on the page itself or, with a `spot` (its middle and
+ * radii in x and z), on a tiled pool of light like the hero's.
  */
 export function ground(
   kit: Kit,
@@ -304,7 +304,7 @@ export function useScene<T extends Scene>(
         void make(host.current!).then((made) => {
           if (gone) return made?.dispose()
           scene.current = made
-          // Lets a script look at one moment: factoryScenes.belt.show(2).
+          // Lets a script look at one moment: factoryScenes.mixer.show(2).
           const all = ((window as { factoryScenes?: object }).factoryScenes ??=
             {})
           Object.assign(all, { [name]: made })

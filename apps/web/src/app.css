@@ -176,26 +176,6 @@ body {
   --factory-light: oklch(0.74 0 0);
 }
 
-/* Plain: a component before any theme. The belt's tiles wear it till they are
-   glazed. */
-[data-theme="plain"] {
-  --background: oklch(0.76 0.006 300);
-  --card: oklch(0.76 0.006 300);
-  --foreground: oklch(0.42 0.012 300);
-  --primary: oklch(0.52 0.01 300);
-  --primary-foreground: oklch(0.8 0.006 300);
-  --secondary: oklch(0.68 0.008 300);
-  --secondary-foreground: oklch(0.42 0.012 300);
-  --muted: oklch(0.68 0.008 300);
-  --muted-foreground: oklch(0.48 0.012 300);
-  --accent: oklch(0.68 0.008 300);
-  --border: oklch(0.6 0.01 300);
-  --input: oklch(0.6 0.01 300);
-  --brand: oklch(0.6 0.01 300);
-  --brand-ink: oklch(0.42 0.012 300);
-  --radius: 0rem;
-}
-
 /*
  * Posters: full-bleed brand blocks. They are sections of the page wearing
  * their own values, the way any section can wear its own theme. Same in light
