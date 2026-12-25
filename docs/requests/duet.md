@@ -30,3 +30,12 @@ _Duet, filed 2026-12-24 (T65, blank inspector fields). Glaze Inbox T142._
 - **Where:** `src/renderer/editor/properties/sections/SizeRow.tsx`: W and H are empty for Fill, Fit and Mixed. It catches the arrow keys before the field does, and reads each move of a scrub from the window to know its distance.
 - **Why:** the layer has a size on the canvas, and a step should start from it. With several layers selected, each one steps from its own size, so one number is not enough there.
 - **Suggested API:** `stepFrom?: number`, what an empty field counts from; and `delta?: number` in the details of `onValueChange` for a step and a scrub, so a caller can add it to several values.
+
+## A long word runs out of a toast
+
+_Duet, filed 2026-12-25 (T82, unreadable settings). Glaze Inbox T143._
+
+- **What:** `ToastTitle` and `ToastDescription` set no `overflow-wrap`, so a word wider than the toast runs under the close button and past its edge.
+- **Where:** `src/renderer/app/app-store.ts` and other toasts that name a file path. Duet adds no workaround: most paths on a Mac have spaces to break at.
+- **Why:** an error toast often names a file, and the path is what the user needs to read.
+- **Suggested API:** none; `overflow-wrap: anywhere` on both parts.

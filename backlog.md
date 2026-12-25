@@ -30,6 +30,12 @@
 
   Done when: a caller can say what an empty field steps from, and an arrow key and a scrub start there while the placeholder still shows.
 
+- **T143** `bug` **A long word runs out of a toast**
+
+  (from Duet) A toast's description does not break a word wider than the toast, such as a file path with no space, so it runs under the close button and past the edge. Detail in `docs/requests/duet.md`.
+
+  Done when: a title and a description with a 100-character word wrap inside the toast.
+
 ---
 
 ## Open items
