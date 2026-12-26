@@ -36,6 +36,18 @@
 
   Done when: a title and a description with a 100-character word wrap inside the toast.
 
+- **T144** `feat` **Segmented control without a track**
+
+  (from Duet) `SegmentedControl` always draws a track, so in a bar that is already a box, such as a floating toolbar, it looks like a box inside a box. A variant without one would be a row of equal icon buttons, where the chosen one has the muted background. Detail in `docs/requests/duet.md`.
+
+  Done when: a variant draws no track and no pill, and keeps the one tab stop and the arrow keys.
+
+- **T145** `feat` **NumberField ignores a number typed again**
+
+  (from Duet) `onValueChange` is not called when the typed number is the one already shown. In a field that shows a measured value, such as the width of a layer that fills its parent, typing that number means "set it", and the caller never hears of it. Detail in `docs/requests/duet.md`.
+
+  Done when: a caller can hear of every typed number, also an unchanged one.
+
 ---
 
 ## Open items

@@ -39,3 +39,21 @@ _Duet, filed 2026-12-25 (T82, unreadable settings). Glaze Inbox T143._
 - **Where:** `src/renderer/app/app-store.ts` and other toasts that name a file path. Duet adds no workaround: most paths on a Mac have spaces to break at.
 - **Why:** an error toast often names a file, and the path is what the user needs to read.
 - **Suggested API:** none; `overflow-wrap: anywhere` on both parts.
+
+## A segmented control without a track
+
+_Duet, filed 2026-12-26 (T102, the toolbar's inner box). Glaze Inbox T144._
+
+- **What:** one choice of several as a row of ghost icon buttons, 4 px apart, the chosen one on `bg-muted`, with no track and no moving pill. It behaves as `SegmentedControl` does: a radio group with one tab stop, whose arrow keys move and choose.
+- **Where:** Duet's canvas toolbar, from the candidate `src/renderer/ui/glaze-candidates/plain-segmented-control.tsx` (demo page `#/dev/plain-segmented-control`).
+- **Why:** the toolbar is a floating box of its own, and the track drew a second one inside it.
+- **Suggested API:** `<SegmentedControl variant="ghost" iconOnly …>`, with the rest as it is.
+
+## A number typed again in a number field
+
+_Duet, filed 2026-12-26 (T91, the size of Fill and Fit layers). Glaze Inbox T145._
+
+- **What:** `NumberField` calls `onValueChange` for a typed number only when it differs from `value`.
+- **Where:** `src/renderer/editor/properties/StepNumberField.tsx` (`measured`). It notes that the user typed, and writes the number itself when the field is left.
+- **Why:** W and H of a Fill or Fit layer show the size it is drawn at. Typing that same number is how a user fixes the layer at it.
+- **Suggested API:** `measured?: boolean`, for a value that is shown but not set: a typed number is always reported, and a step starts from it. Or `onValueCommitted` with `{ reason: 'type' }`, also for an unchanged number.
