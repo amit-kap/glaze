@@ -54,6 +54,12 @@
 
   Done when: Glaze has two or more colors that are the same in light and dark, for marks on content that is not the app's own.
 
+- **T147** `bug` **Color fields do not read color names**
+
+  (from Duet) `parseColor` in `lib/color` does not read CSS color names, `transparent`, `hwb()`, `lab()`, `lch()` or `color-mix()`. `ColorField`, `ColorPicker` and `GradientEditor` then show such a value as text with an empty swatch and no opacity, and the picker opens on black. Detail in `docs/requests/duet.md`.
+
+  Done when: a `ColorField` with the value `red`, `rebeccapurple` or `transparent` shows its code, swatch and opacity, and its picker opens on it.
+
 ---
 
 ## Open items

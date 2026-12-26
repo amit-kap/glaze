@@ -66,3 +66,12 @@ _Duet, filed 2026-12-26 (T105, flex and grid drawn on frames). Glaze Inbox T146.
 - **Where:** `src/renderer/ui/glaze-candidates/tokens.css` defines `--layout-padding` (`oklch(0.68 0.17 155)`) and `--layout-gap` (`oklch(0.65 0.26 340)`). `src/renderer/editor/canvas/overlay/LayoutOverlay.tsx` reads them and draws hatched areas.
 - **Why:** the theme's own colors change with light and dark to suit the chrome. Under these marks is a design, which does not change with the theme.
 - **Suggested API:** a small set such as `--overlay-mark-1` and `--overlay-mark-2`, defined once for both themes, far enough apart to tell from each other and from `--primary`.
+
+## Color names in the color fields
+
+_Duet, filed 2026-12-26 (T128, color names in the color fields). Glaze Inbox T147._
+
+- **What:** `parseColor` returns null for the CSS color names (`red`, `RED`, `rebeccapurple`), for `transparent`, and for `hwb()`, `lab()`, `lch()` and `color-mix()`.
+- **Where:** every color field of the Inspector. Duet turns a value into hex or `rgba()` with `canonicalColor` (`src/core/css/color.ts`) before it gives it to `ColorField`, to `GradientEditor` or to the candidate `src/renderer/ui/glaze-candidates/fill-field.tsx`.
+- **Why:** designs from agents and imported HTML write colors by name, and the field showed an empty swatch for them.
+- **Suggested API:** none; `parseColor` reads the CSS color names and `transparent` in any case, and the other notations if they are cheap to add.
