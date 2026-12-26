@@ -27,7 +27,7 @@ _Duet, filed 2026-12-24 (T58, inherited text values). Glaze Inbox T141._
 _Duet, filed 2026-12-24 (T65, blank inspector fields). Glaze Inbox T142._
 
 - **What:** `NumberField` with `value={null}` steps from 0 on an arrow key and on a scrub, because the primitive counts an empty field as 0. `onValueChange` then gives only the result, not that it was a step or by how much.
-- **Where:** `src/renderer/editor/properties/sections/SizeRow.tsx`: W and H are empty for Fill, Fit and Mixed. It catches the arrow keys before the field does, and reads each move of a scrub from the window to know its distance.
+- **Where:** `src/renderer/editor/properties/StepNumberField.tsx`, for every number field of the Inspector: each is empty when the layers differ. It catches the arrow keys before the field does, and reads each move of a scrub from the window to know its distance.
 - **Why:** the layer has a size on the canvas, and a step should start from it. With several layers selected, each one steps from its own size, so one number is not enough there.
 - **Suggested API:** `stepFrom?: number`, what an empty field counts from; and `delta?: number` in the details of `onValueChange` for a step and a scrub, so a caller can add it to several values.
 
