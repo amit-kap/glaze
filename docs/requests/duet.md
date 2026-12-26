@@ -57,3 +57,12 @@ _Duet, filed 2026-12-26 (T91, the size of Fill and Fit layers). Glaze Inbox T145
 - **Where:** `src/renderer/editor/properties/StepNumberField.tsx` (`measured`). It notes that the user typed, and writes the number itself when the field is left.
 - **Why:** W and H of a Fill or Fit layer show the size it is drawn at. Typing that same number is how a user fixes the layer at it.
 - **Suggested API:** `measured?: boolean`, for a value that is shown but not set: a typed number is always reported, and a step starts from it. Or `onValueCommitted` with `{ reason: 'type' }`, also for an unchanged number.
+
+## Colors for marks drawn over a design
+
+_Duet, filed 2026-12-26 (T105, flex and grid drawn on frames). Glaze Inbox T146._
+
+- **What:** colors for marks that lie over the user's own content, not over a Glaze surface. They keep the same value in light and dark, and are of middle lightness, so they show on a white frame and on a black one.
+- **Where:** `src/renderer/ui/glaze-candidates/tokens.css` defines `--layout-padding` (`oklch(0.68 0.17 155)`) and `--layout-gap` (`oklch(0.65 0.26 340)`). `src/renderer/editor/canvas/overlay/LayoutOverlay.tsx` reads them and draws hatched areas.
+- **Why:** the theme's own colors change with light and dark to suit the chrome. Under these marks is a design, which does not change with the theme.
+- **Suggested API:** a small set such as `--overlay-mark-1` and `--overlay-mark-2`, defined once for both themes, far enough apart to tell from each other and from `--primary`.
