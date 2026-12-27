@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T143** `bug` **A long word runs out of a toast**
-
-  (from Duet) A toast's description does not break a word wider than the toast, such as a file path with no space, so it runs under the close button and past the edge. Detail in `docs/requests/duet.md`.
-
-  Done when: a title and a description with a 100-character word wrap inside the toast.
-
 - **T147** `bug` **Color fields do not read color names**
 
   (from Duet) `parseColor` in `lib/color` does not read CSS color names, `transparent`, `hwb()`, `lab()`, `lch()` or `color-mix()`. `ColorField`, `ColorPicker` and `GradientEditor` then show such a value as text with an empty swatch and no opacity, and the picker opens on black. Detail in `docs/requests/duet.md`.
