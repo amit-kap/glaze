@@ -259,4 +259,45 @@ test.describe("RTL", () => {
     await group.evaluate((el) => el.parentElement!.removeAttribute("dir"))
     await expect(group).toHaveCSS("direction", "rtl")
   })
+
+  test("a Kbd draws a lone bracket as written", async ({ page }) => {
+    await openRtl(page, storiesRoute("kbd"))
+    const key = page.locator("[data-slot=kbd]").first()
+    await expect(key).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    /**
+     * What is painted: the DOM text stays the same when a glyph is mirrored.
+     * The key stays in one place, so two shots differ only by their glyphs.
+     */
+    const paint = async (text: string, pageDir: string, keyDir?: string) => {
+      await key.evaluate(
+        (el, { text, pageDir, keyDir }) => {
+          document.documentElement.dir = pageDir
+          if (keyDir) el.setAttribute("dir", keyDir)
+          else el.removeAttribute("dir")
+          Object.assign((el as HTMLElement).style, {
+            position: "fixed",
+            top: "0",
+            left: "0",
+            zIndex: "100",
+          })
+          el.querySelector("[data-slot=label]")!.textContent = text
+        },
+        { text, pageDir, keyDir }
+      )
+      return (await key.screenshot()).toString("base64")
+    }
+
+    // The shots can tell a pair apart.
+    expect(await paint("[", "ltr")).not.toBe(await paint("]", "ltr"))
+    for (const text of ["[", "]", "(", "<", "Ctrl+["])
+      expect(await paint(text, "rtl"), text).toBe(await paint(text, "ltr"))
+
+    // A caller's own `dir` wins.
+    expect(await paint("[", "rtl", "rtl")).toBe(await paint("]", "ltr"))
+    // Hebrew still reads right to left.
+    expect(await paint("מקש (א)", "rtl")).toBe(
+      await paint("מקש (א)", "rtl", "rtl")
+    )
+  })
 })

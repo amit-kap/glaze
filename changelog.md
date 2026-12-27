@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T138** `bug` Kbd mirrors a lone bracket in right-to-left: in right-to-left, a `Kbd` now shows `[`, `]`, `(` or `<` as written instead of mirrored into the opposite key.
 - **T148** `feat` Donut factory home page: the home page is an animated donut factory, with a flavour counter, components in donut boxes, a cartoon Studio and a delivery scooter; it is laid out for 1440px and up, and a phone shows it scaled down.
 - **T137** `bug` NumberField shows a value end on focus: A long number in `NumberField` shows its start when a script moves focus to it; in right-to-left the number reads left to right, so it shows its start without focus too.
 - **T136** `bug` Sidebar highlight is off on sub-buttons: The sidebar highlight lies exactly on a sub-button; it was 1px off in left-to-right and 2px off in right-to-left.

@@ -246,3 +246,7 @@ Agents search this file for a number; they never read it whole.
 ## The factory home page
 
 91. The home page is laid out for 1440px and up only; a phone shows that layout scaled down (`width=1440` in the viewport tag), in place of the earlier responsive page (Amit, 2026-12-27). Its scenes are drawn live with three.js, each in its own chunk that loads when the scene is within a screen of view, so the pre-rendered words (decision 1) do not wait for them. The calendar is left out of the pre-render, because today's date differs from the build's and would break hydration (decision 2).
+
+## Kbd text in right-to-left
+
+92. In right-to-left, a `Kbd` with no `dir` of its own gives its text `unicode-bidi: plaintext`: the first letter sets the direction, and text with no letter reads left to right, so a lone `[` is not drawn as `]`. Hebrew text still reads right to left; mixed text that starts with a Latin letter now reads left to right. The `kbd` keeps the page's direction for its margins (89). Text a caller wraps in an element of their own is left to the caller. Not chosen: `dir="ltr"` on the `kbd` (moves an `ms-auto`, and turns Hebrew round); testing the string for letters (misses `Ctrl+[`).
