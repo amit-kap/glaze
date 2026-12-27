@@ -38,6 +38,15 @@ export const fieldStateQuiet =
   "border-transparent bg-transparent hover:not-disabled:bg-hover-fill focus-visible:border-ring focus-visible:bg-transparent aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) user-invalid:border-(--control-invalid-border) user-invalid:ring-3 user-invalid:ring-(--control-invalid-ring) disabled:pointer-events-none disabled:opacity-disabled dark:bg-transparent dark:hover:not-disabled:bg-hover-fill dark:focus-visible:bg-transparent"
 
 /**
+ * A trigger keeps its hover look while the pointer is on the action laid over it,
+ * which is its sibling, not its child (`lib/hover-action`).
+ */
+export const fieldHoverOverAction =
+  "group-has-[>span:hover]/hover-action:not-disabled:not-focus-visible:not-aria-invalid:border-(--control-hover-border)"
+export const fieldHoverOverActionQuiet =
+  "group-has-[>span:hover]/hover-action:not-disabled:not-focus-visible:bg-hover-fill dark:group-has-[>span:hover]/hover-action:not-disabled:not-focus-visible:bg-hover-fill"
+
+/**
  * The same states for a box drawn around a field (input group, combobox chips,
  * number field, colour field). It follows the text field inside it, not every
  * child: a disabled button in an input group must not fade the whole group.

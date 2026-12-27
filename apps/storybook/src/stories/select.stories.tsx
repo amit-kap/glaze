@@ -1,6 +1,6 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { AppleIcon } from "lucide-react"
+import { AppleIcon, RotateCcwIcon } from "lucide-react"
 import {
   Field,
   FieldContent,
@@ -22,6 +22,8 @@ import { Switch } from "@amit-kap/glaze/components/switch"
 
 // Stories follow the upstream shadcn/ui (base-nova) Select examples:
 // https://ui.shadcn.com/docs/components/base/select
+import { Button } from "@amit-kap/glaze/components/button"
+
 const meta = {
   title: "Components/Select",
   component: SelectTrigger,
@@ -382,6 +384,61 @@ export const Inherited: Story = {
           </SelectContent>
         </Select>
       ))}
+    </div>
+  ),
+}
+
+// A reset button shows on hover and keyboard focus, before the chevron, without opening
+// the list. The trigger's room for it is always kept.
+function ResetSelect({
+  label,
+  whenChanged = false,
+  ...props
+}: React.ComponentProps<typeof SelectTrigger> & {
+  label: string
+  /** Offers the reset only once the value differs from the one it goes back to. */
+  whenChanged?: boolean
+}) {
+  const [value, setValue] = React.useState<string | null>(
+    whenChanged ? "apple" : "pineapple"
+  )
+  return (
+    <Select items={fruits} value={value} onValueChange={setValue}>
+      <SelectTrigger
+        aria-label={label}
+        {...props}
+        hoverAction={
+          (!whenChanged || value !== "apple") && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Reset"
+              onClick={() => setValue("apple")}
+            >
+              <RotateCcwIcon />
+            </Button>
+          )
+        }
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <OptionGroup label="Fruits" items={fruits} />
+      </SelectContent>
+    </Select>
+  )
+}
+
+export const HoverAction: Story = {
+  render: () => (
+    <div className="flex w-full flex-col items-start gap-2">
+      <ResetSelect label="Extra small" size="xs" className="w-28" />
+      <ResetSelect label="Default" className="w-28" />
+      <ResetSelect label="Large" size="lg" className="w-28" />
+      <ResetSelect label="Quiet" variant="quiet" />
+      <ResetSelect label="Full width" className="w-full" />
+      <ResetSelect label="Disabled fruit" disabled />
+      <ResetSelect label="Only when changed" whenChanged />
     </div>
   ),
 }

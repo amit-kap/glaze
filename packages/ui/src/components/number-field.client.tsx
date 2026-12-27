@@ -2,6 +2,10 @@
 
 import { numberFieldVariants } from "@amit-kap/glaze/components/number-field.shared"
 import { fieldInherited } from "@amit-kap/glaze/lib/control-styles"
+import {
+  HoverActionSlot,
+  hasHoverAction,
+} from "@amit-kap/glaze/lib/hover-action"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field"
 import { type VariantProps } from "class-variance-authority"
@@ -38,6 +42,14 @@ type NumberFieldProps = Omit<
     label?: React.ReactNode
     /** Shown after the number, for example `%` or `°`. */
     unit?: React.ReactNode
+    /**
+     * One small icon button, such as Reset, inside the field's frame before the unit:
+     * `<Button variant="ghost" size="icon-xs" aria-label="Reset"><RotateCcwIcon /></Button>`.
+     * The field sizes and places it, so it needs no size classes, and keeps its room while
+     * it is given. It shows on hover and keyboard focus, always where there is no hover,
+     * and not in a disabled field. `false` or null leaves the field as without the prop.
+     */
+    hoverAction?: React.ReactNode
     placeholder?: string
     min?: number
     max?: number
@@ -74,6 +86,7 @@ function NumberField({
   onValueCommitted,
   label,
   unit,
+  hoverAction,
   placeholder,
   min,
   max,
@@ -91,6 +104,10 @@ function NumberField({
   // shown value is put back after Escape, or after the field was emptied.
   const [revision, setRevision] = React.useState(0)
   const restore = () => setRevision((current) => current + 1)
+  // An emptied field needs only another render for the primitive to show the value
+  // again. Starting afresh would replace the action as it takes focus or a click.
+  const [, redraw] = React.useReducer((count: number) => count + 1, 0)
+  const hasAction = hasHoverAction(hoverAction)
   const input = React.useRef<HTMLInputElement>(null)
   const scrubbing = React.useRef(false)
 
@@ -135,7 +152,7 @@ function NumberField({
       }}
       onValueCommitted={(next) => {
         // An emptied field keeps its value: show it again.
-        if (next === null && value !== null) restore()
+        if (next === null && value !== null) redraw()
         // A scrub leaves the field as it found it: not focused, so the next click selects the number.
         if (scrubbing.current) input.current?.blur()
         scrubbing.current = false
@@ -145,7 +162,12 @@ function NumberField({
       <NumberFieldPrimitive.Group
         data-slot="number-field-group"
         data-size={size ?? "default"}
-        className={numberFieldVariants({ size })}
+        // Joined, not merged: `cn` would drop a class from the field as it is without one.
+        className={
+          hasAction
+            ? `${numberFieldVariants({ size })} group/hover-action`
+            : numberFieldVariants({ size })
+        }
       >
         {label !== undefined && label !== null ? (
           <NumberFieldPrimitive.ScrubArea
@@ -184,6 +206,16 @@ function NumberField({
             }
           }}
         />
+        {hasAction ? (
+          <HoverActionSlot
+            data-slot="number-field-action"
+            xs={size === "xs"}
+            // Last in the frame, it keeps off the edge.
+            className="group-has-[input:disabled]/hover-action:invisible group-data-[size=default]/number-field:last:me-1 group-data-[size=lg]/number-field:last:me-2 group-data-[size=xs]/number-field:last:me-px"
+          >
+            {hoverAction}
+          </HoverActionSlot>
+        ) : null}
         {unit !== undefined && unit !== null ? (
           <span
             data-slot="number-field-unit"

@@ -4,6 +4,8 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import {
+  fieldHoverOverAction,
+  fieldHoverOverActionQuiet,
   fieldInherited,
   fieldSize,
   fieldState,
@@ -15,6 +17,10 @@ import {
   popupMotion,
   popupSurface,
 } from "@amit-kap/glaze/lib/popup-styles"
+import {
+  HoverActionRoom,
+  HoverActionTrigger,
+} from "@amit-kap/glaze/lib/hover-action"
 import { useHighlightLayer } from "@amit-kap/glaze/hooks/use-highlight-layer"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 import { usePopupMount } from "@amit-kap/glaze/lib/popup-scope"
@@ -46,6 +52,8 @@ function SelectTrigger({
   size = "default",
   variant = "default",
   inherited = false,
+  hoverAction,
+  ref,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
@@ -59,35 +67,61 @@ function SelectTrigger({
    * `aria-describedby`.
    */
   inherited?: boolean
+  /**
+   * One small icon button, such as Reset, inside the field's frame before the chevron:
+   * `<Button variant="ghost" size="icon-xs" aria-label="Reset"><RotateCcwIcon /></Button>`.
+   * The field sizes and places it, so it needs no size classes, and keeps its room while
+   * it is given. It shows on hover and keyboard focus, always where there is no hover,
+   * and not in a disabled field. `false` or null leaves the field as without the prop.
+   * The trigger is a button, so the action lies over it, in a wrapper drawn only when the
+   * prop is given. The wrapper takes the layout classes of `className` (width, flex, grid
+   * place, margin, order, position, `hidden`) and the trigger fills it; other classes,
+   * `ref` and the rest stay on the trigger. A trigger as wide as its value gets wider by
+   * the action's room.
+   */
+  hoverAction?: React.ReactNode
 }) {
   return (
-    <SelectPrimitive.Trigger
-      data-slot="select-trigger"
-      data-size={size}
-      data-variant={variant}
-      data-inherited={inherited ? "" : undefined}
-      className={cn(
-        fieldSurface,
-        fieldSize.default,
-        "flex w-fit items-center justify-between gap-1.5 py-2 ps-2.5 pe-2 text-body whitespace-nowrap select-none data-placeholder:text-muted-foreground data-[size=default]:h-control-md data-[size=lg]:h-control-lg data-[size=xs]:h-control-xs data-[size=xs]:gap-1 data-[size=xs]:rounded-(--button-radius-xs) data-[size=xs]:py-0 data-[size=xs]:ps-2 data-[size=xs]:pe-1.5 data-[size=xs]:text-caption *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
-        variant === "quiet" ? fieldStateQuiet : fieldState,
-        // An icon beside the value keeps its colour.
-        inherited && [
-          fieldInherited,
-          "[&>svg:not([class*='text-'])]:text-foreground",
-        ],
-        className
-      )}
-      {...props}
+    <HoverActionTrigger
+      action={hoverAction}
+      slot={
+        (props as { "data-slot"?: string })["data-slot"] ?? "select-trigger"
+      }
+      xs={size === "xs"}
+      className={typeof className === "string" ? className : undefined}
+      triggerRef={ref}
+      hoverClassName={
+        variant === "quiet" ? fieldHoverOverActionQuiet : fieldHoverOverAction
+      }
     >
-      {children}
-      <SelectPrimitive.Icon
-        data-slot="select-icon"
-        className="pointer-events-none flex text-muted-foreground"
+      <SelectPrimitive.Trigger
+        data-slot="select-trigger"
+        data-size={size}
+        data-variant={variant}
+        data-inherited={inherited ? "" : undefined}
+        className={cn(
+          fieldSurface,
+          fieldSize.default,
+          "flex w-fit items-center justify-between gap-1.5 py-2 ps-2.5 pe-2 text-body whitespace-nowrap select-none data-placeholder:text-muted-foreground data-[size=default]:h-control-md data-[size=lg]:h-control-lg data-[size=xs]:h-control-xs data-[size=xs]:gap-1 data-[size=xs]:rounded-(--button-radius-xs) data-[size=xs]:py-0 data-[size=xs]:ps-2 data-[size=xs]:pe-1.5 data-[size=xs]:text-caption *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
+          variant === "quiet" ? fieldStateQuiet : fieldState,
+          // An icon beside the value keeps its colour.
+          inherited && [
+            fieldInherited,
+            "[&>svg:not([class*='text-'])]:text-foreground",
+          ]
+        )}
+        {...props}
       >
-        <ChevronDownIcon className="in-data-[size=xs]:size-(--icon-size).5 size-(--icon-size)" />
-      </SelectPrimitive.Icon>
-    </SelectPrimitive.Trigger>
+        {children}
+        <HoverActionRoom />
+        <SelectPrimitive.Icon
+          data-slot="select-icon"
+          className="pointer-events-none flex text-muted-foreground"
+        >
+          <ChevronDownIcon className="in-data-[size=xs]:size-(--icon-size).5 size-(--icon-size)" />
+        </SelectPrimitive.Icon>
+      </SelectPrimitive.Trigger>
+    </HoverActionTrigger>
   )
 }
 

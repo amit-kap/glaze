@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 
 import { ColorField } from "@amit-kap/glaze/components/color-field"
+import { RotateCcwIcon } from "lucide-react"
+import { Button } from "@amit-kap/glaze/components/button"
 
 const meta = {
   title: "Custom/ColorField",
@@ -185,6 +187,47 @@ export const Inherited: Story = {
         inherited
         onValueChange={() => {}}
       />
+    </div>
+  ),
+}
+
+// A reset button shows on hover and keyboard focus, before the end word, in room that
+// is always kept. A long value is cut before it.
+function WithReset({
+  initial,
+  ...props
+}: Partial<React.ComponentProps<typeof ColorField>> & { initial: string }) {
+  const [value, setValue] = useState(initial)
+  return (
+    <ColorField
+      aria-label="Fill colour"
+      {...props}
+      value={value}
+      onValueChange={setValue}
+      hoverAction={
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Reset"
+          onClick={() => setValue("#0C8CE9")}
+        >
+          <RotateCcwIcon />
+        </Button>
+      }
+    />
+  )
+}
+
+export const HoverAction: Story = {
+  render: () => (
+    <div className="flex w-56 flex-col gap-2">
+      <WithReset initial="#D92D20" />
+      <WithReset
+        aria-label="Variable colour"
+        initial="var(--muted-foreground)"
+        endAdornment="Mixed"
+      />
+      <WithReset aria-label="Disabled colour" initial="#D92D20" disabled />
     </div>
   ),
 }

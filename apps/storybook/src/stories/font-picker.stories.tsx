@@ -6,6 +6,7 @@ import {
   FontFamilyPicker,
   FontWeightPicker,
 } from "@amit-kap/glaze/components/font-picker"
+import { RotateCcwIcon } from "lucide-react"
 
 const FAMILIES = [
   "Arial",
@@ -139,6 +140,48 @@ export const Inherited: Story = {
           />
         </div>
       ))}
+    </div>
+  ),
+}
+
+// A reset button shows on hover and keyboard focus, before the chevron, without opening
+// the list.
+function ResetPickers({ disabled }: { disabled?: boolean }) {
+  const long = "A Family With A Very Long Name Indeed"
+  const [family, setFamily] = useState<string | null>(long)
+  const [weight, setWeight] = useState<number | null>(800)
+  const reset = (label: string, onClick: () => void) => (
+    <Button variant="ghost" size="icon-xs" aria-label={label} onClick={onClick}>
+      <RotateCcwIcon />
+    </Button>
+  )
+  return (
+    <div className="flex gap-1">
+      <FontFamilyPicker
+        aria-label={disabled ? "Disabled family" : "Font family"}
+        families={[long, ...FAMILIES]}
+        value={family}
+        onValueChange={setFamily}
+        disabled={disabled}
+        hoverAction={reset("Reset family", () => setFamily("Arial"))}
+      />
+      <FontWeightPicker
+        aria-label={disabled ? "Disabled weight" : "Font weight"}
+        value={weight}
+        onValueChange={setWeight}
+        disabled={disabled}
+        className="w-28 shrink-0"
+        hoverAction={reset("Reset weight", () => setWeight(400))}
+      />
+    </div>
+  )
+}
+
+export const HoverAction: Story = {
+  render: () => (
+    <div className="flex w-64 flex-col gap-2">
+      <ResetPickers />
+      <ResetPickers disabled />
     </div>
   ),
 }

@@ -5,6 +5,7 @@ import {
   FontWeightPicker,
 } from "@amit-kap/glaze/components/font-picker"
 import { jsxElement, jsxProp } from "../code"
+import { resetAction, resetActionCode } from "../reset-action"
 import { definePlayground, type Values } from "../types"
 
 const SYSTEM = ["Arial", "Courier New", "Georgia", "Helvetica", "Verdana"]
@@ -20,6 +21,7 @@ const controls = {
   weight: { type: "boolean", label: "Weight picker", default: true },
   mixed: { type: "boolean", label: "Mixed", default: false },
   inherited: { type: "boolean", label: "Inherited", default: false },
+  hoverAction: { type: "boolean", label: "Reset action", default: false },
   disabled: { type: "boolean", label: "Disabled", default: false },
 } as const
 
@@ -29,6 +31,7 @@ function Preview({
   weight: withWeight,
   mixed,
   inherited,
+  hoverAction,
   disabled,
 }: Values<typeof controls>) {
   const [family, setFamily] = React.useState<string | null>(
@@ -43,6 +46,7 @@ function Preview({
           value={family}
           onValueChange={setFamily}
           inherited={inherited}
+          hoverAction={hoverAction && resetAction(() => setFamily("Arial"))}
           disabled={disabled}
         />
         {withWeight && (
@@ -50,6 +54,7 @@ function Preview({
             value={weight}
             onValueChange={setWeight}
             inherited={inherited}
+            hoverAction={hoverAction && resetAction(() => setWeight(400))}
             disabled={disabled}
             className="w-32 shrink-0"
           />
@@ -74,9 +79,10 @@ export default definePlayground({
   render(values) {
     return <Preview key={String(values.mixed)} {...values} />
   },
-  code({ grouped, weight, inherited, disabled }) {
+  code({ grouped, weight, inherited, hoverAction, disabled }) {
     const off = [
       ...(inherited ? ["inherited"] : []),
+      ...(hoverAction ? [resetActionCode] : []),
       ...(disabled ? ["disabled"] : []),
     ]
     return [

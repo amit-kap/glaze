@@ -698,6 +698,10 @@
     "Inherited": {
       "label": "Inherited value",
       "code": "inherited"
+    },
+    "HoverAction": {
+      "label": "Reset on hover",
+      "code": "hoverAction"
     }
   },
   "color-picker": {
@@ -1150,6 +1154,10 @@
     "Inherited": {
       "label": "Inherited value",
       "code": "inherited"
+    },
+    "HoverAction": {
+      "label": "Reset on hover",
+      "code": "hoverAction"
     }
   },
   "gradient-editor": {
@@ -1594,6 +1602,10 @@
     "Inherited": {
       "label": "Inherited value",
       "code": "inherited"
+    },
+    "HoverAction": {
+      "label": "Reset on hover",
+      "code": "hoverAction"
     }
   },
   "pagination": {
@@ -1916,6 +1928,10 @@
     "Inherited": {
       "label": "Inherited value",
       "code": "inherited"
+    },
+    "HoverAction": {
+      "label": "Reset on hover",
+      "code": "hoverAction"
     }
   },
   "separator": {

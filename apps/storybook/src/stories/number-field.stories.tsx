@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
-import { MoveHorizontalIcon } from "lucide-react"
+import { MoveHorizontalIcon, RotateCcwIcon } from "lucide-react"
 
 import { NumberField } from "@amit-kap/glaze/components/number-field"
+import { Button } from "@amit-kap/glaze/components/button"
 
 const meta = {
   title: "Custom/NumberField",
@@ -124,6 +125,44 @@ export const Inherited: Story = {
           onValueChange={() => {}}
         />
       ))}
+    </div>
+  ),
+}
+
+// A reset button shows on hover and keyboard focus, before the unit, in room that is
+// always kept. A long number is cut before it.
+function WithReset(props: Partial<React.ComponentProps<typeof NumberField>>) {
+  const [value, setValue] = useState<number | null>(props.value ?? 123456789.25)
+  return (
+    <NumberField
+      aria-label="Width"
+      label="W"
+      unit="px"
+      {...props}
+      value={value}
+      onValueChange={setValue}
+      hoverAction={
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Reset"
+          onClick={() => setValue(120)}
+        >
+          <RotateCcwIcon />
+        </Button>
+      }
+    />
+  )
+}
+
+export const HoverAction: Story = {
+  render: () => (
+    <div className="flex w-32 flex-col gap-2">
+      <WithReset size="xs" />
+      <WithReset size="default" />
+      <WithReset size="lg" />
+      <WithReset unit={undefined} aria-label="Width without a unit" />
+      <WithReset disabled aria-label="Disabled width" />
     </div>
   ),
 }

@@ -3,6 +3,7 @@ import * as React from "react"
 
 import { NumberField } from "@amit-kap/glaze/components/number-field"
 import { jsxElement, jsxProp } from "../code"
+import { resetAction, resetActionCode } from "../reset-action"
 import { definePlayground, type Values } from "../types"
 
 const controls = {
@@ -23,11 +24,13 @@ const controls = {
   icon: { type: "boolean", label: "Icon", default: false },
   limits: { type: "boolean", label: "Limit 0 to 100", default: false },
   inherited: { type: "boolean", label: "Inherited", default: false },
+  hoverAction: { type: "boolean", label: "Reset action", default: false },
   disabled: { type: "boolean", label: "Disabled", default: false },
 } as const
 
 function Preview(values: Values<typeof controls>) {
   const { size, step, label, unit, icon, limits, inherited, disabled } = values
+  const { hoverAction } = values
   const [value, setValue] = React.useState(40)
   return (
     <NumberField
@@ -38,6 +41,7 @@ function Preview(values: Values<typeof controls>) {
       min={limits ? 0 : undefined}
       max={limits ? 100 : undefined}
       inherited={inherited}
+      hoverAction={hoverAction && resetAction(() => setValue(40))}
       disabled={disabled}
       value={value}
       onValueChange={setValue}
@@ -56,7 +60,9 @@ export default definePlayground({
       </div>
     )
   },
-  code({ size, step, label, unit, icon, limits, inherited, disabled }) {
+  code(values) {
+    const { size, step, label, unit, icon, limits } = values
+    const { inherited, hoverAction, disabled } = values
     return jsxElement(
       "NumberField",
       [
@@ -73,6 +79,7 @@ export default definePlayground({
         ...(unit ? [jsxProp("unit", unit)] : []),
         ...(limits ? ["min={0}", "max={100}"] : []),
         ...(inherited ? ["inherited"] : []),
+        ...(hoverAction ? [resetActionCode] : []),
         ...(disabled ? ["disabled"] : []),
       ],
       []

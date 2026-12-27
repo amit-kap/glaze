@@ -17,7 +17,16 @@ import {
   SelectValue,
 } from "@amit-kap/glaze/components/select"
 import { FONT_WEIGHTS } from "@amit-kap/glaze/components/font-picker.shared"
-import { fieldInherited, fieldState } from "@amit-kap/glaze/lib/control-styles"
+import {
+  fieldHoverOverAction,
+  fieldInherited,
+  fieldState,
+} from "@amit-kap/glaze/lib/control-styles"
+import {
+  HoverActionRoom,
+  HoverActionTrigger,
+  hasHoverAction,
+} from "@amit-kap/glaze/lib/hover-action"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 import { useVirtualizer } from "@tanstack/react-virtual"
@@ -73,7 +82,16 @@ type FontFamilyPickerProps = {
    * `aria-label`.
    */
   inherited?: boolean
+  /**
+   * One small icon button, such as Reset, inside the field's frame before the chevron:
+   * `<Button variant="ghost" size="icon-xs" aria-label="Reset"><RotateCcwIcon /></Button>`.
+   * The field sizes and places it, so it needs no size classes, and keeps its room while
+   * it is given. It shows on hover and keyboard focus, always where there is no hover,
+   * and not in a disabled field. `false` or null leaves the field as without the prop.
+   */
+  hoverAction?: React.ReactNode
   "aria-label"?: string
+  /** With `hoverAction`, the layout classes go to its wrapper, as on `SelectTrigger`. */
   className?: string
 } & (
   | {
@@ -108,6 +126,7 @@ function FontFamilyPicker({
   placeholder = "Mixed",
   disabled,
   inherited = false,
+  hoverAction,
   "aria-label": ariaLabel = "Font family",
   className,
 }: FontFamilyPickerProps) {
@@ -146,22 +165,36 @@ function FontFamilyPicker({
       loopFocus={false}
       autoHighlight
     >
-      <ComboboxTrigger
-        data-slot="font-family-picker"
-        aria-label={ariaLabel}
-        disabled={disabled}
-        data-inherited={inherited ? "" : undefined}
-        className={cn(TRIGGER_CLASS, inherited && fieldInherited, className)}
+      <HoverActionTrigger
+        action={hoverAction}
+        slot="font-family-picker"
+        xs
+        // The wrapper starts from the trigger's own width, then the caller's.
+        className={
+          hasHoverAction(hoverAction)
+            ? cn("w-full min-w-0", className)
+            : className
+        }
+        hoverClassName={fieldHoverOverAction}
       >
-        <span
-          className={cn(
-            "min-w-0 flex-1 truncate text-start",
-            value === null && "text-muted-foreground"
-          )}
+        <ComboboxTrigger
+          data-slot="font-family-picker"
+          aria-label={ariaLabel}
+          disabled={disabled}
+          data-inherited={inherited ? "" : undefined}
+          className={cn(TRIGGER_CLASS, inherited && fieldInherited)}
         >
-          {value ?? placeholder}
-        </span>
-      </ComboboxTrigger>
+          <span
+            className={cn(
+              "min-w-0 flex-1 truncate text-start",
+              value === null && "text-muted-foreground"
+            )}
+          >
+            {value ?? placeholder}
+          </span>
+          <HoverActionRoom />
+        </ComboboxTrigger>
+      </HoverActionTrigger>
       <ComboboxContent>
         <ComboboxInput
           showTrigger={false}
@@ -322,7 +355,16 @@ type FontWeightPickerProps = {
    * `aria-label`.
    */
   inherited?: boolean
+  /**
+   * One small icon button, such as Reset, inside the field's frame before the chevron:
+   * `<Button variant="ghost" size="icon-xs" aria-label="Reset"><RotateCcwIcon /></Button>`.
+   * The field sizes and places it, so it needs no size classes, and keeps its room while
+   * it is given. It shows on hover and keyboard focus, always where there is no hover,
+   * and not in a disabled field. `false` or null leaves the field as without the prop.
+   */
+  hoverAction?: React.ReactNode
   "aria-label"?: string
+  /** With `hoverAction`, the layout classes go to its wrapper, as on `SelectTrigger`. */
   className?: string
 }
 
@@ -337,6 +379,7 @@ function FontWeightPicker({
   placeholder = "Mixed",
   disabled,
   inherited = false,
+  hoverAction,
   "aria-label": ariaLabel = "Font weight",
   className,
 }: FontWeightPickerProps) {
@@ -362,6 +405,7 @@ function FontWeightPicker({
         data-slot="font-weight-picker"
         size="xs"
         inherited={inherited}
+        hoverAction={hoverAction}
         aria-label={ariaLabel}
         className={cn("w-full min-w-0", className)}
       >

@@ -128,6 +128,7 @@ export const settingConsumers: Record<string, string[]> = {
     "context-menu",
     "dropdown-menu",
     "field",
+    "font-picker",
     "input",
     "item",
     "list-row",

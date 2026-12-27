@@ -61,6 +61,7 @@
     "./theme": "./src/lib/theme.tsx",
     "./theme/catalog": "./src/theme/catalog.ts",
     "./theme/consumers": "./src/theme/consumers.ts",
+    "./lib/hover-action": "./src/lib/hover-action.tsx",
     "./lib/menu-parts": "./src/lib/menu-parts.tsx",
     "./lib/popup-scope": "./src/lib/popup-scope.tsx",
     "./lib/theme-provider": "./src/lib/theme-provider.tsx",

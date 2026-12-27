@@ -19,6 +19,10 @@ import {
   fieldSurface,
   fieldWithinState,
 } from "@amit-kap/glaze/lib/control-styles"
+import {
+  HoverActionSlot,
+  hasHoverAction,
+} from "@amit-kap/glaze/lib/hover-action"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import * as React from "react"
 import { NumberField } from "@amit-kap/glaze/components/number-field"
@@ -63,6 +67,14 @@ type ColorFieldProps = Omit<
    * or "Mixed". It also describes the text field to assistive tech.
    */
   endAdornment?: React.ReactNode
+  /**
+   * One small icon button, such as Reset, inside the field's frame before `endAdornment`:
+   * `<Button variant="ghost" size="icon-xs" aria-label="Reset"><RotateCcwIcon /></Button>`.
+   * The field sizes and places it, so it needs no size classes, and keeps its room while
+   * it is given. It shows on hover and keyboard focus, always where there is no hover,
+   * and not in a disabled field. `false` or null leaves the field as without the prop.
+   */
+  hoverAction?: React.ReactNode
   /** Leaves out the opacity field, for colours that are always opaque. */
   hideOpacity?: boolean
   disabled?: boolean
@@ -99,6 +111,7 @@ function ColorField({
   format = "hex",
   placeholder,
   endAdornment,
+  hoverAction,
   hideOpacity = false,
   disabled = false,
   inherited = false,
@@ -111,6 +124,7 @@ function ColorField({
   // The text being typed, until it is entered. Null means the field shows the value.
   const [draft, setDraft] = React.useState<string | null>(null)
   const endId = React.useId()
+  const hasAction = hasHoverAction(hoverAction)
   // `false` too, so `inherited && "Default"` leaves no empty slot.
   const hasEnd =
     endAdornment != null &&
@@ -141,6 +155,7 @@ function ColorField({
       data-inherited={inherited ? "" : undefined}
       className={cn(
         "flex min-w-0 items-center gap-1",
+        hasAction && "group/hover-action",
         inherited && fieldInherited,
         className
       )}
@@ -219,6 +234,16 @@ function ColorField({
             }
           }}
         />
+        {hasAction ? (
+          <HoverActionSlot
+            data-slot="color-field-action"
+            xs
+            // The opacity field is disabled without a colour; the action follows the code.
+            className="group-has-[[data-slot=color-field-input]:disabled]/hover-action:invisible last:me-px"
+          >
+            {hoverAction}
+          </HoverActionSlot>
+        ) : null}
         {hasEnd ? (
           <span
             id={endId}
