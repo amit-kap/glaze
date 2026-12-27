@@ -66,6 +66,12 @@
 
   Done when: a prop hides the opacity slider and its field, and the value is then always opaque.
 
+- **T150** `bug` **ColorField picker grows too wide**
+
+  (from Duet) The popup of `ColorField` has no width of its own. In RGB, HSL and OKLCH the picker is 605 px wide, and in Hex 271 px. Detail in `docs/requests/duet.md`.
+
+  Done when: the picker of a `ColorField` has the same width in all four notations.
+
 ---
 
 ## Open items

@@ -83,4 +83,13 @@ _Duet, filed 2026-12-27 (noticed in T146). Glaze Inbox T149._
 - **What:** no prop of `ColorPicker` or `ColorField` hides the opacity slider and the opacity field.
 - **Where:** the page's Background in the Inspector (`src/renderer/editor/properties/sections/PageSection.tsx`).
 - **Why:** a page is always opaque, so Duet sets the opacity back to 100% and the slider seems broken.
-- **Suggested API:** `hideOpacity` on both, next to `hideEyedropper`; the value they give is then always opaque.
+- **Suggested API:** `hideOpacity` on both, next to `hideEyedropper`; the value they give is then always opaque. Until then Duet keeps `src/renderer/ui/glaze-candidates/opaque-color-field.tsx`, which hides the two controls in the popup of `ColorField` with CSS.
+
+## A color picker that keeps its width
+
+_Duet, filed 2026-12-27 (noticed in T155). Glaze Inbox T150._
+
+- **What:** the popup of `ColorField` is `w-auto`, so its picker is as wide as its widest row: 271 px in Hex and 605 px in RGB, HSL and OKLCH, where the number fields take the default width of an input.
+- **Where:** every `ColorField` of the Inspector, for example the color of a border.
+- **Why:** choosing RGB makes the picker jump and cover the canvas.
+- **Suggested API:** none; a fixed width of the popup, as wide as the picker is in Hex.
