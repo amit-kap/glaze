@@ -332,3 +332,212 @@ test.describe("SegmentedControl ghost", () => {
     await expect.poll(() => whole(0)).toBe(true)
   })
 })
+
+test.describe("SegmentedControl manual activation", () => {
+  const stories = async (page: Page) => {
+    const story = await open(page, "ManualActivation")
+    const radios = story.getByRole("radio")
+    const reported = story.locator("[data-reported]")
+    // How often the file dialog was opened.
+    const dialogs = { count: 0 }
+    page.on("filechooser", () => dialogs.count++)
+    return {
+      story,
+      solid: radios.nth(0),
+      gradient: radios.nth(1),
+      image: radios.nth(2),
+      reported,
+      dialogs,
+    }
+  }
+  const picture = {
+    name: "a.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("a"),
+  }
+
+  test("arrows only move the focus onto it, and on to choose again", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    const { story, solid, gradient, image, reported, dialogs } =
+      await stories(page)
+    await solid.focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(gradient).toBeChecked()
+    await page.keyboard.press("ArrowRight")
+    await expect(image).toBeFocused()
+    await expect(image).not.toBeChecked()
+    await expect(gradient).toBeChecked()
+    // The pill stays, and the ring is on the focused option.
+    await expect(gradient).toHaveAttribute("data-highlighted", "")
+    await expect(image).not.toHaveAttribute("data-highlighted")
+    await expect(image).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)")
+    await expect(story.locator("[role=radio][tabindex='0']")).toHaveCount(1)
+    await expect(reported).toHaveAttribute("data-reported", "gradient")
+    // Back to the chosen one: nothing to report.
+    await page.keyboard.press("ArrowLeft")
+    await expect(gradient).toBeFocused()
+    await expect(reported).toHaveAttribute("data-reported", "gradient")
+    // Past it, looping to the first, which is chosen.
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await expect(solid).toBeFocused()
+    await expect(solid).toBeChecked()
+    await expect(reported).toHaveAttribute("data-reported", "gradient solid")
+    // And looping back onto it.
+    await page.keyboard.press("ArrowLeft")
+    await expect(image).toBeFocused()
+    await expect(solid).toBeChecked()
+    await expect(reported).toHaveAttribute("data-reported", "gradient solid")
+    expect(dialogs.count).toBe(0)
+    tracked.expectNone()
+  })
+
+  for (const key of ["Space", "Enter"]) {
+    test(`${key} chooses it, also again after a refusal`, async ({ page }) => {
+      const tracked = trackErrors(page)
+      const { solid, image, reported } = await stories(page)
+      await solid.focus()
+      await page.keyboard.press("ArrowLeft")
+      await expect(image).toBeFocused()
+      // No file is picked, so the value is kept.
+      let dialog = page.waitForEvent("filechooser")
+      await page.keyboard.press(key)
+      await dialog
+      await expect(reported).toHaveAttribute("data-reported", "image")
+      await expect(solid).toBeChecked()
+      await expect(image).not.toBeChecked()
+      dialog = page.waitForEvent("filechooser")
+      await page.keyboard.press(key)
+      await (await dialog).setFiles(picture)
+      await expect(image).toBeChecked()
+      await expect(image).toHaveAttribute("data-highlighted", "")
+      await expect(reported).toHaveAttribute("data-reported", "image image")
+      tracked.expectNone()
+    })
+  }
+
+  test("a click chooses it once, and nothing when it is chosen", async ({
+    page,
+  }) => {
+    const { solid, gradient, image, reported, dialogs } = await stories(page)
+    // Pressed while the arrows' choose-on-focus could still be armed.
+    await solid.focus()
+    await page.keyboard.press("ArrowLeft")
+    await page.keyboard.press("ArrowLeft")
+    await expect(gradient).toBeChecked()
+    const dialog = page.waitForEvent("filechooser")
+    await image.click()
+    await (await dialog).setFiles(picture)
+    await expect(image).toBeChecked()
+    await expect(reported).toHaveAttribute("data-reported", "gradient image")
+
+    await image.click()
+    await image.press("Space")
+    await image.press("Enter")
+    // Chosen, so it is an option like the others.
+    await page.keyboard.press("ArrowRight")
+    await expect(solid).toBeChecked()
+    await expect(reported).toHaveAttribute(
+      "data-reported",
+      "gradient image solid"
+    )
+    expect(dialogs.count).toBe(1)
+  })
+
+  test("Tab leaves from it, and the way back lands on the chosen one", async ({
+    page,
+  }) => {
+    const { story, solid, image, reported } = await stories(page)
+    // Something to tab to on both sides.
+    await story.locator("[data-reported]").evaluate((node) => {
+      for (const place of ["before", "after"] as const) {
+        const button = document.createElement("button")
+        button.id = place
+        button.textContent = place
+        node[place](button)
+      }
+    })
+    const before = page.locator("#before")
+    const after = page.locator("#after")
+    const onto = async () => {
+      await solid.focus()
+      await page.keyboard.press("ArrowLeft")
+      await expect(image).toBeFocused()
+    }
+
+    await onto()
+    await page.keyboard.press("Shift+Tab")
+    await expect(before).toBeFocused()
+    await expect(story.locator("[role=radio][tabindex='0']")).toHaveCount(1)
+    await page.keyboard.press("Tab")
+    await expect(solid).toBeFocused()
+
+    await onto()
+    await page.keyboard.press("Tab")
+    await expect(after).toBeFocused()
+    await page.keyboard.press("Shift+Tab")
+    await expect(solid).toBeFocused()
+    await expect(story.locator("[role=radio][tabindex='0']")).toHaveCount(1)
+    await expect(reported).toHaveAttribute("data-reported", "")
+  })
+
+  test("Enter on it does not submit a form around it", async ({ page }) => {
+    const { story, solid, image, reported } = await stories(page)
+    await story.locator("[data-reported]").evaluate((node) => {
+      const form = document.createElement("form")
+      node.before(form)
+      form.append(node, document.createElement("button"))
+      form.addEventListener("submit", (event) => {
+        event.preventDefault()
+        form.dataset.submitted = ""
+      })
+    })
+    await solid.focus()
+    await page.keyboard.press("ArrowLeft")
+    await expect(image).toBeFocused()
+    await expect(reported).toHaveAttribute("data-reported", "")
+    await page.keyboard.press("Enter")
+    await expect(reported).toHaveAttribute("data-reported", "image")
+    await expect(story.locator("form")).not.toHaveAttribute("data-submitted")
+    // An automatic option still ignores Enter.
+    await solid.focus()
+    await page.keyboard.press("Enter")
+    await expect(reported).toHaveAttribute("data-reported", "image")
+  })
+
+  test("works as a ghost icon column, right to left, beside a disabled one", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    const story = await open(page, "ManualActivationRail")
+    const select = story.getByRole("radio").nth(0)
+    const image = story.getByRole("radio").nth(2)
+    const root = story.locator("[data-reported]")
+
+    // Right is backwards here, so it loops past the start onto the last.
+    for (const key of ["ArrowRight", "ArrowLeft", "ArrowDown"]) {
+      await select.focus()
+      await page.keyboard.press(key)
+      await expect(image).toBeFocused()
+      await expect(select).toBeChecked()
+      await expect(image).not.toBeChecked()
+    }
+    await expect(page.locator("[data-slot=tooltip-content]")).toHaveText(
+      "Image"
+    )
+    await page.keyboard.press("ArrowDown")
+    await expect(select).toBeFocused()
+    await expect(root).toHaveAttribute("data-reported", "")
+
+    await page.keyboard.press("ArrowUp")
+    await expect(image).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(image).toBeChecked()
+    await expect(root).toHaveAttribute("data-reported", "image")
+    // The option's own handlers still run.
+    await expect(root).toHaveAttribute("data-handled", /focus.* keydown click/)
+    tracked.expectNone()
+  })
+})

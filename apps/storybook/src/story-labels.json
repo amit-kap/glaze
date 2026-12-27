@@ -1904,6 +1904,14 @@
     "DisabledOption": {
       "label": "Disabled option",
       "code": "disabled"
+    },
+    "ManualActivation": {
+      "label": "Chosen only on purpose",
+      "code": "activation=\"manual\""
+    },
+    "ManualActivationRail": {
+      "label": "Chosen only on purpose, icon rail",
+      "code": "activation=\"manual\""
     }
   },
   "select": {

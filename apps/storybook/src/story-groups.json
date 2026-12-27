@@ -516,7 +516,11 @@
       "GhostRightToLeft"
     ],
     "Sizes": ["SizeExtraSmall", "SizeDefault", "SizeLarge", "GhostSizes"],
-    "States": ["DisabledOption"],
+    "States": [
+      "DisabledOption",
+      "ManualActivation",
+      "ManualActivationRail"
+    ],
     "Compositions": ["OptionAttributes", "IconRail"]
   },
   "select": {

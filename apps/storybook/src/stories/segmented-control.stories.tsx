@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   AlignCenterIcon,
   AlignLeftIcon,
   AlignRightIcon,
   HandIcon,
+  ImageIcon,
   LayersIcon,
   MessageSquareIcon,
   MoonIcon,
@@ -38,7 +39,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'One choice from a short, always-visible set. A radio group drawn as a muted track with a pill that slides to the checked option; arrow keys move and select. `variant="ghost"` draws no track and no pill, for a toolbar that is already a box. Use it for view state (mode, density, viewport); use ToggleGroup when several can be on at once, and Select when the list is too long to show at once. Give it a `label` — it names the choice for assistive tech and is not drawn.',
+          'One choice from a short, always-visible set. A radio group drawn as a muted track with a pill that slides to the checked option; arrow keys move and select (an option with `activation: "manual"` is only focused by them). `variant="ghost"` draws no track and no pill, for a toolbar that is already a box. Use it for view state (mode, density, viewport); use ToggleGroup when several can be on at once, and Select when the list is too long to show at once. Give it a `label` — it names the choice for assistive tech and is not drawn.',
       },
     },
   },
@@ -287,6 +288,116 @@ export const IconRail: Story = {
   render: (args) => {
     const [value, setValue] = useState(args.value)
     return <SegmentedControl {...args} value={value} onValueChange={setValue} />
+  },
+}
+
+// --- Manual activation -----------------------------------------------------
+
+// Arrow keys only move the focus onto Image, so passing it opens nothing.
+// Space, Enter or a click opens the file dialog, and Image is chosen once a
+// picture is picked. `data-reported` lists what the control reported.
+export const ManualActivation: Story = {
+  args: {
+    label: "Fill type",
+    value: "solid",
+    options: [
+      { value: "solid", label: "Solid" },
+      { value: "gradient", label: "Gradient" },
+      { value: "image", label: "Image", activation: "manual" },
+    ],
+    onValueChange: () => {},
+  },
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    const [reported, setReported] = useState<string[]>([])
+    const file = useRef<HTMLInputElement>(null)
+    return (
+      <div data-reported={reported.join(" ")}>
+        <SegmentedControl
+          {...args}
+          value={value}
+          onValueChange={(next) => {
+            setReported((all) => [...all, next])
+            if (next === "image") file.current?.click()
+            else setValue(next)
+          }}
+        />
+        <input
+          ref={file}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={() => setValue("image")}
+        />
+      </div>
+    )
+  },
+}
+
+// The same in a ghost icon column, right to left: a tooltip trigger on the
+// manual option and a disabled neighbour. `data-handled` lists what reached the
+// option's own handlers.
+export const ManualActivationRail: Story = {
+  args: {
+    variant: "ghost",
+    label: "Insert",
+    value: "select",
+    iconOnly: true,
+    orientation: "vertical",
+    options: [
+      { value: "select", label: "Select", icon: <MousePointer2Icon /> },
+      { value: "text", label: "Text", icon: <TypeIcon />, disabled: true },
+      {
+        value: "image",
+        label: "Image",
+        icon: <ImageIcon />,
+        activation: "manual",
+      },
+    ],
+    onValueChange: () => {},
+  },
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    const [reported, setReported] = useState<string[]>([])
+    const [handled, setHandled] = useState<string[]>([])
+    const handle = (name: string) => setHandled((all) => [...all, name])
+    const options: typeof args.options = args.options.map((option) =>
+      option.value === "image"
+        ? {
+            ...option,
+            attrs: {
+              onKeyDown: () => handle("keydown"),
+              onFocus: () => handle("focus"),
+              onClick: () => handle("click"),
+              render: (props) => (
+                <Tooltip>
+                  <TooltipTrigger {...props} render={<span />} />
+                  <TooltipContent side="right">Image</TooltipContent>
+                </Tooltip>
+              ),
+            },
+          }
+        : option
+    )
+    return (
+      <DirectionProvider direction="rtl">
+        <div
+          dir="rtl"
+          data-reported={reported.join(" ")}
+          data-handled={handled.join(" ")}
+        >
+          <SegmentedControl
+            {...args}
+            options={options}
+            value={value}
+            onValueChange={(next) => {
+              setReported((all) => [...all, next])
+              setValue(next)
+            }}
+          />
+        </div>
+      </DirectionProvider>
+    )
   },
 }
 

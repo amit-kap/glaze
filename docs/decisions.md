@@ -270,3 +270,7 @@ Agents search this file for a number; they never read it whole.
 ## A segmented control without a track
 
 97. It is a `variant` of `SegmentedControl`, not a new component, and its checked option is `--muted` with `tint-hover` over it, not `--muted` alone. Reason: in dark, `--muted` on a card or popover is as faint as `--hover-fill`, so a hovered option read like the checked one, and in light the hover read stronger; on a muted surface the fill would vanish (decision 29). Not chosen: `--selected-fill`, as a pressed `Toggle` has, since the look asked for is the muted background; it looks nearly the same.
+
+## Manual activation in a segmented control
+
+98. Base UI chooses on arrow focus by clicking the radio's hidden input, so a manual option cancels any change that no click on its radio led to, and the arrows stay Base UI's. Leaving from it, the tab stop is handed back to the checked option with `tabIndex`. Not chosen: handling the arrow keys in the component (a second copy of direction, loop and disabled handling); calling off the radio's focus handler (Base UI then still counts an arrow as pending, and a later focus would choose).

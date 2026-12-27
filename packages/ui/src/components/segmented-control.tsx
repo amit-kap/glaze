@@ -24,6 +24,13 @@ export type SegmentedControlOption<T extends string> = {
   icon?: React.ReactNode
   disabled?: boolean
   /**
+   * `manual`: an arrow key only moves the focus onto this option, and Space,
+   * Enter or a click chooses it. For one whose choice opens something, such as
+   * a file dialog, so moving past it sets nothing off.
+   * @default "automatic"
+   */
+  activation?: "automatic" | "manual"
+  /**
    * Attributes for this option's radio, such as `id`, `aria-label` or
    * `data-testid`. `render` draws the radio through another part, such as a
    * tooltip trigger.
@@ -112,6 +119,15 @@ function SegmentedControl<T extends string>({
 }) {
   const layerRef = useHighlightLayer<HTMLDivElement>()
   const ghost = variant === "ghost"
+  // The manual option a click has reached, until its change arrives.
+  const clicked = React.useRef<T | null>(null)
+  // Focus left from a manual option without choosing it.
+  const [strayed, setStrayed] = React.useState(false)
+  // Base UI leaves the tab stop where the focus last was, so it is handed back
+  // to the checked option.
+  const restoreTabStop =
+    strayed &&
+    options.some((option) => option.value === value && !option.disabled)
 
   return (
     <RadioGroup
@@ -124,7 +140,17 @@ function SegmentedControl<T extends string>({
       data-full-width={fullWidth ? "" : undefined}
       aria-label={label}
       value={value}
-      onValueChange={(next) => onValueChange(next as T)}
+      onValueChange={(next, details) => {
+        const manual =
+          options.find((option) => option.value === next)?.activation ===
+          "manual"
+        // Base UI chooses on arrow focus by clicking the hidden input, so no
+        // click has reached the radio.
+        if (manual && clicked.current !== next) return details.cancel()
+        clicked.current = null
+        onValueChange(next as T)
+      }}
+      onFocus={() => setStrayed(false)}
       className={cn(
         "group/segmented-control no-scrollbar inline-flex w-fit max-w-full scroll-fade-x items-center justify-center-safe overflow-x-auto text-muted-foreground",
         ghost
@@ -142,9 +168,45 @@ function SegmentedControl<T extends string>({
     >
       {options.map((option) => {
         const { id, className, render, ...attrs } = option.attrs ?? {}
+        // The caller's handlers run first, and can call off a choice.
+        const manual: SegmentedControlOptionAttributes | undefined =
+          option.activation === "manual"
+            ? {
+                onFocus: (event) => {
+                  clicked.current = null
+                  attrs.onFocus?.(event)
+                },
+                onClick: (event) => {
+                  clicked.current = option.value
+                  attrs.onClick?.(event)
+                },
+                // A radio ignores Enter.
+                onKeyDown: (event) => {
+                  attrs.onKeyDown?.(event)
+                  if (event.key !== "Enter" || event.defaultPrevented) return
+                  event.preventDefault()
+                  event.currentTarget.click()
+                },
+                onBlur: (event) => {
+                  attrs.onBlur?.(event)
+                  const group = event.currentTarget.closest(
+                    "[data-slot=segmented-control]"
+                  )
+                  if (
+                    option.value !== value &&
+                    !group?.contains(event.relatedTarget)
+                  )
+                    setStrayed(true)
+                },
+              }
+            : undefined
         return (
           <Radio.Root
             {...attrs}
+            {...manual}
+            {...(restoreTabStop && {
+              tabIndex: option.value === value ? 0 : -1,
+            })}
             key={option.value}
             value={option.value}
             disabled={option.disabled}

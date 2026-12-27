@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T151** `feat` **Segments that arrows do not choose**
-
-  (from Duet) In a `SegmentedControl`, an arrow key always chooses the next option. When an option opens something, such as Image in a fill's picker with its file dialog, moving past it with the keyboard sets that off. Detail in `docs/requests/duet.md`.
-
-  Done when: an option can be set so that an arrow key only moves the focus onto it, and Space, Enter or a click chooses it.
-
 - **T146** `feat` **Colors for marks over a design**
 
   (from Duet) Duet draws a frame's padding and gaps over the design itself, so their two colors have to show on white and on black and cannot follow the theme. Glaze has no such colors, so Duet keeps two of its own. Detail in `docs/requests/duet.md`.

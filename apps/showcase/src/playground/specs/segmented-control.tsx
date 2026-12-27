@@ -30,12 +30,14 @@ const controls = {
   icon: { type: "boolean", label: "Icon", default: false },
   iconOnly: { type: "boolean", label: "Icon only", default: false },
   fullWidth: { type: "boolean", label: "Full width", default: false },
+  manual: { type: "boolean", label: "Last on click only", default: false },
 } as const
 
-const optionsOf = ({ count, label }: Values<typeof controls>) =>
+const optionsOf = ({ count, label, manual }: Values<typeof controls>) =>
   Array.from({ length: count }, (_, index) => ({
     value: String(index + 1),
     label: label.replaceAll("{n}", String(index + 1)),
+    activation: manual && index === count - 1 ? ("manual" as const) : undefined,
   }))
 
 function Preview(values: Values<typeof controls>) {
@@ -80,10 +82,10 @@ export default definePlayground({
     const { variant, size, orientation, icon, iconOnly, fullWidth } = values
     const mark = icon || iconOnly ? ", icon: <StarIcon />" : ""
     const options = optionsOf(values)
-      .map(
-        ({ value, label }) =>
-          `    { value: "${value}", label: ${JSON.stringify(label)}${mark} },`
-      )
+      .map(({ value, label, activation }) => {
+        const by = activation ? `, activation: "${activation}"` : ""
+        return `    { value: "${value}", label: ${JSON.stringify(label)}${mark}${by} },`
+      })
       .join("\n")
     return jsxElement(
       "SegmentedControl",
