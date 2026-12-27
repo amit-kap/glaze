@@ -1,5 +1,9 @@
 ## Inbox
 
+---
+
+## Open items
+
 - **T138** `bug` **Kbd mirrors a lone bracket in right-to-left**
 
   A `Kbd` holding only `[` is drawn as `]` in right-to-left, so it names the wrong key (seen in the browser after T135).
@@ -11,6 +15,24 @@
   With `value={null}` in right-to-left, the text being typed follows the page direction, so -12 may show as 12- until entered (from reading the code after T137, not tried).
 
   Done when: a negative number typed into an empty field in right-to-left reads with the minus first.
+
+- **T143** `bug` **A long word runs out of a toast**
+
+  (from Duet) A toast's description does not break a word wider than the toast, such as a file path with no space, so it runs under the close button and past the edge. Detail in `docs/requests/duet.md`.
+
+  Done when: a title and a description with a 100-character word wrap inside the toast.
+
+- **T147** `bug` **Color fields do not read color names**
+
+  (from Duet) `parseColor` in `lib/color` does not read CSS color names, `transparent`, `hwb()`, `lab()`, `lch()` or `color-mix()`. `ColorField`, `ColorPicker` and `GradientEditor` then show such a value as text with an empty swatch and no opacity, and the picker opens on black. Detail in `docs/requests/duet.md`.
+
+  Done when: a `ColorField` with the value `red`, `rebeccapurple` or `transparent` shows its code, swatch and opacity, and its picker opens on it.
+
+- **T150** `bug` **ColorField picker grows too wide**
+
+  (from Duet) The popup of `ColorField` has no width of its own. In RGB, HSL and OKLCH the picker is 605 px wide, and in Hex 271 px. Detail in `docs/requests/duet.md`.
+
+  Done when: the picker of a `ColorField` has the same width in all four notations.
 
 - **T140** `feat` **Muted look for inherited field values**
 
@@ -30,11 +52,11 @@
 
   Done when: a caller can say what an empty field steps from, and an arrow key and a scrub start there while the placeholder still shows.
 
-- **T143** `bug` **A long word runs out of a toast**
+- **T145** `feat` **NumberField ignores a number typed again**
 
-  (from Duet) A toast's description does not break a word wider than the toast, such as a file path with no space, so it runs under the close button and past the edge. Detail in `docs/requests/duet.md`.
+  (from Duet) `onValueChange` is not called when the typed number is the one already shown. In a field that shows a measured value, such as the width of a layer that fills its parent, typing that number means "set it", and the caller never hears of it. Detail in `docs/requests/duet.md`.
 
-  Done when: a title and a description with a 100-character word wrap inside the toast.
+  Done when: a caller can hear of every typed number, also an unchanged one.
 
 - **T144** `feat` **Segmented control without a track**
 
@@ -42,11 +64,11 @@
 
   Done when: a variant draws no track and no pill, and keeps the one tab stop and the arrow keys.
 
-- **T145** `feat` **NumberField ignores a number typed again**
+- **T151** `feat` **Segments that arrows do not choose**
 
-  (from Duet) `onValueChange` is not called when the typed number is the one already shown. In a field that shows a measured value, such as the width of a layer that fills its parent, typing that number means "set it", and the caller never hears of it. Detail in `docs/requests/duet.md`.
+  (from Duet) In a `SegmentedControl`, an arrow key always chooses the next option. When an option opens something, such as Image in a fill's picker with its file dialog, moving past it with the keyboard sets that off. Detail in `docs/requests/duet.md`.
 
-  Done when: a caller can hear of every typed number, also an unchanged one.
+  Done when: an option can be set so that an arrow key only moves the focus onto it, and Space, Enter or a click chooses it.
 
 - **T146** `feat` **Colors for marks over a design**
 
@@ -54,33 +76,11 @@
 
   Done when: Glaze has two or more colors that are the same in light and dark, for marks on content that is not the app's own.
 
-- **T147** `bug` **Color fields do not read color names**
-
-  (from Duet) `parseColor` in `lib/color` does not read CSS color names, `transparent`, `hwb()`, `lab()`, `lch()` or `color-mix()`. `ColorField`, `ColorPicker` and `GradientEditor` then show such a value as text with an empty swatch and no opacity, and the picker opens on black. Detail in `docs/requests/duet.md`.
-
-  Done when: a `ColorField` with the value `red`, `rebeccapurple` or `transparent` shows its code, swatch and opacity, and its picker opens on it.
-
 - **T149** `feat` **Hide the opacity in color pickers**
 
   (from Duet) `ColorPicker` and `ColorField` always offer an opacity. For a color that can have none, such as a page's background, the slider then does nothing. Detail in `docs/requests/duet.md`.
 
   Done when: a prop hides the opacity slider and its field, and the value is then always opaque.
-
-- **T150** `bug` **ColorField picker grows too wide**
-
-  (from Duet) The popup of `ColorField` has no width of its own. In RGB, HSL and OKLCH the picker is 605 px wide, and in Hex 271 px. Detail in `docs/requests/duet.md`.
-
-  Done when: the picker of a `ColorField` has the same width in all four notations.
-
-- **T151** `feat` **Segments that arrows do not choose**
-
-  (from Duet) In a `SegmentedControl`, an arrow key always chooses the next option. When an option opens something, such as Image in a fill's picker with its file dialog, moving past it with the keyboard sets that off. Detail in `docs/requests/duet.md`.
-
-  Done when: an option can be set so that an arrow key only moves the focus onto it, and Space, Enter or a click chooses it.
-
----
-
-## Open items
 
 ---
 
