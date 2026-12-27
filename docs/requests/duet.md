@@ -93,3 +93,12 @@ _Duet, filed 2026-12-27 (noticed in T155). Glaze Inbox T150._
 - **Where:** every `ColorField` of the Inspector, for example the color of a border.
 - **Why:** choosing RGB makes the picker jump and cover the canvas.
 - **Suggested API:** none; a fixed width of the popup, as wide as the picker is in Hex.
+
+## Segments that an arrow key does not choose
+
+_Duet, filed 2026-12-27 (T162, the arrow keys in a fill's picker). Glaze Inbox T151._
+
+- **What:** in `SegmentedControl`, an arrow key moves the focus and chooses the option in one go, for every option.
+- **Where:** the choice of Solid, Gradient or Image in the candidate `src/renderer/ui/glaze-candidates/fill-field.tsx`.
+- **Why:** Image opens the file dialog. With the arrow keys the dialog opened on the way past it.
+- **Suggested API:** `activation: 'manual'` on an option: the arrow keys only move the focus onto it, and Space, Enter or a click chooses it. Until then Duet handles the arrow keys itself in the fill field.
