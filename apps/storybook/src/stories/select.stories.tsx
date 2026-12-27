@@ -1,5 +1,6 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { AppleIcon } from "lucide-react"
 import {
   Field,
   FieldContent,
@@ -360,5 +361,27 @@ export const WithGroups: Story = {
         <OptionGroup label="Vegetables" items={vegetables} />
       </SelectContent>
     </Select>
+  ),
+}
+
+// The same value, set here and inherited: the icon and the chevron keep their colour.
+export const Inherited: Story = {
+  render: () => (
+    <div className="flex gap-4">
+      {[false, true].map((inherited) => (
+        <Select key={String(inherited)} items={fruits} defaultValue="apple">
+          <SelectTrigger
+            inherited={inherited}
+            aria-label={inherited ? "Inherited fruit" : "Fruit"}
+          >
+            <AppleIcon />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <OptionGroup label="Fruits" items={fruits} />
+          </SelectContent>
+        </Select>
+      ))}
+    </div>
   ),
 }

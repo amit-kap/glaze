@@ -694,6 +694,10 @@
     "EndAdornment": {
       "label": "Where a value comes from",
       "code": "endAdornment"
+    },
+    "Inherited": {
+      "label": "Inherited value",
+      "code": "inherited"
     }
   },
   "color-picker": {
@@ -1142,6 +1146,10 @@
     "Mixed": {
       "label": "Mixed values",
       "code": "value={null}"
+    },
+    "Inherited": {
+      "label": "Inherited value",
+      "code": "inherited"
     }
   },
   "gradient-editor": {
@@ -1582,6 +1590,10 @@
     "Disabled": {
       "label": "Disabled",
       "code": "disabled"
+    },
+    "Inherited": {
+      "label": "Inherited value",
+      "code": "inherited"
     }
   },
   "pagination": {
@@ -1900,6 +1912,10 @@
     "WithGroups": {
       "label": "With groups",
       "code": "<SelectGroup>"
+    },
+    "Inherited": {
+      "label": "Inherited value",
+      "code": "inherited"
     }
   },
   "separator": {

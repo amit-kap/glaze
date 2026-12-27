@@ -169,3 +169,22 @@ export const Format: Story = {
     )
   },
 }
+
+// The same value, set here and inherited: the code and the opacity's number are muted.
+export const Inherited: Story = {
+  render: () => (
+    <div className="flex w-56 flex-col gap-2">
+      <ColorField
+        aria-label="Fill colour"
+        value="#0C8CE9CC"
+        onValueChange={() => {}}
+      />
+      <ColorField
+        aria-label="Inherited fill colour"
+        value="#0C8CE9CC"
+        inherited
+        onValueChange={() => {}}
+      />
+    </div>
+  ),
+}

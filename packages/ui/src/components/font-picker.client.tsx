@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@amit-kap/glaze/components/select"
 import { FONT_WEIGHTS } from "@amit-kap/glaze/components/font-picker.shared"
-import { fieldState } from "@amit-kap/glaze/lib/control-styles"
+import { fieldInherited, fieldState } from "@amit-kap/glaze/lib/control-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 import { useVirtualizer } from "@tanstack/react-virtual"
@@ -66,6 +66,13 @@ type FontFamilyPickerProps = {
   /** Shown when value is null. Default "Mixed". */
   placeholder?: string
   disabled?: boolean
+  /**
+   * Mutes the shown value: it is inherited, not set here. It is only a look, and the
+   * picker works as usual, so drop it once the value is its own. Colour does not reach a
+   * screen reader: also say where the value comes from, for example in a tooltip or in
+   * `aria-label`.
+   */
+  inherited?: boolean
   "aria-label"?: string
   className?: string
 } & (
@@ -100,6 +107,7 @@ function FontFamilyPicker({
   onOpenChange,
   placeholder = "Mixed",
   disabled,
+  inherited = false,
   "aria-label": ariaLabel = "Font family",
   className,
 }: FontFamilyPickerProps) {
@@ -142,7 +150,8 @@ function FontFamilyPicker({
         data-slot="font-family-picker"
         aria-label={ariaLabel}
         disabled={disabled}
-        className={cn(TRIGGER_CLASS, className)}
+        data-inherited={inherited ? "" : undefined}
+        className={cn(TRIGGER_CLASS, inherited && fieldInherited, className)}
       >
         <span
           className={cn(
@@ -306,6 +315,13 @@ type FontWeightPickerProps = {
   /** Shown when value is null. Default "Mixed". */
   placeholder?: string
   disabled?: boolean
+  /**
+   * Mutes the shown value: it is inherited, not set here. It is only a look, and the
+   * picker works as usual, so drop it once the value is its own. Colour does not reach a
+   * screen reader: also say where the value comes from, for example in a tooltip or in
+   * `aria-label`.
+   */
+  inherited?: boolean
   "aria-label"?: string
   className?: string
 }
@@ -320,6 +336,7 @@ function FontWeightPicker({
   weights = ALL_WEIGHTS,
   placeholder = "Mixed",
   disabled,
+  inherited = false,
   "aria-label": ariaLabel = "Font weight",
   className,
 }: FontWeightPickerProps) {
@@ -344,6 +361,7 @@ function FontWeightPicker({
       <SelectTrigger
         data-slot="font-weight-picker"
         size="xs"
+        inherited={inherited}
         aria-label={ariaLabel}
         className={cn("w-full min-w-0", className)}
       >

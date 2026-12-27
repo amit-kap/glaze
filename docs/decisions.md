@@ -250,3 +250,7 @@ Agents search this file for a number; they never read it whole.
 ## Kbd text in right-to-left
 
 92. In right-to-left, a `Kbd` with no `dir` of its own gives its text `unicode-bidi: plaintext`: the first letter sets the direction, and text with no letter reads left to right, so a lone `[` is not drawn as `]`. Hebrew text still reads right to left; mixed text that starts with a Latin letter now reads left to right. The `kbd` keeps the page's direction for its margins (89). Text a caller wraps in an element of their own is left to the caller. Not chosen: `dir="ltr"` on the `kbd` (moves an `ms-auto`, and turns Hebrew round); testing the string for letters (misses `Ctrl+[`).
+
+## Inherited field values
+
+93. `inherited` colors the element the value takes its color from, ahead of the caller's `className`, so a caller's text color still wins: the root, except that `SelectTrigger` also sets `text-foreground` back on a direct icon child with no text color of its own. No state styles, and no built-in wording for screen readers: the source of a value is the app's to name. Not chosen: coloring each value part (it would beat a caller's color on the root); a separate variant (`inherited` goes with every variant and size).

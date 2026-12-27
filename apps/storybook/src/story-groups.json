@@ -175,7 +175,7 @@
   },
   "color-field": {
     "Variants": ["Default", "Translucent", "HideOpacity", "Variable", "Named", "Format"],
-    "States": ["Mixed", "Disabled"],
+    "States": ["Mixed", "Disabled", "Inherited"],
     "Compositions": ["EndAdornment"]
   },
   "color-picker": {
@@ -304,7 +304,7 @@
   },
   "font-picker": {
     "Variants": ["Default", "Grouped", "ChangedOutside"],
-    "States": ["Mixed"]
+    "States": ["Mixed", "Inherited"]
   },
   "gradient-editor": {
     "Variants": ["Default", "Serialised"],
@@ -424,7 +424,7 @@
   "number-field": {
     "Variants": ["Default", "Unit", "IconLabel"],
     "Sizes": ["SizeExtraSmall", "SizeDefault", "SizeLarge"],
-    "States": ["Mixed", "Disabled"]
+    "States": ["Mixed", "Disabled", "Inherited"]
   },
   "pagination": {
     "Variants": ["Default", "Simple", "IconsOnly"]
@@ -523,7 +523,7 @@
       "ScrolledToSelection"
     ],
     "Sizes": ["ExtraSmall", "SizeDefault", "Large"],
-    "States": ["Disabled", "Invalid"],
+    "States": ["Disabled", "Invalid", "Inherited"],
     "Compositions": ["WithoutGroup", "WithGroups"]
   },
   "separator": {

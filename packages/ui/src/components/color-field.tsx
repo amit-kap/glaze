@@ -14,6 +14,7 @@ import {
   type Rgba,
 } from "@amit-kap/glaze/lib/color"
 import {
+  fieldInherited,
   fieldSize,
   fieldSurface,
   fieldWithinState,
@@ -65,6 +66,13 @@ type ColorFieldProps = Omit<
   /** Leaves out the opacity field, for colours that are always opaque. */
   hideOpacity?: boolean
   disabled?: boolean
+  /**
+   * Mutes the hex code and the opacity's number: the colour is inherited, not set here.
+   * It is only a look, and the field edits as usual, so drop it once the value is the
+   * field's own. Colour does not reach a screen reader: also say where the value comes
+   * from, for example in `endAdornment`, which describes the text field, or in a tooltip.
+   */
+  inherited?: boolean
   /** Names the colour, for example "Fill colour". */
   "aria-label": string
 }
@@ -93,6 +101,7 @@ function ColorField({
   endAdornment,
   hideOpacity = false,
   disabled = false,
+  inherited = false,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   ...props
@@ -129,7 +138,12 @@ function ColorField({
     <div
       {...props}
       data-slot="color-field"
-      className={cn("flex min-w-0 items-center gap-1", className)}
+      data-inherited={inherited ? "" : undefined}
+      className={cn(
+        "flex min-w-0 items-center gap-1",
+        inherited && fieldInherited,
+        className
+      )}
     >
       <div
         data-slot="color-field-group"
@@ -221,7 +235,9 @@ function ColorField({
           size="xs"
           data-slot="color-field-opacity"
           aria-label={`${ariaLabel}: opacity`}
-          className="w-16 shrink-0"
+          // The number takes this field's colour, a caller's own included.
+          className="w-16 shrink-0 text-inherit"
+          inherited={inherited}
           unit="%"
           min={0}
           max={100}

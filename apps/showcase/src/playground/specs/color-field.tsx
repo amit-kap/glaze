@@ -22,12 +22,14 @@ const controls = {
   end: { type: "text", label: "End text", default: "" },
   opacity: { type: "boolean", label: "Opacity", default: true },
   invalid: { type: "boolean", label: "Invalid", default: false },
+  inherited: { type: "boolean", label: "Inherited", default: false },
   disabled: { type: "boolean", label: "Disabled", default: false },
 } as const
 
 // The value is shown under the field, in the notation it writes.
 function Preview(values: Values<typeof controls>) {
-  const { format, placeholder, empty, end, opacity, invalid, disabled } = values
+  const { format, placeholder, empty, end, opacity } = values
+  const { inherited, invalid, disabled } = values
   const [color, setColor] = React.useState<string | null>(
     empty ? null : "#0C8CE9"
   )
@@ -41,6 +43,7 @@ function Preview(values: Values<typeof controls>) {
         placeholder={placeholder}
         endAdornment={end}
         hideOpacity={!opacity}
+        inherited={inherited}
         disabled={disabled}
         aria-invalid={invalid || undefined}
       />
@@ -56,7 +59,9 @@ export default definePlayground({
   render(values) {
     return <Preview key={String(values.empty)} {...values} />
   },
-  code({ format, placeholder, empty, end, opacity, invalid, disabled }) {
+  code(values) {
+    const { format, placeholder, empty, end, opacity } = values
+    const { inherited, invalid, disabled } = values
     const state = `const [color, setColor] = useState${
       empty ? "<string | null>(null)" : '("#0C8CE9")'
     }`
@@ -70,6 +75,7 @@ export default definePlayground({
         ...(empty && placeholder ? [jsxProp("placeholder", placeholder)] : []),
         ...(end ? [jsxProp("endAdornment", end)] : []),
         ...(opacity ? [] : ["hideOpacity"]),
+        ...(inherited ? ["inherited"] : []),
         ...(invalid ? ["aria-invalid"] : []),
         ...(disabled ? ["disabled"] : []),
       ],

@@ -4,6 +4,7 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import {
+  fieldInherited,
   fieldSize,
   fieldState,
   fieldStateQuiet,
@@ -44,23 +45,37 @@ function SelectTrigger({
   className,
   size = "default",
   variant = "default",
+  inherited = false,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: "xs" | "default" | "lg"
   /** `quiet`: no border or fill until hovered, for a value beside its label. */
   variant?: "default" | "quiet"
+  /**
+   * Mutes the shown value: it is inherited, not set here. It is only a look, and the
+   * select works as usual, so drop it once the value is its own. Colour does not reach a
+   * screen reader: also say where the value comes from, for example in a tooltip or with
+   * `aria-describedby`.
+   */
+  inherited?: boolean
 }) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
       data-variant={variant}
+      data-inherited={inherited ? "" : undefined}
       className={cn(
         fieldSurface,
         fieldSize.default,
         "flex w-fit items-center justify-between gap-1.5 py-2 ps-2.5 pe-2 text-body whitespace-nowrap select-none data-placeholder:text-muted-foreground data-[size=default]:h-control-md data-[size=lg]:h-control-lg data-[size=xs]:h-control-xs data-[size=xs]:gap-1 data-[size=xs]:rounded-(--button-radius-xs) data-[size=xs]:py-0 data-[size=xs]:ps-2 data-[size=xs]:pe-1.5 data-[size=xs]:text-caption *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon-size)",
         variant === "quiet" ? fieldStateQuiet : fieldState,
+        // An icon beside the value keeps its colour.
+        inherited && [
+          fieldInherited,
+          "[&>svg:not([class*='text-'])]:text-foreground",
+        ],
         className
       )}
       {...props}

@@ -11,6 +11,12 @@
 export const fieldSurface =
   "rounded-control border border-input bg-(--input-fill) transition-colors outline-none"
 
+/**
+ * A field's `inherited` look. It goes where the value takes its colour from,
+ * ahead of a caller's `className`, so a caller's own colour still wins.
+ */
+export const fieldInherited = "text-muted-foreground"
+
 /** The three field heights, with the xs corner that goes with the smaller field. */
 export const fieldSize = {
   xs: "h-control-xs rounded-(--button-radius-xs)",

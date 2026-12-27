@@ -22,11 +22,12 @@ const controls = {
   unit: { type: "text", label: "Unit", default: "px" },
   icon: { type: "boolean", label: "Icon", default: false },
   limits: { type: "boolean", label: "Limit 0 to 100", default: false },
+  inherited: { type: "boolean", label: "Inherited", default: false },
   disabled: { type: "boolean", label: "Disabled", default: false },
 } as const
 
 function Preview(values: Values<typeof controls>) {
-  const { size, step, label, unit, icon, limits, disabled } = values
+  const { size, step, label, unit, icon, limits, inherited, disabled } = values
   const [value, setValue] = React.useState(40)
   return (
     <NumberField
@@ -36,6 +37,7 @@ function Preview(values: Values<typeof controls>) {
       unit={unit || undefined}
       min={limits ? 0 : undefined}
       max={limits ? 100 : undefined}
+      inherited={inherited}
       disabled={disabled}
       value={value}
       onValueChange={setValue}
@@ -54,7 +56,7 @@ export default definePlayground({
       </div>
     )
   },
-  code({ size, step, label, unit, icon, limits, disabled }) {
+  code({ size, step, label, unit, icon, limits, inherited, disabled }) {
     return jsxElement(
       "NumberField",
       [
@@ -70,6 +72,7 @@ export default definePlayground({
             : []),
         ...(unit ? [jsxProp("unit", unit)] : []),
         ...(limits ? ["min={0}", "max={100}"] : []),
+        ...(inherited ? ["inherited"] : []),
         ...(disabled ? ["disabled"] : []),
       ],
       []

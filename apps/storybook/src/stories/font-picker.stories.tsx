@@ -118,3 +118,27 @@ export const Grouped: Story = {
     )
   },
 }
+
+// The same values, set here and inherited.
+export const Inherited: Story = {
+  render: () => (
+    <div className="flex w-64 flex-col gap-2">
+      {[false, true].map((inherited) => (
+        <div key={String(inherited)} className="flex gap-1">
+          <FontFamilyPicker
+            families={FAMILIES}
+            value="Georgia"
+            inherited={inherited}
+            onValueChange={() => {}}
+          />
+          <FontWeightPicker
+            value={500}
+            inherited={inherited}
+            onValueChange={() => {}}
+            className="w-28"
+          />
+        </div>
+      ))}
+    </div>
+  ),
+}

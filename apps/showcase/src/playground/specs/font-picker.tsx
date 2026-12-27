@@ -19,6 +19,7 @@ const controls = {
   grouped: { type: "boolean", label: "Groups", default: false },
   weight: { type: "boolean", label: "Weight picker", default: true },
   mixed: { type: "boolean", label: "Mixed", default: false },
+  inherited: { type: "boolean", label: "Inherited", default: false },
   disabled: { type: "boolean", label: "Disabled", default: false },
 } as const
 
@@ -27,6 +28,7 @@ function Preview({
   grouped,
   weight: withWeight,
   mixed,
+  inherited,
   disabled,
 }: Values<typeof controls>) {
   const [family, setFamily] = React.useState<string | null>(
@@ -40,12 +42,14 @@ function Preview({
           {...(grouped ? { groups: GROUPS } : { families: FAMILIES })}
           value={family}
           onValueChange={setFamily}
+          inherited={inherited}
           disabled={disabled}
         />
         {withWeight && (
           <FontWeightPicker
             value={weight}
             onValueChange={setWeight}
+            inherited={inherited}
             disabled={disabled}
             className="w-32 shrink-0"
           />
@@ -70,8 +74,11 @@ export default definePlayground({
   render(values) {
     return <Preview key={String(values.mixed)} {...values} />
   },
-  code({ grouped, weight, disabled }) {
-    const off = disabled ? ["disabled"] : []
+  code({ grouped, weight, inherited, disabled }) {
+    const off = [
+      ...(inherited ? ["inherited"] : []),
+      ...(disabled ? ["disabled"] : []),
+    ]
     return [
       jsxElement(
         "FontFamilyPicker",

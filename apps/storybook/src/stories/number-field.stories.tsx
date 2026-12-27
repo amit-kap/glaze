@@ -108,3 +108,22 @@ export const SizeExtraSmall: Story = sizeStory("xs")
 export const SizeDefault: Story = sizeStory("default")
 
 export const SizeLarge: Story = sizeStory("lg")
+
+// The same value, set here and inherited: only the number is muted.
+export const Inherited: Story = {
+  render: () => (
+    <div className="flex gap-4">
+      {[false, true].map((inherited) => (
+        <Controlled
+          key={String(inherited)}
+          aria-label={inherited ? "Inherited width" : "Width"}
+          label="W"
+          unit="px"
+          inherited={inherited}
+          value={120}
+          onValueChange={() => {}}
+        />
+      ))}
+    </div>
+  ),
+}

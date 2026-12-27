@@ -1,6 +1,7 @@
 "use client"
 
 import { numberFieldVariants } from "@amit-kap/glaze/components/number-field.shared"
+import { fieldInherited } from "@amit-kap/glaze/lib/control-styles"
 import { cn } from "@amit-kap/glaze/lib/utils"
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field"
 import { type VariantProps } from "class-variance-authority"
@@ -49,6 +50,13 @@ type NumberFieldProps = Omit<
     /** How the number is written. Default: no grouping, at most two decimals. */
     format?: Intl.NumberFormatOptions
     disabled?: boolean
+    /**
+     * Mutes the number: the value is inherited, not set here. It is only a look, and the
+     * field edits as usual, so drop it once the value is the field's own. Colour does not
+     * reach a screen reader: also say where the value comes from, for example in a tooltip
+     * or in `aria-label`.
+     */
+    inherited?: boolean
     /** Names the field for assistive tech. The label is often a single letter or an icon. */
     "aria-label": string
   }
@@ -74,6 +82,7 @@ function NumberField({
   smallStep = 0.1,
   format = DEFAULT_FORMAT,
   disabled = false,
+  inherited = false,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   ...props
@@ -90,7 +99,9 @@ function NumberField({
       key={revision}
       {...props}
       data-slot="number-field"
-      className={cn("min-w-0", className)}
+      data-inherited={inherited ? "" : undefined}
+      // The label and unit have colours of their own, so only the number follows.
+      className={cn("min-w-0", inherited && fieldInherited, className)}
       value={value}
       min={min}
       max={max}
@@ -157,7 +168,7 @@ function NumberField({
           // only a shown placeholder keeps the page's direction. CSS knows when it is
           // shown; the primitive keeps the typed text to itself.
           // A number that fits stays on the side the field around it starts from.
-          className="h-full min-w-0 flex-1 bg-transparent px-1.5 [text-align:-webkit-match-parent] text-body tabular-nums outline-none group-data-[size=xs]/number-field:text-caption placeholder:text-muted-foreground not-placeholder-shown:[direction:ltr] supports-[text-align:match-parent]:[text-align:match-parent]"
+          className="h-full min-w-0 flex-1 bg-transparent px-1.5 [text-align:-webkit-match-parent] text-body tabular-nums outline-none not-placeholder-shown:[direction:ltr] group-data-[size=xs]/number-field:text-caption placeholder:text-muted-foreground supports-[text-align:match-parent]:[text-align:match-parent]"
           onFocus={(event) => {
             event.currentTarget.select()
             // Focus by script, as a focus trap does, scrolls to the caret at the end.

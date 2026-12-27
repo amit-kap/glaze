@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T140** `feat` Muted look for inherited field values (from Duet): `NumberField`, `ColorField`, `FontFamilyPicker`, `FontWeightPicker` and `SelectTrigger` take `inherited`, which shows a value that is not set here in the muted color, while the field edits as usual.
 - **T150** `bug` ColorField picker grows too wide (from Duet): the picker of a `ColorField` is 276px wide in Hex, RGB, HSL and OKLCH, instead of more than twice as wide in the last three; the channel fields of `ColorPicker` have a little less padding so long values fit.
 - **T147** `bug` Color fields do not read color names (from Duet): `ColorField`, `ColorPicker` and `GradientEditor` now read the CSS color names, `transparent`, `hwb()`, `lab()` and `lch()`, so such a value shows its hex code, swatch and opacity; `color-mix()` is still shown as text.
 - **T143** `bug` A long word runs out of a toast (from Duet): a long word or file path in a toast's title or description now wraps inside the toast instead of running under the buttons and past the edge.
