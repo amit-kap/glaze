@@ -1,4 +1,4 @@
-import { useScene } from "./factory-stage"
+import { useScene } from "./use-scene"
 import { StudioText } from "./v2-studio"
 
 /*

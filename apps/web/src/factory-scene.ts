@@ -40,7 +40,13 @@ import {
   track,
 } from "./factory-motion"
 import { dough, doughLine, OVEN, oven, sack } from "./factory-oven"
-import { onFloor, onWall, type Item, type Layout } from "./factory-layout"
+import {
+  defaultLayouts,
+  LARGE,
+  onWall,
+  type Item,
+  type Layout,
+} from "./factory-layout"
 import { createRoom } from "./factory-room"
 import { scooter } from "./factory-scooter"
 import { steam, type Puff } from "./factory-steam"
@@ -143,24 +149,19 @@ function frame(
     aside * 0.25
   camera.setViewOffset(width, height, x, y, width, height)
   camera.updateProjectionMatrix()
-  return { unit, scale }
+  return unit
 }
 
-/** What the test page's panel hears when the scene is dragged. */
-export type Hands = {
-  pick(item: Item): void
-  moveItem(item: Item, to: { x: number; y: number; z: number }): void
-  moveScene(x: number, y: number): void
-}
-
-export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
-  let layout = first
+export function createFactory(host: HTMLElement) {
+  const large = matchMedia(`(min-width: ${LARGE}px)`)
+  const setup = () => defaultLayouts[large.matches ? "large" : "laptop"]
+  let layout = setup()
   let renderer: THREE.WebGLRenderer
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
   } catch {
     // No WebGL: the page's plain background stays.
-    return { place() {}, show() {}, dispose() {} }
+    return null
   }
   renderer.shadowMap.enabled = true
   // Hard-edged shadows, as a cartoon has them.
@@ -575,17 +576,14 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
     run()
   })
 
-  // The frame's size against 1440 by 900, for drags.
-  let frameScale = 1
   const resize = () => {
     const { width, height } = host.getBoundingClientRect()
     if (!width || !height) return
     const ratio = Math.min(devicePixelRatio, 2)
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
-    const { unit, scale } = frame(camera, width, height, marks, layout.scene)
+    const unit = frame(camera, width, height, marks, layout.scene)
     room.closeLight(camera, height, 32, layout.light)
-    frameScale = scale
     arrange()
     renderer.getDrawingBufferSize(m.resolution)
     // Ink is measured on a 900px tall frame and follows the scene's scale.
@@ -609,87 +607,13 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
     attributeFilter: ["class", "data-theme"],
   })
 
-  // Dragging: a thing slides along the floor or its wall, anything else moves
-  // the whole picture.
-  const ray = new THREE.Raycaster()
-  const aim = (event: PointerEvent) => {
-    const { left, top, width, height } = host.getBoundingClientRect()
-    ray.setFromCamera(
-      new THREE.Vector2(
-        ((event.clientX - left) / width) * 2 - 1,
-        1 - ((event.clientY - top) / height) * 2
-      ),
-      camera
-    )
+  const switched = () => {
+    layout = setup()
+    resize()
   }
-  const under = () => {
-    const shown = each.filter(([, object]) => object.visible)
-    const [hit] = ray.intersectObjects(shown.map(([, object]) => object))
-    if (!hit) return null
-    let object: THREE.Object3D | null = hit.object
-    while (object) {
-      const found = shown.find(([, o]) => o === object)
-      if (found) return { name: found[0], point: hit.point }
-      object = object.parent
-    }
-    return null
-  }
-  let drag: ((event: PointerEvent) => void) | null = null
-  const down = (event: PointerEvent) => {
-    if (event.button) return
-    canvas.setPointerCapture(event.pointerId)
-    aim(event)
-    const hit = under()
-    if (!hit) {
-      const { x, y } = layout.scene
-      drag = (e) =>
-        hands.moveScene(
-          Math.round(x + (e.clientX - event.clientX) / frameScale),
-          Math.round(y + (e.clientY - event.clientY) / frameScale)
-        )
-      return
-    }
-    const { name, point } = hit
-    hands.pick(name)
-    const start = layout.items[name]
-    const normal = onFloor.includes(name)
-      ? new THREE.Vector3(0, 1, 0)
-      : new THREE.Vector3(0, 0, 1).transformDirection(factory.matrixWorld)
-    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, point)
-    const from = factory.worldToLocal(point.clone())
-    drag = (e) => {
-      aim(e)
-      const to = ray.ray.intersectPlane(plane, new THREE.Vector3())
-      if (!to) return
-      const by = factory.worldToLocal(to).sub(from)
-      const round = (n: number) => Math.round(n * 100) / 100
-      hands.moveItem(name, {
-        x: round(start.x + by.x),
-        y: round(start.y + by.y),
-        z: round(start.z + by.z),
-      })
-    }
-  }
-  const move = (event: PointerEvent) => {
-    if (drag) return drag(event)
-    aim(event)
-    canvas.style.cursor = under() ? "move" : "grab"
-  }
-  const up = () => {
-    drag = null
-  }
-  canvas.style.touchAction = "none"
-  canvas.addEventListener("pointerdown", down)
-  canvas.addEventListener("pointermove", move)
-  canvas.addEventListener("pointerup", up)
-  canvas.addEventListener("pointercancel", up)
+  large.addEventListener("change", switched)
 
   return {
-    /** Puts everything where a new layout says. */
-    place(next: Layout) {
-      layout = next
-      resize()
-    },
     /** Stops at a moment, to look at it; without one it runs again. */
     show(moment?: number) {
       frozen = moment !== undefined
@@ -700,6 +624,7 @@ export function createFactory(host: HTMLElement, first: Layout, hands: Hands) {
       cancelAnimationFrame(frameId)
       watched.disconnect()
       still.removeEventListener("change", run)
+      large.removeEventListener("change", switched)
       resized.disconnect()
       themed.disconnect()
       kit.dispose()

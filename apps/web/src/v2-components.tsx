@@ -11,16 +11,13 @@ import { links } from "./links"
 import { previews } from "./v2-previews"
 
 /*
- * v2's components section: picked components in columns by section. Hovering one opens
- * a small live preview above it; moving to another keeps it open, glides it
- * there and slides the new component in. "Browse all" leads to
- * the showcase.
+ * The components section's parts: the picked components, their words, and the
+ * window that shows one live. They meet in factory-components.tsx.
  */
 
 type Picked = { id: string; name: string; story?: string }
 
-// The most styled components, in columns by the showcase's own sections,
-// three each.
+// The most styled components, by the showcase's own sections, three each.
 // `story` picks one of the component's stories; the first one otherwise.
 const groups: { title: string; items: Picked[] }[] = [
   {
@@ -75,11 +72,6 @@ const groups: { title: string; items: Picked[] }[] = [
 
 /** Every picked component in reading order; the preview counts in it. */
 export const picked = groups.flatMap((group) => group.items)
-
-/** Where each column's first item sits in `picked`. */
-const starts = groups.map((_, index) =>
-  groups.slice(0, index).reduce((sum, group) => sum + group.items.length, 0)
-)
 
 /** Room kept clear around a scaled story, in px: the window's padding. */
 const FIT_INSET = 32
@@ -188,82 +180,6 @@ export function PreviewWindow({
   )
 }
 
-/** The picked names in columns, each with its live preview on hover. */
-export function ComponentNames() {
-  const area = React.useRef<HTMLDivElement>(null)
-  const items = React.useRef<(HTMLAnchorElement | null)[]>([])
-  const preview = usePreview()
-  const { shown, hide } = preview
-  const [at, setAt] = React.useState({ x: 0, y: 0 })
-
-  function show(index: number) {
-    const item = items.current[index]
-    const box = area.current
-    if (item && box) {
-      const a = item.getBoundingClientRect()
-      const b = box.getBoundingClientRect()
-      setAt({ x: a.left + a.width / 2 - b.left, y: a.top - b.top })
-    }
-    preview.show(index)
-  }
-
-  return (
-    <div
-      ref={area}
-      className="relative border-y py-6"
-      onPointerEnter={prefetch}
-      onPointerLeave={hide}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) hide()
-      }}
-    >
-      <div className="-mx-2 grid grid-cols-2 gap-x-2 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
-        {groups.map((group, column) => (
-          <div key={group.title} className="flex flex-col gap-2">
-            <h3 className="px-2 font-mono text-caption text-muted-foreground">
-              {group.title}
-            </h3>
-            <ul className="flex flex-col">
-              {group.items.map(({ id, name }, row) => {
-                const index = starts[column] + row
-                return (
-                  <li key={id}>
-                    <a
-                      ref={(node) => {
-                        items.current[index] = node
-                      }}
-                      href={`${links.showcase}#/${id}`}
-                      data-umami-event="glaze-component"
-                      onPointerEnter={() => show(index)}
-                      onFocus={() => show(index)}
-                      className={cn(
-                        "block w-fit rounded-item px-2 py-1 text-title whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                        shown?.index === index && "text-foreground"
-                      )}
-                    >
-                      {name}
-                    </a>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
-
-      {/* Centred above the hovered name and kept inside the rows. */}
-      <PreviewWindow
-        preview={preview}
-        style={{
-          left: `clamp(9rem, ${at.x}px, calc(100% - 9rem))`,
-          top: at.y,
-        }}
-        className="-mt-3 -translate-x-1/2 -translate-y-full"
-      />
-    </div>
-  )
-}
-
 export function BrowseAll({ className }: { className?: string }) {
   return (
     <Button
@@ -296,21 +212,6 @@ export function ComponentsTitle({ className }: { className?: string }) {
         <span className="block">Each one has a page with every variant.</span>
       </p>
     </div>
-  )
-}
-
-export function ComponentsSection() {
-  return (
-    <section
-      aria-label="Components"
-      className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-5 py-24 sm:px-8"
-    >
-      <ComponentsTitle />
-
-      <ComponentNames />
-
-      <BrowseAll />
-    </section>
   )
 }
 

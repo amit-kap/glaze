@@ -1,12 +1,10 @@
 import { ArrowUpRightIcon } from "lucide-react"
 
 import { Button } from "@amit-kap/glaze/components/button"
-import studioShot from "./assets/studio.jpg"
 import { links } from "./links"
 
 /*
- * v2's Studio section: what Studio does in three steps, beside the editor
- * itself in a browser frame like the flavours preview. The shot opens Studio.
+ * The words of the Studio section: what Studio does in three steps.
  */
 
 const steps = [
@@ -54,46 +52,5 @@ export function StudioText() {
         <ArrowUpRightIcon />
       </Button>
     </div>
-  )
-}
-
-/** The editor itself in a browser frame; it opens Studio. */
-export function StudioShot() {
-  return (
-    <a
-      href={links.studio}
-      data-umami-event="glaze-studio-shot"
-      aria-label="Open Studio"
-      className="group/shot block overflow-hidden rounded-container border bg-background shadow-floating outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <div className="flex h-10 items-center gap-2 border-b px-4">
-        <span className="size-2.5 rounded-pill bg-border" />
-        <span className="size-2.5 rounded-pill bg-border" />
-        <span className="size-2.5 rounded-pill bg-border" />
-        <code className="ms-3 font-mono text-caption text-muted-foreground">
-          glaze.amitkap.com/studio
-        </code>
-      </div>
-      <img
-        src={studioShot}
-        alt="Glaze Studio: a theme being edited beside a live preview of the components"
-        width={2160}
-        height={1350}
-        loading="lazy"
-        className="w-full transition-transform duration-(--duration-moderate) ease-standard group-hover/shot:scale-[1.02]"
-      />
-    </a>
-  )
-}
-
-export function StudioSection() {
-  return (
-    <section
-      aria-label="Glaze Studio"
-      className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-    >
-      <StudioText />
-      <StudioShot />
-    </section>
   )
 }

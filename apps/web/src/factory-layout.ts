@@ -1,6 +1,5 @@
 /*
- * Where everything in the factory stands. The test page's panel edits a copy
- * of this in the browser; the numbers that are settled on end up here.
+ * Where everything in the factory stands.
  */
 
 /** A thing's place in the room, its size against its own, and its turn. */
@@ -64,6 +63,3 @@ export type Item = keyof Layout["items"]
 
 /** These stand against the back wall, wherever it is. */
 export const onWall: Item[] = ["door", "moonWindow", "window", "clock"]
-
-/** Everything on the floor slides along it; the rest moves on its wall. */
-export const onFloor: Item[] = ["boxes", "scooter", "backSack", "frontSack"]

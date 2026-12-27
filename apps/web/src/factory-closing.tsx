@@ -1,6 +1,6 @@
-import { useScene } from "./factory-stage"
+import { useScene } from "./use-scene"
+import { Install } from "./install"
 import { Footer } from "./v2-footer"
-import { Install } from "./v2-hero"
 
 /*
  * The page's end: the install command once more, and the scooter that delivers

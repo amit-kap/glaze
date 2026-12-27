@@ -15,7 +15,7 @@ import { Input } from "@amit-kap/glaze/components/input"
 import { Label } from "@amit-kap/glaze/components/label"
 import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 import { Switch } from "@amit-kap/glaze/components/switch"
-import { useScene } from "./factory-stage"
+import { useScene } from "./use-scene"
 import { type Flavour, flavours } from "./flavours"
 import { links, newTab } from "./links"
 import { type FlavourState, wipeTheme } from "./v2-flavours"
@@ -70,8 +70,18 @@ function Order({ onSprinkles }: { onSprinkles: (some: boolean) => void }) {
   )
 }
 
+const never = () => () => {}
+
 function Day() {
   const [day, setDay] = React.useState<Date | undefined>(() => new Date())
+  // Today is another day than the build's, so the pre-rendered page has only
+  // the calendar's room.
+  const here = React.useSyncExternalStore(
+    never,
+    () => true,
+    () => false
+  )
+  if (!here) return <div className="w-56" />
   return (
     <Calendar
       mode="single"

@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { useScene } from "./factory-stage"
+import { useScene } from "./use-scene"
 import { links } from "./links"
 import {
   BrowseAll,

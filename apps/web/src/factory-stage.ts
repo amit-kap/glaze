@@ -1,4 +1,3 @@
-import * as React from "react"
 import * as THREE from "three"
 
 import type { Kit } from "./factory-machines"
@@ -278,47 +277,3 @@ export function play(
 /** Ink is measured on a scene of 52 pixels to a unit. */
 export const inkFor = (m: Palette, unit: number, ratio: number) =>
   m.setInkScale(ratio * THREE.MathUtils.clamp(unit / 52, 0.5, 1.35))
-
-export type Scene = {
-  dispose(): void
-  /** Stops at a moment, for scripts that look at one. */
-  show?(moment?: number): void
-}
-
-/**
- * Makes a scene in an element once it is within a screen of being seen. `make`
- * loads the scene's code, so none of it is in the page's first load.
- */
-export function useScene<T extends Scene>(
-  name: string,
-  make: (host: HTMLElement) => Promise<T | null>
-) {
-  const host = React.useRef<HTMLDivElement>(null)
-  const scene = React.useRef<T>(null)
-  React.useEffect(() => {
-    let gone = false
-    const near = new IntersectionObserver(
-      (changes) => {
-        if (!changes.some((change) => change.isIntersecting)) return
-        near.disconnect()
-        void make(host.current!).then((made) => {
-          if (gone) return made?.dispose()
-          scene.current = made
-          // Lets a script look at one moment: factoryScenes.studio.show(2).
-          const all = ((window as { factoryScenes?: object }).factoryScenes ??=
-            {})
-          Object.assign(all, { [name]: made })
-        })
-      },
-      { rootMargin: "100% 0px" }
-    )
-    near.observe(host.current!)
-    return () => {
-      gone = true
-      near.disconnect()
-      scene.current?.dispose()
-      scene.current = null
-    }
-  }, [name, make])
-  return [host, scene] as const
-}
