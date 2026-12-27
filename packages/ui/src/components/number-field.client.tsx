@@ -153,11 +153,11 @@ function NumberField({
           aria-label={ariaLabel}
           aria-invalid={ariaInvalid}
           placeholder={placeholder}
-          // A number reads left to right in any language, so a long one shows its start.
-          // Empty, the placeholder keeps the page's direction.
-          dir={value === null ? undefined : "ltr"}
+          // A number reads left to right in any language, also while it is typed, so
+          // only a shown placeholder keeps the page's direction. CSS knows when it is
+          // shown; the primitive keeps the typed text to itself.
           // A number that fits stays on the side the field around it starts from.
-          className="h-full min-w-0 flex-1 bg-transparent px-1.5 [text-align:-webkit-match-parent] text-body tabular-nums outline-none group-data-[size=xs]/number-field:text-caption placeholder:text-muted-foreground supports-[text-align:match-parent]:[text-align:match-parent]"
+          className="h-full min-w-0 flex-1 bg-transparent px-1.5 [text-align:-webkit-match-parent] text-body tabular-nums outline-none group-data-[size=xs]/number-field:text-caption placeholder:text-muted-foreground not-placeholder-shown:[direction:ltr] supports-[text-align:match-parent]:[text-align:match-parent]"
           onFocus={(event) => {
             event.currentTarget.select()
             // Focus by script, as a focus trap does, scrolls to the caret at the end.

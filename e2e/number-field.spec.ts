@@ -106,3 +106,81 @@ test.describe("NumberField long number focused", () => {
     expect(await align()).toBe("left")
   })
 })
+
+// The text being typed is in the DOM as written however it is drawn, so these
+// compare pictures with the same input held to one direction.
+test.describe("NumberField empty in right-to-left", () => {
+  for (const [name, placeholder] of [
+    ["a placeholder", "Mixed…"],
+    ["a Hebrew placeholder", "מעורב…"],
+    ["no placeholder", null],
+  ] as const) {
+    test(`draws a typed minus first, with ${name}`, async ({ page }) => {
+      await page.goto(`${showcase}#/number-field/stories`)
+      const mixed = page.locator('input[placeholder="Mixed"]')
+      await expect(mixed).toHaveValue("")
+      // Found by a mark of its own, as the placeholder is changed here.
+      await mixed.evaluate((node) => (node.dataset.testid = "empty"))
+      const input = page.getByTestId("empty")
+      await input.evaluate(async (node: HTMLInputElement, placeholder) => {
+        document.documentElement.dir = "rtl"
+        if (placeholder === null) node.removeAttribute("placeholder")
+        else node.placeholder = placeholder
+        // One whole-pixel place, above the rest of the page.
+        Object.assign(node.style, {
+          position: "fixed",
+          inset: "0 auto auto 0",
+          width: "90px",
+          height: "22px",
+          background: "white",
+          zIndex: "100",
+        })
+        await document.fonts.ready
+      }, placeholder)
+
+      // A field just changed may be captured half painted: take it until two
+      // pictures in a row agree.
+      const shot = async () => {
+        let picture = await input.screenshot()
+        await expect
+          .poll(async () => {
+            const before = picture
+            picture = await input.screenshot()
+            return picture.length > 200 && picture.equals(before)
+          })
+          .toBe(true)
+        return picture.toString("base64")
+      }
+      const held = async (direction: "ltr" | "rtl" | "") => {
+        await input.evaluate((node: HTMLElement, direction) => {
+          node.style.direction = direction
+        }, direction)
+        const picture = await shot()
+        await input.evaluate((node: HTMLElement) => {
+          node.style.direction = ""
+        })
+        return picture
+      }
+      // As drawn is as `direction` draws it, which the other one does not.
+      const drawnAs = async (direction: "ltr" | "rtl") => {
+        const drawn = await held("")
+        expect(drawn).toBe(await held(direction))
+        expect(drawn).not.toBe(await held(direction === "ltr" ? "rtl" : "ltr"))
+      }
+
+      // The placeholder keeps the page's direction.
+      if (placeholder !== null) await drawnAs("rtl")
+      await input.focus()
+      await input.pressSequentially("-12")
+      await drawnAs("ltr")
+      for (let i = 0; i < 3; i++) await input.press("Backspace")
+      await expect(input).toHaveValue("")
+      if (placeholder !== null) await drawnAs("rtl")
+      await input.pressSequentially("-12")
+      await drawnAs("ltr")
+      await input.press("Enter")
+      await expect(input).toHaveValue("-12")
+      await drawnAs("ltr")
+    })
+  }
+})

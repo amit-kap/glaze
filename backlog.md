@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T139** `bug` **Empty NumberField shows a typed minus reversed**
-
-  With `value={null}` in right-to-left, the text being typed follows the page direction, so -12 may show as 12- until entered (from reading the code after T137, not tried).
-
-  Done when: a negative number typed into an empty field in right-to-left reads with the minus first.
-
 - **T143** `bug` **A long word runs out of a toast**
 
   (from Duet) A toast's description does not break a word wider than the toast, such as a file path with no space, so it runs under the close button and past the edge. Detail in `docs/requests/duet.md`.
