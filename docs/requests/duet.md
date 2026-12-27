@@ -75,3 +75,12 @@ _Duet, filed 2026-12-26 (T128, color names in the color fields). Glaze Inbox T14
 - **Where:** every color field of the Inspector. Duet turns a value into hex or `rgba()` with `canonicalColor` (`src/core/css/color.ts`) before it gives it to `ColorField`, to `GradientEditor` or to the candidate `src/renderer/ui/glaze-candidates/fill-field.tsx`.
 - **Why:** designs from agents and imported HTML write colors by name, and the field showed an empty swatch for them.
 - **Suggested API:** none; `parseColor` reads the CSS color names and `transparent` in any case, and the other notations if they are cheap to add.
+
+## Color pickers without an opacity
+
+_Duet, filed 2026-12-27 (noticed in T146). Glaze Inbox T149._
+
+- **What:** no prop of `ColorPicker` or `ColorField` hides the opacity slider and the opacity field.
+- **Where:** the page's Background in the Inspector (`src/renderer/editor/properties/sections/PageSection.tsx`).
+- **Why:** a page is always opaque, so Duet sets the opacity back to 100% and the slider seems broken.
+- **Suggested API:** `hideOpacity` on both, next to `hideEyedropper`; the value they give is then always opaque.
