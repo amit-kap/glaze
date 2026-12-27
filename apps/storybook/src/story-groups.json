@@ -426,7 +426,7 @@
     "Variants": ["Default", "Unit", "IconLabel"],
     "Sizes": ["SizeExtraSmall", "SizeDefault", "SizeLarge"],
     "States": ["Mixed", "Disabled", "Inherited"],
-    "Compositions": ["StepFrom", "Delta", "HoverAction"]
+    "Compositions": ["StepFrom", "Delta", "Measured", "HoverAction"]
   },
   "pagination": {
     "Variants": ["Default", "Simple", "IconsOnly"]

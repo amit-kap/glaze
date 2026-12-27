@@ -262,3 +262,7 @@ Agents search this file for a number; they never read it whole.
 ## Stepping an empty number field
 
 95. The primitive offers only 0 to an empty field, so `NumberField` takes that first step itself, from `stepFrom` or 0, with the same rounding and limits; later steps are the primitive's. So without `stepFrom` the first ArrowUp or pixel of a scrub gives 1, not 0 as before. `delta` for such a field with no `stepFrom` is the whole step, not held to `min` or `max`: there is no number to hold, and held to a `min` of 1 an ArrowDown would read as +1. Not chosen: handling keys and pointer around the primitive (a second copy of its input handling); handing it `stepFrom` as its value (typing, Escape and blur would then treat the field as filled).
+
+## A measured number field
+
+96. `measured` is a prop and not a new call for every field: without it, leaving a number typed again must set nothing, as before. It covers the whole visit's end: a `measured` field also drops the `onValueCommitted(null)` of an emptied field and the rounding the primitive reports on leaving an untouched number (120.456 as 120.46). A number typed again is held to `min` and `max`, also when `value` itself is outside them.

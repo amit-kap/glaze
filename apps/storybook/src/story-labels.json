@@ -1611,6 +1611,10 @@
       "label": "One field for two values",
       "code": "details.delta"
     },
+    "Measured": {
+      "label": "Measured until typed",
+      "code": "measured"
+    },
     "HoverAction": {
       "label": "Reset on hover",
       "code": "hoverAction"

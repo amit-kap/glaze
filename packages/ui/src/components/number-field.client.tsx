@@ -20,6 +20,7 @@ import * as React from "react"
  * A typed value is reported once, on Enter or when the field loses focus; Escape puts the
  * old value back. Steps and scrubs are reported as they happen, and `onValueCommitted`
  * says when the interaction is over, so a caller can treat a whole scrub as one change.
+ * A `measured` value is shown but not set, so typing that same number is reported too.
  *
  * An empty field steps from `stepFrom`. A step or scrub also says how far it moved, as
  * `delta`, for a caller whose one field stands for several values.
@@ -57,6 +58,13 @@ type NumberFieldProps = Omit<
      * Default 0. The placeholder stays until `value` changes. No effect with a value.
      */
     stepFrom?: number
+    /**
+     * The value is shown but not set, such as the width a layer is drawn at: a typed and
+     * entered number is reported even when it equals `value`, so the caller can set it.
+     * `onValueCommitted` follows once. A field that is left without an edit, emptied or
+     * given text that is not a number then reports nothing. Default false.
+     */
+    measured?: boolean
     /** The interaction is over: the scrub was released, the key step made, the typed value entered. */
     onValueCommitted?: (value: number | null) => void
     /** Text or an icon at the start of the field. Dragging it scrubs the value. */
@@ -120,6 +128,7 @@ function NumberField({
   onValueChange,
   onValueCommitted,
   stepFrom,
+  measured = false,
   label,
   unit,
   hoverAction,
@@ -148,6 +157,9 @@ function NumberField({
   const scrubbing = React.useRef(false)
   // What the last step of an empty field came to. The primitive commits its own number.
   const counted = React.useRef<number | null>(null)
+  // Whether a number was typed or pasted in this visit, and whether it is reported yet.
+  const edited = React.useRef(false)
+  const reported = React.useRef(false)
 
   // The number `by` away, rounded and held to the limits as the primitive does a step.
   const moved = (from: number, by: number) => {
@@ -186,15 +198,24 @@ function NumberField({
           reason === "input-clear" ||
           reason === "input-paste"
         ) {
+          if (reason !== "input-clear") edited.current = true
           return
         }
         if (next === null) return
         scrubbing.current = reason === "scrub"
         counted.current = null
         if (reason === "input-blur") {
+          // The primitive also rounds an untouched number on leaving: that sets nothing.
+          if (measured && !edited.current) {
+            details.cancel()
+            return
+          }
+          reported.current = true
           onValueChange(next, { reason: "type" })
           return
         }
+        // A step or scrub replaces the typed text.
+        edited.current = false
         const change: NumberFieldChangeDetails = {
           reason: reason === "scrub" || reason === "wheel" ? "scrub" : "step",
         }
@@ -233,12 +254,29 @@ function NumberField({
         }
         onValueChange(result, change)
       }}
-      onValueCommitted={(next) => {
+      onValueCommitted={(next, { reason }) => {
         // An emptied field keeps its value: show it again.
         if (next === null && value !== null) redraw()
         // A scrub leaves the field as it found it: not focused, so the next click selects the number.
         if (scrubbing.current) input.current?.blur()
         scrubbing.current = false
+        if (measured) {
+          if (reason === "input-clear") return
+          if (reason === "input-blur") {
+            if (!edited.current) return
+            // The primitive says nothing of a number that equals the value.
+            if (!reported.current && next !== null) {
+              const held = Math.min(
+                max ?? Infinity,
+                Math.max(min ?? -Infinity, next)
+              )
+              onValueChange(held, { reason: "type" })
+              next = held
+            }
+          }
+        }
+        edited.current = false
+        reported.current = false
         const committed = next === null ? next : (counted.current ?? next)
         counted.current = null
         onValueCommitted?.(committed)
@@ -277,16 +315,28 @@ function NumberField({
           // A number that fits stays on the side the field around it starts from.
           className="h-full min-w-0 flex-1 bg-transparent px-1.5 [text-align:-webkit-match-parent] text-body tabular-nums outline-none not-placeholder-shown:[direction:ltr] group-data-[size=xs]/number-field:text-caption placeholder:text-muted-foreground supports-[text-align:match-parent]:[text-align:match-parent]"
           onFocus={(event) => {
+            edited.current = false
+            reported.current = false
             event.currentTarget.select()
             // Focus by script, as a focus trap does, scrolls to the caret at the end.
             event.currentTarget.scrollLeft = 0
           }}
           onKeyDown={(event) => {
+            // These replace the typed text, also at a limit, where nothing is reported.
+            if (
+              event.key === "ArrowUp" ||
+              event.key === "ArrowDown" ||
+              (event.key === "Home" && min !== undefined) ||
+              (event.key === "End" && max !== undefined)
+            ) {
+              edited.current = false
+            }
             if (event.key === "Enter") {
               event.currentTarget.blur()
             } else if (event.key === "Escape") {
               // Leave without entering what was typed.
               event.preventDefault()
+              edited.current = false
               restore()
             }
           }}

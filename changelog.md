@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T145** `feat` NumberField ignores a number typed again (from Duet): `NumberField` takes `measured`, for a value that is shown but not set, such as a drawn width: a typed number is then always reported, also when it is the one already shown.
 - **T142** `feat` NumberField steps from zero when empty (from Duet): `NumberField` takes `stepFrom`, the number an empty field steps and scrubs from, and a step or scrub says how far it moved (`delta`), so one empty field can move several values. An empty field without `stepFrom` now gives 1 on its first ArrowUp, not 0. The package no longer picks up its `.tsx` test files.
 - **T141** `feat` Hover action slot in value fields (from Duet): `NumberField`, `ColorField`, `FontFamilyPicker`, `FontWeightPicker` and `SelectTrigger` take `hoverAction`, a small button such as Reset that sits inside the field and shows on hover and keyboard focus, without moving or covering the value.
 - **T140** `feat` Muted look for inherited field values (from Duet): `NumberField`, `ColorField`, `FontFamilyPicker`, `FontWeightPicker` and `SelectTrigger` take `inherited`, which shows a value that is not set here in the muted color, while the field edits as usual.

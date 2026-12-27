@@ -294,3 +294,180 @@ test.describe("NumberField empty, stepped", () => {
     await expect(field).not.toHaveAttribute("data-delta")
   })
 })
+
+test.describe("NumberField measured", () => {
+  const open = async (page: Page, name: string) => {
+    await page.goto(`${showcase}#/number-field/stories`)
+    const input = page.getByLabel(name)
+    await expect(input).toBeVisible()
+    const field = page.locator("[data-calls]").filter({ has: input })
+    return { input, field }
+  }
+  /** Types over the whole number, as a user does after a click or Tab. */
+  const type = async (input: Locator, text: string) => {
+    await input.focus()
+    await input.pressSequentially(text)
+  }
+  const paste = (input: Locator, text: string) =>
+    input.evaluate((node, text) => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData("text/plain", text)
+      node.dispatchEvent(
+        new ClipboardEvent("paste", {
+          clipboardData,
+          bubbles: true,
+          cancelable: true,
+        })
+      )
+    }, text)
+  const enter = (input: Locator) => input.press("Enter")
+  const leave = (input: Locator) => input.press("Tab")
+
+  for (const [how, finish] of [
+    ["Enter", enter],
+    ["leaving", leave],
+  ] as const) {
+    test(`reports the number typed again, once, on ${how}`, async ({
+      page,
+    }) => {
+      const { input, field } = await open(page, "Fill width")
+      await type(input, "320")
+      await finish(input)
+      await expect(field).toHaveAttribute("data-calls", "type:320 commit:320")
+      // Now set: the next visit is as in any field.
+      await expect(field).not.toContainText("Fill")
+      await type(input, "320")
+      await finish(input)
+      await expect(field).toHaveAttribute(
+        "data-calls",
+        "type:320 commit:320 commit:320"
+      )
+    })
+  }
+
+  test("counts typing another number and then the same one", async ({
+    page,
+  }) => {
+    const { input, field } = await open(page, "Fill width")
+    await type(input, "5")
+    await input.selectText()
+    await input.pressSequentially("320")
+    await enter(input)
+    await expect(field).toHaveAttribute("data-calls", "type:320 commit:320")
+  })
+
+  test("counts a pasted number", async ({ page }) => {
+    const { input, field } = await open(page, "Fill width")
+    await input.focus()
+    await paste(input, "320")
+    await enter(input)
+    await expect(field).toHaveAttribute("data-calls", "type:320 commit:320")
+  })
+
+  test("reports a number that differs once", async ({ page }) => {
+    const { input, field } = await open(page, "Fill width")
+    await type(input, "200")
+    await enter(input)
+    await expect(field).toHaveAttribute("data-calls", "type:200 commit:200")
+  })
+
+  test("reports the shown number for text rounded to it", async ({ page }) => {
+    const { input, field } = await open(page, "Hug height")
+    await expect(input).toHaveValue("120.46")
+    await type(input, "120.46")
+    await enter(input)
+    await expect(field).toHaveAttribute(
+      "data-calls",
+      "type:120.46 commit:120.46"
+    )
+  })
+
+  test("reports the shown number for text clamped to it", async ({ page }) => {
+    const { input, field } = await open(page, "Drawn opacity")
+    await type(input, "500")
+    await enter(input)
+    await expect(input).toHaveValue("100")
+    await expect(field).toHaveAttribute("data-calls", "type:100 commit:100")
+  })
+
+  for (const [name, edit] of [
+    ["no edit and Enter", async (input: Locator) => enter(input)],
+    ["no edit and leaving", async (input: Locator) => leave(input)],
+    [
+      "Escape",
+      async (input: Locator) => {
+        await input.pressSequentially("320")
+        await input.press("Escape")
+        await input.focus()
+        await leave(input)
+      },
+    ],
+    [
+      "an emptied field",
+      async (input: Locator) => {
+        await input.press("Backspace")
+        await leave(input)
+      },
+    ],
+    [
+      "letters",
+      async (input: Locator) => {
+        await input.pressSequentially("abc")
+        await enter(input)
+      },
+    ],
+    [
+      "a sign alone",
+      async (input: Locator) => {
+        await input.pressSequentially("-")
+        await enter(input)
+      },
+    ],
+    [
+      "pasted words",
+      async (input: Locator) => {
+        await paste(input, "wide")
+        await enter(input)
+      },
+    ],
+  ] as const) {
+    // The fraction is one the primitive would round, and report, on leaving.
+    for (const [label, shown] of [
+      ["Fill width", "320"],
+      ["Hug height", "120.46"],
+    ] as const) {
+      test(`reports nothing for ${name}, ${label}`, async ({ page }) => {
+        const { input, field } = await open(page, label)
+        await input.focus()
+        await edit(input)
+        await expect(input).not.toBeFocused()
+        await expect(field).toHaveAttribute("data-calls", "")
+        // Text that is not a number stays, as in any field.
+        if (name !== "a sign alone") await expect(input).toHaveValue(shown)
+      })
+    }
+  }
+
+  test("a step after typing is one change", async ({ page }) => {
+    const { input, field } = await open(page, "Fill width")
+    await type(input, "320")
+    await input.press("ArrowUp")
+    await leave(input)
+    await expect(field).toHaveAttribute("data-calls", "step:321 commit:321")
+  })
+
+  for (const [how, finish] of [
+    ["Enter", enter],
+    ["leaving", leave],
+  ] as const) {
+    test(`without measured the number typed again sets nothing, on ${how}`, async ({
+      page,
+    }) => {
+      const { input, field } = await open(page, "Width without measured")
+      await type(input, "320")
+      await finish(input)
+      await expect(field).toHaveAttribute("data-calls", "commit:320")
+      await expect(field).toContainText("Fill")
+    })
+  }
+})

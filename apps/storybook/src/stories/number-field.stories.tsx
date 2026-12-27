@@ -164,6 +164,77 @@ function Both() {
 
 export const Delta: Story = { render: () => <Both /> }
 
+// Shows a number that is not set, such as the size a layer is drawn at, until one is
+// entered. `data-calls` lists what the field reported.
+function Shown({
+  shown,
+  word,
+  measured = true,
+  ...props
+}: Pick<
+  React.ComponentProps<typeof NumberField>,
+  "aria-label" | "label" | "min" | "max" | "measured"
+> & {
+  shown: number
+  /** The end word while the number is only measured. */
+  word: string
+}) {
+  const [set, setSet] = useState<number | null>(null)
+  const [calls, setCalls] = useState<string[]>([])
+  const log = (call: string) => setCalls((current) => [...current, call])
+  return (
+    <div className="w-40" data-calls={calls.join(" ")}>
+      <NumberField
+        {...props}
+        value={set ?? shown}
+        measured={measured && set === null}
+        unit={set === null ? word : undefined}
+        onValueChange={(value, { reason }) => {
+          setSet(value)
+          log(`${reason}:${value}`)
+        }}
+        onValueCommitted={(value) => log(`commit:${value}`)}
+      />
+    </div>
+  )
+}
+
+export const Measured: Story = {
+  render: () => (
+    <div className="flex flex-col gap-2">
+      <Shown
+        aria-label="Fill width"
+        label="W"
+        word="Fill"
+        shown={320}
+        min={1}
+      />
+      <Shown
+        aria-label="Hug height"
+        label="H"
+        word="Hug"
+        shown={120.456}
+        min={1}
+      />
+      <Shown
+        aria-label="Drawn opacity"
+        label="O"
+        word="Auto"
+        shown={100}
+        min={0}
+        max={100}
+      />
+      <Shown
+        aria-label="Width without measured"
+        label="W"
+        word="Fill"
+        shown={320}
+        measured={false}
+      />
+    </div>
+  ),
+}
+
 export const Disabled: Story = {
   render: () => (
     <Controlled
