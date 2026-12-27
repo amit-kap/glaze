@@ -374,3 +374,107 @@ test.describe("ColorField colour written by name", () => {
     tracked.expectNone()
   })
 })
+
+test.describe("ColorField picker width", () => {
+  const formats = [
+    { format: "hex", label: "HEX", value: "#0000FF" },
+    { format: "rgb", label: "RGB", value: "#FFFFFF" },
+    // The widest HSL takes: saturation 100.
+    { format: "hsl", label: "HSL", value: "#FF0001" },
+    // Three decimals of chroma, and one of hue.
+    { format: "oklch", label: "OKLCH", value: "#0000FF" },
+  ]
+
+  const open = async (page: Page, query: string, value: string) => {
+    // The eyedropper is Chromium's own; it takes room wherever it is.
+    await page.addInitScript(() => {
+      Object.assign(window, { EyeDropper: class {} })
+    })
+    await page.goto("about:blank")
+    await page.goto(`${showcase}#/color-field${query}`)
+    const preview = page.getByTestId("playground-preview")
+    const input = preview.getByRole("textbox", {
+      name: "Fill color",
+      exact: true,
+    })
+    await input.fill(value)
+    await input.press("Enter")
+    await preview.getByRole("button", { name: /open the colour/ }).click()
+    const popup = page.locator('[data-slot="popover-content"]')
+    await expect(popup).toBeVisible()
+    return popup
+  }
+
+  /** The width of the popup, and what does not fit in it. */
+  const measure = (popup: Locator) =>
+    popup.evaluate((node: HTMLElement) => {
+      const context = document.createElement("canvas").getContext("2d")!
+      const cut = [...node.querySelectorAll("input")]
+        .filter((input) => input.type !== "range" && input.offsetWidth > 0)
+        .filter((input) => {
+          const style = getComputedStyle(input)
+          context.font = `${style.fontSize} ${style.fontFamily}`
+          // Chrome leaves the padding out of an input's clientWidth, so count it.
+          const room =
+            input.offsetWidth -
+            parseFloat(style.borderLeftWidth) -
+            parseFloat(style.borderRightWidth) -
+            parseFloat(style.paddingLeft) -
+            parseFloat(style.paddingRight)
+          return context.measureText(input.value).width > room
+        })
+        .map((input) => input.value)
+      const box = node.getBoundingClientRect()
+      const out = [...node.querySelectorAll("*")].filter((part) => {
+        const { left, right, width } = part.getBoundingClientRect()
+        return width > 0 && (left < box.left - 0.5 || right > box.right + 0.5)
+      }).length
+      return { width: node.offsetWidth, cut, out }
+    })
+
+  const fits = { width: 276, cut: [], out: 0 }
+
+  for (const density of ["comfortable", "compact"]) {
+    for (const dir of ["ltr", "rtl"]) {
+      test(`stays as the format is changed inside, ${density}, ${dir}`, async ({
+        page,
+      }) => {
+        const popup = await open(page, "", "#0000FF")
+        await page.evaluate(
+          ([dir, density]) => {
+            document.documentElement.dir = dir
+            document.documentElement.dataset.density = density
+          },
+          [dir, density]
+        )
+        const hex = popup.getByRole("textbox", { name: "Hex" })
+        for (const { label, value } of [...formats.slice(1), formats[0]]) {
+          // The colour is set in hex, then shown in the notation.
+          await hex.fill(value)
+          await hex.press("Enter")
+          await popup.getByRole("combobox", { name: "Colour format" }).click()
+          await page.getByRole("option", { name: label, exact: true }).click()
+          await expect.poll(() => measure(popup), label).toEqual(fits)
+          if (label === "HEX") break
+          await popup.getByRole("combobox", { name: "Colour format" }).click()
+          await page.getByRole("option", { name: "HEX", exact: true }).click()
+        }
+      })
+    }
+  }
+
+  for (const { format, value } of formats) {
+    test(`is the same when the field writes ${format}`, async ({ page }) => {
+      const popup = await open(page, `?format=${format}`, value)
+      await expect.poll(() => measure(popup)).toEqual(fits)
+    })
+  }
+
+  test("is no wider than a narrow screen", async ({ page }) => {
+    await page.setViewportSize({ width: 260, height: 700 })
+    const popup = await open(page, "?format=oklch", "#0000FF")
+    await expect
+      .poll(() => popup.evaluate((node: HTMLElement) => node.offsetWidth))
+      .toBeLessThanOrEqual(260)
+  })
+})

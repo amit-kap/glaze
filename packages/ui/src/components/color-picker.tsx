@@ -499,7 +499,11 @@ function ChannelField({
         value={draft ?? text}
         spellCheck={false}
         autoComplete="off"
-        className="h-control-xs px-2 font-mono text-caption md:text-caption"
+        // Three channels share the row, so theirs pad less: "0.258" has to fit.
+        className={cn(
+          "h-control-xs font-mono text-caption md:text-caption",
+          label ? "px-1" : "px-2"
+        )}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={done}
         onKeyDown={(event) => {

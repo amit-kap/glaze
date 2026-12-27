@@ -157,7 +157,12 @@ function ColorField({
               className="rounded-item-sm"
             />
           </PopoverTrigger>
-          <PopoverContent align="start" side="left" className="w-auto p-2">
+          {/* One width in every notation, the one hex takes, and never wider than the screen. */}
+          <PopoverContent
+            align="start"
+            side="left"
+            className="w-69 max-w-[calc(100vw-(--spacing(4)))] p-2"
+          >
             <ColorPicker
               // As the picker writes it, or it would take its own change for
               // an outside one and lose the hue on a grey.

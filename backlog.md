@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T150** `bug` **ColorField picker grows too wide**
-
-  (from Duet) The popup of `ColorField` has no width of its own. In RGB, HSL and OKLCH the picker is 605 px wide, and in Hex 271 px. Detail in `docs/requests/duet.md`.
-
-  Done when: the picker of a `ColorField` has the same width in all four notations.
-
 - **T140** `feat` **Muted look for inherited field values**
 
   (from Duet) Duet's inspector shows a value a layer inherits in grey and one it sets itself in the normal colour, but `NumberField`, `ColorField`, `FontFamilyPicker`, `FontWeightPicker` and `Select` have no such look, so Duet colours their parts through `data-slot` selectors. Detail in `docs/requests/duet.md`.

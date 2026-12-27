@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T150** `bug` ColorField picker grows too wide (from Duet): the picker of a `ColorField` is 276px wide in Hex, RGB, HSL and OKLCH, instead of more than twice as wide in the last three; the channel fields of `ColorPicker` have a little less padding so long values fit.
 - **T147** `bug` Color fields do not read color names (from Duet): `ColorField`, `ColorPicker` and `GradientEditor` now read the CSS color names, `transparent`, `hwb()`, `lab()` and `lch()`, so such a value shows its hex code, swatch and opacity; `color-mix()` is still shown as text.
 - **T143** `bug` A long word runs out of a toast (from Duet): a long word or file path in a toast's title or description now wraps inside the toast instead of running under the buttons and past the edge.
 - **T139** `bug` Empty NumberField shows a typed minus reversed: in right-to-left, a negative number typed into an empty `NumberField` now shows the minus first (`-12`, not `12-`).
