@@ -18,6 +18,7 @@ const controls = {
   fields: { type: "boolean", label: "Fields", default: true },
   preview: { type: "boolean", label: "Preview swatch", default: true },
   eyedropper: { type: "boolean", label: "Eyedropper", default: true },
+  opacity: { type: "boolean", label: "Opacity", default: true },
   card: { type: "boolean", label: "Card", default: true },
   compact: { type: "boolean", label: "Compact", default: false },
 } as const
@@ -25,6 +26,7 @@ const controls = {
 // The color is the preview's own: the page's theme is left alone.
 function Preview(values: Values<typeof controls>) {
   const { format, swatches, fields, preview, eyedropper, card } = values
+  const { opacity } = values
   const [color, setColor] = React.useState("#6B97FF")
   return (
     <div className="w-60">
@@ -37,6 +39,7 @@ function Preview(values: Values<typeof controls>) {
         showFields={fields}
         hidePreview={!preview}
         hideEyedropper={!eyedropper}
+        hideOpacity={!opacity}
         card={card}
         compact={values.compact}
       />
@@ -49,7 +52,9 @@ export default definePlayground({
   render(values) {
     return <Preview {...values} />
   },
-  code({ format, swatches, fields, preview, eyedropper, card, compact }) {
+  code(values) {
+    const { format, swatches, fields, preview } = values
+    const { eyedropper, opacity, card, compact } = values
     return jsxElement(
       "ColorPicker",
       [
@@ -60,6 +65,7 @@ export default definePlayground({
         ...(fields ? [] : ["showFields={false}"]),
         ...(preview ? [] : ["hidePreview"]),
         ...(eyedropper ? [] : ["hideEyedropper"]),
+        ...(opacity ? [] : ["hideOpacity"]),
         ...(card ? [] : ["card={false}"]),
         ...(compact ? ["compact"] : []),
       ],

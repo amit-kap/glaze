@@ -185,6 +185,7 @@
       "Hsl",
       "Oklch",
       "WithOpacity",
+      "HideOpacity",
       "Swatches",
       "WithoutPreview"
     ],

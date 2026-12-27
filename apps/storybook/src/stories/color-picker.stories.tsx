@@ -22,6 +22,7 @@ const meta = {
       options: ["hex", "rgb", "hsl", "oklch"],
     },
     hideEyedropper: { control: "boolean" },
+    hideOpacity: { control: "boolean" },
     hidePreview: { control: "boolean" },
   },
   decorators: [
@@ -68,6 +69,35 @@ export const Swatches: Story = {
       "#155DFC",
       "#6B97FF",
     ],
+  },
+}
+
+// For a colour that cannot be translucent, such as a page's background.
+// The stored value may still carry an alpha: it is shown opaque, and written
+// opaque once something is changed.
+export const HideOpacity: Story = {
+  render: () => {
+    const [value, setValue] = React.useState("#6B97FF80")
+    const [alpha, setAlpha] = React.useState<number>()
+    return (
+      <div className="flex flex-col gap-4">
+        <ColorPicker
+          hideOpacity
+          value={value}
+          onValueChange={(next, color) => {
+            setValue(next)
+            setAlpha(color.a)
+          }}
+          swatches={["#171717", "#E7000B80", "#6B97FF"]}
+        />
+        <p className="text-body text-muted-foreground">
+          Value:{" "}
+          <code className="font-mono text-caption" data-alpha={alpha}>
+            {value}
+          </code>
+        </p>
+      </div>
+    )
   },
 }
 

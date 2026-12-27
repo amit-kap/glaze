@@ -64,6 +64,12 @@ type ColorPickerProps = {
   /** Colours to pick from; the row is hidden when omitted. */
   swatches?: string[]
   hideEyedropper?: boolean
+  /**
+   * Leaves out the opacity slider and field, for colours that are always opaque. Every
+   * reported colour is then opaque, and a translucent `value` is shown as opaque.
+   * Showing it reports nothing.
+   */
+  hideOpacity?: boolean
   /** Draw the picker in a card; the popover turns this off. */
   card?: boolean
   /** Hide the swatch beside the sliders, for callers that already show it. */
@@ -100,6 +106,7 @@ function ColorPicker({
   onFormatChange,
   swatches,
   hideEyedropper = false,
+  hideOpacity = false,
   card = true,
   hidePreview = false,
   compact = false,
@@ -110,7 +117,9 @@ function ColorPicker({
   const [hsva, setHsva, setSeen] = useHsva(value, defaultValue)
   const [formatState, setFormatState] = React.useState(defaultFormat)
   const format = formatProp ?? formatState
-  const rgba = hsvaToRgba(hsva)
+  // With no opacity to set, what is shown and reported is the colour at full.
+  const opaque = (c: Hsva) => (hideOpacity ? { ...c, a: 1 } : c)
+  const rgba = hsvaToRgba(opaque(hsva))
   const areaRef = React.useRef<HTMLDivElement>(null)
   // The server has no EyeDropper, and the first client render must match the
   // server's markup; the browser snapshot shows the button after hydration.
@@ -123,10 +132,12 @@ function ColorPicker({
 
   // Every change comes through here: keep the hue for greys, then report.
   const commit = (next: Hsva, nextFormat = format) => {
-    setHsva(next)
-    const out = formatColor(hsvaToRgba(next), nextFormat)
+    const kept = opaque(next)
+    setHsva(kept)
+    const color = hsvaToRgba(kept)
+    const out = formatColor(color, nextFormat)
     setSeen(out)
-    onValueChange?.(out, hsvaToRgba(next))
+    onValueChange?.(out, color)
   }
   const commitRgba = (next: Rgba) => commit(rgbaToHsva(next, hsva.h))
 
@@ -308,20 +319,22 @@ function ColorPicker({
             }
             className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--picker-hue-track)]!"
           />
-          <Slider
-            aria-label="Opacity"
-            min={0}
-            max={100}
-            step={1}
-            value={[Math.round(hsva.a * 100)]}
-            onValueChange={(v) =>
-              commit({ ...hsva, a: (Array.isArray(v) ? v[0] : v) / 100 })
-            }
-            style={{
-              ["--alpha-track" as string]: `linear-gradient(to right, transparent, ${solid})`,
-            }}
-            className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:bg-transparent! **:data-[slot=slider-track]:bg-checker! **:data-[slot=slider-track]:[--checker-over:var(--alpha-track)]"
-          />
+          {!hideOpacity && (
+            <Slider
+              aria-label="Opacity"
+              min={0}
+              max={100}
+              step={1}
+              value={[Math.round(hsva.a * 100)]}
+              onValueChange={(v) =>
+                commit({ ...hsva, a: (Array.isArray(v) ? v[0] : v) / 100 })
+              }
+              style={{
+                ["--alpha-track" as string]: `linear-gradient(to right, transparent, ${solid})`,
+              }}
+              className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:bg-transparent! **:data-[slot=slider-track]:bg-checker! **:data-[slot=slider-track]:[--checker-over:var(--alpha-track)]"
+            />
+          )}
         </div>
         {!hidePreview && (
           <ColorSwatch
@@ -364,7 +377,11 @@ function ColorPicker({
                     variant="outline"
                     size="icon-xs"
                     aria-label="Pick a colour from the screen"
-                    className="w-16 shrink-0 rounded-item"
+                    // As wide as the opacity field under it; square without one.
+                    className={cn(
+                      "shrink-0 rounded-item",
+                      !hideOpacity && "w-16"
+                    )}
                     onClick={eyedrop}
                   />
                 }
@@ -382,8 +399,12 @@ function ColorPicker({
             className={cn(
               "grid items-end gap-1.5",
               format === "hex"
-                ? "grid-cols-[minmax(0,1fr)_4rem]"
-                : "grid-cols-[repeat(3,minmax(0,1fr))_4rem]"
+                ? hideOpacity
+                  ? "grid-cols-1"
+                  : "grid-cols-[minmax(0,1fr)_4rem]"
+                : hideOpacity
+                  ? "grid-cols-3"
+                  : "grid-cols-[repeat(3,minmax(0,1fr))_4rem]"
             )}
           >
             {format === "hex" ? (
@@ -408,15 +429,17 @@ function ColorPicker({
                 />
               ))
             )}
-            <ChannelField
-              ariaLabel="Opacity"
-              text={`${Math.round(hsva.a * 100)}%`}
-              onCommit={(text) => {
-                const n = Number.parseFloat(text)
-                if (!Number.isNaN(n))
-                  commit({ ...hsva, a: clamp(n, 0, 100) / 100 })
-              }}
-            />
+            {!hideOpacity && (
+              <ChannelField
+                ariaLabel="Opacity"
+                text={`${Math.round(hsva.a * 100)}%`}
+                onCommit={(text) => {
+                  const n = Number.parseFloat(text)
+                  if (!Number.isNaN(n))
+                    commit({ ...hsva, a: clamp(n, 0, 100) / 100 })
+                }}
+              />
+            )}
           </div>
         )}
       </div>
@@ -430,7 +453,8 @@ function ColorPicker({
             const parsed = parseColor(swatch)
             if (!parsed) return null
             const active =
-              formatColor(parsed, "hex") === formatColor(rgba, "hex")
+              formatColor(hideOpacity ? { ...parsed, a: 1 } : parsed, "hex") ===
+              formatColor(rgba, "hex")
             return (
               <ColorSwatch
                 key={swatch}

@@ -723,6 +723,10 @@
     "WithOpacity": {
       "label": "Translucent color"
     },
+    "HideOpacity": {
+      "label": "Without opacity",
+      "code": "hideOpacity"
+    },
     "Swatches": {
       "label": "With swatches",
       "code": "swatches"

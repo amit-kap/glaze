@@ -30,7 +30,8 @@ import { NumberField } from "@amit-kap/glaze/components/number-field"
 /*
  * Colour field: one colour in a property row. A swatch that opens the colour picker (with
  * its eyedropper), the hex code as text, and the opacity as a percentage. The hex code is
- * typed without the alpha; opacity has its own field.
+ * typed without the alpha; opacity has its own field, unless `hideOpacity` says the colour
+ * has none.
  *
  * A value the field cannot read as a fixed colour (a variable, `currentColor`) is shown as
  * it is written and can be replaced by picking or typing one.
@@ -75,7 +76,11 @@ type ColorFieldProps = Omit<
    * and not in a disabled field. `false` or null leaves the field as without the prop.
    */
   hoverAction?: React.ReactNode
-  /** Leaves out the opacity field, for colours that are always opaque. */
+  /**
+   * For colours that are always opaque: leaves out the opacity field and the picker's
+   * opacity, and every reported colour is opaque. A translucent `value` is shown as
+   * opaque, and showing it reports nothing.
+   */
   hideOpacity?: boolean
   disabled?: boolean
   /**
@@ -120,6 +125,8 @@ function ColorField({
   ...props
 }: ColorFieldProps) {
   const color = value === null ? null : parseColor(value)
+  // The colour as the field and its picker draw it.
+  const drawn = color && hideOpacity ? { ...color, a: 1 } : color
   const shown = color ? hexDigits(color) : (value ?? "")
   // The text being typed, until it is entered. Null means the field shows the value.
   const [draft, setDraft] = React.useState<string | null>(null)
@@ -142,8 +149,10 @@ function ColorField({
 
   const enter = (text: string) => {
     setDraft(null)
-    const next = readHex(text, color?.a ?? 1)
-    if (!next || hexDigits(next) === shown) return
+    const next = readHex(text, drawn?.a ?? 1)
+    // The same code is still a change where it takes a translucent value's alpha away.
+    if (!next || (hexDigits(next) === shown && next.a === (color?.a ?? 1)))
+      return
     emit(next, "type")
     onValueCommitted?.()
   }
@@ -181,7 +190,11 @@ function ColorField({
             className="ms-1 flex shrink-0 cursor-default items-center rounded-item-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <ColorSwatch
-              value={value ?? "transparent"}
+              value={
+                drawn && hideOpacity
+                  ? formatColor(drawn, "rgb")
+                  : (value ?? "transparent")
+              }
               size="xs"
               className="rounded-item-sm"
             />
@@ -195,8 +208,9 @@ function ColorField({
             <ColorPicker
               // As the picker writes it, or it would take its own change for
               // an outside one and lose the hue on a grey.
-              value={color ? formatColor(color, format) : "#000000"}
+              value={drawn ? formatColor(drawn, format) : "#000000"}
               defaultFormat={format}
+              hideOpacity={hideOpacity}
               onValueChange={(_text, next) => emit(next, "pick")}
             />
           </PopoverContent>

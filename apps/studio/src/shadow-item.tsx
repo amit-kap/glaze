@@ -91,7 +91,12 @@ export function ShadowItem({
                 value={layer.color}
                 hideOpacity
                 className="ms-1 w-36"
-                onValueChange={(color) => update(index, { color })}
+                // The field gives an opaque colour; the slider below sets the opacity.
+                onValueChange={(color) =>
+                  update(index, {
+                    color: withAlpha(color, shadowAlpha(layer.color)),
+                  })
+                }
               />
               {layers.length > 1 && (
                 <Button

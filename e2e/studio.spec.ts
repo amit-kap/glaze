@@ -860,6 +860,30 @@ test.describe("Studio Advanced panel", () => {
       .getByRole("radio", { name: mode })
       .click()
 
+  test("a shadow's new colour keeps the shadow's opacity", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(studio)
+    await page.getByTestId("new-theme").click()
+    await page.getByRole("tab", { name: "Harness" }).click()
+    await openTool(page, "Shape", "Shadows")
+    await page
+      .getByRole("button", { name: "Raised (light)", exact: true })
+      .click()
+    const layer = "Raised (light), layer 1"
+    await page
+      .getByRole("spinbutton", { name: `${layer} Opacity (%)` })
+      .fill("30")
+    const code = page.getByRole("textbox", { name: `${layer}: colour` })
+    await code.fill("FF0000")
+    await code.press("Enter")
+    await expect(
+      preview(page).locator("[data-slot=tabs-indicator]").first()
+    ).toHaveCSS("box-shadow", /rgba\(255, 0, 0, 0\.3\)/)
+    await expect(
+      page.getByRole("spinbutton", { name: `${layer} Opacity (%)` })
+    ).toHaveValue("30")
+  })
+
   test("opens from the side panel, and a shadow edit changes the preview", async ({
     page,
   }) => {
