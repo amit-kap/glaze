@@ -28,7 +28,50 @@ describe("parseColor and formatColor", () => {
     expect(parseColor("oklch(62.8% 0.258 29.23)")?.r).toBeGreaterThan(200)
   })
 
+  it("reads the CSS colour names and transparent in any case", () => {
+    expect(parseColor("red")).toEqual({ r: 255, g: 0, b: 0, a: 1 })
+    expect(parseColor(" RebeccaPurple ")).toEqual({
+      r: 102,
+      g: 51,
+      b: 153,
+      a: 1,
+    })
+    expect(parseColor("lightgoldenrodyellow")).toMatchObject({ b: 210 })
+    expect(parseColor("DarkSlateGrey")).toEqual(parseColor("darkslategray"))
+    expect(parseColor("Transparent")).toEqual({ r: 0, g: 0, b: 0, a: 0 })
+  })
+
+  // The expected bytes are what Chrome paints.
+  it("reads hwb, lab and lch", () => {
+    const paint = (css: string) => {
+      const c = parseColor(css)!
+      return [c.r, c.g, c.b].map(Math.round)
+    }
+    expect(paint("hwb(90 20% 30%)")).toEqual([115, 179, 51])
+    expect(paint("hwb(0.5turn 20% 10%)")).toEqual(paint("hwb(180 20 10)"))
+    expect(paint("hwb(120 60% 60%)")).toEqual([128, 128, 128])
+    expect(paint("lab(54.29 80.8 69.89)")).toEqual([255, 0, 0])
+    expect(paint("lab(50% 40% -30%)")).toEqual(paint("lab(50 50 -37.5)"))
+    expect(paint("lch(54.29 106.84 40.86)")).toEqual([255, 0, 0])
+    expect(paint("lab(100 0 0)")).toEqual([255, 255, 255])
+    // Outside sRGB the channels are clamped.
+    expect(paint("lch(50% 150 40)").every((n) => n >= 0 && n <= 255)).toBe(true)
+    expect(parseColor("lab(50 0 0 / 25%)")?.a).toBe(0.25)
+    expect(parseColor("hwb(90 20%)")).toBeNull()
+  })
+
   it("returns null for values it cannot read", () => {
+    for (const value of [
+      "currentColor",
+      "inherit",
+      "Canvas",
+      "constructor",
+      "toString",
+      "__proto__",
+      "color-mix(in srgb, red, blue)",
+      "lab(var(--l) 0 0)",
+    ])
+      expect(parseColor(value), value).toBeNull()
     expect(parseColor("not-a-colour")).toBeNull()
     expect(parseColor("var(--primary)")).toBeNull()
   })

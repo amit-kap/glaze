@@ -53,7 +53,7 @@ const css = (c: Rgba) =>
   `rgb(${Math.round(c.r)} ${Math.round(c.g)} ${Math.round(c.b)} / ${c.a})`
 
 type ColorPickerProps = {
-  /** Any CSS colour the picker can read: hex, rgb(), hsl() or oklch(). */
+  /** A fixed CSS colour, as `parseColor` reads it: hex, a colour name, rgb(), oklch() and so on. */
   value?: string
   defaultValue?: string
   /** Called with the colour written in the current format. */

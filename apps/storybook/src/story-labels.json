@@ -676,6 +676,9 @@
       "label": "CSS variable",
       "code": "value=\"var(--…)\""
     },
+    "Named": {
+      "label": "Named colors"
+    },
     "Format": {
       "label": "Writes RGB",
       "code": "format=\"rgb\""

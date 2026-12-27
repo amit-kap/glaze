@@ -174,7 +174,7 @@
     "Compositions": ["SettingsPanel", "FileTree"]
   },
   "color-field": {
-    "Variants": ["Default", "Translucent", "HideOpacity", "Variable", "Format"],
+    "Variants": ["Default", "Translucent", "HideOpacity", "Variable", "Named", "Format"],
     "States": ["Mixed", "Disabled"],
     "Compositions": ["EndAdornment"]
   },

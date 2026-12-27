@@ -306,3 +306,71 @@ test.describe("ColorField long value focused with the keyboard", () => {
     expect(clicked.selected[0]).toBeLessThan(long.length)
   })
 })
+
+test.describe("ColorField colour written by name", () => {
+  const cases = [
+    { name: "red", hex: "FF0000", opacity: "100" },
+    { name: "rebeccapurple", hex: "663399", opacity: "100" },
+    { name: "transparent", hex: "000000", opacity: "0" },
+  ]
+
+  test("shows its code, swatch and opacity, and the picker opens on it", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.goto(`${showcase}#/color-field/stories`)
+    const fields = page.locator('[data-slot="color-field"]').filter({
+      has: page.getByRole("textbox", { name: /^Named colour/ }),
+    })
+    await expect(fields).toHaveCount(cases.length)
+    const value = fields.first().locator("xpath=following-sibling::output")
+    const written = cases.map((c) => c.name).join(", ")
+
+    for (const [index, { name, hex, opacity }] of cases.entries()) {
+      const field = fields.nth(index)
+      const label = `Named colour ${index + 1}`
+      await expect(
+        field.getByRole("textbox", { name: label, exact: true })
+      ).toHaveValue(hex)
+      await expect(
+        field.getByRole("textbox", { name: `${label}: opacity` })
+      ).toHaveValue(opacity)
+
+      // The swatch paints the colour over its checkerboard.
+      const swatch = field.locator('[data-slot="color-swatch"]')
+      const rgb = hex.match(/../g)!.map((pair) => Number.parseInt(pair, 16))
+      const alpha = opacity === "0" ? " / 0%" : ""
+      expect(
+        await swatch.evaluate((node) =>
+          node.style.getPropertyValue("--checker-over")
+        ),
+        name
+      ).toContain(`rgb(${rgb.join(" ")}${alpha})`)
+
+      await field
+        .getByRole("button", { name: /open the colour picker/ })
+        .click()
+      const picker = page.locator('[data-slot="color-picker"]')
+      await expect(picker.getByRole("textbox", { name: "Hex" })).toHaveValue(
+        `#${hex}`
+      )
+      await expect(
+        picker.getByRole("textbox", { name: "Opacity" })
+      ).toHaveValue(`${opacity}%`)
+      // Through the picker's own fields and out again, changing nothing.
+      await picker.getByRole("textbox", { name: "Hex" }).focus()
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Escape")
+      await expect(picker).toBeHidden()
+    }
+
+    // Focusing and leaving the text field writes nothing either.
+    for (let index = 0; index < cases.length; index++) {
+      const input = fields.nth(index).locator('[data-slot="color-field-input"]')
+      await input.focus()
+      await input.blur()
+    }
+    await expect(value).toHaveText(written)
+    tracked.expectNone()
+  })
+})

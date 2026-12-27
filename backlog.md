@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T147** `bug` **Color fields do not read color names**
-
-  (from Duet) `parseColor` in `lib/color` does not read CSS color names, `transparent`, `hwb()`, `lab()`, `lch()` or `color-mix()`. `ColorField`, `ColorPicker` and `GradientEditor` then show such a value as text with an empty swatch and no opacity, and the picker opens on black. Detail in `docs/requests/duet.md`.
-
-  Done when: a `ColorField` with the value `red`, `rebeccapurple` or `transparent` shows its code, swatch and opacity, and its picker opens on it.
-
 - **T150** `bug` **ColorField picker grows too wide**
 
   (from Duet) The popup of `ColorField` has no width of its own. In RGB, HSL and OKLCH the picker is 605 px wide, and in Hex 271 px. Detail in `docs/requests/duet.md`.

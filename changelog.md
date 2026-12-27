@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T147** `bug` Color fields do not read color names (from Duet): `ColorField`, `ColorPicker` and `GradientEditor` now read the CSS color names, `transparent`, `hwb()`, `lab()` and `lch()`, so such a value shows its hex code, swatch and opacity; `color-mix()` is still shown as text.
 - **T143** `bug` A long word runs out of a toast (from Duet): a long word or file path in a toast's title or description now wraps inside the toast instead of running under the buttons and past the edge.
 - **T139** `bug` Empty NumberField shows a typed minus reversed: in right-to-left, a negative number typed into an empty `NumberField` now shows the minus first (`-12`, not `12-`).
 - **T138** `bug` Kbd mirrors a lone bracket in right-to-left: in right-to-left, a `Kbd` now shows `[`, `]`, `(` or `<` as written instead of mirrored into the opposite key.

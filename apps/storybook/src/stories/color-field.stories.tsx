@@ -122,6 +122,34 @@ export const EndAdornment: Story = {
   ),
 }
 
+// A colour written by name shows as its hex code and keeps its name until it is changed.
+export const Named: Story = {
+  render: () => {
+    const [values, setValues] = useState([
+      "red",
+      "rebeccapurple",
+      "transparent",
+    ])
+    return (
+      <div className="flex w-56 flex-col gap-2">
+        {values.map((value, index) => (
+          <ColorField
+            key={index}
+            aria-label={`Named colour ${index + 1}`}
+            value={value}
+            onValueChange={(next) =>
+              setValues(values.map((old, i) => (i === index ? next : old)))
+            }
+          />
+        ))}
+        <output className="font-mono text-caption text-muted-foreground">
+          {values.join(", ")}
+        </output>
+      </div>
+    )
+  },
+}
+
 // The value written follows `format`; the text field still takes hex.
 export const Format: Story = {
   render: () => {
