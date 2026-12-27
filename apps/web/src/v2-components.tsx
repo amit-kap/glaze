@@ -11,16 +11,13 @@ import { links } from "./links"
 import { previews } from "./v2-previews"
 
 /*
- * v2's components section: picked components in columns by section. Hovering one opens
- * a small live preview above it; moving to another keeps it open, glides it
- * there and slides the new component in. "Browse all" leads to
- * the showcase.
+ * The components section's parts: the picked components, their words, and the
+ * window that shows one live. They meet in factory-components.tsx.
  */
 
 type Picked = { id: string; name: string; story?: string }
 
-// The most styled components, in columns by the showcase's own sections,
-// three each.
+// The most styled components, by the showcase's own sections, three each.
 // `story` picks one of the component's stories; the first one otherwise.
 const groups: { title: string; items: Picked[] }[] = [
   {
@@ -74,17 +71,12 @@ const groups: { title: string; items: Picked[] }[] = [
 ]
 
 /** Every picked component in reading order; the preview counts in it. */
-const picked = groups.flatMap((group) => group.items)
-
-/** Where each column's first item sits in `picked`. */
-const starts = groups.map((_, index) =>
-  groups.slice(0, index).reduce((sum, group) => sum + group.items.length, 0)
-)
+export const picked = groups.flatMap((group) => group.items)
 
 /** Room kept clear around a scaled story, in px: the window's padding. */
 const FIT_INSET = 32
 
-const total = __COMPONENTS__.filter((id) => !HIDDEN.includes(id)).length
+export const total = __COMPONENTS__.filter((id) => !HIDDEN.includes(id)).length
 
 /** The component's first story, live. Its stories load on first hover. */
 function Story({ id, story }: { id: string; story?: string }) {
@@ -94,32 +86,22 @@ function Story({ id, story }: { id: string; story?: string }) {
   return <StoryPreview entry={entry} meta={loaded.meta} />
 }
 
+/** Loads every picked component's stories, so a preview rarely waits. */
+export const prefetch = () =>
+  picked.forEach(({ id }) => {
+    if (!previews[id]) loadComponent(id).catch(() => {})
+  })
+
 type Shown = { index: number; from: "start" | "end" | null }
 
-export function ComponentsSection() {
-  const area = React.useRef<HTMLDivElement>(null)
-  const items = React.useRef<(HTMLAnchorElement | null)[]>([])
+/** Which picked component the window shows, and the one sliding out of it. */
+export function usePreview() {
   const closing = React.useRef(0)
   const [shown, setShown] = React.useState<Shown | null>(null)
   const [leaving, setLeaving] = React.useState<Shown | null>(null)
-  const [at, setAt] = React.useState({ x: 0, y: 0 })
-
-  // Starts loading every picked component's stories as the pointer arrives,
-  // so the preview rarely waits.
-  const prefetch = () =>
-    picked.forEach(({ id }) => {
-      if (!previews[id]) loadComponent(id).catch(() => {})
-    })
 
   function show(index: number) {
     window.clearTimeout(closing.current)
-    const item = items.current[index]
-    const box = area.current
-    if (item && box) {
-      const a = item.getBoundingClientRect()
-      const b = box.getBoundingClientRect()
-      setAt({ x: a.left + a.width / 2 - b.left, y: a.top - b.top })
-    }
     if (shown?.index === index) return
     if (shown) setLeaving(shown)
     setShown({
@@ -136,123 +118,100 @@ export function ComponentsSection() {
     }, 150)
   }
 
+  return { shown, leaving, show, hide, onLeft: () => setLeaving(null) }
+}
+
+/**
+ * The window with the live component. It moves to the next one rather than
+ * reopening. A look, not a target: the pointer passes through it.
+ */
+export function PreviewWindow({
+  preview: { shown, leaving, onLeft },
+  named = false,
+  className,
+  ...props
+}: {
+  preview: ReturnType<typeof usePreview>
+  /** Says which component it is, where nothing else does. */
+  named?: boolean
+} & React.ComponentProps<"div">) {
+  if (!shown) return null
   return (
-    <section
-      aria-label="Components"
-      className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-5 py-24 sm:px-8"
+    <div
+      data-testid="component-preview"
+      className={cn(
+        "pointer-events-none absolute z-overlay w-72 animate-in overflow-hidden rounded-floating border bg-popover text-popover-foreground shadow-floating transition-[left,top] duration-(--duration-moderate) ease-standard fade-in-0 zoom-in-95",
+        className
+      )}
+      {...props}
     >
-      <div className="flex max-w-3xl flex-col gap-4">
-        <h2 className="text-hero font-medium text-balance">
-          {total} components, all of them themed.
-        </h2>
-        {/* One sentence a line, so a wrap never lands mid-thought. */}
-        <p className="text-hero-body text-balance text-muted-foreground">
-          <span className="block">
-            Buttons and inputs, charts and calendars, chat bubbles and command
-            menus.
-          </span>
-          <span className="block">Each one has a page with every variant.</span>
-        </p>
-      </div>
-
-      <div
-        ref={area}
-        className="relative border-y py-6"
-        onPointerEnter={prefetch}
-        onPointerLeave={hide}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) hide()
-        }}
-      >
-        <div className="-mx-2 grid grid-cols-2 gap-x-2 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
-          {groups.map((group, column) => (
-            <div key={group.title} className="flex flex-col gap-2">
-              <h3 className="px-2 font-mono text-caption text-muted-foreground">
-                {group.title}
-              </h3>
-              <ul className="flex flex-col">
-                {group.items.map(({ id, name }, row) => {
-                  const index = starts[column] + row
-                  return (
-                    <li key={id}>
-                      <a
-                        ref={(node) => {
-                          items.current[index] = node
-                        }}
-                        href={`${links.showcase}#/${id}`}
-                        data-umami-event="glaze-component"
-                        onPointerEnter={() => show(index)}
-                        onFocus={() => show(index)}
-                        className={cn(
-                          "block w-fit rounded-item px-2 py-1 text-title whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                          shown?.index === index && "text-foreground"
-                        )}
-                      >
-                        {name}
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {shown && (
-          <div
-            data-testid="component-preview"
-            // Centred above the hovered name, kept inside the rows, and moved
-            // to the next name rather than reopened. A look, not a target: the
-            // pointer passes through it to the names it covers.
-            style={{
-              left: `clamp(9rem, ${at.x}px, calc(100% - 9rem))`,
-              top: at.y,
-            }}
-            className="pointer-events-none absolute z-overlay -mt-3 w-72 -translate-x-1/2 -translate-y-full animate-in overflow-hidden rounded-floating border bg-popover text-popover-foreground shadow-floating transition-[left,top] duration-(--duration-moderate) ease-standard fade-in-0 zoom-in-95"
-          >
-            {/* A transform keeps fixed-position stories inside the box;
-                anything bigger is cropped. */}
-            <div className="relative h-44 transform-gpu overflow-hidden">
-              {leaving && (
-                <Layer
-                  key={`out-${leaving.index}`}
-                  {...picked[leaving.index]}
-                  className={cn(
-                    "animate-out fade-out-0 fill-mode-forwards",
-                    shown.from === "end"
-                      ? "slide-out-to-left-8"
-                      : "slide-out-to-right-8"
-                  )}
-                  onAnimationEnd={() => setLeaving(null)}
-                />
-              )}
-              <Layer
-                key={`in-${shown.index}`}
-                {...picked[shown.index]}
-                className={cn(
-                  shown.from && "animate-in fade-in-0",
-                  shown.from === "end" && "slide-in-from-right-8",
-                  shown.from === "start" && "slide-in-from-left-8"
-                )}
-              />
-            </div>
-          </div>
+      {/* A transform keeps fixed-position stories inside the box;
+          anything bigger is cropped. */}
+      <div className="relative h-44 transform-gpu overflow-hidden">
+        {leaving && (
+          <Layer
+            key={`out-${leaving.index}`}
+            {...picked[leaving.index]}
+            className={cn(
+              "animate-out fade-out-0 fill-mode-forwards",
+              shown.from === "end"
+                ? "slide-out-to-left-8"
+                : "slide-out-to-right-8"
+            )}
+            onAnimationEnd={onLeft}
+          />
         )}
+        <Layer
+          key={`in-${shown.index}`}
+          {...picked[shown.index]}
+          className={cn(
+            shown.from && "animate-in fade-in-0",
+            shown.from === "end" && "slide-in-from-right-8",
+            shown.from === "start" && "slide-in-from-left-8"
+          )}
+        />
       </div>
+      {named && (
+        <p className="border-t px-4 py-2.5 text-center text-title font-medium">
+          {picked[shown.index].name}
+        </p>
+      )}
+    </div>
+  )
+}
 
-      <Button
-        size="lg"
-        variant="outline"
-        className="self-start"
-        nativeButton={false}
-        render={
-          <a href={links.showcase} data-umami-event="glaze-components-browse" />
-        }
-      >
-        Browse all {total}
-        <ArrowUpRightIcon />
-      </Button>
-    </section>
+export function BrowseAll({ className }: { className?: string }) {
+  return (
+    <Button
+      size="lg"
+      variant="outline"
+      className={cn("self-start", className)}
+      nativeButton={false}
+      render={
+        <a href={links.showcase} data-umami-event="glaze-components-browse" />
+      }
+    >
+      Browse all {total}
+      <ArrowUpRightIcon />
+    </Button>
+  )
+}
+
+export function ComponentsTitle({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex max-w-3xl flex-col gap-4", className)}>
+      <h2 className="text-hero font-medium text-balance">
+        {total} components, all of them themed.
+      </h2>
+      {/* One sentence a line, so a wrap never lands mid-thought. */}
+      <p className="text-hero-body text-balance text-muted-foreground">
+        <span className="block">
+          Buttons and inputs, charts and calendars, chat bubbles and command
+          menus.
+        </span>
+        <span className="block">Each one has a page with every variant.</span>
+      </p>
+    </div>
   )
 }
 

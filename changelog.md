@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T148** `feat` Donut factory home page: the home page is an animated donut factory, with a flavour counter, components in donut boxes, a cartoon Studio and a delivery scooter; it is laid out for 1440px and up, and a phone shows it scaled down.
 - **T137** `bug` NumberField shows a value end on focus: A long number in `NumberField` shows its start when a script moves focus to it; in right-to-left the number reads left to right, so it shows its start without focus too.
 - **T136** `bug` Sidebar highlight is off on sub-buttons: The sidebar highlight lies exactly on a sub-button; it was 1px off in left-to-right and 2px off in right-to-left.
 - **T135** `bug` KbdGroup reverses keys in right-to-left: `KbdGroup` shows its keys in the order written in right-to-left, so ⌘ K no longer reads as K ⌘. `dir="rtl"` on the group turns the order round.

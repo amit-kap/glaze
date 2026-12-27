@@ -64,12 +64,6 @@
 
 ## Open items
 
-- **T148** `feat` **Donut factory home page**
-
-  The new home page: an animated donut factory as the hero, and one thing from it in every section. It replaces the current page, laid out for 1440px and up; a phone shows it scaled down (Amit, 2026-12-27).
-
-  Done when: https://glaze.amitkap.com shows it, without the Arrange panel, and the home and site tests pass.
-
 ---
 
 ## Needs input

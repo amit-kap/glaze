@@ -127,6 +127,8 @@ body {
   --border: oklch(1 0 0 / 0.12);
   --brand: oklch(0.72 0.13 42);
   --brand-ink: oklch(0.2 0.02 50);
+  --factory-shade: oklch(0.32 0.045 45);
+  --factory-light: oklch(0.76 0.06 65);
 }
 
 /* Volt: technical and sharp. Studio's template of the same name. */
@@ -164,6 +166,14 @@ body {
   --border: oklch(1 0 0 / 0.12);
   --brand: oklch(0.72 0.17 255);
   --brand-ink: oklch(0.17 0.03 260);
+  --factory-shade: oklch(0.32 0.075 262);
+  --factory-light: oklch(0.76 0.075 252);
+}
+
+/* Nova is in the library; these are only the factory's walls and machines. */
+[data-theme="nova"].dark {
+  --factory-shade: oklch(0.31 0 0);
+  --factory-light: oklch(0.74 0 0);
 }
 
 /*
@@ -409,74 +419,7 @@ body {
   pointer-events: none;
 }
 
-/* v2: the hero's conveyor drawing (conveyor.tsx), drawn like a CAD sheet. */
-.conveyor-solid,
-.conveyor-thin,
-.conveyor-hidden,
-.conveyor-construction,
-.conveyor-grid {
-  fill: none;
-  stroke: currentColor;
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.conveyor-solid {
-  stroke-width: 1.5;
-}
-
-/* Solid shapes hide what's behind them, like an opaque part. */
-.conveyor-paper {
-  fill: var(--background);
-}
-
-.conveyor-thin {
-  stroke-width: 1;
-  opacity: 0.6;
-}
-
-.conveyor-hidden {
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
-  opacity: 0.5;
-}
-
-.conveyor-construction {
-  stroke-width: 0.75;
-  stroke-dasharray: 12 4 2 4;
-  opacity: 0.45;
-}
-
-.conveyor-grid {
-  stroke-width: 0.5;
-  opacity: 0.12;
-}
-
-.conveyor-glaze {
-  fill: var(--brand);
-  stroke: currentColor;
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.conveyor-stream {
-  stroke: var(--brand);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-
-.conveyor-dot {
-  fill: currentColor;
-}
-
-.conveyor-label {
-  fill: currentColor;
-  font-family: var(--typeface-mono);
-  font-size: 12px;
-}
-
-/* v2: the Corners slider eases every corner to its new size. Registering
+/* v2: a change of flavour eases every corner to its new size. Registering
    --radius as a length lets it transition on <html>, and every corner token
    derived from it follows. Off during a theme wipe, which morphs corners
    itself. The initial value must be in px: a rem one is invalid here. */

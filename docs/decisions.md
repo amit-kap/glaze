@@ -242,3 +242,7 @@ Agents search this file for a number; they never read it whole.
 ## Highlight on a sidebar sub-button
 
 90. The sidebar sub-menu and its button take their 1px shifts as relative offsets (`inset-s`), not `translate`, and the highlight layer adds the border of each element it measures through. Reason: `offset*` ignores transforms and counts from inside a border, so the layer sat 1px off a sub-button in left-to-right and 2px in right-to-left. The sidebar looks as before. Not chosen: reading computed `translate` in the hook (browsers disagree on whether a translated element is an `offsetParent`, and a popup's rows can be measured mid-animation).
+
+## The factory home page
+
+91. The home page is laid out for 1440px and up only; a phone shows that layout scaled down (`width=1440` in the viewport tag), in place of the earlier responsive page (Amit, 2026-12-27). Its scenes are drawn live with three.js, each in its own chunk that loads when the scene is within a screen of view, so the pre-rendered words (decision 1) do not wait for them. The calendar is left out of the pre-render, because today's date differs from the build's and would break hydration (decision 2).

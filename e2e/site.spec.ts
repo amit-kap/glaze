@@ -14,6 +14,17 @@ test.describe("One site", () => {
     tracked.expectNone()
   })
 
+  test("the home page reads without JavaScript", async ({ request }) => {
+    const html = await (await request.get(`${site}/`)).text()
+    for (const words of [
+      "for your",
+      "One library. Pick a flavour.",
+      "all of them themed",
+      "Delivered in one command.",
+    ])
+      expect(html).toContain(words)
+  })
+
   test("/showcase/ is the showcase", async ({ page }) => {
     const tracked = trackErrors(page)
     await page.goto(`${site}/showcase/`)
@@ -63,15 +74,20 @@ test.describe("One site", () => {
 
   test("the home page links stay on the site", async ({ page }) => {
     await page.goto(`${site}/`)
+    // The home page's links open in new tabs.
+    const toShowcase = page.waitForEvent("popup")
     await page.getByTestId("link-showcase").click()
-    await expect(page).toHaveURL(`${site}/showcase/`)
-    await expect(page.getByTestId("overview-grid")).toBeVisible()
+    const showcase = await toShowcase
+    await expect(showcase).toHaveURL(`${site}/showcase/`)
+    await expect(showcase.getByTestId("overview-grid")).toBeVisible()
     // The showcase's wordmark goes home.
-    await page.getByRole("link", { name: "Glaze", exact: true }).click()
-    await expect(page).toHaveURL(`${site}/`)
+    await showcase.getByRole("link", { name: "Glaze", exact: true }).click()
+    await expect(showcase).toHaveURL(`${site}/`)
+    const toStudio = page.waitForEvent("popup")
     await page.getByTestId("link-studio").click()
-    await expect(page).toHaveURL(`${site}/studio/`)
-    await expect(page.getByTestId("studio-home")).toBeVisible()
+    const studio = await toStudio
+    await expect(studio).toHaveURL(`${site}/studio/`)
+    await expect(studio.getByTestId("studio-home")).toBeVisible()
   })
 
   test("Studio's icons load from its own folder", async ({ page, request }) => {
