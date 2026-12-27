@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T146** `feat` Colors for marks over a design (from Duet): two new colors, `mark-1` (green) and `mark-2` (pink), stay the same in light and dark and show on white and on black, for marks drawn over a design or a photo.
 - **T151** `feat` Segments that arrows do not choose (from Duet): a `SegmentedControl` option can take `activation: "manual"`: an arrow key then only moves the focus onto it, and Space, Enter or a click chooses it, for a choice that opens something, such as a file dialog.
 - **T144** `feat` Segmented control without a track (from Duet): `SegmentedControl` takes `variant="ghost"`, which draws no track and no pill: its options look like ghost buttons 4px apart, the chosen one on the muted background, for a floating toolbar or another box.
 - **T145** `feat` NumberField ignores a number typed again (from Duet): `NumberField` takes `measured`, for a value that is shown but not set, such as a drawn width: a typed number is then always reported, also when it is the one already shown.

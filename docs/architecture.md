@@ -66,12 +66,13 @@ Prefer the existing shadcn variable names where they already express the propert
 | `--ring`                                          | Keyboard-focus color.                    |
 | `--destructive`                                   | Destructive action color.                |
 | `--chart-1` through `--chart-5`                   | Chart series colors.                     |
+| `--mark-1`, `--mark-2`                            | Marks over content, not the theme's.     |
 | `--sidebar` and supported `--sidebar-*` variables | Sidebar appearance.                      |
 | `--radius`                                        | Base corner roundness.                   |
 
 The catalog must reflect Glaze's actual usage, including differences from stock shadcn. The table is a starting point, not a claim that it covers every Glaze property.
 
-A theme sets this layer directly. Everything else a component reads is derived from it: `--popover` follows `--card` (a popup adds `--surface-step` of lightness per level), `--card-foreground` and `--popover-foreground` follow `--foreground`, and the three mixing recipes produce `--muted`, `--secondary`, `--accent` and the sidebar fills. The only extra inputs are the ones shadcn has no name for: Brand and On brand, Overlay, and the four severity colours. They are plain values a theme sets; nothing is derived from them.
+A theme sets this layer directly. Everything else a component reads is derived from it: `--popover` follows `--card` (a popup adds `--surface-step` of lightness per level), `--card-foreground` and `--popover-foreground` follow `--foreground`, and the three mixing recipes produce `--muted`, `--secondary`, `--accent` and the sidebar fills. The only extra inputs are the ones shadcn has no name for: Brand and On brand, Overlay, the two mark colours, and the four severity colours. They are plain values a theme sets; nothing is derived from them.
 
 Remove unnecessary duplicate inputs such as an editor-facing `--canvas` that exists only to feed `--background`, or a private `--ink` that only aliases `--foreground`. The editor should change the meaningful variable directly.
 

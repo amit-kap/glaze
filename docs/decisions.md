@@ -274,3 +274,7 @@ Agents search this file for a number; they never read it whole.
 ## Manual activation in a segmented control
 
 98. Base UI chooses on arrow focus by clicking the radio's hidden input, so a manual option cancels any change that no click on its radio led to, and the arrows stay Base UI's. Leaving from it, the tab stop is handed back to the checked option with `tabIndex`. Not chosen: handling the arrow keys in the component (a second copy of direction, loop and disabled handling); calling off the radio's focus handler (Base UI then still counts an arrow as pending, and a later focus would choose).
+
+## Colors for marks over a design
+
+99. `--mark-1` is `oklch(0.52 0.13 150)` and `--mark-2` is `oklch(0.68 0.27 340)`, the same in light and dark, since what lies under a mark does not change with the theme. Contrast on white and black: 5.19 and 4.05, 3.31 and 6.34. The two differ in lightness so they stay apart for red-green color blindness (OKLab distance x100: 43 in normal sight, 21 simulated deuteranopia, 22 protanopia). Not chosen: Duet's `oklch(0.68 0.17 155)`, which has 2.67 on white and is outside sRGB. Named `mark`, since `--overlay` is the dialog's scrim. A theme sets them per mode like any color, so to keep one value it sets both.

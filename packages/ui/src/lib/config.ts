@@ -66,6 +66,8 @@ const colorInputs = [
   "overlay",
   "checker-a",
   "checker-b",
+  "mark-1",
+  "mark-2",
   // a number, not a colour: lightness per surface level, light and dark apart
   "surface-step",
   "severity-critical",

@@ -161,6 +161,13 @@ const COLORS: [string, [token: string, fill: string][]][] = [
       ["chart-5", "bg-chart-5"],
     ],
   ],
+  [
+    "Marks",
+    [
+      ["mark-1", "bg-mark-1"],
+      ["mark-2", "bg-mark-2"],
+    ],
+  ],
 ]
 
 function Colors() {

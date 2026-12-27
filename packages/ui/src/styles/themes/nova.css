@@ -45,6 +45,10 @@
   /* the checkerboard that stands for transparent */
   --checker-a: var(--background);
   --checker-b: var(--border);
+  /* marks over content that is not the app's, such as a design on a canvas:
+     the same in light and dark, 3:1 or more on white and on black */
+  --mark-1: oklch(0.52 0.13 150);
+  --mark-2: oklch(0.68 0.27 340);
   /* lightness each surface level (card, popup, popup in a popup) adds */
   --surface-step: 0;
   --severity-critical: oklch(0.577 0.245 27.325);
@@ -184,6 +188,10 @@
   /* the checkerboard that stands for transparent */
   --checker-a: var(--background);
   --checker-b: var(--border);
+  /* marks over content that is not the app's, such as a design on a canvas:
+     the same in light and dark, 3:1 or more on white and on black */
+  --mark-1: oklch(0.52 0.13 150);
+  --mark-2: oklch(0.68 0.27 340);
   /* dark surfaces need a lighter fill to stand out from the one they open from */
   --surface-step: 0.04;
   --severity-critical: oklch(0.704 0.191 22.216);

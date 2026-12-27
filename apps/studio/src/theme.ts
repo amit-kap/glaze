@@ -111,6 +111,11 @@ const groupMeta: Record<string, GroupMeta> = {
     note: "",
     collapsed: true,
   },
+  "colors.marks": {
+    title: "Marks",
+    note: "Colours for marks over a design or photo.",
+    collapsed: true,
+  },
 }
 
 const tokenOf = (token: string) => token.replace(/^--/, "")
