@@ -266,3 +266,7 @@ Agents search this file for a number; they never read it whole.
 ## A measured number field
 
 96. `measured` is a prop and not a new call for every field: without it, leaving a number typed again must set nothing, as before. It covers the whole visit's end: a `measured` field also drops the `onValueCommitted(null)` of an emptied field and the rounding the primitive reports on leaving an untouched number (120.456 as 120.46). A number typed again is held to `min` and `max`, also when `value` itself is outside them.
+
+## A segmented control without a track
+
+97. It is a `variant` of `SegmentedControl`, not a new component, and its checked option is `--muted` with `tint-hover` over it, not `--muted` alone. Reason: in dark, `--muted` on a card or popover is as faint as `--hover-fill`, so a hovered option read like the checked one, and in light the hover read stronger; on a muted surface the fill would vanish (decision 29). Not chosen: `--selected-fill`, as a pressed `Toggle` has, since the look asked for is the muted background; it looks nearly the same.

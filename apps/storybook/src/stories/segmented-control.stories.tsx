@@ -4,13 +4,20 @@ import {
   AlignCenterIcon,
   AlignLeftIcon,
   AlignRightIcon,
+  HandIcon,
   LayersIcon,
   MessageSquareIcon,
   MoonIcon,
+  MousePointer2Icon,
   PaletteIcon,
+  SquareIcon,
   SunIcon,
+  TypeIcon,
+  Undo2Icon,
 } from "lucide-react"
 
+import { Button } from "@amit-kap/glaze/components/button"
+import { DirectionProvider } from "@amit-kap/glaze/components/direction"
 import { SegmentedControl } from "@amit-kap/glaze/components/segmented-control"
 import {
   Tooltip,
@@ -31,7 +38,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "One choice from a short, always-visible set. A radio group drawn as a muted track with a pill that slides to the checked option; arrow keys move and select. Use it for view state (mode, density, viewport); use ToggleGroup when several can be on at once, and Select when the list is too long to show at once. Give it a `label` — it names the choice for assistive tech and is not drawn.",
+          'One choice from a short, always-visible set. A radio group drawn as a muted track with a pill that slides to the checked option; arrow keys move and select. `variant="ghost"` draws no track and no pill, for a toolbar that is already a box. Use it for view state (mode, density, viewport); use ToggleGroup when several can be on at once, and Select when the list is too long to show at once. Give it a `label` — it names the choice for assistive tech and is not drawn.',
       },
     },
   },
@@ -135,6 +142,90 @@ export const FullWidth: Story = {
 export const FullWidthIconOnly: Story = {
   args: { ...IconOnly.args, fullWidth: true },
   render: FullWidth.render,
+}
+
+// --- Without a track -------------------------------------------------------
+
+const tools = [
+  { value: "select", label: "Select", icon: <MousePointer2Icon /> },
+  { value: "hand", label: "Hand", icon: <HandIcon /> },
+  { value: "frame", label: "Frame", icon: <SquareIcon /> },
+  { value: "text", label: "Text", icon: <TypeIcon /> },
+]
+
+// `ghost` draws no track and no pill, so a floating toolbar is not a box inside
+// a box, and each option lines up with a ghost icon Button.
+export const GhostToolbar: Story = {
+  args: {
+    variant: "ghost",
+    label: "Tool",
+    value: "select",
+    iconOnly: true,
+    options: tools,
+    onValueChange: () => {},
+  },
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    return (
+      <div className="flex w-fit items-center gap-1 rounded-container bg-popover p-1 shadow-floating ring-1 ring-border">
+        <SegmentedControl {...args} value={value} onValueChange={setValue} />
+        <Button variant="ghost" size="icon" aria-label="Undo">
+          <Undo2Icon />
+        </Button>
+      </div>
+    )
+  },
+}
+
+// Icon-only options are exactly as big as a ghost icon Button at each size.
+export const GhostSizes: Story = {
+  args: GhostToolbar.args,
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    return (
+      <div className="flex flex-col gap-2">
+        {(
+          [
+            ["xs", "icon-xs"],
+            ["default", "icon"],
+            ["lg", "icon-lg"],
+          ] as const
+        ).map(([size, buttonSize]) => (
+          <div key={size} data-size-row={size} className="flex gap-1">
+            <SegmentedControl
+              {...args}
+              size={size}
+              value={value}
+              onValueChange={setValue}
+            />
+            <Button variant="ghost" size={buttonSize} aria-label="Undo">
+              <Undo2Icon />
+            </Button>
+          </div>
+        ))}
+      </div>
+    )
+  },
+}
+
+export const GhostLabels: Story = {
+  args: { ...Default.args, variant: "ghost" },
+  render: Default.render,
+}
+
+// Under right-to-left the options and the arrow keys are mirrored.
+export const GhostRightToLeft: Story = {
+  args: GhostToolbar.args,
+  render: (args) => {
+    const [value, setValue] = useState(args.value)
+    return (
+      <DirectionProvider direction="rtl">
+        <div dir="rtl">
+          <SegmentedControl {...args} value={value} onValueChange={setValue} />
+        </div>
+      </DirectionProvider>
+    )
+  },
 }
 
 // --- Attributes and an icon rail -------------------------------------------

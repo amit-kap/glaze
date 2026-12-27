@@ -6,6 +6,12 @@ import { jsxElement, jsxProp } from "../code"
 import { definePlayground, type Values } from "../types"
 
 const controls = {
+  variant: {
+    type: "enum",
+    label: "Variant",
+    options: ["default", "ghost"],
+    default: "default",
+  },
   size: {
     type: "enum",
     label: "Size",
@@ -33,7 +39,7 @@ const optionsOf = ({ count, label }: Values<typeof controls>) =>
   }))
 
 function Preview(values: Values<typeof controls>) {
-  const { size, orientation, icon, iconOnly, fullWidth } = values
+  const { variant, size, orientation, icon, iconOnly, fullWidth } = values
   const [value, setValue] = React.useState("1")
   const options = optionsOf(values).map((option) => ({
     ...option,
@@ -42,6 +48,7 @@ function Preview(values: Values<typeof controls>) {
   return (
     <SegmentedControl
       label="Example"
+      variant={variant}
       size={size}
       orientation={orientation}
       iconOnly={iconOnly}
@@ -70,7 +77,7 @@ export default definePlayground({
     )
   },
   code(values) {
-    const { size, orientation, icon, iconOnly, fullWidth } = values
+    const { variant, size, orientation, icon, iconOnly, fullWidth } = values
     const mark = icon || iconOnly ? ", icon: <StarIcon />" : ""
     const options = optionsOf(values)
       .map(
@@ -82,6 +89,7 @@ export default definePlayground({
       "SegmentedControl",
       [
         jsxProp("label", "Example"),
+        ...(variant === "default" ? [] : [jsxProp("variant", variant)]),
         ...(size === "default" ? [] : [jsxProp("size", size)]),
         ...(orientation === "horizontal"
           ? []

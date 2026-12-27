@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T144** `feat` **Segmented control without a track**
-
-  (from Duet) `SegmentedControl` always draws a track, so in a bar that is already a box, such as a floating toolbar, it looks like a box inside a box. A variant without one would be a row of equal icon buttons, where the chosen one has the muted background. Detail in `docs/requests/duet.md`.
-
-  Done when: a variant draws no track and no pill, and keeps the one tab stop and the arrow keys.
-
 - **T151** `feat` **Segments that arrows do not choose**
 
   (from Duet) In a `SegmentedControl`, an arrow key always chooses the next option. When an option opens something, such as Image in a fill's picker with its file dialog, moving past it with the keyboard sets that off. Detail in `docs/requests/duet.md`.

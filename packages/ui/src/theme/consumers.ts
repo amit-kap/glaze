@@ -135,6 +135,7 @@ export const settingConsumers: Record<string, string[]> = {
     "menubar",
     "navigation-menu",
     "questionnaire",
+    "segmented-control",
     "select",
     "sidebar",
     "table",

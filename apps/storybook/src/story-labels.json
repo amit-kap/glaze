@@ -1865,6 +1865,22 @@
       "label": "Full width, icons only",
       "code": "fullWidth, iconOnly"
     },
+    "GhostToolbar": {
+      "label": "No track, in a toolbar",
+      "code": "variant=\"ghost\""
+    },
+    "GhostLabels": {
+      "label": "No track, text",
+      "code": "variant=\"ghost\""
+    },
+    "GhostSizes": {
+      "label": "No track, beside buttons",
+      "code": "variant=\"ghost\""
+    },
+    "GhostRightToLeft": {
+      "label": "No track, right to left",
+      "code": "variant=\"ghost\""
+    },
     "SizeExtraSmall": {
       "label": "Extra small, 24px",
       "code": "size=\"xs\""

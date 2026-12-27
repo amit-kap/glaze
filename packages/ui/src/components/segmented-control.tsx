@@ -38,6 +38,19 @@ const columnHeight = {
   lg: "h-[calc(var(--control-lg)-var(--spacing)*2)]",
 }
 
+// A ghost option is as big as a ghost Button at the size, so the two line up
+// in a toolbar.
+const ghostHeight = {
+  xs: "h-control-xs",
+  default: "h-control-md",
+  lg: "h-control-lg",
+}
+const ghostWidth = {
+  xs: "w-control-xs",
+  default: "w-control-md",
+  lg: "w-control-lg",
+}
+
 // Base UI puts a radio's `id` on its hidden input, so it is set on the radio
 // through `render`.
 function renderWithId(
@@ -56,12 +69,17 @@ function renderWithId(
 // for ToggleGroup when several can be on at once, and Select when the list is
 // too long to show at once.
 //
+// `variant="ghost"` draws no track and no pill, for a bar that is already a box
+// of its own: the options look like ghost buttons, and the checked one has the
+// muted fill.
+//
 // The pill is the highlight-scope layer, the same one menus use: the hook
 // follows the row marked data-highlighted, and here that is the checked
 // option. It is set from the value, so the pill sits on the checked option
 // from the first render and only travels when the value changes.
 function SegmentedControl<T extends string>({
   className,
+  variant = "default",
   label,
   size = "default",
   value,
@@ -73,6 +91,11 @@ function SegmentedControl<T extends string>({
   itemClassName,
 }: {
   className?: string
+  /**
+   * `ghost` has no track and no pill: the options are ghost buttons 4px apart,
+   * the checked one on the muted fill. For a floating toolbar or another box.
+   */
+  variant?: "default" | "ghost"
   /** Names the choice for assistive tech; not drawn. */
   label: string
   size?: "xs" | "default" | "lg"
@@ -88,11 +111,14 @@ function SegmentedControl<T extends string>({
   itemClassName?: string
 }) {
   const layerRef = useHighlightLayer<HTMLDivElement>()
+  const ghost = variant === "ghost"
 
   return (
     <RadioGroup
-      ref={layerRef}
+      // A ghost control has no pill, so nothing to measure.
+      ref={ghost ? undefined : layerRef}
       data-slot="segmented-control"
+      data-variant={variant}
       data-size={size}
       data-orientation={orientation}
       data-full-width={fullWidth ? "" : undefined}
@@ -100,10 +126,16 @@ function SegmentedControl<T extends string>({
       value={value}
       onValueChange={(next) => onValueChange(next as T)}
       className={cn(
-        "group/segmented-control highlight-scope no-scrollbar inline-flex w-fit max-w-full scroll-fade-x items-center justify-center-safe overflow-x-auto rounded-control bg-muted p-0.5 text-muted-foreground ring-1 ring-border ring-inset",
-        // The pill: the layer, drawn like Tabs' indicator.
-        "after:border after:border-transparent after:bg-background after:shadow-raised after:duration-(--duration-moderate) dark:after:bg-input",
-        "data-full-width:w-full data-[orientation=horizontal]:h-control-md data-[size=lg]:p-1 data-[size=lg]:data-[orientation=horizontal]:h-control-lg data-[size=xs]:data-[orientation=horizontal]:h-control-xs",
+        "group/segmented-control no-scrollbar inline-flex w-fit max-w-full scroll-fade-x items-center justify-center-safe overflow-x-auto text-muted-foreground",
+        ghost
+          ? "relative gap-1"
+          : [
+              "highlight-scope rounded-control bg-muted p-0.5 ring-1 ring-border ring-inset",
+              // The pill: the layer, drawn like Tabs' indicator.
+              "after:border after:border-transparent after:bg-background after:shadow-raised after:duration-(--duration-moderate) dark:after:bg-input",
+              "data-[size=lg]:p-1",
+            ],
+        "data-full-width:w-full data-[orientation=horizontal]:h-control-md data-[size=lg]:data-[orientation=horizontal]:h-control-lg data-[size=xs]:data-[orientation=horizontal]:h-control-xs",
         "data-[orientation=vertical]:h-fit data-[orientation=vertical]:scroll-fade-y data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:overflow-x-hidden data-[orientation=vertical]:overflow-y-auto",
         className
       )}
@@ -118,7 +150,7 @@ function SegmentedControl<T extends string>({
             disabled={option.disabled}
             render={renderWithId(render, id)}
             // Marks the checked option as the one the pill follows.
-            data-highlighted={option.value === value ? "" : undefined}
+            data-highlighted={!ghost && option.value === value ? "" : undefined}
             data-size={size}
             data-orientation={orientation}
             // Sizes are picked here, not by data variants, so a class from
@@ -128,9 +160,21 @@ function SegmentedControl<T extends string>({
               "data-checked:font-strong data-checked:text-foreground",
               // Until the layer has measured (server render, first paint) the
               // checked option draws its own pill, so there is no empty frame.
-              "group-[:not([data-highlight])]/segmented-control:data-checked:bg-background group-[:not([data-highlight])]/segmented-control:data-checked:shadow-raised dark:group-[:not([data-highlight])]/segmented-control:data-checked:bg-input",
+              !ghost &&
+                "group-[:not([data-highlight])]/segmented-control:data-checked:bg-background group-[:not([data-highlight])]/segmented-control:data-checked:shadow-raised dark:group-[:not([data-highlight])]/segmented-control:data-checked:bg-input",
+              // The ghost Button's look. The checked option keeps the hover
+              // tint over the muted fill: the fill alone is as faint as a
+              // hover on a card or popover, and gone on a muted surface.
+              ghost && [
+                "gap-1.5 rounded-control bg-clip-padding px-2.5 transition-[color,background-color,border-color,outline-color,font-weight] hover:bg-hover-fill data-checked:bg-muted data-checked:tint-hover data-checked:hover:bg-muted",
+                size === "xs" &&
+                  "gap-1 rounded-(--button-radius-xs) group-data-[size=xs]/segmented-control:px-2",
+              ],
               orientation === "vertical"
-                ? [columnHeight[size], "w-full flex-none justify-start"]
+                ? [
+                    ghost ? ghostHeight[size] : columnHeight[size],
+                    "w-full flex-none justify-start",
+                  ]
                 : "h-full",
               iconOnly && "px-0 group-data-[size=xs]/segmented-control:px-0",
               // Square, unless a full-width row shares its width between them.
@@ -138,6 +182,14 @@ function SegmentedControl<T extends string>({
                 !(fullWidth && orientation === "horizontal") &&
                 "aspect-square flex-none",
               iconOnly && orientation === "vertical" && "justify-center",
+              // An icon Button keeps the body line, so its icon size, at xs too.
+              ghost &&
+                iconOnly &&
+                "group-data-[size=xs]/segmented-control:text-body",
+              ghost &&
+                iconOnly &&
+                orientation === "vertical" &&
+                !fullWidth && [ghostWidth[size], "self-center"],
               itemClassName,
               className
             )}

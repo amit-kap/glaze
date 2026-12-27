@@ -510,9 +510,12 @@
       "IconOnly",
       "Vertical",
       "FullWidth",
-      "FullWidthIconOnly"
+      "FullWidthIconOnly",
+      "GhostToolbar",
+      "GhostLabels",
+      "GhostRightToLeft"
     ],
-    "Sizes": ["SizeExtraSmall", "SizeDefault", "SizeLarge"],
+    "Sizes": ["SizeExtraSmall", "SizeDefault", "SizeLarge", "GhostSizes"],
     "States": ["DisabledOption"],
     "Compositions": ["OptionAttributes", "IconRail"]
   },
