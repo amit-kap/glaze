@@ -20,10 +20,25 @@ import * as React from "react"
  * A typed value is reported once, on Enter or when the field loses focus; Escape puts the
  * old value back. Steps and scrubs are reported as they happen, and `onValueCommitted`
  * says when the interaction is over, so a caller can treat a whole scrub as one change.
+ *
+ * An empty field steps from `stepFrom`. A step or scrub also says how far it moved, as
+ * `delta`, for a caller whose one field stands for several values.
  */
 
 /** How a value came about: typed and entered, stepped by a key, or scrubbed with the pointer. */
 type NumberFieldChangeReason = "type" | "step" | "scrub"
+
+type NumberFieldChangeDetails = {
+  reason: NumberFieldChangeReason
+  /**
+   * How far a step or scrub moved the number in this call, after `min` and `max`: add it to
+   * each of several values. A field with no number and no `stepFrom` has nothing to hold to
+   * the limits, so there it is the whole step: hold each value to them yourself. Absent for
+   * a typed number, and where `value` is to be set rather than added: an empty field that
+   * steps from text not yet entered, or goes to a limit with Home or End without `stepFrom`.
+   */
+  delta?: number
+}
 
 type NumberFieldProps = Omit<
   React.ComponentProps<"div">,
@@ -32,10 +47,16 @@ type NumberFieldProps = Omit<
   VariantProps<typeof numberFieldVariants> & {
     /** The number shown. Null shows the placeholder, for an empty or mixed value. */
     value: number | null
-    onValueChange: (
-      value: number,
-      details: { reason: NumberFieldChangeReason }
-    ) => void
+    /**
+     * In a field kept at null, each call of a step or scrub counts afresh: `value` is
+     * `stepFrom`, or 0, moved by that call alone, not a running total. Use `details.delta`.
+     */
+    onValueChange: (value: number, details: NumberFieldChangeDetails) => void
+    /**
+     * What an empty field steps and scrubs from, such as the width it is drawn at.
+     * Default 0. The placeholder stays until `value` changes. No effect with a value.
+     */
+    stepFrom?: number
     /** The interaction is over: the scrub was released, the key step made, the typed value entered. */
     onValueCommitted?: (value: number | null) => void
     /** Text or an icon at the start of the field. Dragging it scrubs the value. */
@@ -78,12 +99,27 @@ const DEFAULT_FORMAT: Intl.NumberFormatOptions = {
   maximumFractionDigits: 2,
 }
 
+// Drops the noise of binary arithmetic: 320 + 0.1 is 320.1.
+const exact = (number: number) => Number(number.toPrecision(15))
+
+function decimals(number: number) {
+  const [digits = "", exponent = "0"] = String(number).split("e")
+  return Math.max(0, (digits.split(".")[1]?.length ?? 0) - Number(exponent))
+}
+
+/** How far it is from one number to another, to no more decimals than either has. */
+const distance = (from: number, to: number) =>
+  Number(
+    (to - from).toFixed(Math.min(100, Math.max(decimals(from), decimals(to))))
+  )
+
 function NumberField({
   className,
   size,
   value,
   onValueChange,
   onValueCommitted,
+  stepFrom,
   label,
   unit,
   hoverAction,
@@ -110,6 +146,19 @@ function NumberField({
   const hasAction = hasHoverAction(hoverAction)
   const input = React.useRef<HTMLInputElement>(null)
   const scrubbing = React.useRef(false)
+  // What the last step of an empty field came to. The primitive commits its own number.
+  const counted = React.useRef<number | null>(null)
+
+  // The number `by` away, rounded and held to the limits as the primitive does a step.
+  const moved = (from: number, by: number) => {
+    let next = exact(from + by)
+    const digits = format.maximumFractionDigits
+    if (digits !== undefined) {
+      next = Number(next.toFixed(digits + (format.style === "percent" ? 2 : 0)))
+    }
+    if (min !== undefined) next = Math.max(min, next)
+    return max === undefined ? next : Math.min(max, next)
+  }
 
   return (
     <NumberFieldPrimitive.Root
@@ -141,14 +190,48 @@ function NumberField({
         }
         if (next === null) return
         scrubbing.current = reason === "scrub"
-        onValueChange(next, {
-          reason:
-            reason === "input-blur"
-              ? "type"
-              : reason === "scrub" || reason === "wheel"
-                ? "scrub"
-                : "step",
-        })
+        counted.current = null
+        if (reason === "input-blur") {
+          onValueChange(next, { reason: "type" })
+          return
+        }
+        const change: NumberFieldChangeDetails = {
+          reason: reason === "scrub" || reason === "wheel" ? "scrub" : "step",
+        }
+        let result = next
+        if (reason === "keyboard" || reason === "scrub") {
+          const event = details.event as KeyboardEvent & PointerEvent
+          const toLimit = event.key === "Home" || event.key === "End"
+          if (value !== null) {
+            change.delta = distance(value, next)
+          } else if (toLimit) {
+            if (stepFrom !== undefined) change.delta = distance(stepFrom, next)
+          } else if (details.direction === undefined) {
+            // With no number to step from, the primitive only offers 0: take the step here.
+            const amount = event.altKey
+              ? smallStep
+              : event.shiftKey
+                ? largeStep
+                : step
+            const sign =
+              reason === "scrub"
+                ? event.movementX
+                : event.key === "ArrowUp"
+                  ? 1
+                  : -1
+            const by = exact(sign * amount)
+            result = moved(stepFrom ?? 0, by)
+            // At a limit already: nothing changes, as with a number.
+            if (result === stepFrom) {
+              details.cancel()
+              return
+            }
+            change.delta =
+              stepFrom === undefined ? by : distance(stepFrom, result)
+            counted.current = result
+          }
+        }
+        onValueChange(result, change)
       }}
       onValueCommitted={(next) => {
         // An emptied field keeps its value: show it again.
@@ -156,7 +239,9 @@ function NumberField({
         // A scrub leaves the field as it found it: not focused, so the next click selects the number.
         if (scrubbing.current) input.current?.blur()
         scrubbing.current = false
-        onValueCommitted?.(next)
+        const committed = next === null ? next : (counted.current ?? next)
+        counted.current = null
+        onValueCommitted?.(committed)
       }}
     >
       <NumberFieldPrimitive.Group
@@ -229,5 +314,9 @@ function NumberField({
   )
 }
 
-export type { NumberFieldChangeReason, NumberFieldProps }
+export type {
+  NumberFieldChangeDetails,
+  NumberFieldChangeReason,
+  NumberFieldProps,
+}
 export { NumberField }

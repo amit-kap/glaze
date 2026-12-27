@@ -1603,6 +1603,14 @@
       "label": "Inherited value",
       "code": "inherited"
     },
+    "StepFrom": {
+      "label": "Empty, steps from the drawn size",
+      "code": "stepFrom={320}"
+    },
+    "Delta": {
+      "label": "One field for two values",
+      "code": "details.delta"
+    },
     "HoverAction": {
       "label": "Reset on hover",
       "code": "hoverAction"

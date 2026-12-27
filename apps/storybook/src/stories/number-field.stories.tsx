@@ -79,6 +79,91 @@ export const Mixed: Story = {
   ),
 }
 
+// Empty, but drawn at a size: a step or scrub starts there, and the placeholder stays
+// until then.
+function Drawn({
+  drawn,
+  placeholder,
+  ...props
+}: Pick<
+  React.ComponentProps<typeof NumberField>,
+  "aria-label" | "label" | "placeholder" | "min"
+> & {
+  drawn: number
+}) {
+  const [value, setValue] = useState<number | null>(null)
+  const [committed, setCommitted] = useState<number | null>(null)
+  const [delta, setDelta] = useState<number>()
+  return (
+    <div
+      className="w-40"
+      data-committed={committed ?? undefined}
+      data-delta={delta}
+    >
+      <NumberField
+        {...props}
+        value={value}
+        stepFrom={drawn}
+        placeholder={placeholder}
+        onValueChange={(next, details) => {
+          setValue(next)
+          setDelta(details.delta)
+        }}
+        onValueCommitted={setCommitted}
+      />
+    </div>
+  )
+}
+
+export const StepFrom: Story = {
+  render: () => (
+    <div className="flex flex-col gap-2">
+      <Drawn
+        aria-label="Drawn width"
+        label="W"
+        placeholder="Fill"
+        drawn={320}
+        min={1}
+      />
+      <Drawn
+        aria-label="Drawn height"
+        label="H"
+        placeholder="Hug"
+        drawn={1.5}
+        min={1}
+      />
+    </div>
+  ),
+}
+
+// One field for two widths that differ: it stays empty, and each moves by `delta`.
+function Both() {
+  const [widths, setWidths] = useState([320, 200])
+  return (
+    <div className="flex w-40 flex-col gap-2">
+      <NumberField
+        aria-label="Width of both"
+        label="W"
+        min={1}
+        value={null}
+        placeholder="Varies"
+        onValueChange={(value, { delta }) =>
+          setWidths((current) =>
+            current.map((width) =>
+              delta === undefined ? value : Math.max(1, width + delta)
+            )
+          )
+        }
+      />
+      <output className="text-caption text-muted-foreground">
+        {widths.join(", ")}
+      </output>
+    </div>
+  )
+}
+
+export const Delta: Story = { render: () => <Both /> }
+
 export const Disabled: Story = {
   render: () => (
     <Controlled

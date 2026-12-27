@@ -2,6 +2,7 @@
 // helpers, which it could not through one.
 
 export type {
+  NumberFieldChangeDetails,
   NumberFieldChangeReason,
   NumberFieldProps,
 } from "@amit-kap/glaze/components/number-field.client"

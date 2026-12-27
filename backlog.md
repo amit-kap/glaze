@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T142** `feat` **NumberField steps from zero when empty**
-
-  (from Duet) With `value={null}`, an arrow key or a scrub counts from 0, so a width that reads "Fill" and is drawn 320 wide jumps to 1. Duet handles the keys and the pointer itself, around the field. Detail in `docs/requests/duet.md`.
-
-  Done when: a caller can say what an empty field steps from, and an arrow key and a scrub start there while the placeholder still shows.
-
 - **T145** `feat` **NumberField ignores a number typed again**
 
   (from Duet) `onValueChange` is not called when the typed number is the one already shown. In a field that shows a measured value, such as the width of a layer that fills its parent, typing that number means "set it", and the caller never hears of it. Detail in `docs/requests/duet.md`.

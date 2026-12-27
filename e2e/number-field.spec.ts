@@ -184,3 +184,113 @@ test.describe("NumberField empty in right-to-left", () => {
     })
   }
 })
+
+test.describe("NumberField empty, stepped", () => {
+  const stories = async (page: Page) => {
+    await page.goto(`${showcase}#/number-field/stories`)
+    await expect(page.getByLabel("Drawn width")).toBeVisible()
+  }
+  /** Drags a field's label one pixel at a time, `by` pixels in all. */
+  const scrub = async (page: Page, input: Locator, by: number) => {
+    const label = page
+      .locator('[data-slot="number-field"]')
+      .filter({ has: input })
+      .locator('[data-slot="number-field-label"]')
+    await label.scrollIntoViewIfNeeded()
+    const box = (await label.boundingBox())!
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 1; i <= Math.abs(by); i++) {
+      await page.mouse.move(x + i * Math.sign(by), y)
+    }
+    await page.mouse.up()
+  }
+
+  for (const [key, result] of [
+    ["ArrowUp", "321"],
+    ["ArrowDown", "319"],
+    ["Shift+ArrowUp", "330"],
+    ["Alt+ArrowUp", "320.1"],
+  ] as const) {
+    test(`${key} counts from stepFrom`, async ({ page }) => {
+      await stories(page)
+      const input = page.getByLabel("Drawn width")
+      await expect(input).toHaveValue("")
+      await expect(input).toHaveAttribute("placeholder", "Fill")
+      await input.press(key)
+      await expect(input).toHaveValue(result)
+      const field = page.locator("[data-committed]").filter({ has: input })
+      await expect(field).toHaveAttribute("data-committed", result)
+    })
+  }
+
+  test("a step stops at min", async ({ page }) => {
+    await stories(page)
+    const input = page.getByLabel("Drawn height")
+    await input.press("ArrowDown")
+    await expect(input).toHaveValue("1")
+  })
+
+  for (const [name, by, result] of [
+    ["right", 5, "325"],
+    ["left", -5, "315"],
+  ] as const) {
+    test(`a scrub to the ${name} counts from stepFrom`, async ({ page }) => {
+      await stories(page)
+      const input = page.getByLabel("Drawn width")
+      await scrub(page, input, by)
+      await expect(input).toHaveValue(result)
+    })
+  }
+
+  test("a field kept empty gives a delta for each step", async ({ page }) => {
+    await stories(page)
+    const input = page.getByLabel("Width of both")
+    const widths = page.locator("output")
+    await scrub(page, input, 5)
+    await expect(widths).toHaveText("325, 205")
+    await scrub(page, input, -3)
+    await expect(widths).toHaveText("322, 202")
+    await input.press("Shift+ArrowUp")
+    await expect(widths).toHaveText("332, 212")
+    await input.press("Alt+ArrowDown")
+    await expect(widths).toHaveText("331.9, 211.9")
+    // No stepFrom and no number to hold to `min`: the delta is the whole step.
+    await input.press("ArrowDown")
+    await expect(widths).toHaveText("330.9, 210.9")
+    await expect(input).toHaveValue("")
+  })
+
+  test("without stepFrom an empty field counts from 0", async ({ page }) => {
+    await stories(page)
+    const input = page.locator('input[placeholder="Mixed"]')
+    await input.press("ArrowUp")
+    await expect(input).toHaveValue("1")
+  })
+
+  test("a field with a number gives how far it moved", async ({ page }) => {
+    await stories(page)
+    const input = page.getByLabel("Drawn width")
+    const field = page.locator("[data-committed]").filter({ has: input })
+    await input.press("Alt+ArrowUp")
+    await input.press("Alt+ArrowUp")
+    await expect(input).toHaveValue("320.2")
+    await expect(field).toHaveAttribute("data-delta", "0.1")
+    await input.press("Home")
+    await expect(input).toHaveValue("1")
+    await expect(field).toHaveAttribute("data-delta", "-319.2")
+  })
+
+  test("a step from typed text is to be set, not added", async ({ page }) => {
+    await stories(page)
+    const input = page.getByLabel("Drawn width")
+    const field = page.locator("[data-committed]").filter({ has: input })
+    await input.pressSequentially("5")
+    await input.press("ArrowUp")
+    await expect(input).toHaveValue("6")
+    await expect(field).toHaveAttribute("data-committed", "6")
+    await expect(field).not.toHaveAttribute("data-delta")
+  })
+})

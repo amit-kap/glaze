@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T142** `feat` NumberField steps from zero when empty (from Duet): `NumberField` takes `stepFrom`, the number an empty field steps and scrubs from, and a step or scrub says how far it moved (`delta`), so one empty field can move several values. An empty field without `stepFrom` now gives 1 on its first ArrowUp, not 0. The package no longer picks up its `.tsx` test files.
 - **T141** `feat` Hover action slot in value fields (from Duet): `NumberField`, `ColorField`, `FontFamilyPicker`, `FontWeightPicker` and `SelectTrigger` take `hoverAction`, a small button such as Reset that sits inside the field and shows on hover and keyboard focus, without moving or covering the value.
 - **T140** `feat` Muted look for inherited field values (from Duet): `NumberField`, `ColorField`, `FontFamilyPicker`, `FontWeightPicker` and `SelectTrigger` take `inherited`, which shows a value that is not set here in the muted color, while the field edits as usual.
 - **T150** `bug` ColorField picker grows too wide (from Duet): the picker of a `ColorField` is 276px wide in Hex, RGB, HSL and OKLCH, instead of more than twice as wide in the last three; the channel fields of `ColorPicker` have a little less padding so long values fit.
