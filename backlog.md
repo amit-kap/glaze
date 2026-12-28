@@ -18,6 +18,12 @@
 
   Done when: in right-to-left, with a `DirectionProvider`, each stop handle sits on its own color, by pointer and by keys.
 
+- **T170** `ux` `low` **Hue thumb is slightly off its color**
+
+  Near the ends of the hue track of `ColorPicker` the color under the thumb differs from the value by up to about 10 degrees, since the thumb stops short of the ends and the gradient does not (measured while building T157).
+
+  Done when: the color under the middle of the thumb is within 2 degrees of the value along the whole track.
+
 ---
 
 ## Open items
