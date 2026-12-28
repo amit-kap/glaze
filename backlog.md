@@ -66,6 +66,12 @@
 
   Done when: all five labels of the chart show whole at 1440px and at the narrower preview sizes.
 
+- **T178** `ux` `low` **Red text is faint on its own tint**
+
+  In light, destructive text on its 10% tint, as in a destructive button, badge or menu item, has a contrast of 4.11, and `--severity-critical` has 3.97, under the 4.5 that `docs/prd.md` promises for status text (measured while building T166).
+
+  Done when: destructive and critical text have 4.5 or more on their own 10% tint on the page and a card, in light and dark.
+
 ---
 
 ## Open items
