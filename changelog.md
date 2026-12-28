@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T155** `bug` Studio's shadow editor misses some color notations: Studio's shadow editor reads a shadow color in any notation, such as `red` or `lab()`, and keeps it as written; a color it cannot read shows no opacity control.
 - **T154** `bug` Some CSS colors are read wrong: `parseColor`, and so every color field, reads hues in `turn`, `rad` and `grad` and the word `none` in every notation, as the browser paints them.
 - **T153** `bug` Escape in a NumberField drops the focus: after Escape a `NumberField` shows the old value, selected, and keeps the focus.
 - **T152** `bug` Leaving a NumberField rounds an untouched value: focusing a `NumberField` and leaving it without an edit no longer reports a rounded value; 120.456 stays 120.456, with or without `measured`.

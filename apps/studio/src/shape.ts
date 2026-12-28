@@ -228,39 +228,44 @@ export type ShadowLayer = {
   inset: boolean
 }
 
-const COLOR = /(?:rgba?|hsla?|oklch|oklab|color)\([^)]*\)|#[\da-f]{3,8}\b/i
-
-// Commas inside a colour (`rgb(0, 0, 0)`) don't separate layers.
-function splitLayers(css: string) {
-  const layers: string[] = []
+// A space or comma inside brackets (`rgb(0, 0, 0)`) doesn't split.
+function split(css: string, separator: RegExp) {
+  const parts: string[] = []
   let depth = 0
   let start = 0
   for (let i = 0; i < css.length; i++) {
     if (css[i] === "(") depth++
     else if (css[i] === ")") depth--
-    else if (css[i] === "," && depth === 0) {
-      layers.push(css.slice(start, i))
+    else if (depth === 0 && separator.test(css[i])) {
+      parts.push(css.slice(start, i))
       start = i + 1
     }
   }
-  layers.push(css.slice(start))
-  return layers.map(squash).filter(Boolean)
+  parts.push(css.slice(start))
+  return parts.map(squash).filter(Boolean)
 }
 
+const LENGTH = /^[+-]?(\d*\.)?\d+(e[+-]?\d+)?([a-z]+|%)?$/i
+
+// What is neither `inset` nor a length is the colour, kept as written.
 export function parseShadow(css: string): ShadowLayer[] {
-  return splitLayers(css).map((layer) => {
-    const color = layer.match(COLOR)?.[0] ?? "rgb(0 0 0 / 0.1)"
-    const rest = layer.replace(COLOR, " ")
-    const lengths = (rest.match(/-?[\d.]+(?:px|rem)?/g) ?? []).map((token) =>
-      token.endsWith("rem") ? parseFloat(token) * REM : parseFloat(token)
-    )
+  return split(css, /,/).map((layer) => {
+    const lengths: number[] = []
+    const color: string[] = []
+    let inset = false
+    for (const part of split(layer, /\s/)) {
+      if (part.toLowerCase() === "inset") inset = true
+      else if (LENGTH.test(part))
+        lengths.push(parseFloat(part) * (part.endsWith("rem") ? REM : 1))
+      else color.push(part)
+    }
     return {
       x: lengths[0] ?? 0,
       y: lengths[1] ?? 0,
       blur: lengths[2] ?? 0,
       spread: lengths[3] ?? 0,
-      color,
-      inset: /\binset\b/.test(rest),
+      color: color.join(" ") || "rgb(0 0 0 / 0.1)",
+      inset,
     }
   })
 }
@@ -286,8 +291,8 @@ export function formatShadow(layers: ShadowLayer[]) {
 
 const black: Rgba = { r: 0, g: 0, b: 0, a: 1 }
 
-/** A layer's opacity, 0 to 1. */
-export const shadowAlpha = (color: string) => (parseColor(color) ?? black).a
+/** A layer's opacity, 0 to 1, or null for a colour that can't be read. */
+export const shadowAlpha = (color: string) => parseColor(color)?.a ?? null
 
 /** The same colour at another opacity, written the way Nova writes it. */
 export const withAlpha = (color: string, a: number) =>
@@ -296,9 +301,11 @@ export const withAlpha = (color: string, a: number) =>
 const near = (a: number, b: number, tolerance: number) =>
   Math.abs(a - b) < tolerance
 
+// The published `parseColor` may not read every notation; then the text decides.
 function sameColor(a: string, b: string) {
-  const x = parseColor(a) ?? black
-  const y = parseColor(b) ?? black
+  const x = parseColor(a)
+  const y = parseColor(b)
+  if (!x || !y) return a === b
   return (
     near(x.r, y.r, 0.5) &&
     near(x.g, y.g, 0.5) &&

@@ -884,6 +884,78 @@ test.describe("Studio Advanced panel", () => {
     ).toHaveValue("30")
   })
 
+  test("a shadow keeps its colour in any notation", async ({ page }) => {
+    const tracked = trackErrors(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(studio)
+    await page.getByTestId("new-theme").click()
+    const written = {
+      "elevation-raised": "0 2px 4px 0 red",
+      "elevation-floating": "0 4px 8px 0 lab(29.2% 39.4 20)",
+    }
+    const data = await page.evaluate(async (written) => {
+      const { fresh } = await import("/src/draft.ts")
+      const base = fresh()
+      return { ...base, shape: { ...base.shape, ...written } }
+    }, written)
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "shadows.glaze.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({
+          format: "glaze-studio-theme",
+          version: 1,
+          name: "Shadows",
+          data,
+        })
+      ),
+    })
+    await expect(page.getByLabel("Theme name")).toHaveValue("Shadows")
+
+    const exported = async (values: string[]) => {
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: "Export" })
+        .click()
+      const dialog = page.getByRole("dialog")
+      for (const value of values)
+        await expect(dialog.locator("pre")).toContainText(value)
+      await page.keyboard.press("Escape")
+      await expect(dialog).toHaveCount(0)
+    }
+    await exported(Object.values(written))
+
+    await openTool(page, "Shape", "Shadows")
+    for (const [row, hex, value] of [
+      ["Raised", "FF0000", "0 2px 9px 0 red"],
+      ["Floating", "", "0 4px 9px 0 lab(29.2% 39.4 20)"],
+    ]) {
+      const layer = `${row} (light)`
+      await page
+        .getByRole("button", { name: `${row} (light)`, exact: true })
+        .click()
+      const code = page.getByRole("textbox", { name: `${layer}: colour` })
+      if (hex) await expect(code).toHaveValue(hex)
+      else await expect(code).not.toHaveValue("000000")
+      await page
+        .getByRole("spinbutton", { name: `${layer} Blur (px)` })
+        .fill("9")
+      await exported([value])
+    }
+
+    // A colour that can't be read is compared as written, never as black.
+    const same = await page.evaluate(async () => {
+      const { sameShape } = await import("/src/shape.ts")
+      return sameShape(
+        "elevation-raised",
+        "0 1px 2px var(--a)",
+        "0 1px 2px var(--b)"
+      )
+    })
+    expect(same).toBe(false)
+    tracked.expectNone()
+  })
+
   test("opens from the side panel, and a shadow edit changes the preview", async ({
     page,
   }) => {

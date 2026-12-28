@@ -74,6 +74,7 @@ export function ShadowItem({
 
       {layers.map((layer, index) => {
         const name = layers.length > 1 ? `${label}, layer ${index + 1}` : label
+        const alpha = shadowAlpha(layer.color)
         return (
           <div
             key={index}
@@ -94,7 +95,7 @@ export function ShadowItem({
                 // The field gives an opaque colour; the slider below sets the opacity.
                 onValueChange={(color) =>
                   update(index, {
-                    color: withAlpha(color, shadowAlpha(layer.color)),
+                    color: withAlpha(color, alpha ?? 1),
                   })
                 }
               />
@@ -150,18 +151,23 @@ export function ShadowItem({
               step={1}
               onCommit={(spread) => update(index, { spread })}
             />
-            <SliderField
-              name={name}
-              label="Opacity (%)"
-              hint="Shadow opacity, in percent"
-              value={Math.round(shadowAlpha(layer.color) * 100)}
-              min={0}
-              max={100}
-              step={1}
-              onCommit={(percent) =>
-                update(index, { color: withAlpha(layer.color, percent / 100) })
-              }
-            />
+            {/* Setting the opacity of an unread colour would replace it. */}
+            {alpha !== null && (
+              <SliderField
+                name={name}
+                label="Opacity (%)"
+                hint="Shadow opacity, in percent"
+                value={Math.round(alpha * 100)}
+                min={0}
+                max={100}
+                step={1}
+                onCommit={(percent) =>
+                  update(index, {
+                    color: withAlpha(layer.color, percent / 100),
+                  })
+                }
+              />
+            )}
           </div>
         )
       })}

@@ -16,12 +16,6 @@
 
 ## Open items
 
-- **T155** `bug` `low` **Studio's shadow editor misses some color notations**
-
-  The shadow parser in `apps/studio/src/shape.ts` does not match color names, `hwb()`, `lab()` or `lch()`, which `parseColor` reads since T147 (from reading the code, not tried).
-
-  Done when: a shadow written with `red` or `lab()` opens in the editor with its color and comes out unchanged.
-
 - **T156** `bug` `low` **A long Select value has no ellipsis**
 
   In a narrow `Select` a long value is cut with no ellipsis, and in right-to-left it loses its start, so "Pineapple" reads "eapple" (seen while building T141).
