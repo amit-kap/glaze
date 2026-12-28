@@ -247,13 +247,9 @@ function labToRgba(l: number, a: number, b: number, alpha: number): Rgba {
   }
 }
 
-// A channel of hwb(), lab() or lch(), where `none` paints as 0.
-const channelOrNone = (token: string | undefined, scale: number) =>
-  token === "none" ? 0 : channel(token, scale)
-
 // A hue in degrees, from any CSS angle unit.
 function hueDegrees(token: string | undefined): number | null {
-  const n = channelOrNone(token, 360)
+  const n = channel(token, 360)
   if (n === null) return null
   if (token?.endsWith("turn")) return n * 360
   if (token?.endsWith("grad")) return n * 0.9
@@ -270,8 +266,10 @@ const hex2 = (n: number) =>
     .toUpperCase()
 
 // A CSS number or percentage, as a 0-1 fraction when it ends in %.
+// `none` paints as 0.
 function channel(token: string | undefined, scale: number): number | null {
   if (token === undefined) return null
+  if (token === "none") return 0
   const pct = token.endsWith("%")
   const n = Number.parseFloat(token)
   if (Number.isNaN(n)) return null
@@ -306,6 +304,8 @@ export function parseColor(input: string): Rgba | null {
   const fn =
     /^(rgba?|hsla?|hwb|lab|lch|oklch|oklab|color)\(\s*([^)]+?)\s*\)$/.exec(text)
   if (!fn) return null
+  // The legacy comma syntax has no `none`.
+  if (fn[2].includes(",") && fn[2].includes("none")) return null
   const [body, alpha] = fn[2].split("/").map((s) => s.trim())
   const parts = body.split(/[\s,]+/).filter(Boolean)
   // Legacy comma syntax carries alpha as a fourth value.
@@ -320,7 +320,7 @@ export function parseColor(input: string): Rgba | null {
     return { r: clamp(r, 0, 255), g: clamp(g, 0, 255), b: clamp(b, 0, 255), a }
   }
   if (fn[1].startsWith("hsl")) {
-    const h = channel(p0, 360)
+    const h = hueDegrees(p0)
     const s = channel(p1, 100)
     const l = channel(p2, 100)
     if (h === null || s === null || l === null) return null
@@ -328,26 +328,26 @@ export function parseColor(input: string): Rgba | null {
   }
   if (fn[1] === "hwb") {
     const h = hueDegrees(p0)
-    const w = channelOrNone(p1, 100)
-    const b = channelOrNone(p2, 100)
+    const w = channel(p1, 100)
+    const b = channel(p2, 100)
     if (h === null || w === null || b === null) return null
-    return hwbToRgba(h, w, b, alpha === "none" ? 0 : a)
+    return hwbToRgba(h, w, b, a)
   }
   if (fn[1] === "lab") {
-    const l = channelOrNone(p0, 100)
-    const ab = channelOrNone(p1, 125)
-    const bb = channelOrNone(p2, 125)
+    const l = channel(p0, 100)
+    const ab = channel(p1, 125)
+    const bb = channel(p2, 125)
     if (l === null || ab === null || bb === null) return null
-    return labToRgba(l, ab, bb, alpha === "none" ? 0 : a)
+    return labToRgba(l, ab, bb, a)
   }
   if (fn[1] === "lch") {
-    const l = channelOrNone(p0, 100)
-    const c = channelOrNone(p1, 150)
+    const l = channel(p0, 100)
+    const c = channel(p1, 150)
     const h = hueDegrees(p2)
     if (l === null || c === null || h === null) return null
     const A = Math.max(c, 0) * Math.cos((h * Math.PI) / 180)
     const B = Math.max(c, 0) * Math.sin((h * Math.PI) / 180)
-    return labToRgba(l, A, B, alpha === "none" ? 0 : a)
+    return labToRgba(l, A, B, a)
   }
   if (fn[1] === "color") {
     // color(<space> r g b): parts[0] is the space, not a channel.
@@ -366,7 +366,7 @@ export function parseColor(input: string): Rgba | null {
   }
   const l = channel(p0, 100)
   const c = channel(p1, 0.4)
-  const h = channel(p2, 360)
+  const h = hueDegrees(p2)
   if (l === null || c === null || h === null) return null
   // A bare lightness is 0-1 in CSS oklch(); a percentage is 0-100.
   return oklchToRgba(p0.endsWith("%") ? l : l * 100, c, h, a)

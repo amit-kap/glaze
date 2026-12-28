@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T154** `bug` Some CSS colors are read wrong: `parseColor`, and so every color field, reads hues in `turn`, `rad` and `grad` and the word `none` in every notation, as the browser paints them.
 - **T153** `bug` Escape in a NumberField drops the focus: after Escape a `NumberField` shows the old value, selected, and keeps the focus.
 - **T152** `bug` Leaving a NumberField rounds an untouched value: focusing a `NumberField` and leaving it without an edit no longer reports a rounded value; 120.456 stays 120.456, with or without `measured`.
 - **T164** `ux` Side panel from A to Z: the showcase's side panel lists its sections, and the components in each, from A to Z, and a closed section points down and an open one up; the grid and the arrows keep their order.

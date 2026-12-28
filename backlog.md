@@ -10,12 +10,6 @@
 
 ## Open items
 
-- **T154** `bug` `low` **Some CSS colors are read wrong**
-
-  `parseColor` reads an angle in `turn` as degrees, so `hsl(0.5turn 100% 50%)` is red and not cyan, and gives null for `none`, as in `oklch(0.7 none 0)` (seen in the browser after T147).
-
-  Done when: `turn`, `rad` and `grad` angles and `none` give the color the browser paints.
-
 - **T155** `bug` `low` **Studio's shadow editor misses some color notations**
 
   The shadow parser in `apps/studio/src/shape.ts` does not match color names, `hwb()`, `lab()` or `lch()`, which `parseColor` reads since T147 (from reading the code, not tried).
