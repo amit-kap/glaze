@@ -50,7 +50,8 @@ const faults = (page: Page) =>
           }
         }
       }
-      if (content.scrollHeight > content.clientHeight)
+      // The content keeps its own height, so a toast can be too short for it.
+      if (content.offsetHeight > toast.clientHeight)
         found.push(`${index} content is clipped`)
       return [...new Set(found)]
     })
@@ -143,5 +144,70 @@ for (const dir of ["ltr", "rtl"] as const) {
         expect(now).toEqual(before)
       }
     })
+  })
+}
+
+/** A ResizeObserver loop is reported to the window only, not as a page error. */
+async function windowErrors(page: Page) {
+  await page.addInitScript(() => {
+    const errors: string[] = []
+    Object.assign(window, { errors })
+    window.addEventListener("error", (event) => errors.push(event.message))
+  })
+  return () =>
+    page.evaluate(() => (window as unknown as { errors: string[] }).errors)
+}
+
+const short = { title: "Saved", description: "Done" }
+const tall = { title: sentence, description: `${sentence} ${word}` }
+const middle = { title: "Saved", description: sentence }
+
+for (const [name, stack] of [
+  ["a short toast over a tall one", [tall, short]],
+  ["a tall toast over a short one", [short, tall]],
+  ["three toasts of different heights", [tall, short, middle]],
+] as const) {
+  test(`raises no error with ${name}`, async ({ page }) => {
+    const errors = await windowErrors(page)
+    await open(page, "ltr")
+    // The height the front toast has settled at, after its transition.
+    const settled = () =>
+      toasts(page)
+        .first()
+        .evaluate(async (node) => {
+          await Promise.all(node.getAnimations().map((a) => a.finished))
+          return node.getBoundingClientRect().height
+        })
+    const fill = async (toast: typeof short) => {
+      for (const [label, value] of Object.entries(toast))
+        await page
+          .getByRole("textbox", { name: new RegExp(`^${label}$`, "i") })
+          .fill(value)
+    }
+    for (const [index, toast] of stack.entries()) {
+      await fill(toast)
+      await show(page)
+      await expect(toasts(page)).toHaveCount(index + 1)
+      await settled()
+    }
+
+    await toasts(page).first().hover()
+    await expect(toasts(page).first()).toHaveAttribute("data-expanded")
+    await expect.poll(() => faults(page)).toEqual([])
+    await page.mouse.move(0, 0)
+    await expect(toasts(page).first()).not.toHaveAttribute("data-expanded")
+
+    // A toast's height still follows its text when that changes while open.
+    const before = await settled()
+    await toasts(page)
+      .first()
+      .locator('[data-slot="toast-description"]')
+      .evaluate(
+        (node, text) => (node.textContent = text),
+        `${tall.description} ${sentence}`
+      )
+    await expect.poll(settled).toBeGreaterThan(before)
+
+    expect(await errors()).toEqual([])
   })
 }

@@ -34,12 +34,6 @@
 
 ## Open items
 
-- **T159** `bug` `low` **Toasts of different heights raise a browser error**
-
-  Showing a short toast over a tall one raises "ResizeObserver loop completed with undelivered notifications" (seen in the browser after T143). Nothing looks wrong, but it fills error logs.
-
-  Done when: stacking a tall and a short toast raises no error.
-
 - **T160** `feat` `low` **Fields pass a description to screen readers**
 
   `NumberField`, `ColorField`, `FontFamilyPicker` and `FontWeightPicker` do not pass `aria-describedby` to the element that takes the focus; only `SelectTrigger` does. So a caller cannot say where an `inherited` value comes from (noticed in T140).

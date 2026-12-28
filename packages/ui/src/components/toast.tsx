@@ -99,14 +99,18 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
 
 function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
   return (
-    <ToastPrimitive.Content
-      data-slot="toast-content"
-      className={cn(
-        "flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-(--toast-duration) ease-enter data-behind:opacity-0 data-expanded:opacity-100",
-        className
-      )}
-      {...props}
-    />
+    // The content is observed for its height, so it must not take the toast's:
+    // this box does, and centres and clips it.
+    <div className="flex h-full flex-col justify-center overflow-clip">
+      <ToastPrimitive.Content
+        data-slot="toast-content"
+        className={cn(
+          "flex shrink-0 items-center gap-3 p-4 transition-opacity duration-(--toast-duration) ease-enter data-behind:opacity-0 data-expanded:opacity-100",
+          className
+        )}
+        {...props}
+      />
+    </div>
   )
 }
 
