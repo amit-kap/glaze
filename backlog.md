@@ -1,5 +1,11 @@
 ## Inbox
 
+- **T167** `ux` `low` **Escape in a NumberField closes its dialog**
+
+  Escape after typing in a `NumberField` inside a dialog puts the old value back and also closes the dialog, so undoing a typed number loses the place (seen in the browser while building T153; it was so before).
+
+  Done when: Escape with a typed number only restores it, and a second Escape closes the dialog.
+
 ---
 
 ## Open items
