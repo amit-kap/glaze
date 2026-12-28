@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T162** `chore` Add the verify skill: An agent that finishes a change tries it in the showcase or Studio, in a hidden browser, and looks at it before the commit.
 - **T149** `feat` Hide the opacity in color pickers (from Duet): `ColorPicker` takes `hideOpacity`, and on `ColorField` it now also removes the opacity from the picker, so every reported color is opaque. If you used it on a color whose opacity is set elsewhere, add that opacity back in `onValueChange`, as Studio's shadow editor now does.
 - **T146** `feat` Colors for marks over a design (from Duet): two new colors, `mark-1` (green) and `mark-2` (pink), stay the same in light and dark and show on white and on black, for marks drawn over a design or a photo.
 - **T151** `feat` Segments that arrows do not choose (from Duet): a `SegmentedControl` option can take `activation: "manual"`: an arrow key then only moves the focus onto it, and Space, Enter or a click chooses it, for a choice that opens something, such as a file dialog.
