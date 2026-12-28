@@ -265,7 +265,7 @@ Agents search this file for a number; they never read it whole.
 
 ## A measured number field
 
-96. `measured` is a prop and not a new call for every field: without it, leaving a number typed again must set nothing, as before. It covers the whole visit's end: a `measured` field also drops the `onValueCommitted(null)` of an emptied field and the rounding the primitive reports on leaving an untouched number (120.456 as 120.46). A number typed again is held to `min` and `max`, also when `value` itself is outside them.
+96. `measured` is a prop and not a new call for every field: without it, leaving a number typed again must set nothing, as before. It covers the whole visit's end: a `measured` field also drops the `onValueCommitted(null)` of an emptied field. The rounding the primitive reports on leaving an untouched number (120.456 as 120.46) is dropped in every field. A number typed again is held to `min` and `max`, also when `value` itself is outside them.
 
 ## A segmented control without a track
 

@@ -470,4 +470,40 @@ test.describe("NumberField measured", () => {
       await expect(field).toContainText("Fill")
     })
   }
+
+  for (const [how, finish] of [
+    ["Enter", enter],
+    ["leaving", leave],
+  ] as const) {
+    test(`without measured an untouched fraction is not rounded, on ${how}`, async ({
+      page,
+    }) => {
+      const { input, field } = await open(page, "Height without measured")
+      await expect(input).toHaveValue("120.46")
+      await input.focus()
+      await finish(input)
+      await expect(input).not.toBeFocused()
+      await expect(field).toHaveAttribute("data-calls", "")
+      await expect(input).toHaveValue("120.46")
+      // Typed, the shown number is a value like any other.
+      await type(input, "120.46")
+      await finish(input)
+      await expect(field).toHaveAttribute(
+        "data-calls",
+        "type:120.46 commit:120.46"
+      )
+    })
+  }
+
+  test("without measured a step from a fraction is one change", async ({
+    page,
+  }) => {
+    const { input, field } = await open(page, "Height without measured")
+    await input.press("ArrowUp")
+    await leave(input)
+    await expect(field).toHaveAttribute(
+      "data-calls",
+      "step:121.46 commit:121.46"
+    )
+  })
 })

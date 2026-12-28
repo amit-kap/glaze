@@ -18,8 +18,9 @@ import * as React from "react"
  * the number.
  *
  * A typed value is reported once, on Enter or when the field loses focus; Escape puts the
- * old value back. Steps and scrubs are reported as they happen, and `onValueCommitted`
- * says when the interaction is over, so a caller can treat a whole scrub as one change.
+ * old value back, and leaving without an edit reports nothing. Steps and scrubs are
+ * reported as they happen, and `onValueCommitted` says when the interaction is over, so a
+ * caller can treat a whole scrub as one change.
  * A `measured` value is shown but not set, so typing that same number is reported too.
  *
  * An empty field steps from `stepFrom`. A step or scrub also says how far it moved, as
@@ -61,8 +62,8 @@ type NumberFieldProps = Omit<
     /**
      * The value is shown but not set, such as the width a layer is drawn at: a typed and
      * entered number is reported even when it equals `value`, so the caller can set it.
-     * `onValueCommitted` follows once. A field that is left without an edit, emptied or
-     * given text that is not a number then reports nothing. Default false.
+     * `onValueCommitted` follows once. A field that is emptied or given text that is not a
+     * number then reports nothing. Default false.
      */
     measured?: boolean
     /** The interaction is over: the scrub was released, the key step made, the typed value entered. */
@@ -206,7 +207,7 @@ function NumberField({
         counted.current = null
         if (reason === "input-blur") {
           // The primitive also rounds an untouched number on leaving: that sets nothing.
-          if (measured && !edited.current) {
+          if (!edited.current) {
             details.cancel()
             return
           }

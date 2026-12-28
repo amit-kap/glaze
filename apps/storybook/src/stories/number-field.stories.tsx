@@ -231,6 +231,13 @@ export const Measured: Story = {
         shown={320}
         measured={false}
       />
+      <Shown
+        aria-label="Height without measured"
+        label="H"
+        word="Hug"
+        shown={120.456}
+        measured={false}
+      />
     </div>
   ),
 }

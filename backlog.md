@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T152** `bug` `medium` **Leaving a NumberField rounds an untouched value**
-
-  Clicking into a `NumberField` and leaving it without typing reports a rounded value: 120.456 becomes 120.46 with `reason: "type"` (seen while building T145; not with `measured`). A value changes though nobody edited it.
-
-  Done when: focusing and leaving a field with 120.456 does not call `onValueChange`.
-
 - **T153** `bug` `medium` **Escape in a NumberField drops the focus**
 
   After typing and pressing Escape the value comes back, but the focus goes to the page body, so the keyboard user loses their place (seen in the browser after T149).

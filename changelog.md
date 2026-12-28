@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T152** `bug` Leaving a NumberField rounds an untouched value: focusing a `NumberField` and leaving it without an edit no longer reports a rounded value; 120.456 stays 120.456, with or without `measured`.
 - **T164** `ux` Side panel from A to Z: the showcase's side panel lists its sections, and the components in each, from A to Z, and a closed section points down and an open one up; the grid and the arrows keep their order.
 - **T163** `ux` New Typography and Colors pages: the two showcase pages have no playground any more; Colors shows every color in light and dark with its values, and contrast tables, and Typography shows the families, the scale, the weights and a report set in them.
 - **T162** `chore` Add the verify skill: An agent that finishes a change tries it in the showcase or Studio, in a hidden browser, and looks at it before the commit.
