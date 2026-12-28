@@ -1,5 +1,9 @@
 ## Inbox
 
+---
+
+## Open items
+
 - **T152** `bug` `medium` **Leaving a NumberField rounds an untouched value**
 
   Clicking into a `NumberField` and leaving it without typing reports a rounded value: 120.456 becomes 120.46 with `reason: "type"` (seen while building T145; not with `measured`). A value changes though nobody edited it.
@@ -71,10 +75,6 @@
   `--destructive` text on `--muted` has a contrast of 4.38 in light, just under the 4.5 that small text needs (measured on the Colors page while building T163).
 
   Done when: destructive text has 4.5 or more on the background, card and muted colors in light and dark.
-
----
-
-## Open items
 
 ---
 
