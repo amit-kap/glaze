@@ -42,6 +42,12 @@
 
   Done when: the color code of a `ColorField` in a `Field` has the description of the `Field`, as `Input` does.
 
+- **T174** `ux` `low` **Hovered muted text is faint on muted**
+
+  Muted text on the hover fill over a `--muted` surface has a contrast of 4.21 in light, under the 4.5 needed; a darker text that passes everywhere would be a visible change (measured while building T161).
+
+  Done when: muted text has 4.5 or more on the hover fill over `--muted` in light and dark.
+
 ---
 
 ## Open items
