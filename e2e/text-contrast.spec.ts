@@ -81,3 +81,36 @@ for (const mode of ["light", "dark"]) {
     }
   })
 }
+
+// A chart mark is a graphic, so 3:1 is enough.
+test("chart colors have 3:1 or more on a card in dark, and light is as it was", async ({
+  page,
+}) => {
+  await page.goto(`${showcase}#/colors`)
+  await page.evaluate(() => {
+    for (const mode of ["light", "dark"]) {
+      const card = document.createElement("div")
+      card.className = `${mode} bg-card`
+      for (let n = 1; n <= 5; n++) {
+        const mark = document.createElement("span")
+        mark.dataset.mark = `${mode}-${n}`
+        mark.style.color = `var(--chart-${n})`
+        card.append(mark)
+      }
+      document.body.append(card)
+    }
+  })
+  const light: string[] = []
+  for (let n = 1; n <= 5; n++) {
+    const ratio = await textContrast(page.locator(`[data-mark="dark-${n}"]`))
+    expect(ratio, `chart-${n}`).toBeGreaterThanOrEqual(3)
+    light.push(
+      await page
+        .locator(`[data-mark="light-${n}"]`)
+        .evaluate((el) => getComputedStyle(el).color)
+    )
+  }
+  expect(light).toEqual(
+    [0.87, 0.556, 0.439, 0.371, 0.269].map((l) => `oklch(${l} 0 0)`)
+  )
+})

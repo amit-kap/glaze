@@ -74,7 +74,13 @@ const onlyTokens = (
 // these in a row nobody took over was never set, and follows Nova.
 const formerDefaults: Record<Mode, Record<string, Color>> = {
   light: { "muted-foreground": "oklch(0.54 0 0)" },
-  dark: {},
+  dark: {
+    "chart-1": "oklch(0.87 0 0)",
+    "chart-2": "oklch(0.556 0 0)",
+    "chart-3": "oklch(0.439 0 0)",
+    "chart-4": "oklch(0.371 0 0)",
+    "chart-5": "oklch(0.269 0 0)",
+  },
 }
 
 function followNova(

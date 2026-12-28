@@ -282,3 +282,7 @@ Agents search this file for a number; they never read it whole.
 ## ColorPicker in right-to-left
 
 100. `ColorPicker`'s sliders sit in a `DirectionProvider` of their own set to `ltr`, inside an element with `dir="ltr"`, and the channel fields' row is `dir="ltr"` too; the area is drawn with physical sides already. Reason: a color plane, its tracks and its channels are not text, and design tools do not mirror them. The sliders need both, since Base UI takes its keys and pointer from the provider and CSS takes the thumb's side from `dir`. The field labels and values start on the left with them. Not chosen: mirroring the gradients (a mirrored color space, and still wrong without a provider); `dir` on the whole picker (the select, eyedropper and swatches would stop following the page).
+
+## Chart colors in dark
+
+101. Nova's dark `--chart-1` to `--chart-5` are greys of lightness 0.93, 0.72, 0.65, 0.585 and 0.525; light keeps 0.87, 0.556, 0.439, 0.371 and 0.269. Contrast on a card: 14.63, 7.19, 5.54, 4.30 and 3.31, so each mark is 3:1 or more (3.01 or more on a popover). The order stays 1 lightest to 5 darkest, with a big step from 1 to 2, since most charts have two series. Neighbors from 2 on are about 1.3:1 apart: five greys that all pass on a card cannot be much further. Not chosen: even steps (0.94, 0.83, 0.72, 0.625, 0.525), which leave the two series of a chart hard to tell apart.

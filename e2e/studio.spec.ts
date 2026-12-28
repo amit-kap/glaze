@@ -1370,6 +1370,45 @@ test.describe("Studio Advanced panel", () => {
     expect(changes).toBe(0)
   })
 
+  test("a theme saved with Nova's former dark charts takes the new ones", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    const out = await page.evaluate(async () => {
+      const { fresh, sanitize } = await import("/src/draft.ts")
+      const { canonical, chartFrom, countChanges, defaults } =
+        await import("/src/theme.ts")
+      const charts = [1, 2, 3, 4, 5].map((n) => `chart-${n}`)
+      const former = [0.87, 0.556, 0.439, 0.371, 0.269].map((l) =>
+        canonical(`oklch(${l} 0 0)`)
+      )
+      const nova = structuredClone(fresh())
+      charts.forEach((token, i) => (nova.theme.dark[token] = former[i]!))
+      const loaded = sanitize(nova)
+      // A custom brand keeps the charts it makes.
+      const brand = canonical("oklch(0.6 0.2 250)")
+      const made = charts.map((token) => chartFrom("dark", token, brand))
+      const custom = structuredClone(fresh())
+      custom.theme.dark.brand = brand
+      charts.forEach((token, i) => (custom.theme.dark[token] = made[i]!))
+      const kept = sanitize(custom)
+      return {
+        nova: charts.map((token) => loaded.theme.dark[token]),
+        current: charts.map((token) => defaults.dark[token]),
+        changes: countChanges(loaded.theme),
+        unlinked: loaded.unlinked.dark,
+        made,
+        kept: charts.map((token) => kept.theme.dark[token]),
+        keptUnlinked: kept.unlinked.dark,
+      }
+    })
+    expect(out.nova).toEqual(out.current)
+    expect(out.changes).toBe(0)
+    expect(out.unlinked).toEqual([])
+    expect(out.kept).toEqual(out.made)
+    expect(out.keptUnlinked).toEqual([])
+  })
+
   test("resetting a Google body font forgets the weights it had", async ({
     page,
   }) => {
