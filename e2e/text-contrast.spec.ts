@@ -82,6 +82,34 @@ for (const mode of ["light", "dark"]) {
   })
 }
 
+for (const mode of ["light", "dark"]) {
+  test(`destructive text reads at 4.5:1 or more on the surfaces (${mode})`, async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/colors`)
+    await page.evaluate((mode) => {
+      for (const surface of ["background", "card", "muted"]) {
+        const box = document.createElement("div")
+        box.className = mode
+        box.style.background = `var(--${surface})`
+        const text = document.createElement("span")
+        text.dataset.surface = surface
+        text.className = "text-destructive"
+        text.textContent = "Delete"
+        box.append(text)
+        document.body.append(box)
+      }
+    }, mode)
+    for (const surface of ["background", "card", "muted"]) {
+      const ratio = await textContrast(
+        page.locator(`[data-surface="${surface}"]`)
+      )
+      console.log(`destructive on ${surface} ${mode}: ${ratio.toFixed(2)}:1`)
+      expect(ratio, surface).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+}
+
 // A chart mark is a graphic, so 3:1 is enough.
 test("chart colors have 3:1 or more on a card in dark, and light is as it was", async ({
   page,

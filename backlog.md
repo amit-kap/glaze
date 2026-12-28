@@ -70,12 +70,6 @@
 
 ## Open items
 
-- **T166** `ux` `low` **Destructive text is faint on muted**
-
-  `--destructive` text on `--muted` has a contrast of 4.38 in light, just under the 4.5 that small text needs (measured on the Colors page while building T163).
-
-  Done when: destructive text has 4.5 or more on the background, card and muted colors in light and dark.
-
 ---
 
 ## Needs input

@@ -73,7 +73,10 @@ const onlyTokens = (
 // Values Nova has since changed. A saved theme holds every colour, so one of
 // these in a row nobody took over was never set, and follows Nova.
 const formerDefaults: Record<Mode, Record<string, Color>> = {
-  light: { "muted-foreground": "oklch(0.54 0 0)" },
+  light: {
+    "muted-foreground": "oklch(0.54 0 0)",
+    destructive: "oklch(0.577 0.245 27.325)",
+  },
   dark: {
     "chart-1": "oklch(0.87 0 0)",
     "chart-2": "oklch(0.556 0 0)",
@@ -89,7 +92,7 @@ function followNova(
   mode: Mode
 ) {
   for (const [token, former] of Object.entries(formerDefaults[mode]))
-    if (!unlinked.includes(token) && sameColor(theme[token], former))
+    if (!unlinked.includes(token) && sameColor(theme[token], canonical(former)))
       theme[token] = defaults[mode][token]
   return theme
 }

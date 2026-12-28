@@ -1336,16 +1336,17 @@ test.describe("Studio Advanced panel", () => {
     expect(out.darkArea).toBe(out.nova)
   })
 
-  test("a theme saved with Nova's former muted text shows no change", async ({
+  test("a theme saved with Nova's former text colors shows no change", async ({
     page,
   }) => {
     await page.goto(studio)
     await page.evaluate(async (key) => {
       const { fresh } = await import("/src/draft.ts")
       const { canonical } = await import("/src/theme.ts")
-      // A saved theme holds every colour, so it kept the value Nova had then.
+      // A saved theme holds every colour, so it kept the values Nova had then.
       const old = structuredClone(fresh())
       old.theme.light["muted-foreground"] = canonical("oklch(0.54 0 0)")
+      old.theme.light.destructive = canonical("oklch(0.577 0.245 27.325)")
       localStorage.setItem(key, JSON.stringify(old))
       localStorage.setItem(
         "glaze-studio-library-v1",
