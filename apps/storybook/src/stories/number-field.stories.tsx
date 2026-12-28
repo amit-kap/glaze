@@ -165,7 +165,7 @@ function Both() {
 export const Delta: Story = { render: () => <Both /> }
 
 // Shows a number that is not set, such as the size a layer is drawn at, until one is
-// entered. `data-calls` lists what the field reported.
+// entered. `data-calls` lists what the field reported, `data-focus` its focus and blur.
 function Shown({
   shown,
   word,
@@ -182,10 +182,18 @@ function Shown({
   const [set, setSet] = useState<number | null>(null)
   const [calls, setCalls] = useState<string[]>([])
   const log = (call: string) => setCalls((current) => [...current, call])
+  const [focus, setFocus] = useState<string[]>([])
+  const see = (event: string) => setFocus((current) => [...current, event])
   return (
-    <div className="w-40" data-calls={calls.join(" ")}>
+    <div
+      className="w-40"
+      data-calls={calls.join(" ")}
+      data-focus={focus.join(" ")}
+    >
       <NumberField
         {...props}
+        onFocus={() => see("focus")}
+        onBlur={() => see("blur")}
         value={set ?? shown}
         measured={measured && set === null}
         unit={set === null ? word : undefined}

@@ -507,3 +507,93 @@ test.describe("NumberField measured", () => {
     )
   })
 })
+
+test.describe("NumberField Escape", () => {
+  const stories = async (page: Page, name: string) => {
+    await page.goto(`${showcase}#/number-field/stories`)
+    const input = page.getByLabel(name, { exact: true })
+    await expect(input).toBeVisible()
+    return input
+  }
+  /** The old value is back, all of it selected, and the field still has the focus. */
+  const restored = async (input: Locator, value: string) => {
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue(value)
+    await expect
+      .poll(() =>
+        input.evaluate((node: HTMLInputElement) =>
+          node.value.slice(node.selectionStart!, node.selectionEnd!)
+        )
+      )
+      .toBe(value)
+  }
+  const edits = [
+    ["typing", (input: Locator) => input.pressSequentially("55")],
+    ["emptying", (input: Locator) => input.press("Backspace")],
+    ["letters", (input: Locator) => input.pressSequentially("abc")],
+    ["a sign alone", (input: Locator) => input.pressSequentially("-")],
+  ] as const
+
+  for (const [name, shown] of [
+    ["Fill width", "320"],
+    ["Height without measured", "120.46"],
+  ] as const) {
+    for (const [how, edit] of edits) {
+      test(`keeps the focus after ${how}, ${name}`, async ({ page }) => {
+        const input = await stories(page, name)
+        const field = page.locator("[data-calls]").filter({ has: input })
+        await input.focus()
+        await edit(input)
+        await input.press("Escape")
+        await restored(input, shown)
+        await input.press("Escape")
+        await restored(input, shown)
+        await expect(field).toHaveAttribute("data-focus", "focus")
+        await input.press("Tab")
+        await expect(input).not.toBeFocused()
+        await expect(field).toHaveAttribute("data-focus", "focus blur")
+        await expect(field).toHaveAttribute("data-calls", "")
+        await expect(input).toHaveValue(shown)
+      })
+    }
+
+    test(`takes a new number after it, ${name}`, async ({ page }) => {
+      const input = await stories(page, name)
+      const field = page.locator("[data-calls]").filter({ has: input })
+      await input.focus()
+      await input.pressSequentially("55")
+      await input.press("Escape")
+      await input.pressSequentially("7")
+      await expect(input).toHaveValue("7")
+      await input.press("Enter")
+      await expect(field).toHaveAttribute("data-calls", "type:7 commit:7")
+    })
+  }
+
+  for (const [how, edit] of edits) {
+    test(`shows the placeholder again after ${how}`, async ({ page }) => {
+      const input = await stories(page, "Drawn width")
+      const field = page.locator("div.w-40").filter({ has: input })
+      await expect(field).toHaveCount(1)
+      await input.focus()
+      await edit(input)
+      await input.press("Escape")
+      await restored(input, "")
+      await expect(input).toHaveAttribute("placeholder", "Fill")
+      await input.press("Tab")
+      await expect(input).toHaveValue("")
+      await expect(field).not.toHaveAttribute("data-committed")
+    })
+  }
+
+  test("keeps the focus in a field with an action", async ({ page }) => {
+    const input = await stories(page, "Width without a unit")
+    await input.focus()
+    await input.pressSequentially("5")
+    await input.press("Escape")
+    await restored(input, "123456789.25")
+    // The action is still the next stop.
+    await input.press("Tab")
+    await expect(page.locator("button:focus")).toHaveAccessibleName("Reset")
+  })
+})

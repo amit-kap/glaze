@@ -18,9 +18,9 @@ import * as React from "react"
  * the number.
  *
  * A typed value is reported once, on Enter or when the field loses focus; Escape puts the
- * old value back, and leaving without an edit reports nothing. Steps and scrubs are
- * reported as they happen, and `onValueCommitted` says when the interaction is over, so a
- * caller can treat a whole scrub as one change.
+ * old value back, selected, and keeps the focus. Leaving without an edit reports nothing.
+ * Steps and scrubs are reported as they happen, and `onValueCommitted` says when the
+ * interaction is over, so a caller can treat a whole scrub as one change.
  * A `measured` value is shown but not set, so typing that same number is reported too.
  *
  * An empty field steps from `stepFrom`. A step or scrub also says how far it moved, as
@@ -147,7 +147,7 @@ function NumberField({
   ...props
 }: NumberFieldProps) {
   // The primitive keeps the text being typed to itself. Starting it afresh is how the
-  // shown value is put back after Escape, or after the field was emptied.
+  // shown value is put back after Escape.
   const [revision, setRevision] = React.useState(0)
   const restore = () => setRevision((current) => current + 1)
   // An emptied field needs only another render for the primitive to show the value
@@ -155,6 +155,13 @@ function NumberField({
   const [, redraw] = React.useReducer((count: number) => count + 1, 0)
   const hasAction = hasHoverAction(hoverAction)
   const input = React.useRef<HTMLInputElement>(null)
+  // The new input takes the focus of the one it replaces, before anything is painted.
+  const refocusing = React.useRef(false)
+  React.useLayoutEffect(() => {
+    if (!refocusing.current) return
+    input.current?.focus({ preventScroll: true })
+    refocusing.current = false
+  }, [revision])
   const scrubbing = React.useRef(false)
   // What the last step of an empty field came to. The primitive commits its own number.
   const counted = React.useRef<number | null>(null)
@@ -316,6 +323,8 @@ function NumberField({
           // A number that fits stays on the side the field around it starts from.
           className="h-full min-w-0 flex-1 bg-transparent px-1.5 [text-align:-webkit-match-parent] text-body tabular-nums outline-none not-placeholder-shown:[direction:ltr] group-data-[size=xs]/number-field:text-caption placeholder:text-muted-foreground supports-[text-align:match-parent]:[text-align:match-parent]"
           onFocus={(event) => {
+            // To the caller the focus never left.
+            if (refocusing.current) event.stopPropagation()
             edited.current = false
             reported.current = false
             event.currentTarget.select()
@@ -338,6 +347,7 @@ function NumberField({
               // Leave without entering what was typed.
               event.preventDefault()
               edited.current = false
+              refocusing.current = true
               restore()
             }
           }}

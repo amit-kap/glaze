@@ -4,12 +4,6 @@
 
 ## Open items
 
-- **T153** `bug` `medium` **Escape in a NumberField drops the focus**
-
-  After typing and pressing Escape the value comes back, but the focus goes to the page body, so the keyboard user loses their place (seen in the browser after T149).
-
-  Done when: after Escape the field shows the old value and still has the focus.
-
 - **T154** `bug` `low` **Some CSS colors are read wrong**
 
   `parseColor` reads an angle in `turn` as degrees, so `hsl(0.5turn 100% 50%)` is red and not cyan, and gives null for `none`, as in `oklch(0.7 none 0)` (seen in the browser after T147).
