@@ -92,7 +92,7 @@ test.describe("Icon line width", () => {
     page,
   }) => {
     await page.goto(`${showcase}#/accordion/stories`)
-    const chevron = page.locator("svg.lucide-chevron-down:visible").first()
+    const chevron = page.locator("main svg.lucide-chevron-down:visible").first()
     await expect(chevron).toBeVisible()
     expect(
       await chevron.evaluate((svg) => [
@@ -109,7 +109,7 @@ test.describe("Icon line width", () => {
 
   test("set, the drawn line is that width at every size", async ({ page }) => {
     await page.goto(`${showcase}#/accordion/stories`)
-    const chevron = page.locator("svg.lucide-chevron-down:visible").first()
+    const chevron = page.locator("main svg.lucide-chevron-down:visible").first()
     await expect(chevron).toBeVisible()
     await setStroke(page, "1.25px")
     for (const size of [12, 14, 16, 24, 48])

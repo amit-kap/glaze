@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronUpIcon } from "lucide-react"
+import { ChevronDownIcon } from "lucide-react"
 
 import {
   Collapsible,
@@ -30,8 +30,17 @@ const SELECTED =
 const page = (id: string) => FOUNDATIONS.find((entry) => entry.id === id)!
 const TOP = [
   [page("introduction"), { id: null, name: "Showcase" }],
-  [page("typography"), page("colors")],
+  [page("colors"), page("typography")],
 ]
+
+// The panel goes from A to Z, to look a name up; the grid keeps its own order,
+// which fits its cells together.
+const TREE = SECTIONS.map(({ title }) => ({
+  title,
+  components: GRID.filter(({ section }) => section === title).sort((a, b) =>
+    a.name.localeCompare(b.name, "en")
+  ),
+})).sort((a, b) => a.title.localeCompare(b.title, "en"))
 
 // A Sidebar's side is physical, so in right-to-left the panel has to be told to
 // stand on the right, where the layout leaves its room.
@@ -116,7 +125,7 @@ export function SidePanel({
           </React.Fragment>
         ))}
         <SidebarSeparator />
-        {SECTIONS.map(({ title }, index) => (
+        {TREE.map(({ title, components }, index) => (
           <Collapsible
             key={title}
             open={opened.has(title)}
@@ -133,38 +142,34 @@ export function SidePanel({
                   className="h-control-lg font-medium"
                 >
                   <span>{title}</span>
-                  <ChevronUpIcon className="ms-auto transition-transform duration-(--duration-moderate) group-data-open/section:rotate-180" />
+                  <ChevronDownIcon className="ms-auto transition-transform duration-(--duration-moderate) group-data-open/section:rotate-180" />
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
             <CollapsibleContent>
               <SidebarGroupContent className="pb-2">
                 <SidebarMenu>
-                  {GRID.filter(({ section }) => section === title).map(
-                    ({ id, name }) => (
-                      <SidebarMenuItem key={id}>
-                        <SidebarMenuButton
-                          isActive={activeId === id}
-                          className={cn("text-muted-foreground", SELECTED)}
-                          onClick={close}
-                          render={
-                            <a
-                              href={`#/${id}`}
-                              aria-current={
-                                activeId === id ? "page" : undefined
-                              }
-                            />
-                          }
-                        >
-                          <span className="min-w-0 flex-1">
-                            <span className="block transition-transform duration-(--duration-moderate) ease-standard group-hover/menu-item:translate-x-1 motion-reduce:transition-none rtl:group-hover/menu-item:-translate-x-1">
-                              {name}
-                            </span>
+                  {components.map(({ id, name }) => (
+                    <SidebarMenuItem key={id}>
+                      <SidebarMenuButton
+                        isActive={activeId === id}
+                        className={cn("text-muted-foreground", SELECTED)}
+                        onClick={close}
+                        render={
+                          <a
+                            href={`#/${id}`}
+                            aria-current={activeId === id ? "page" : undefined}
+                          />
+                        }
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block transition-transform duration-(--duration-moderate) ease-standard group-hover/menu-item:translate-x-1 motion-reduce:transition-none rtl:group-hover/menu-item:-translate-x-1">
+                            {name}
                           </span>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    )
-                  )}
+                        </span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </CollapsibleContent>

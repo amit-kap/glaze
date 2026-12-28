@@ -1,5 +1,5 @@
-// Every component, by section, in the order of the grid, the side panel, the
-// arrows and search. Kept free of imports, so the home page and the tests can
+// Every component, by section, in the order of the grid, the arrows and
+// search; the side panel sorts them from A to Z. Kept free of imports, so the home page and the tests can
 // read it without loading any component.
 
 const sections = [

@@ -225,15 +225,23 @@ test.describe("Showcase", () => {
         nodes.map((node) => node.getAttribute("data-section")!)
       )
     expect(titles).toHaveLength(9)
-    // Every section starts closed, under the top pages.
-    await expect(panel.getByRole("button")).toHaveText(titles)
+    // Every section starts closed, under the top pages, from A to Z.
+    await expect(panel.getByRole("button")).toHaveText(titles.sort())
     await expect(panel.getByRole("link")).toHaveText([
       "Introduction",
       "Showcase",
-      "Typography",
       "Colors",
+      "Typography",
     ])
     await expect(current).toHaveText("Showcase")
+
+    const inputs = panel.getByRole("button", { name: "Inputs" })
+    await inputs.click()
+    const names = panel.locator("a[href]").filter({ visible: true })
+    await expect(names).toHaveCount(4 + 15)
+    const listed = (await names.allTextContents()).slice(4)
+    expect(listed).toEqual([...listed].sort())
+    await inputs.click()
 
     const overlays = panel.getByRole("button", { name: "Overlays" })
     await overlays.click()
