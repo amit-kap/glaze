@@ -48,6 +48,12 @@
 
   Done when: muted text has 4.5 or more on the hover fill over `--muted` in light and dark.
 
+- **T175** `ux` `low` **An open quiet select looks closed**
+
+  An open quiet `SelectTrigger` has no fill once the pointer leaves it, while `docs/prd.md` says that open controls keep the hover fill (measured while building T161).
+
+  Done when: an open quiet `SelectTrigger` keeps the hover fill, as an open menu button does.
+
 ---
 
 ## Open items
