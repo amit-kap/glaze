@@ -54,6 +54,12 @@
 
   Done when: an open quiet `SelectTrigger` keeps the hover fill, as an open menu button does.
 
+- **T176** `ux` `low` **Charts made from a brand color fade**
+
+  With a custom brand color Studio mixes chart colors 2 to 5 into the background, so they almost disappear: with a blue brand the fifth has a contrast of 1.01 on a dark card and 1.24 on a light one (measured while building T165).
+
+  Done when: with any of the brand colors Studio offers, each of the five chart colors has 3 or more on the card in light and dark.
+
 ---
 
 ## Open items
