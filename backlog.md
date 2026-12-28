@@ -16,12 +16,6 @@
 
 ## Open items
 
-- **T156** `bug` `low` **A long Select value has no ellipsis**
-
-  In a narrow `Select` a long value is cut with no ellipsis, and in right-to-left it loses its start, so "Pineapple" reads "eapple" (seen while building T141).
-
-  Done when: a long value ends in an ellipsis and shows its start in both directions.
-
 - **T157** `bug` `low` **The color picker is half mirrored in right-to-left**
 
   In right-to-left the hue and opacity thumbs mirror but their gradients do not, so a thumb sits over the wrong color, and the channel fields run B, G, R (seen in T149's screenshots, made without a `DirectionProvider`).
