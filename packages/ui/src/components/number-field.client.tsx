@@ -96,7 +96,7 @@ type NumberFieldProps = Omit<
      * Mutes the number: the value is inherited, not set here. It is only a look, and the
      * field edits as usual, so drop it once the value is the field's own. Colour does not
      * reach a screen reader: also say where the value comes from, for example in a tooltip
-     * or in `aria-label`.
+     * or with `aria-describedby`, which goes to the text field.
      */
     inherited?: boolean
     /** Names the field for assistive tech. The label is often a single letter or an icon. */
@@ -142,6 +142,7 @@ function NumberField({
   format = DEFAULT_FORMAT,
   disabled = false,
   inherited = false,
+  "aria-describedby": ariaDescribedby,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   ...props
@@ -315,6 +316,7 @@ function NumberField({
           ref={input}
           data-slot="number-field-input"
           aria-label={ariaLabel}
+          aria-describedby={ariaDescribedby}
           aria-invalid={ariaInvalid}
           placeholder={placeholder}
           // A number reads left to right in any language, also while it is typed, so

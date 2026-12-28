@@ -262,3 +262,88 @@ for (const mode of ["light", "dark"]) {
     ).toHaveCSS("color", muted)
   })
 }
+
+// Where an inherited value comes from: the caller's description is on what Tab reaches.
+const described: [
+  page: string,
+  story: string,
+  target: string,
+  description: string,
+][] = [
+  ...["Width", "Inherited width"].map(
+    (name, at): [string, string, string, string] => [
+      "number-field",
+      "Inherited",
+      `input[aria-label="${name}"]`,
+      at ? "From the frame" : "",
+    ]
+  ),
+  [
+    "number-field",
+    "HoverAction",
+    'input[aria-label="Width"] >> nth=0',
+    "From the frame",
+  ],
+  [
+    "color-field",
+    "Inherited",
+    'input[aria-label="Inherited fill colour"]',
+    "From the frame",
+  ],
+  [
+    "color-field",
+    "Inherited",
+    'input[aria-label="Inherited fill colour: opacity"]',
+    "From the frame",
+  ],
+  ["color-field", "Inherited", 'input[aria-label="Fill colour"]', ""],
+  // The end word stays in the description, before the caller's.
+  [
+    "color-field",
+    "EndAdornment",
+    'input[aria-label="Inherited colour"]',
+    "Default From the theme",
+  ],
+  [
+    "color-field",
+    "HoverAction",
+    'input[aria-label="Variable colour"]',
+    "Mixed From the theme",
+  ],
+  ...["font-family-picker", "font-weight-picker"].flatMap(
+    (slot): [string, string, string, string][] => [
+      ["font-picker", "Inherited", `[data-slot="${slot}"] >> nth=0`, ""],
+      [
+        "font-picker",
+        "Inherited",
+        `[data-slot="${slot}"] >> nth=1`,
+        "From the text style",
+      ],
+      [
+        "font-picker",
+        "HoverAction",
+        `[data-slot="${slot}"] >> nth=0`,
+        "From the text style",
+      ],
+    ]
+  ),
+]
+
+for (const [id, name, selector, description] of described) {
+  test(`${id} ${name} ${selector} is described on focus`, async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto(`${showcase}#/${id}/stories`)
+    const story = page.locator(`[data-story="${name}"]`)
+    const target = story.locator(selector)
+    await expect(target).toBeVisible()
+    // Tab from the field before it, so the focus is a keyboard's.
+    await target.focus()
+    await page.keyboard.press("Shift+Tab")
+    await page.keyboard.press("Tab")
+    await expect(target).toBeFocused()
+    await expect(target).toHaveAccessibleDescription(description)
+    if (!description)
+      await expect(target).not.toHaveAttribute("aria-describedby")
+    errors.expectNone()
+  })
+}

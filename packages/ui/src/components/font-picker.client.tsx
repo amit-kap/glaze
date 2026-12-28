@@ -78,8 +78,8 @@ type FontFamilyPickerProps = {
   /**
    * Mutes the shown value: it is inherited, not set here. It is only a look, and the
    * picker works as usual, so drop it once the value is its own. Colour does not reach a
-   * screen reader: also say where the value comes from, for example in a tooltip or in
-   * `aria-label`.
+   * screen reader: also say where the value comes from, for example in a tooltip or with
+   * `aria-describedby`.
    */
   inherited?: boolean
   /**
@@ -91,6 +91,8 @@ type FontFamilyPickerProps = {
    */
   hoverAction?: React.ReactNode
   "aria-label"?: string
+  /** Ids of text that describes the picker; it goes to the trigger. */
+  "aria-describedby"?: string
   /** With `hoverAction`, the layout classes go to its wrapper, as on `SelectTrigger`. */
   className?: string
 } & (
@@ -128,6 +130,7 @@ function FontFamilyPicker({
   inherited = false,
   hoverAction,
   "aria-label": ariaLabel = "Font family",
+  "aria-describedby": ariaDescribedby,
   className,
 }: FontFamilyPickerProps) {
   const offered = useMemo(() => {
@@ -180,6 +183,7 @@ function FontFamilyPicker({
         <ComboboxTrigger
           data-slot="font-family-picker"
           aria-label={ariaLabel}
+          aria-describedby={ariaDescribedby}
           disabled={disabled}
           data-inherited={inherited ? "" : undefined}
           className={cn(TRIGGER_CLASS, inherited && fieldInherited)}
@@ -351,8 +355,8 @@ type FontWeightPickerProps = {
   /**
    * Mutes the shown value: it is inherited, not set here. It is only a look, and the
    * picker works as usual, so drop it once the value is its own. Colour does not reach a
-   * screen reader: also say where the value comes from, for example in a tooltip or in
-   * `aria-label`.
+   * screen reader: also say where the value comes from, for example in a tooltip or with
+   * `aria-describedby`.
    */
   inherited?: boolean
   /**
@@ -364,6 +368,8 @@ type FontWeightPickerProps = {
    */
   hoverAction?: React.ReactNode
   "aria-label"?: string
+  /** Ids of text that describes the picker; it goes to the trigger. */
+  "aria-describedby"?: string
   /** With `hoverAction`, the layout classes go to its wrapper, as on `SelectTrigger`. */
   className?: string
 }
@@ -381,6 +387,7 @@ function FontWeightPicker({
   inherited = false,
   hoverAction,
   "aria-label": ariaLabel = "Font weight",
+  "aria-describedby": ariaDescribedby,
   className,
 }: FontWeightPickerProps) {
   const items = useMemo(() => {
@@ -407,6 +414,7 @@ function FontWeightPicker({
         inherited={inherited}
         hoverAction={hoverAction}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedby}
         className={cn("w-full min-w-0", className)}
       >
         <SelectValue placeholder={placeholder} />

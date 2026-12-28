@@ -40,12 +40,6 @@
 
 ## Open items
 
-- **T160** `feat` `low` **Fields pass a description to screen readers**
-
-  `NumberField`, `ColorField`, `FontFamilyPicker` and `FontWeightPicker` do not pass `aria-describedby` to the element that takes the focus; only `SelectTrigger` does. So a caller cannot say where an `inherited` value comes from (noticed in T140).
-
-  Done when: `aria-describedby` on each of the four is on its focusable element.
-
 - **T161** `ux` `low` **Quiet select text is faint on hover**
 
   The muted text of a quiet `SelectTrigger` on its hover fill has a contrast of 4.46 in light, just under the 4.5 needed (measured while building T141).

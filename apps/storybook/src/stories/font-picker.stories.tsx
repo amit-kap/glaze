@@ -120,21 +120,31 @@ export const Grouped: Story = {
   },
 }
 
-// The same values, set here and inherited.
+// The same values, set here and inherited. A description says to a screen reader where
+// they come from.
 export const Inherited: Story = {
   render: () => (
     <div className="flex w-64 flex-col gap-2">
+      <span id="font-picker-inherited-source" hidden>
+        From the text style
+      </span>
       {[false, true].map((inherited) => (
         <div key={String(inherited)} className="flex gap-1">
           <FontFamilyPicker
             families={FAMILIES}
             value="Georgia"
             inherited={inherited}
+            aria-describedby={
+              inherited ? "font-picker-inherited-source" : undefined
+            }
             onValueChange={() => {}}
           />
           <FontWeightPicker
             value={500}
             inherited={inherited}
+            aria-describedby={
+              inherited ? "font-picker-inherited-source" : undefined
+            }
             onValueChange={() => {}}
             className="w-28"
           />
@@ -155,10 +165,12 @@ function ResetPickers({ disabled }: { disabled?: boolean }) {
       <RotateCcwIcon />
     </Button>
   )
+  const source = disabled ? undefined : "font-picker-action-source"
   return (
     <div className="flex gap-1">
       <FontFamilyPicker
         aria-label={disabled ? "Disabled family" : "Font family"}
+        aria-describedby={source}
         families={[long, ...FAMILIES]}
         value={family}
         onValueChange={setFamily}
@@ -167,6 +179,7 @@ function ResetPickers({ disabled }: { disabled?: boolean }) {
       />
       <FontWeightPicker
         aria-label={disabled ? "Disabled weight" : "Font weight"}
+        aria-describedby={source}
         value={weight}
         onValueChange={setWeight}
         disabled={disabled}
@@ -180,6 +193,9 @@ function ResetPickers({ disabled }: { disabled?: boolean }) {
 export const HoverAction: Story = {
   render: () => (
     <div className="flex w-64 flex-col gap-2">
+      <span id="font-picker-action-source" hidden>
+        From the text style
+      </span>
       <ResetPickers />
       <ResetPickers disabled />
     </div>

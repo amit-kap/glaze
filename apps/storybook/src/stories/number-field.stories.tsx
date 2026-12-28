@@ -281,10 +281,14 @@ export const SizeDefault: Story = sizeStory("default")
 
 export const SizeLarge: Story = sizeStory("lg")
 
-// The same value, set here and inherited: only the number is muted.
+// The same value, set here and inherited: only the number is muted. A description says
+// to a screen reader where it comes from.
 export const Inherited: Story = {
   render: () => (
     <div className="flex gap-4">
+      <span id="number-field-inherited-source" hidden>
+        From the frame
+      </span>
       {[false, true].map((inherited) => (
         <Controlled
           key={String(inherited)}
@@ -292,6 +296,9 @@ export const Inherited: Story = {
           label="W"
           unit="px"
           inherited={inherited}
+          aria-describedby={
+            inherited ? "number-field-inherited-source" : undefined
+          }
           value={120}
           onValueChange={() => {}}
         />
@@ -329,7 +336,10 @@ function WithReset(props: Partial<React.ComponentProps<typeof NumberField>>) {
 export const HoverAction: Story = {
   render: () => (
     <div className="flex w-32 flex-col gap-2">
-      <WithReset size="xs" />
+      <span id="number-field-action-source" hidden>
+        From the frame
+      </span>
+      <WithReset size="xs" aria-describedby="number-field-action-source" />
       <WithReset size="default" />
       <WithReset size="lg" />
       <WithReset unit={undefined} aria-label="Width without a unit" />

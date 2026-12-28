@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T160** `feat` Fields pass a description to screen readers: `aria-describedby` on `NumberField`, `ColorField`, `FontFamilyPicker` and `FontWeightPicker` now reaches the element that takes the focus, so a screen reader can say where an `inherited` value comes from.
 - **T159** `bug` Toasts of different heights raise a browser error: stacking toasts of different heights raises no ResizeObserver error, and a toast now eases to its new height instead of jumping. `ToastContent` has a box around it that centres and clips it.
 - **T158** `bug` The smallest select chevron ignores its size: at size `xs` the chevron and the clear icon of a `Combobox` are 12px, like the chevron of `Select`; they were 16px.
 - **T157** `bug` The color picker is half mirrored in right-to-left: in right-to-left the hue and opacity tracks of `ColorPicker` run left to right, so each thumb sits on its own color, and the channel fields read R, G, B, then opacity.

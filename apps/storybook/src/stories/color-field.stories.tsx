@@ -108,8 +108,12 @@ export const Disabled: Story = {
 export const EndAdornment: Story = {
   render: () => (
     <div className="flex w-56 flex-col gap-2">
+      <span id="color-field-end-source" hidden>
+        From the theme
+      </span>
       <ColorField
         aria-label="Inherited colour"
+        aria-describedby="color-field-end-source"
         value="#FFFFFF"
         endAdornment="Default"
         onValueChange={() => {}}
@@ -173,9 +177,13 @@ export const Format: Story = {
 }
 
 // The same value, set here and inherited: the code and the opacity's number are muted.
+// A description says to a screen reader where the colour comes from.
 export const Inherited: Story = {
   render: () => (
     <div className="flex w-56 flex-col gap-2">
+      <span id="color-field-inherited-source" hidden>
+        From the frame
+      </span>
       <ColorField
         aria-label="Fill colour"
         value="#0C8CE9CC"
@@ -185,6 +193,7 @@ export const Inherited: Story = {
         aria-label="Inherited fill colour"
         value="#0C8CE9CC"
         inherited
+        aria-describedby="color-field-inherited-source"
         onValueChange={() => {}}
       />
     </div>
@@ -221,9 +230,13 @@ function WithReset({
 export const HoverAction: Story = {
   render: () => (
     <div className="flex w-56 flex-col gap-2">
+      <span id="color-field-action-source" hidden>
+        From the theme
+      </span>
       <WithReset initial="#D92D20" />
       <WithReset
         aria-label="Variable colour"
+        aria-describedby="color-field-action-source"
         initial="var(--muted-foreground)"
         endAdornment="Mixed"
       />

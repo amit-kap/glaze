@@ -87,7 +87,8 @@ type ColorFieldProps = Omit<
    * Mutes the hex code and the opacity's number: the colour is inherited, not set here.
    * It is only a look, and the field edits as usual, so drop it once the value is the
    * field's own. Colour does not reach a screen reader: also say where the value comes
-   * from, for example in `endAdornment`, which describes the text field, or in a tooltip.
+   * from, for example in `endAdornment`, which describes the text field, in a tooltip or
+   * with `aria-describedby`, which goes to the text field and the opacity field.
    */
   inherited?: boolean
   /** Names the colour, for example "Fill colour". */
@@ -120,6 +121,7 @@ function ColorField({
   hideOpacity = false,
   disabled = false,
   inherited = false,
+  "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   ...props
@@ -221,7 +223,10 @@ function ColorField({
           spellCheck={false}
           disabled={disabled}
           aria-invalid={ariaInvalid}
-          aria-describedby={hasEnd ? endId : undefined}
+          aria-describedby={
+            [hasEnd && endId, describedBy].filter(Boolean).join(" ") ||
+            undefined
+          }
           placeholder={placeholder}
           value={draft ?? shown}
           // A colour reads left to right in any language, so a long one shows its start.
@@ -280,6 +285,7 @@ function ColorField({
           unit="%"
           min={0}
           max={100}
+          aria-describedby={describedBy}
           aria-invalid={ariaInvalid}
           disabled={disabled || color === null}
           value={color ? Math.round(color.a * 100) : null}
