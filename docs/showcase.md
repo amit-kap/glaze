@@ -12,10 +12,17 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 
 ## Foundation pages
 
-- One scroll in the same 896px column as a component page.
+- One scroll. Introduction is in the same 896px column as a component page; the column of Colors and Typography is up to 1280px wide.
 - Introduction: what Glaze is, install, use and theme, each command with a copy button.
-- Colors: the theme's color tokens as swatches, in surfaces, text, actions, lines, status and charts.
-- Typography: the families, sizes and weights, each on a sample sentence.
+- Colors and Typography have no playground: no preview, no controls and no settings in the address. Each is a list of named sections, with a sentence or two under each title on what the section is for.
+- Under its title, Colors says that these are the default colors of Nova. It has the sections Surfaces, Fills, Text, Lines, Status, Charts, Marks and Contrast.
+- Each color token is a tile: a swatch split into a light half and a dark half, whatever the page's mode, the token name (`--primary`) and its hex values, light then dark, or one when they are the same. A fill carries "Aa" in the text color that goes on it, a text color is shown as text and a line color as a line.
+- A click on a tile copies the token name. The tile's name reads "Copied --primary" for 1.5 seconds.
+- Contrast has two tables, Light and Dark: text colors as rows, surfaces as columns. Each cell has the ratio, written in the text color on the surface, and the WCAG level (AAA, AA, AA Large or Fail).
+- Typography has the sections Families, Scale, Weights and In use.
+- Families has a panel each for Sans, Heading and Mono: a large "Aa", the font's name, its class and the alphabet.
+- Scale has the six sizes, largest first, each with a sample, its class, its size and line height in pixels read from the page (`24 / 32`) and what it is for.
+- Weights has a panel each for 400, 500 and 600, with the class. In use is a short report set in the real styles, with the class of each line beside it.
 
 ## Grid page
 
@@ -35,7 +42,7 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 
 ## Playground page
 
-Every component, and the Typography and Colors foundation pages. Chart, Data Table, Density, Surface Levels, Typeset and the other pages that are not in the grid are component pages as above.
+Every component but the ones named here. Chart, Data Table, Density, Surface Levels, Typeset and the other pages that are not in the grid are component pages as above.
 
 - The page column is up to 1280px wide.
 - Title row, description and import line as on a component page. Then the playground: a framed preview, at least 480px high, with a 280px panel of controls beside it, which stays in view while the preview and code scroll past. The panel moves under the preview when the column is narrower than 768px, as on phones.
@@ -45,7 +52,6 @@ Every component, and the Typography and Colors foundation pages. Chart, Data Tab
 - A playground page has no Variants, Sizes, States or Compositions; its stories stay in Storybook. On the dev server only, `#/<id>/stories` shows them in the showcase, for the tests.
 - Button: variant, size, icon only, disabled, loading, label and icon. "Icon only" takes the matching icon size and shows only the icon, named by the label.
 - Tabs: 2 to 8 tabs, a label pattern (`Tab {n}`), orientation, variant, size and icon.
-- Typography: the sample text, family, size, weight, color (main or muted), alignment and max width. It has no back button or arrows; the specimens stay under the playground.
 - Overlays start closed and open from a trigger in the preview. The Toast page mounts its own toaster and fires from a button.
 - The Sidebar preview is contained in its frame: it takes the frame's height, keeps no cookie and has no keyboard shortcut, so the side panel beside it is never touched.
 - A preview's links go nowhere, so the address keeps the settings.
@@ -53,7 +59,6 @@ Every component, and the Typography and Colors foundation pages. Chart, Data Tab
 - Editor panel previews keep their values to themselves: nothing they change reaches the page's theme.
 - Resizable, Scroll Area, Message Scroller, the pickers and the other previews work as in an app. Message Scroller has a button that adds a message.
 - Select and Combobox offer a fixed list of fruits. Combobox is single choice only.
-- Colors: a sample card (heading, text, button, badge) with its background, text and accent picked from fixed token classes, and the contrast of the text and the accent as badges. The swatches stay under the playground.
 - One spec per page in `apps/showcase/src/playground/specs/<id>.tsx`: its controls with their defaults, the preview and the code. Adding the file makes the page a playground.
 
 ## Search

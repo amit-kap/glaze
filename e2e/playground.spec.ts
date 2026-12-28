@@ -131,34 +131,6 @@ test.describe("Playground", () => {
     tracked.expectNone()
   })
 
-  test("Typography takes its classes from the controls", async ({ page }) => {
-    const tracked = trackErrors(page)
-    await page.goto(`${showcase}#/typography?size=text-display&color=red`)
-    const { preview, controls, code } = parts(page)
-    const sample = preview.locator("p")
-    await expect(sample).toHaveClass(/text-display/)
-    await expect(sample).toHaveClass(/text-foreground/)
-
-    await controls.getByRole("radio", { name: "Muted" }).click()
-    await expect(sample).toHaveClass(/text-muted-foreground/)
-    await expect(sample).toHaveClass(/text-display/)
-    await expect(code).toHaveText(
-      '<p className="text-display text-muted-foreground">The quick brown fox jumps over the lazy dog</p>'
-    )
-    await choose(page, "Max width", "Narrow")
-    await choose(page, "Weight", "Strong")
-    await expect(sample).toHaveCSS("max-width", "240px")
-    await expect(sample).toHaveCSS("font-weight", "600")
-    await expect(code).toContainText(
-      "font-strong text-muted-foreground max-w-60"
-    )
-    await controls.getByRole("button", { name: "Reset" }).click()
-    await expect(page).toHaveURL(`${showcase}#/typography`)
-    // The specimens stay below.
-    await expect(page.getByRole("region", { name: "Families" })).toBeVisible()
-    tracked.expectNone()
-  })
-
   test("the controls sit beside the preview, or under it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(`${showcase}#/button`)
@@ -225,23 +197,6 @@ test.describe("Playground", () => {
     await ticks.click()
     await expect(preview.locator("[data-slot=slider-ticks] i")).toHaveCount(5)
     await expect(code).toContainText("ticks")
-  })
-
-  test("Colors shows the contrast of what is picked", async ({ page }) => {
-    const tracked = trackErrors(page)
-    await page.goto(`${showcase}#/colors`)
-    const { preview, code } = parts(page)
-    const levels = preview.getByText(/^(AAA|AA|AA Large|Fail)$/)
-    await expect(levels).toHaveCount(2)
-    await expect(levels.first()).toHaveText("AAA")
-    // Text filled with its own background's color cannot be read.
-    await choose(page, "Background", "Primary")
-    await choose(page, "Text", "On fill")
-    await expect(levels.first()).toHaveText("AAA")
-    await choose(page, "Text", "Main")
-    await expect(levels.first()).toHaveText("Fail")
-    await expect(code).toContainText('className="bg-primary text-foreground"')
-    tracked.expectNone()
   })
 
   // How each overlay is opened from its preview, and what then shows.

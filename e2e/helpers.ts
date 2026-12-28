@@ -4,7 +4,7 @@ import { expect, type Locator, type Page } from "@playwright/test"
 
 const specs = resolve(process.cwd(), "apps/showcase/src/playground/specs")
 
-/** Every page with a playground, the foundation pages among them. */
+/** Every page with a playground. */
 export const playgroundPages = readdirSync(specs)
   .map((file) => file.replace(".tsx", ""))
   .sort()

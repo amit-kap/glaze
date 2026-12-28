@@ -29,3 +29,10 @@
 @utility font-wordmark {
   font-weight: 700;
 }
+
+/* The big letters on the Typography page: a picture of the font, not a size
+   of the scale. */
+@utility text-specimen {
+  font-size: 3.5rem;
+  line-height: 1;
+}

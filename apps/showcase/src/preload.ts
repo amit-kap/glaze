@@ -8,7 +8,6 @@ function preload(hash: string) {
   const [id] = routeOf(hash)
   const pending: Promise<unknown>[] = []
   if (findPage(id)) pending.push(loadComponent(id))
-  // Colors and Typography have a playground too, without being components.
   if (hasPlayground(id)) pending.push(loadPlayground(id))
   // A load that fails is reported on the page, by its error boundary.
   return Promise.allSettled(pending)

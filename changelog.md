@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T163** `ux` New Typography and Colors pages: the two showcase pages have no playground any more; Colors shows every color in light and dark with its values, and contrast tables, and Typography shows the families, the scale, the weights and a report set in them.
 - **T162** `chore` Add the verify skill: An agent that finishes a change tries it in the showcase or Studio, in a hidden browser, and looks at it before the commit.
 - **T149** `feat` Hide the opacity in color pickers (from Duet): `ColorPicker` takes `hideOpacity`, and on `ColorField` it now also removes the opacity from the picker, so every reported color is opaque. If you used it on a color whose opacity is set elsewhere, add that opacity back in `onValueChange`, as Studio's shadow editor now does.
 - **T146** `feat` Colors for marks over a design (from Duet): two new colors, `mark-1` (green) and `mark-2` (pink), stay the same in light and dark and show on white and on black, for marks drawn over a design or a photo.

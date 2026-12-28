@@ -277,6 +277,110 @@ test.describe("Showcase", () => {
     tracked.expectNone()
   })
 
+  for (const [id, regions] of [
+    [
+      "colors",
+      [
+        "Surfaces",
+        "Fills",
+        "Text",
+        "Lines",
+        "Status",
+        "Charts",
+        "Marks",
+        "Contrast",
+      ],
+    ],
+    ["typography", ["Families", "Scale", "Weights", "In use"]],
+  ] as const) {
+    test(`the ${id} page has its sections, no playground and no sideways scroll`, async ({
+      page,
+    }) => {
+      const tracked = trackErrors(page)
+      await page.goto(`${showcase}#/${id}`)
+      const sections = page.locator("main section[aria-label]")
+      await expect(sections).toHaveCount(regions.length)
+      for (const [index, name] of regions.entries())
+        await expect(sections.nth(index)).toHaveAccessibleName(name)
+      await expect(page.getByTestId("playground")).toHaveCount(0)
+
+      await page.setViewportSize({ width: 375, height: 800 })
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+        )
+        .toBeLessThanOrEqual(0)
+      tracked.expectNone()
+    })
+  }
+
+  test("a color tile shows light and dark in both modes, and copies its token", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+    await page.goto(`${showcase}#/colors`)
+    for (const [mode, className] of [
+      ["light", ""],
+      ["dark", "dark"],
+    ] as const) {
+      await page.emulateMedia({ colorScheme: mode })
+      await expect(page.locator("html")).toHaveClass(className)
+      await expect(page.locator('[data-swatch="background"]')).toHaveCSS(
+        "background-color",
+        "oklch(1 0 0)"
+      )
+      await expect(page.locator('[data-swatch-dark="background"]')).toHaveCSS(
+        "background-color",
+        "oklch(0.145 0 0)"
+      )
+    }
+
+    const copy = page.getByRole("button", {
+      name: "Copy --primary",
+      exact: true,
+    })
+    await copy.click()
+    await expect(
+      page.getByRole("button", { name: "Copied --primary", exact: true })
+    ).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "--primary"
+    )
+    // The name goes back.
+    await expect(copy).toBeVisible()
+    tracked.expectNone()
+  })
+
+  test("the contrast tables give a level for every pair", async ({ page }) => {
+    const tracked = trackErrors(page)
+    await page.goto(`${showcase}#/colors`)
+    for (const name of ["Light", "Dark"]) {
+      const cells = page.getByRole("table", { name }).locator("tbody td")
+      await expect(cells.first()).toBeVisible()
+      for (const text of await cells.allTextContents())
+        expect(text).toMatch(/\d+\.\d{2}.*(AAA|AA Large|AA|Fail)/)
+    }
+    tracked.expectNone()
+  })
+
+  test("the type scale shows the sizes read from the page", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.goto(`${showcase}#/typography`)
+    // the innermost part that holds both: the row of this size alone
+    const row = page
+      .getByRole("region", { name: "Scale" })
+      .locator("*")
+      .filter({ has: page.getByText("text-display", { exact: true }) })
+      .filter({ has: page.getByText("24 / 32", { exact: true }) })
+      .last()
+    await expect(row).toBeVisible()
+    await expect(row).not.toContainText("text-heading")
+    tracked.expectNone()
+  })
+
   test("in right-to-left the side panel sits beside the content, not on it", async ({
     page,
   }) => {
@@ -338,10 +442,12 @@ test.describe("Showcase", () => {
           document.documentElement.dataset.placeholder = "shown"
       }).observe(document, { childList: true, subtree: true })
     )
-    for (const id of ["button", "chart", "colors", "typography"]) {
-      const content = page
-        .getByTestId(id === "chart" ? "story-group" : "playground")
-        .first()
+    for (const [id, content] of [
+      ["button", page.getByTestId("playground")],
+      ["chart", page.getByTestId("story-group").first()],
+      ["colors", page.getByRole("region", { name: "Surfaces" })],
+      ["typography", page.getByRole("region", { name: "Scale" })],
+    ] as const) {
       // A first visit, so the dev server has compiled what the reload asks for.
       await page.goto(`${showcase}#/${id}`)
       await expect(content).toBeVisible()
@@ -359,11 +465,16 @@ test.describe("Showcase", () => {
     page,
   }) => {
     const tracked = trackErrors(page)
-    const content = page.getByTestId("playground")
+    const playground = page.getByTestId("playground")
+    const surfaces = page.getByRole("region", { name: "Surfaces" })
     // A first visit to each, so the dev server has compiled what a click asks.
-    for (const id of ["button", "button-group", "colors"]) {
+    for (const [id, content] of [
+      ["button", playground],
+      ["button-group", playground],
+      ["colors", surfaces],
+    ] as const) {
       await page.goto(`${showcase}#/${id}`)
-      await expect(content.first()).toBeVisible()
+      await expect(content).toBeVisible()
     }
     // A new document: the clicks below are its first to these pages.
     await page.goto("about:blank")
@@ -375,14 +486,26 @@ test.describe("Showcase", () => {
     )
     await page.goto(showcase)
     const heading = page.getByRole("heading", { level: 1 })
-    for (const [link, title] of [
-      [page.getByRole("link", { name: "Button", exact: true }), "Button"],
-      [page.getByRole("link", { name: "Next: Button Group" }), "Button Group"],
-      [page.getByRole("link", { name: "Colors", exact: true }), "Colors"],
+    for (const [link, title, content] of [
+      [
+        page.getByRole("link", { name: "Button", exact: true }),
+        "Button",
+        playground,
+      ],
+      [
+        page.getByRole("link", { name: "Next: Button Group" }),
+        "Button Group",
+        playground,
+      ],
+      [
+        page.getByRole("link", { name: "Colors", exact: true }),
+        "Colors",
+        surfaces,
+      ],
     ] as const) {
       await link.first().click()
       await expect(heading).toHaveText(title)
-      await expect(content.first()).toBeVisible()
+      await expect(content).toBeVisible()
     }
     await expect(page.locator("html")).not.toHaveAttribute(
       "data-placeholder",
