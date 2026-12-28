@@ -60,6 +60,18 @@
 
   Done when: the text has 4.5 or more on the hover fill in light and dark.
 
+- **T165** `ux` `low` **Dark chart colors fade into the card**
+
+  Nova's chart colors are the same in light and dark, so on a dark card `--chart-5` has a contrast of 1.18, `--chart-4` 1.73 and `--chart-3` 2.29, and the fifth series almost disappears (seen on the Colors page while building T163).
+
+  Done when: each of the five chart colors has 3 or more on the card in dark, and light looks as before.
+
+- **T166** `ux` `low` **Destructive text is faint on muted**
+
+  `--destructive` text on `--muted` has a contrast of 4.38 in light, just under the 4.5 that small text needs (measured on the Colors page while building T163).
+
+  Done when: destructive text has 4.5 or more on the background, card and muted colors in light and dark.
+
 ---
 
 ## Open items
