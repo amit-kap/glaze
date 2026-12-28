@@ -24,6 +24,12 @@
 
   Done when: the color under the middle of the thumb is within 2 degrees of the value along the whole track.
 
+- **T171** `ux` `low` **Remove icons in small chips are large**
+
+  At size `xs` the remove icons in the chips of a `Combobox` are 16px beside caption text, while the other icons at that size are 12px (measured while building T158).
+
+  Done when: at `xs` a chip's remove icon is 12px and still easy to hit, and the other sizes look as before.
+
 ---
 
 ## Open items
