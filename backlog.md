@@ -16,12 +16,6 @@
 
 ## Open items
 
-- **T157** `bug` `low` **The color picker is half mirrored in right-to-left**
-
-  In right-to-left the hue and opacity thumbs mirror but their gradients do not, so a thumb sits over the wrong color, and the channel fields run B, G, R (seen in T149's screenshots, made without a `DirectionProvider`).
-
-  Done when: in right-to-left, with a `DirectionProvider`, each thumb sits on its own color and the channels read R, G, B.
-
 - **T158** `bug` `low` **The smallest select chevron ignores its size**
 
   `select.tsx` and `combobox.tsx` have the class `size-(--icon-size).5`, which is not valid, so the chevron at size `xs` does not get the size meant for it (from reading the code after T141).

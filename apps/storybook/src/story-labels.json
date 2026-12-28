@@ -735,6 +735,10 @@
       "label": "Without the preview",
       "code": "hidePreview"
     },
+    "RightToLeft": {
+      "label": "Right to left",
+      "code": "dir=\"rtl\""
+    },
     "Controlled": {
       "label": "Controlled value",
       "code": "onValueChange"

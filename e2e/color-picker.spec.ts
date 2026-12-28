@@ -288,3 +288,80 @@ test.describe("ColorField without opacity", () => {
     tracked.expectNone()
   })
 })
+
+test.describe("ColorPicker in right-to-left", () => {
+  /** The hue of the screen pixel at a point, in degrees. */
+  const hueAt = async (page: Page, x: number, y: number) => {
+    const shot = await page.screenshot({ clip: { x, y, width: 1, height: 1 } })
+    return page.evaluate(async (data) => {
+      const blob = await (await fetch(`data:image/png;base64,${data}`)).blob()
+      const context = new OffscreenCanvas(1, 1).getContext("2d")!
+      context.drawImage(await createImageBitmap(blob), 0, 0)
+      const [r, g, b] = context.getImageData(0, 0, 1, 1).data
+      const max = Math.max(r, g, b)
+      const d = max - Math.min(r, g, b)
+      const h =
+        max === r ? (g - b) / d : max === g ? 2 + (b - r) / d : 4 + (r - g) / d
+      return (h * 60 + 360) % 360
+    }, shot.toString("base64"))
+  }
+
+  for (const provider of [true, false]) {
+    test(`runs a color left to right, ${provider ? "with" : "without"} a DirectionProvider`, async ({
+      page,
+    }) => {
+      const tracked = trackErrors(page)
+      await stories(page)
+      // The select's popup is drawn in the body, outside the story's `dir`.
+      await page.evaluate(() => (document.documentElement.dir = "rtl"))
+      const picker = provider
+        ? page.locator('[dir="rtl"] > [data-slot="color-picker"]')
+        : page.locator('[data-slot="color-picker"]').first()
+      await picker.scrollIntoViewIfNeeded()
+      if (!provider) await chooseFormat(page, picker, "RGB")
+
+      const box = async (locator: Locator) => (await locator.boundingBox())!
+
+      for (const [index, name, max] of [
+        [0, "Hue", 360],
+        [1, "Opacity", 100],
+      ] as const) {
+        const slider = picker.getByRole("slider", { name })
+        const track = picker.locator('[data-slot="slider-track"]').nth(index)
+        const thumb = picker.locator('[data-slot="slider-thumb"]').nth(index)
+        for (const at of [0.2, 0.8]) {
+          const { x, y, width, height } = await box(track)
+          await page.mouse.click(x + width * at, y + height / 2)
+          const handle = await box(thumb)
+          const middle = handle.x + handle.width / 2
+          expect(Math.abs(middle - x - width * at)).toBeLessThan(2)
+          const value = Number(await slider.getAttribute("aria-valuenow"))
+          expect(Math.abs(value / max - at)).toBeLessThan(0.05)
+          if (name !== "Hue") continue
+          await thumb.evaluate((el: HTMLElement) => (el.style.opacity = "0"))
+          // A thumb stops half its width short of each end of the track.
+          const under = await hueAt(page, middle, y + height / 2)
+          expect(Math.abs(under - value)).toBeLessThan(12)
+          await thumb.evaluate((el: HTMLElement) => (el.style.opacity = ""))
+        }
+        const before = await box(thumb)
+        const value = Number(await slider.getAttribute("aria-valuenow"))
+        for (let i = 0; i < 5; i++) await slider.press("ArrowRight")
+        await expect(slider).toHaveAttribute("aria-valuenow", `${value + 5}`)
+        expect((await box(thumb)).x).toBeGreaterThan(before.x)
+      }
+
+      const xs = []
+      for (const name of ["R", "G", "B", "Opacity"])
+        xs.push(
+          (await box(picker.getByRole("textbox", { name, exact: true }))).x
+        )
+      expect(xs).toEqual([...xs].sort((a, b) => a - b))
+
+      // The rest of the picker still follows the page.
+      await picker.getByRole("combobox", { name: "Colour format" }).click()
+      await expect(page.getByRole("listbox")).toHaveCSS("direction", "rtl")
+      tracked.expectNone()
+    })
+  }
+})

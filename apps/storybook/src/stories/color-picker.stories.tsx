@@ -1,6 +1,7 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { ColorPicker } from "@amit-kap/glaze/components/color-picker"
+import { DirectionProvider } from "@amit-kap/glaze/components/direction"
 
 // Glaze's own component; the format switcher and eyedropper follow the colour
 // picker at https://www.fluidfunctionalism.com/docs/color-picker.
@@ -104,6 +105,18 @@ export const HideOpacity: Story = {
 // For a caller that already shows the colour beside the picker.
 export const WithoutPreview: Story = {
   args: { defaultValue: "oklch(55% 0.2 260)", hidePreview: true },
+}
+
+// The area, the tracks and the channel fields still read left to right.
+export const RightToLeft: Story = {
+  args: { defaultValue: "rgb(107 151 255 / 0.5)", defaultFormat: "rgb" },
+  render: (args) => (
+    <DirectionProvider direction="rtl">
+      <div dir="rtl">
+        <ColorPicker {...args} />
+      </div>
+    </DirectionProvider>
+  ),
 }
 
 // --- Controlled -----------------------------------------------------------

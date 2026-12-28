@@ -187,7 +187,8 @@
       "WithOpacity",
       "HideOpacity",
       "Swatches",
-      "WithoutPreview"
+      "WithoutPreview",
+      "RightToLeft"
     ],
     "Compositions": ["Controlled"]
   },

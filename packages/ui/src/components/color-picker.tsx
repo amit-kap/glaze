@@ -20,6 +20,7 @@ import {
 import { Button } from "@amit-kap/glaze/components/button"
 import { Card, CardContent } from "@amit-kap/glaze/components/card"
 import { ColorSwatch } from "@amit-kap/glaze/components/color-swatch"
+import { DirectionProvider } from "@amit-kap/glaze/components/direction"
 import { Input } from "@amit-kap/glaze/components/input"
 import {
   Select,
@@ -307,35 +308,39 @@ function ColorPicker({
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <Slider
-            aria-label="Hue"
-            min={0}
-            max={360}
-            step={1}
-            value={[hsva.h]}
-            onValueChange={(v) =>
-              commit({ ...hsva, h: Array.isArray(v) ? v[0] : v })
-            }
-            className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--picker-hue-track)]!"
-          />
-          {!hideOpacity && (
+        {/* A colour is not text, so its tracks run left to right in any
+            language. The sliders take their direction from the provider. */}
+        <DirectionProvider direction="ltr">
+          <div dir="ltr" className="flex min-w-0 flex-1 flex-col gap-3">
             <Slider
-              aria-label="Opacity"
+              aria-label="Hue"
               min={0}
-              max={100}
+              max={360}
               step={1}
-              value={[Math.round(hsva.a * 100)]}
+              value={[hsva.h]}
               onValueChange={(v) =>
-                commit({ ...hsva, a: (Array.isArray(v) ? v[0] : v) / 100 })
+                commit({ ...hsva, h: Array.isArray(v) ? v[0] : v })
               }
-              style={{
-                ["--alpha-track" as string]: `linear-gradient(to right, transparent, ${solid})`,
-              }}
-              className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:bg-transparent! **:data-[slot=slider-track]:bg-checker! **:data-[slot=slider-track]:[--checker-over:var(--alpha-track)]"
+              className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:[background:var(--picker-hue-track)]!"
             />
-          )}
-        </div>
+            {!hideOpacity && (
+              <Slider
+                aria-label="Opacity"
+                min={0}
+                max={100}
+                step={1}
+                value={[Math.round(hsva.a * 100)]}
+                onValueChange={(v) =>
+                  commit({ ...hsva, a: (Array.isArray(v) ? v[0] : v) / 100 })
+                }
+                style={{
+                  ["--alpha-track" as string]: `linear-gradient(to right, transparent, ${solid})`,
+                }}
+                className="**:data-[slot=slider-range]:bg-transparent! **:data-[slot=slider-track]:h-2.5! **:data-[slot=slider-track]:bg-transparent! **:data-[slot=slider-track]:bg-checker! **:data-[slot=slider-track]:[--checker-over:var(--alpha-track)]"
+              />
+            )}
+          </div>
+        </DirectionProvider>
         {!hidePreview && (
           <ColorSwatch
             data-slot="color-picker-preview"
@@ -396,6 +401,8 @@ function ColorPicker({
 
         {showFields && (
           <div
+            // R, G, B in that order, and a hex code's `#` in front.
+            dir="ltr"
             className={cn(
               "grid items-end gap-1.5",
               format === "hex"

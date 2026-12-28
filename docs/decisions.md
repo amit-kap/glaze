@@ -278,3 +278,7 @@ Agents search this file for a number; they never read it whole.
 ## Colors for marks over a design
 
 99. `--mark-1` is `oklch(0.52 0.13 150)` and `--mark-2` is `oklch(0.68 0.27 340)`, the same in light and dark, since what lies under a mark does not change with the theme. Contrast on white and black: 5.19 and 4.05, 3.31 and 6.34. The two differ in lightness so they stay apart for red-green color blindness (OKLab distance x100: 43 in normal sight, 21 simulated deuteranopia, 22 protanopia). Not chosen: Duet's `oklch(0.68 0.17 155)`, which has 2.67 on white and is outside sRGB. Named `mark`, since `--overlay` is the dialog's scrim. A theme sets them per mode like any color, so to keep one value it sets both.
+
+## ColorPicker in right-to-left
+
+100. `ColorPicker`'s sliders sit in a `DirectionProvider` of their own set to `ltr`, inside an element with `dir="ltr"`, and the channel fields' row is `dir="ltr"` too; the area is drawn with physical sides already. Reason: a color plane, its tracks and its channels are not text, and design tools do not mirror them. The sliders need both, since Base UI takes its keys and pointer from the provider and CSS takes the thumb's side from `dir`. The field labels and values start on the left with them. Not chosen: mirroring the gradients (a mirrored color space, and still wrong without a provider); `dir` on the whole picker (the select, eyedropper and swatches would stop following the page).
