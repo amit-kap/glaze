@@ -37,9 +37,10 @@ const Combobox = ComboboxPrimitive.Root
 type ComboboxSize = "xs" | "default" | "lg"
 
 // The icon buttons inside the field follow its size: a step under the field at
-// `xs` (so they sit inside its border), a default button at `lg`.
+// `xs` (so they sit inside its border), a default button at `lg`. At `xs` their
+// text is caption, like the field's, so their icons are sized for it.
 const fieldButtonSize =
-  "group-data-[size=xs]/input-group:size-[calc(var(--control-xs)-var(--space))] group-data-[size=lg]/input-group:size-control-md"
+  "group-data-[size=xs]/input-group:size-[calc(var(--control-xs)-var(--space))] group-data-[size=xs]/input-group:text-caption group-data-[size=lg]/input-group:size-control-md"
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
@@ -60,7 +61,7 @@ function ComboboxTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="group-data-[size=xs]/input-group:size-(--icon-size).5 pointer-events-none size-(--icon-size) text-muted-foreground" />
+      <ChevronDownIcon className="pointer-events-none size-(--icon-size) text-muted-foreground" />
     </ComboboxPrimitive.Trigger>
   )
 }
@@ -73,7 +74,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
       className={cn(fieldButtonSize, className)}
       {...props}
     >
-      <XIcon className="pointer-events-none size-(--icon-size) group-data-[size=xs]/input-group:size-(--icon-size)" />
+      <XIcon className="pointer-events-none size-(--icon-size)" />
     </ComboboxPrimitive.Clear>
   )
 }

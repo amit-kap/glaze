@@ -28,12 +28,6 @@
 
 ## Open items
 
-- **T158** `bug` `low` **The smallest select chevron ignores its size**
-
-  `select.tsx` and `combobox.tsx` have the class `size-(--icon-size).5`, which is not valid, so the chevron at size `xs` does not get the size meant for it (from reading the code after T141).
-
-  Done when: the chevron at `xs` has a valid size class, and the two match.
-
 - **T159** `bug` `low` **Toasts of different heights raise a browser error**
 
   Showing a short toast over a tall one raises "ResizeObserver loop completed with undelivered notifications" (seen in the browser after T143). Nothing looks wrong, but it fills error logs.

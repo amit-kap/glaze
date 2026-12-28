@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T158** `bug` The smallest select chevron ignores its size: at size `xs` the chevron and the clear icon of a `Combobox` are 12px, like the chevron of `Select`; they were 16px.
 - **T157** `bug` The color picker is half mirrored in right-to-left: in right-to-left the hue and opacity tracks of `ColorPicker` run left to right, so each thumb sits on its own color, and the channel fields read R, G, B, then opacity.
 - **T156** `bug` A long Select value has no ellipsis: a long `Select` value that is only text ends in an ellipsis and shows its start in both directions; beside an icon, wrap the text in `<span dir="auto" className="truncate">`. In right-to-left a value such as "12 – 14" now reads in that order.
 - **T155** `bug` Studio's shadow editor misses some color notations: Studio's shadow editor reads a shadow color in any notation, such as `red` or `lab()`, and keeps it as written; a color it cannot read shows no opacity control.

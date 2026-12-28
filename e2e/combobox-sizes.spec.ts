@@ -166,3 +166,31 @@ test("Combobox chips entry makes room for what is typed", async ({ page }) => {
     await page.keyboard.press("Escape")
   }
 })
+
+// The field's icons follow its text: caption at `xs`, body above. The Sizes row
+// shows the clear button, so its chevron is hidden and read as a computed width.
+for (const density of ["comfortable", "compact"] as const) {
+  test(`Combobox icons are the size of Select's chevron, ${density}`, async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/combobox/stories`)
+    await page.evaluate(
+      (d) => document.documentElement.setAttribute("data-density", d),
+      density
+    )
+    await expect(page.getByTestId("sizes-xs")).toBeVisible()
+    for (const size of sizes) {
+      const want = size === "xs" ? "12px" : "16px"
+      const got = await page.getByTestId(`sizes-${size}`).evaluate((row) => {
+        const w = (selector: string) =>
+          getComputedStyle(row.querySelector(selector)!).width
+        return {
+          select: w('[data-slot="select-icon"] svg'),
+          chevron: w('[data-slot="input-group"] .lucide-chevron-down'),
+          clear: w('[data-slot="combobox-clear"] svg'),
+        }
+      })
+      expect(got, size).toEqual({ select: want, chevron: want, clear: want })
+    }
+  })
+}
