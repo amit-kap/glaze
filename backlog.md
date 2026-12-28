@@ -12,6 +12,12 @@
 
   Done when: `parseColor` gives null for an unknown unit and for commas in the notations that have no comma form.
 
+- **T169** `bug` `low` **The gradient editor is half mirrored in right-to-left**
+
+  In right-to-left the stop handles of `GradientEditor` mirror but its gradient does not, so the 0% stop sits over the color of the 100% end (seen in the screenshots of T157).
+
+  Done when: in right-to-left, with a `DirectionProvider`, each stop handle sits on its own color, by pointer and by keys.
+
 ---
 
 ## Open items
