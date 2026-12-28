@@ -30,6 +30,12 @@
 
   Done when: at `xs` a chip's remove icon is 12px and still easy to hit, and the other sizes look as before.
 
+- **T172** `chore` `low` **Browser tests miss errors on the window**
+
+  `trackErrors` in `e2e/helpers.ts` does not see an error that only reaches the window, such as a ResizeObserver loop, so the suite passed while toasts raised one (seen while building T159).
+
+  Done when: an error event on the window fails every test that uses `trackErrors`, and the suite passes.
+
 ---
 
 ## Open items
