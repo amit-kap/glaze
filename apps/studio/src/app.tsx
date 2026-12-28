@@ -13,7 +13,7 @@ import { Button } from "@amit-kap/glaze/components/button"
 
 import { Editor } from "./editor"
 import { Home } from "./home"
-import { fresh, useThemeDraft } from "./draft"
+import { fresh, sanitize, useThemeDraft } from "./draft"
 import {
   countDiff,
   readSession,
@@ -42,7 +42,7 @@ export function App() {
   // Edits count from the open theme's saved version, or from Nova before the
   // first save: saving means the user keeps this look, so nothing is left to undo.
   const baseline = library.themes.find((theme) => theme.id === savedId)?.data
-  const base = baseline ?? fresh()
+  const base = baseline ? sanitize(baseline) : fresh()
   const changes = countDiff(draft.stored, base)
 
   /** Save under the open theme's id, or as a new entry the first time. */

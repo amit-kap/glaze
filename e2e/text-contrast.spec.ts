@@ -54,3 +54,30 @@ for (const mode of ["light", "dark"]) {
     })
   }
 }
+
+// The quiet trigger takes the hover fill, the darkest thing muted text sits on.
+for (const mode of ["light", "dark"]) {
+  test(`a hovered quiet SelectTrigger reads at 4.5:1 or more (${mode})`, async ({
+    page,
+  }) => {
+    await page.goto(`${showcase}#/select?variant=quiet`)
+    await page.evaluate(
+      (mode) =>
+        document.documentElement.classList.toggle("dark", mode === "dark"),
+      mode
+    )
+    const trigger = page
+      .getByTestId("playground-preview")
+      .locator("[data-slot=select-trigger]")
+    await trigger.hover()
+    await expect(trigger).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+    await trigger.evaluate((node) =>
+      Promise.all(node.getAnimations().map((a) => a.finished))
+    )
+    for (const part of ["select-value", "select-icon"]) {
+      const ratio = await textContrast(trigger.locator(`[data-slot=${part}]`))
+      console.log(`quiet ${part} hovered ${mode}: ${ratio.toFixed(2)}:1`)
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+}

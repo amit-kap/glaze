@@ -46,12 +46,6 @@
 
 ## Open items
 
-- **T161** `ux` `low` **Quiet select text is faint on hover**
-
-  The muted text of a quiet `SelectTrigger` on its hover fill has a contrast of 4.46 in light, just under the 4.5 needed (measured while building T141).
-
-  Done when: the text has 4.5 or more on the hover fill in light and dark.
-
 - **T165** `ux` `low` **Dark chart colors fade into the card**
 
   Nova's chart colors are the same in light and dark, so on a dark card `--chart-5` has a contrast of 1.18, `--chart-4` 1.73 and `--chart-3` 2.29, and the fifth series almost disappears (seen on the Colors page while building T163).

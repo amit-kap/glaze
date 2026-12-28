@@ -222,10 +222,7 @@ for (const mode of ["light", "dark"]) {
         await value.hover()
         await settle(page)
         await expect(value).toHaveCSS("color", muted)
-        // A quiet trigger takes the hover fill, where muted text reads 4.46:1 in
-        // light, as its placeholder does. That is the token pair, not this prop.
-        if (!field.page.includes("variant=quiet"))
-          expect(await textContrast(value)).toBeGreaterThanOrEqual(4.5)
+        expect(await textContrast(value)).toBeGreaterThanOrEqual(4.5)
       }
 
       await field.edit(page, root)

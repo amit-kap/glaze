@@ -70,6 +70,24 @@ const onlyTokens = (
     tokens.map((token) => [token, colors?.[token] ?? fallback[token]])
   )
 
+// Values Nova has since changed. A saved theme holds every colour, so one of
+// these in a row nobody took over was never set, and follows Nova.
+const formerDefaults: Record<Mode, Record<string, Color>> = {
+  light: { "muted-foreground": "oklch(0.54 0 0)" },
+  dark: {},
+}
+
+function followNova(
+  theme: Record<string, Color>,
+  unlinked: string[],
+  mode: Mode
+) {
+  for (const [token, former] of Object.entries(formerDefaults[mode]))
+    if (!unlinked.includes(token) && sameColor(theme[token], former))
+      theme[token] = defaults[mode][token]
+  return theme
+}
+
 export type Stored = {
   theme: Theme
   unlinked: Unlinked
@@ -146,7 +164,11 @@ export function sanitize(stored: Partial<Stored> | null | undefined): Stored {
   // Settle on load, so a draft saved before a follow rule existed (charts
   // following Brand, for one) catches up with it.
   const colors = (mode: Mode) => {
-    const theme = onlyTokens(stored.theme![mode], defaults[mode])
+    const theme = followNova(
+      onlyTokens(stored.theme![mode], defaults[mode]),
+      stored.unlinked?.[mode] ?? [],
+      mode
+    )
     const unlinked = keepSetFollowers(
       theme,
       stored.unlinked?.[mode] ?? [],

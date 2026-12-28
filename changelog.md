@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T161** `ux` Quiet select text is faint on hover: the muted text of a hovered quiet `SelectTrigger` has a contrast of 4.58 in light: `--muted-foreground` in light Nova goes from `oklch(0.54 0 0)` to `oklch(0.535 0 0)`, for all muted text. A Studio theme saved with the old value follows the new one.
 - **T160** `feat` Fields pass a description to screen readers: `aria-describedby` on `NumberField`, `ColorField`, `FontFamilyPicker` and `FontWeightPicker` now reaches the element that takes the focus, so a screen reader can say where an `inherited` value comes from.
 - **T159** `bug` Toasts of different heights raise a browser error: stacking toasts of different heights raises no ResizeObserver error, and a toast now eases to its new height instead of jumping. `ToastContent` has a box around it that centres and clips it.
 - **T158** `bug` The smallest select chevron ignores its size: at size `xs` the chevron and the clear icon of a `Combobox` are 12px, like the chevron of `Select`; they were 16px.

@@ -1336,6 +1336,40 @@ test.describe("Studio Advanced panel", () => {
     expect(out.darkArea).toBe(out.nova)
   })
 
+  test("a theme saved with Nova's former muted text shows no change", async ({
+    page,
+  }) => {
+    await page.goto(studio)
+    await page.evaluate(async (key) => {
+      const { fresh } = await import("/src/draft.ts")
+      const { canonical } = await import("/src/theme.ts")
+      // A saved theme holds every colour, so it kept the value Nova had then.
+      const old = structuredClone(fresh())
+      old.theme.light["muted-foreground"] = canonical("oklch(0.54 0 0)")
+      localStorage.setItem(key, JSON.stringify(old))
+      localStorage.setItem(
+        "glaze-studio-library-v1",
+        JSON.stringify([{ id: "old", name: "Old", savedAt: 1, data: old }])
+      )
+      localStorage.setItem(
+        "glaze-studio-session-v1",
+        JSON.stringify({ id: "old", name: "Old" })
+      )
+    }, draftKey)
+    await page.goto(`${studio}#/edit`)
+    await page.reload()
+    await expect(page.getByTestId("studio-editor")).toBeVisible()
+    // Nothing changed since the save, and nothing differs from Nova.
+    await expect(
+      page.getByTitle("0 settings changed since the last save")
+    ).toBeVisible()
+    const changes = await page.evaluate(async (key) => {
+      const { countChanges } = await import("/src/theme.ts")
+      return countChanges(JSON.parse(localStorage.getItem(key)!).theme)
+    }, draftKey)
+    expect(changes).toBe(0)
+  })
+
   test("resetting a Google body font forgets the weights it had", async ({
     page,
   }) => {
