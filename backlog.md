@@ -36,6 +36,12 @@
 
   Done when: an error event on the window fails every test that uses `trackErrors`, and the suite passes.
 
+- **T173** `bug` `low` **ColorField ignores the description of a Field**
+
+  Inside a Base UI `Field` the description reaches the opacity of a `ColorField` but not its color code, which is a plain input (seen while building T160).
+
+  Done when: the color code of a `ColorField` in a `Field` has the description of the `Field`, as `Input` does.
+
 ---
 
 ## Open items
