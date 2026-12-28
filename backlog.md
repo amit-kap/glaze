@@ -60,6 +60,12 @@
 
   Done when: with any of the brand colors Studio offers, each of the five chart colors has 3 or more on the card in light and dark.
 
+- **T177** `bug` `low` **Radar chart labels are cut in Studio**
+
+  In the dashboard of Studio at 1440px the labels "Beauty" and "Clothing" of the "Sales by category" chart are cut off (seen in the screenshots of T165).
+
+  Done when: all five labels of the chart show whole at 1440px and at the narrower preview sizes.
+
 ---
 
 ## Open items
