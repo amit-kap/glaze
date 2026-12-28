@@ -6,6 +6,12 @@
 
   Done when: Escape with a typed number only restores it, and a second Escape closes the dialog.
 
+- **T168** `bug` `low` **Color fields accept invalid color text**
+
+  `parseColor` reads text that CSS refuses, such as `hsl(10foo 50% 50%)` or `lab()` with commas, so a field can show a color the browser does not paint (from reading the code after T154, not tried).
+
+  Done when: `parseColor` gives null for an unknown unit and for commas in the notations that have no comma form.
+
 ---
 
 ## Open items
