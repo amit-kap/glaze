@@ -17,7 +17,7 @@ declare const checker = "repeating-conic-gradient(var(--checker-b) 0 25%, var(--
  * the colour is, or `render` to make it a button.
  */
 declare function ColorSwatch({ className, value, size, label, render, ...props }: useRender.ComponentProps<"span"> & {
-    /** Any CSS colour the picker can read: hex, rgb(), hsl() or oklch(). */
+    /** A fixed CSS colour, as `parseColor` reads it: hex, a colour name, rgb(), oklch() and so on. */
     value: string;
     size?: keyof typeof sizes;
     /** Names the colour for assistive tech. Omit when text beside it does. */

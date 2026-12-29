@@ -11,14 +11,26 @@ export type SegmentedControlOption<T extends string> = {
     icon?: React.ReactNode;
     disabled?: boolean;
     /**
+     * `manual`: an arrow key only moves the focus onto this option, and Space,
+     * Enter or a click chooses it. For one whose choice opens something, such as
+     * a file dialog, so moving past it sets nothing off.
+     * @default "automatic"
+     */
+    activation?: "automatic" | "manual";
+    /**
      * Attributes for this option's radio, such as `id`, `aria-label` or
      * `data-testid`. `render` draws the radio through another part, such as a
      * tooltip trigger.
      */
     attrs?: SegmentedControlOptionAttributes;
 };
-declare function SegmentedControl<T extends string>({ className, label, size, value, onValueChange, options, iconOnly, orientation, fullWidth, itemClassName, }: {
+declare function SegmentedControl<T extends string>({ className, variant, label, size, value, onValueChange, options, iconOnly, orientation, fullWidth, itemClassName, }: {
     className?: string;
+    /**
+     * `ghost` has no track and no pill: the options are ghost buttons 4px apart,
+     * the checked one on the muted fill. For a floating toolbar or another box.
+     */
+    variant?: "default" | "ghost";
     /** Names the choice for assistive tech; not drawn. */
     label: string;
     size?: "xs" | "default" | "lg";

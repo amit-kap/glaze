@@ -1,5 +1,10 @@
 /** The base box every bordered field shares: Input, Textarea, Select, Combobox chips, InputGroup, NumberField, ColorField and Questionnaire. */
 export declare const fieldSurface = "rounded-control border border-input bg-(--input-fill) transition-colors outline-none";
+/**
+ * A field's `inherited` look. It goes where the value takes its colour from,
+ * ahead of a caller's `className`, so a caller's own colour still wins.
+ */
+export declare const fieldInherited = "text-muted-foreground";
 /** The three field heights, with the xs corner that goes with the smaller field. */
 export declare const fieldSize: {
     readonly xs: "h-control-xs rounded-(--button-radius-xs)";
@@ -15,6 +20,12 @@ export declare const fieldState = "hover:not-disabled:not-focus-visible:not-aria
  * there is no hover border to outrank.
  */
 export declare const fieldStateQuiet = "border-transparent bg-transparent hover:not-disabled:bg-hover-fill focus-visible:border-ring focus-visible:bg-transparent aria-invalid:border-(--control-invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--control-invalid-ring) user-invalid:border-(--control-invalid-border) user-invalid:ring-3 user-invalid:ring-(--control-invalid-ring) disabled:pointer-events-none disabled:opacity-disabled dark:bg-transparent dark:hover:not-disabled:bg-hover-fill dark:focus-visible:bg-transparent";
+/**
+ * A trigger keeps its hover look while the pointer is on the action laid over it,
+ * which is its sibling, not its child (`lib/hover-action`).
+ */
+export declare const fieldHoverOverAction = "group-has-[>span:hover]/hover-action:not-disabled:not-focus-visible:not-aria-invalid:border-(--control-hover-border)";
+export declare const fieldHoverOverActionQuiet = "group-has-[>span:hover]/hover-action:not-disabled:not-focus-visible:bg-hover-fill dark:group-has-[>span:hover]/hover-action:not-disabled:not-focus-visible:bg-hover-fill";
 /**
  * The same states for a box drawn around a field (input group, combobox chips,
  * number field, colour field). It follows the text field inside it, not every

@@ -3,7 +3,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, } from "./combobox.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "./select.js";
 import { FONT_WEIGHTS } from "./font-picker.shared.js";
-import { fieldState } from "../lib/control-styles.js";
+import { fieldHoverOverAction, fieldInherited, fieldState, } from "../lib/control-styles.js";
+import { HoverActionRoom, HoverActionTrigger, hasHoverAction, } from "../lib/hover-action.js";
 import { cn } from "../lib/utils.js";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -23,7 +24,7 @@ const TRIGGER_CLASS = cn("flex h-control-xs w-full min-w-0 cursor-default items-
 function previewFont(family) {
     return `"${family.replace(/["\\]/g, "")}", var(--font-sans)`;
 }
-function FontFamilyPicker({ families, groups, value, onValueChange, onOpenChange, placeholder = "Mixed", disabled, "aria-label": ariaLabel = "Font family", className, }) {
+function FontFamilyPicker({ families, groups, value, onValueChange, onOpenChange, placeholder = "Mixed", disabled, inherited = false, hoverAction, "aria-label": ariaLabel = "Font family", "aria-describedby": ariaDescribedby, className, }) {
     const offered = useMemo(() => {
         const list = groups
             ? groups.map(({ label, families }) => ({ label, items: families }))
@@ -48,7 +49,11 @@ function FontFamilyPicker({ families, groups, value, onValueChange, onOpenChange
         }, onItemHighlighted: (_, { reason, index }) => {
             if (reason === "keyboard" && index >= 0)
                 reveal.current?.(index);
-        }, disabled: disabled, loopFocus: false, autoHighlight: true, children: [_jsx(ComboboxTrigger, { "data-slot": "font-family-picker", "aria-label": ariaLabel, disabled: disabled, className: cn(TRIGGER_CLASS, className), children: _jsx("span", { className: cn("min-w-0 flex-1 truncate text-start", value === null && "text-muted-foreground"), children: value ?? placeholder }) }), _jsxs(ComboboxContent, { children: [_jsx(ComboboxInput, { showTrigger: false, placeholder: "Search fonts", "aria-label": "Search fonts" }), _jsx(ComboboxEmpty, { children: "No fonts found" }), _jsx(FontFamilyList, { value: value, reveal: reveal })] })] }));
+        }, disabled: disabled, loopFocus: false, autoHighlight: true, children: [_jsx(HoverActionTrigger, { action: hoverAction, slot: "font-family-picker", xs: true, 
+                // The wrapper starts from the trigger's own width, then the caller's.
+                className: hasHoverAction(hoverAction)
+                    ? cn("w-full min-w-0", className)
+                    : className, hoverClassName: fieldHoverOverAction, children: _jsxs(ComboboxTrigger, { "data-slot": "font-family-picker", "aria-label": ariaLabel, "aria-describedby": ariaDescribedby, disabled: disabled, "data-inherited": inherited ? "" : undefined, className: cn(TRIGGER_CLASS, inherited && fieldInherited), children: [_jsx("span", { className: cn("min-w-0 flex-1 truncate text-start", value === null && "text-muted-foreground"), children: value ?? placeholder }), _jsx(HoverActionRoom, {})] }) }), _jsxs(ComboboxContent, { children: [_jsx(ComboboxInput, { showTrigger: false, placeholder: "Search fonts", "aria-label": "Search fonts" }), _jsx(ComboboxEmpty, { children: "No fonts found" }), _jsx(FontFamilyList, { value: value, reveal: reveal })] })] }));
 }
 /**
  * The open list. Only the rows in view are drawn, so thousands of families,
@@ -134,7 +139,7 @@ function FontFamilyList({ value, reveal, }) {
             }) }) }));
 }
 const ALL_WEIGHTS = FONT_WEIGHTS.map((weight) => weight.value);
-function FontWeightPicker({ value, onValueChange, weights = ALL_WEIGHTS, placeholder = "Mixed", disabled, "aria-label": ariaLabel = "Font weight", className, }) {
+function FontWeightPicker({ value, onValueChange, weights = ALL_WEIGHTS, placeholder = "Mixed", disabled, inherited = false, hoverAction, "aria-label": ariaLabel = "Font weight", "aria-describedby": ariaDescribedby, className, }) {
     const items = useMemo(() => {
         const offered = value !== null && !weights.includes(value) ? [value, ...weights] : weights;
         return offered.map((weight) => ({
@@ -145,6 +150,6 @@ function FontWeightPicker({ value, onValueChange, weights = ALL_WEIGHTS, placeho
     return (_jsxs(Select, { items: items, value: value, onValueChange: (next) => {
             if (next !== null)
                 onValueChange(next);
-        }, disabled: disabled, children: [_jsx(SelectTrigger, { "data-slot": "font-weight-picker", size: "xs", "aria-label": ariaLabel, className: cn("w-full min-w-0", className), children: _jsx(SelectValue, { placeholder: placeholder }) }), _jsx(SelectContent, { alignItemWithTrigger: false, children: items.map((weight) => (_jsx(SelectItem, { value: weight.value, children: weight.label }, weight.value))) })] }));
+        }, disabled: disabled, children: [_jsx(SelectTrigger, { "data-slot": "font-weight-picker", size: "xs", inherited: inherited, hoverAction: hoverAction, "aria-label": ariaLabel, "aria-describedby": ariaDescribedby, className: cn("w-full min-w-0", className), children: _jsx(SelectValue, { placeholder: placeholder }) }), _jsx(SelectContent, { alignItemWithTrigger: false, children: items.map((weight) => (_jsx(SelectItem, { value: weight.value, children: weight.label }, weight.value))) })] }));
 }
 export { FontFamilyPicker, FontWeightPicker };

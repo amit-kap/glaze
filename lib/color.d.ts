@@ -30,8 +30,10 @@ export declare function rgbaToOklch({ r, g, b }: Rgba): {
 export declare function oklchToRgba(l: number, c: number, h: number, a?: number): Rgba;
 /** l in 0-100, a and b roughly -0.4-0.4. */
 export declare function oklabToRgba(l: number, a: number, b: number, alpha?: number): Rgba;
-/** Parses #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), hsl(), oklch(), oklab()
-    and color() — enough to read back computed getComputedStyle colours. */
+/** Parses #rgb, #rgba, #rrggbb, #rrggbbaa, the CSS colour names, transparent,
+    rgb(), hsl(), hwb(), lab(), lch(), oklch(), oklab() and color(). Returns null
+    for what is not a fixed colour (var(), currentColor, inherit, system
+    colours) and for color-mix(), which is not supported. */
 export declare function parseColor(input: string): Rgba | null;
 export declare function formatColor(color: Rgba, format: ColorFormat): string;
 /** WCAG relative luminance, 0–1. Alpha is ignored: judge the colour, not the

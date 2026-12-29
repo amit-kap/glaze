@@ -16,7 +16,8 @@ type HighlightLayerOptions = {
 /**
  * Drives the highlight-scope layer: one ::after per list that moves to the
  * current row instead of each row switching its own background. The row is
- * measured with offset* (immune to the popup's open/close scale) and written
+ * measured with offset* (immune to the popup's open/close scale, and blind to
+ * transforms: place rows and their wrappers with layout, not translate) and written
  * to --highlight-x/-y/-w/-h on the scope, which the layer reads through
  * translate, width and height. data-highlight marks that a row is lit; on a
  * fresh entry data-highlight-entering suppresses the travel for one style

@@ -86,6 +86,12 @@ export const settingGroups = [
         note: "Five color slots; chart configurations choose how to use them.",
     },
     {
+        id: "colors.marks",
+        section: "colors",
+        title: "Marks",
+        note: "Colors for marks over content that is not the app's own, such as a design on a canvas.",
+    },
+    {
         id: "typography.fonts",
         section: "typography",
         title: "Fonts",
@@ -431,6 +437,22 @@ export const settings = [
         note: "Color for chart series 5.",
         kind: "color",
         group: "colors.charts",
+        source: "input",
+    },
+    {
+        token: "--mark-1",
+        label: "Mark 1",
+        note: "First color for marks over a design or photo; the same in light and dark.",
+        kind: "color",
+        group: "colors.marks",
+        source: "input",
+    },
+    {
+        token: "--mark-2",
+        label: "Mark 2",
+        note: "Second color, to tell apart from the first.",
+        kind: "color",
+        group: "colors.marks",
         source: "input",
     },
     {

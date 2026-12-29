@@ -227,6 +227,8 @@ A theme is a CSS file that sets the required inputs for light and dark. Everythi
   --chart-3: …;
   --chart-4: …;
   --chart-5: …;
+  --mark-1: …; /* marks over a design or photo; keep the same in both blocks */
+  --mark-2: …;
   --radius: …; /* base corner radius */
 }
 

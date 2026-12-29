@@ -18,16 +18,17 @@ import { usePopupMount } from "../lib/popup-scope.js";
  */
 const Combobox = ComboboxPrimitive.Root;
 // The icon buttons inside the field follow its size: a step under the field at
-// `xs` (so they sit inside its border), a default button at `lg`.
-const fieldButtonSize = "group-data-[size=xs]/input-group:size-[calc(var(--control-xs)-var(--space))] group-data-[size=lg]/input-group:size-control-md";
+// `xs` (so they sit inside its border), a default button at `lg`. At `xs` their
+// text is caption, like the field's, so their icons are sized for it.
+const fieldButtonSize = "group-data-[size=xs]/input-group:size-[calc(var(--control-xs)-var(--space))] group-data-[size=xs]/input-group:text-caption group-data-[size=lg]/input-group:size-control-md";
 function ComboboxValue({ ...props }) {
     return _jsx(ComboboxPrimitive.Value, { "data-slot": "combobox-value", ...props });
 }
 function ComboboxTrigger({ className, children, ...props }) {
-    return (_jsxs(ComboboxPrimitive.Trigger, { "data-slot": "combobox-trigger", className: cn("[&_svg:not([class*='size-'])]:size-(--icon-size)", className), ...props, children: [children, _jsx(ChevronDownIcon, { className: "group-data-[size=xs]/input-group:size-(--icon-size).5 pointer-events-none size-(--icon-size) text-muted-foreground" })] }));
+    return (_jsxs(ComboboxPrimitive.Trigger, { "data-slot": "combobox-trigger", className: cn("[&_svg:not([class*='size-'])]:size-(--icon-size)", className), ...props, children: [children, _jsx(ChevronDownIcon, { className: "pointer-events-none size-(--icon-size) text-muted-foreground" })] }));
 }
 function ComboboxClear({ className, ...props }) {
-    return (_jsx(ComboboxPrimitive.Clear, { "data-slot": "combobox-clear", render: _jsx(InputGroupButton, { variant: "ghost", size: "icon-xs" }), className: cn(fieldButtonSize, className), ...props, children: _jsx(XIcon, { className: "pointer-events-none size-(--icon-size) group-data-[size=xs]/input-group:size-(--icon-size)" }) }));
+    return (_jsx(ComboboxPrimitive.Clear, { "data-slot": "combobox-clear", render: _jsx(InputGroupButton, { variant: "ghost", size: "icon-xs" }), className: cn(fieldButtonSize, className), ...props, children: _jsx(XIcon, { className: "pointer-events-none size-(--icon-size)" }) }));
 }
 function ComboboxInput({ className, children, disabled = false, showTrigger = true, showClear = false, size = "default", ...props }) {
     return (_jsxs(InputGroup, { size: size, className: cn("w-auto", className), children: [_jsx(ComboboxPrimitive.Input, { render: _jsx(InputGroupInput, { disabled: disabled }), ...props }), _jsxs(InputGroupAddon, { align: "inline-end", children: [showTrigger && (_jsx(InputGroupButton, { size: "icon-xs", variant: "ghost", render: _jsx(ComboboxTrigger, {}), "data-slot": "input-group-button", className: cn(fieldButtonSize, "group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"), disabled: disabled })), showClear && _jsx(ComboboxClear, { disabled: disabled })] }), children] }));

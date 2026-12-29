@@ -5,7 +5,7 @@ export declare const builtInThemes: readonly ["nova"];
  * Glaze release this config format and its generated CSS are written against.
  * Keep in step with `packages/ui/package.json`; `npm run check:catalog` does.
  */
-export declare const glazeBaseline = "0.9.0";
+export declare const glazeBaseline = "0.10.0";
 export declare const glazeConfigSchema: z.ZodObject<{
     $schema: z.ZodOptional<z.ZodString>;
     version: z.ZodLiteral<1>;
@@ -63,6 +63,8 @@ export declare const glazeConfigSchema: z.ZodObject<{
             overlay: z.ZodOptional<z.ZodString>;
             "checker-a": z.ZodOptional<z.ZodString>;
             "checker-b": z.ZodOptional<z.ZodString>;
+            "mark-1": z.ZodOptional<z.ZodString>;
+            "mark-2": z.ZodOptional<z.ZodString>;
             "surface-step": z.ZodOptional<z.ZodString>;
             "severity-critical": z.ZodOptional<z.ZodString>;
             "severity-high": z.ZodOptional<z.ZodString>;
@@ -111,6 +113,8 @@ export declare const glazeConfigSchema: z.ZodObject<{
             overlay: z.ZodOptional<z.ZodString>;
             "checker-a": z.ZodOptional<z.ZodString>;
             "checker-b": z.ZodOptional<z.ZodString>;
+            "mark-1": z.ZodOptional<z.ZodString>;
+            "mark-2": z.ZodOptional<z.ZodString>;
             "surface-step": z.ZodOptional<z.ZodString>;
             "severity-critical": z.ZodOptional<z.ZodString>;
             "severity-high": z.ZodOptional<z.ZodString>;
@@ -249,6 +253,8 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
             overlay?: string | undefined;
             "checker-a"?: string | undefined;
             "checker-b"?: string | undefined;
+            "mark-1"?: string | undefined;
+            "mark-2"?: string | undefined;
             "surface-step"?: string | undefined;
             "severity-critical"?: string | undefined;
             "severity-high"?: string | undefined;
@@ -297,6 +303,8 @@ export declare const defineConfig: (config: GlazeConfigInput) => {
             overlay?: string | undefined;
             "checker-a"?: string | undefined;
             "checker-b"?: string | undefined;
+            "mark-1"?: string | undefined;
+            "mark-2"?: string | undefined;
             "surface-step"?: string | undefined;
             "severity-critical"?: string | undefined;
             "severity-high"?: string | undefined;
