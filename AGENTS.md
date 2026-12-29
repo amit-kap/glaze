@@ -13,10 +13,10 @@ Verify: `npm run check:tokens && npm run check:catalog && npx turbo lint typeche
 5. A new public import path (like `theme/catalog`) must be added to the exports in `scripts/glaze-build.mjs`, or the published package can't be imported.
 6. Studio's preview frame is the only themed area; its toolbar and panel are not. Studio follows the published package when deployed, so it must not use anything that is not in the latest release.
 7. Every new component has a `<component>.stories.tsx`, a tile in `apps/showcase/src/tiles.tsx` and a cell in `apps/showcase/src/cells`. The other acceptance criteria in `docs/prd.md` hold for every change.
-8. Releases happen by bumping `version` in `packages/ui/package.json` and `glazeBaseline` in `packages/ui/src/lib/config.ts`, and merging to `main` (`docs/development.md`). Never publish by hand.
+8. Glaze has one version, for the project and npm. A release raises it in `concept.md`, in `packages/ui/package.json` and in `glazeBaseline` in `packages/ui/src/lib/config.ts`. The push to `main` publishes it (`docs/development.md`). Never publish by hand.
 9. A change in behaviour updates `docs/prd.md` in the same change. A choice that `docs/prd.md` and `docs/architecture.md` do not settle goes in `docs/decisions.md`.
 10. Items from other projects start their body with `(from <Project>)`. Longer detail (what, where, why, suggested API) goes in `docs/requests/<project>.md`. Never read `docs/requests/` whole; search it for the item you need.
 11. The changelog line for an item that came from another project names that project.
 12. At a release, for every released item that came from another project, add an Inbox item to `../<project>/backlog.md` whose body starts `(from Glaze) <version> has <item name>: swap your copy for it.`
 13. Turborepo differs from what you may know. Before changing Turborepo configuration or commands, resolve the `turbo` package from a workspace that depends on it (`node -p "require.resolve('turbo/package.json')"`), read `docs/README.md` inside it, and heed deprecation notices.
-14. Glaze has two numbers. The project version in `concept.md` moves with milestones. The package version in `packages/ui/package.json` moves with releases (rule 8). Never copy one into the other.
+14. A change that breaks the code of people who use Glaze goes out only in a major. Its item stays off `main` and waits in Needs input until Amit gives the major.

@@ -62,7 +62,7 @@ npx @amit-kap/glaze init --config glaze.config.json
 
 ## Deploy
 
-1. Bump `version` in `packages/ui/package.json` and `glazeBaseline` in `packages/ui/src/lib/config.ts`, and merge to `main`.
+1. Raise the version in `concept.md`, in `packages/ui/package.json` and in `glazeBaseline` in `packages/ui/src/lib/config.ts`, all to the same number, and push to `main`.
 2. The Release workflow checks, builds and publishes the package to npm, and tags the version.
 3. It then asks Cloudflare to rebuild https://glaze.amitkap.com. Studio there runs on the published package, not on the source.
 

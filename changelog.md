@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.1 (2026-12-29)
+
 - **T183** `chore` Release 0.10.0 to npm: `@amit-kap/glaze` 0.10.0 was published on 2026-12-29, with every item below this line down to the previous release.
 - **T182** `chore` Track npm releases in the changelog: each npm release has its own line, so the items above the newest one are not on npm yet.
 - **T166** `ux` Destructive text is faint on muted: destructive text has a contrast of 4.53 on the muted color in light, where it had 4.38: `--destructive` in light Nova goes from `oklch(0.577 0.245 27.325)` to `oklch(0.575 0.234 27.325)`. A Studio theme saved with the old value follows the new one.
@@ -74,7 +76,7 @@
 - **T110** `ux` Remove the showcase tagline: the top bar shows the Glaze wordmark without "React component library".
 - **T51** `ux` Make Studio's panel fields extra small: the panel's number inputs, selects, Google Fonts search and segmented fields are `xs` (24px), matching the rest of the side panel.
 
-## 1.2 (2026-12-19)
+## 1.2.0 (2026-12-19)
 
 - **T180** `chore` Release 0.8.0 to npm: `@amit-kap/glaze` 0.8.0 was published on 2026-12-19, with every item below this line down to the previous release.
 - **T59** `chore` Smaller loose ends from the Fluid Functionalism run: Card, Alert and Attachment use the popover surface so they step inside popups, a hand-added ScrollBar brings its edge fade, wide typeset tables fade at the sides, the showcase Dialog tile is a live Dialog, Item's leading override and section-label glide are already handled by T85 and T49, and the repo passes Prettier.
@@ -101,7 +103,7 @@
 - **T76** `bug` Give controls their accessible names: Combobox chip remove buttons and Slider thumbs take the accessible name given to their control, and the known gaps are gone from `e2e/cells.spec.ts`.
 - **T75** `ux` Settle the busy dot under reduced motion: the busy StatusDot is a fade and keeps running under reduced motion like the Skeleton pulse and the InputOTP caret blink, through the new `--loop-breathe-duration`.
 
-## 1.1 (2026-12-19)
+## 1.1.0 (2026-12-19)
 
 - **T67** dropped: the showcase keeps its desktop layout and has no phone support for now.
 - **T32** `ux` Replace the donut with the new mark: a rounded block under a coat of glaze is now the logo in Studio and on the home page, the favicon and the app icon.
@@ -177,7 +179,7 @@
 - **T14** dropped: only a canvas app needs a ruler, and Duet keeps its own.
 - **T15** dropped: only Duet needs a comment pin, and it keeps its own.
 
-## 1.0 (2026-12-12)
+## 1.0.0 (2026-12-12)
 
 - **T2** `chore` Decide what Glaze 1.0 means: Amit decided that Glaze is already v1, because the library, Studio and the showcase all exist.
 - **T13** `bug` Components that break in right-to-left (from doctors-template-website): the Switch thumb now travels the other way under `dir="rtl"`, the arrows of Breadcrumb, Pagination, Carousel, DataTable, DropdownMenu and ContextMenu mirror, and the Carousel buttons use logical insets. `e2e/rtl.spec.ts` checks the ten components the site uses.
