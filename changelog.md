@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- **T183** `chore` Release 0.10.0 to npm: `@amit-kap/glaze` 0.10.0 was published on 2026-12-29, with every item below this line down to the previous release.
 - **T182** `chore` Track npm releases in the changelog: each npm release has its own line, so the items above the newest one are not on npm yet.
 - **T166** `ux` Destructive text is faint on muted: destructive text has a contrast of 4.53 on the muted color in light, where it had 4.38: `--destructive` in light Nova goes from `oklch(0.577 0.245 27.325)` to `oklch(0.575 0.234 27.325)`. A Studio theme saved with the old value follows the new one.
 - **T165** `ux` Dark chart colors fade into the card: in dark Nova the five chart colors are lighter, so each has a contrast of 3 or more on a card (the fifth had 1.18); light is as before. A Studio theme saved with the old values follows the new ones.
