@@ -147,7 +147,10 @@ Releases run in GitHub Actions (`.github/workflows/release.yml`):
 
 1. Bump `version` in `packages/ui/package.json` (and `glazeBaseline` in
    `packages/ui/src/lib/config.ts`, which `check:catalog` keeps in step) and
-   merge it to `main`.
+   merge it to `main`. The same commit adds the release at the top of
+   `## Unreleased` in `changelog.md`, as an item with the next free ID:
+   ``- **T<number>** `chore` Release <version> to npm: `@amit-kap/glaze` <version> was published on <date>, with every item below this line down to the previous release.``
+   The items above the newest such line are not on npm yet.
 2. The Release workflow sees that `v<version>` doesn't exist yet. It checks,
    builds, publishes to npm with
    [trusted publishing](https://docs.npmjs.com/trusted-publishers) (no token or

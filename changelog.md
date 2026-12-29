@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **T182** `chore` Track npm releases in the changelog: each npm release has its own line, so the items above the newest one are not on npm yet.
 - **T166** `ux` Destructive text is faint on muted: destructive text has a contrast of 4.53 on the muted color in light, where it had 4.38: `--destructive` in light Nova goes from `oklch(0.577 0.245 27.325)` to `oklch(0.575 0.234 27.325)`. A Studio theme saved with the old value follows the new one.
 - **T165** `ux` Dark chart colors fade into the card: in dark Nova the five chart colors are lighter, so each has a contrast of 3 or more on a card (the fifth had 1.18); light is as before. A Studio theme saved with the old values follows the new ones.
 - **T161** `ux` Quiet select text is faint on hover: the muted text of a hovered quiet `SelectTrigger` has a contrast of 4.58 in light: `--muted-foreground` in light Nova goes from `oklch(0.54 0 0)` to `oklch(0.535 0 0)`, for all muted text. A Studio theme saved with the old value follows the new one.
@@ -33,6 +34,7 @@
 - **T137** `bug` NumberField shows a value end on focus: A long number in `NumberField` shows its start when a script moves focus to it; in right-to-left the number reads left to right, so it shows its start without focus too.
 - **T136** `bug` Sidebar highlight is off on sub-buttons: The sidebar highlight lies exactly on a sub-button; it was 1px off in left-to-right and 2px off in right-to-left.
 - **T135** `bug` KbdGroup reverses keys in right-to-left: `KbdGroup` shows its keys in the order written in right-to-left, so ⌘ K no longer reads as K ⌘. `dir="rtl"` on the group turns the order round.
+- **T181** `chore` Release 0.9.0 to npm: `@amit-kap/glaze` 0.9.0 was published on 2026-12-23, with every item below this line down to the previous release.
 - **T130** `bug` ColorField shows a value's end on focus: a long value now shows its start when focus is moved by script, as when Tab wraps round a dialog (an ordinary Tab already did).
 - **T129** `bug` Other pure helpers fail in server components: `contrastLevel`, `shortcutKeys`, `gradientCss`, `navigationMenuTriggerStyle`, `tabsListVariants`, `numberFieldVariants`, `checker` and `FONT_WEIGHTS` now work in a Next.js server component from the same import paths.
 - **T128** `bug` SegmentedControl highlight stays after a direction switch: when `dir` changes while the page is open, the sliding highlight and the `Tabs` indicator now move to the selected option.
@@ -72,6 +74,7 @@
 
 ## 1.2 (2026-12-19)
 
+- **T180** `chore` Release 0.8.0 to npm: `@amit-kap/glaze` 0.8.0 was published on 2026-12-19, with every item below this line down to the previous release.
 - **T59** `chore` Smaller loose ends from the Fluid Functionalism run: Card, Alert and Attachment use the popover surface so they step inside popups, a hand-added ScrollBar brings its edge fade, wide typeset tables fade at the sides, the showcase Dialog tile is a live Dialog, Item's leading override and section-label glide are already handled by T85 and T49, and the repo passes Prettier.
 - **T99** `chore` Verify package exports and fill story gaps: `check:catalog` compares source and built exports, and `csp-provider` has a documented exemption from story, tile and cell.
 - **T98** `chore` Share one base field recipe: `fieldSurface` and `fieldSize` in `lib/control-styles.ts` drive the base shape and heights of Input, Textarea, Select, Combobox, InputGroup, NumberField, ColorField and Questionnaire.
@@ -99,34 +102,6 @@
 ## 1.1 (2026-12-19)
 
 - **T67** dropped: the showcase keeps its desktop layout and has no phone support for now.
-- **T16** `chore` Merge IconSwitch into Switch: `Switch` takes `icon` and `checkedIcon`, and `IconSwitch` is gone.
-- **T17** `chore` Merge InsetSlider into Slider: `Slider` takes `variant="inset"` with `size`, `ticks` and `showMinMax`, and `InsetSlider` is gone.
-- **T18** `chore` Merge Sheet into Drawer: `DrawerContent` takes `showCloseButton`, `Sidebar` opens a Drawer on mobile, and `Sheet` is gone.
-- **T19** `ux` Make SegmentedControl a radio group: it is the control for one choice, with icons, vertical and full width, and `ToggleGroup` always allows several.
-- **T20** `chore` Merge ColorPickerPopover into ColorField: `ColorField` takes `format`, and `ColorPickerPopover` is gone.
-- **T21** `ux` Give Separator a label: the line splits around the words on any surface, and `FieldSeparator` and the Marker separator use it.
-- **T22** `chore` Merge BubbleGroup into MessageGroup: `BubbleGroup` is gone.
-- **T23** `chore` Merge HoverCard into Popover: `PopoverTrigger` opens on hover with `openOnHover`, and `HoverCard` is gone.
-- **T24** `chore` Merge NativeSelect into Select: `NativeSelect` is gone.
-- **T25** `chore` Retire AspectRatio: use the `aspect-*` class.
-- **T26** `ux` Share one set of menu parts: `DropdownMenu`, `ContextMenu` and `Menubar` use the same parts, so Menubar's check marks sit at the end like the others.
-- **T27** `ux` Give every field box the same states: `InputGroup`, `ComboboxChips`, `NumberField` and `ColorField` share hover, focus, error and disabled.
-- **T28** `ux` Draw picker swatches with ColorSwatch: the swatches in `ColorPicker` are round like everywhere else.
-- **T29** `ux` Use the real control styles in Questionnaire: its choices and text field match Checkbox, Radio and Input.
-- **T30** `chore` Share one popup style: every popup reads its surface and motion from `lib/popup-styles.ts`.
-- **T31** `chore` Remove ColorSelector: Studio's Colors tool uses its own card with `ColorPicker`.
-- **T3** `feat` Opaque hover for ListRow (from Duet): `ListRow` takes `hover="solid"`.
-- **T4** `feat` Spinner absent until delay passes (from Duet): a `delayed` `Spinner` is added to the page only after `--delay-loading`, and `useLoadingDelay` does the same for any mark.
-- **T5** `bug` Darker success and warning text in light Nova (from Baton): `--success` and `--warning` reach 4.5:1 on their own tint, and `--severity-low` and `--severity-medium`, the same two colours, follow.
-- **T6** `bug` Add micro size to cn merge: `cn` keeps `text-micro` beside a text colour.
-- **T7** `feat` Grouped font family picker (from Duet): `FontFamilyPicker` takes titled `groups` and `onOpenChange`, draws only the rows in view, opens on the current family, and its arrow keys stop at the ends.
-- **T12** `feat` Small meter with threshold mark (from Baton): `Progress` takes `threshold` and `tone="neutral"`.
-- **T8** dropped: only Duet needs an icon picker, and it keeps its own.
-- **T9** dropped: one use in Duet, and it overlaps the resizable handle.
-- **T10** dropped: a fill field is specific to a design editor, and Duet keeps its own.
-- **T11** dropped: shimmer text already exists as the `shimmer` class, and Baton keeps its other three effects.
-- **T14** dropped: only a canvas app needs a ruler, and Duet keeps its own.
-- **T15** dropped: only Duet needs a comment pin, and it keeps its own.
 - **T32** `ux` Replace the donut with the new mark: a rounded block under a coat of glaze is now the logo in Studio and on the home page, the favicon and the app icon.
 - **T33** `ux` New README banner: in the README and the guide, one drawing with the new mark replaces the two old banners, and works on GitHub's light and dark pages.
 - **T34** `chore` Bring the README up to date: links, what Glaze holds at 0.7.0, how to run each app, use the package and release.
@@ -170,6 +145,35 @@
 - **T80** `ux` Refine the showcase pages: the grid sits in one framed column with one example per cell, a side panel jumps to each section, and "Editor panels" replaces "Color & type" at the end; on a component page every section has one or two equal columns, and each example is in a frame with a label that says what it shows and the prop that does it.
 - **T83** `chore` Clean up and speed up the showcase: one list of components feeds the grid, the side panel, the arrows and search; unused demos, packages and code are gone; the chart library loads by itself, and shared code comes in far fewer files.
 - **T84** `ux` Match the showcase's logo to the home page: a 32px mark and "Glaze" in 16px bold, in the same font.
+- **T179** `chore` Release 0.7.0 to npm: `@amit-kap/glaze` 0.7.0 was published on 2026-12-17, with every item below this line down to the previous release.
+- **T16** `chore` Merge IconSwitch into Switch: `Switch` takes `icon` and `checkedIcon`, and `IconSwitch` is gone.
+- **T17** `chore` Merge InsetSlider into Slider: `Slider` takes `variant="inset"` with `size`, `ticks` and `showMinMax`, and `InsetSlider` is gone.
+- **T18** `chore` Merge Sheet into Drawer: `DrawerContent` takes `showCloseButton`, `Sidebar` opens a Drawer on mobile, and `Sheet` is gone.
+- **T19** `ux` Make SegmentedControl a radio group: it is the control for one choice, with icons, vertical and full width, and `ToggleGroup` always allows several.
+- **T20** `chore` Merge ColorPickerPopover into ColorField: `ColorField` takes `format`, and `ColorPickerPopover` is gone.
+- **T21** `ux` Give Separator a label: the line splits around the words on any surface, and `FieldSeparator` and the Marker separator use it.
+- **T22** `chore` Merge BubbleGroup into MessageGroup: `BubbleGroup` is gone.
+- **T23** `chore` Merge HoverCard into Popover: `PopoverTrigger` opens on hover with `openOnHover`, and `HoverCard` is gone.
+- **T24** `chore` Merge NativeSelect into Select: `NativeSelect` is gone.
+- **T25** `chore` Retire AspectRatio: use the `aspect-*` class.
+- **T26** `ux` Share one set of menu parts: `DropdownMenu`, `ContextMenu` and `Menubar` use the same parts, so Menubar's check marks sit at the end like the others.
+- **T27** `ux` Give every field box the same states: `InputGroup`, `ComboboxChips`, `NumberField` and `ColorField` share hover, focus, error and disabled.
+- **T28** `ux` Draw picker swatches with ColorSwatch: the swatches in `ColorPicker` are round like everywhere else.
+- **T29** `ux` Use the real control styles in Questionnaire: its choices and text field match Checkbox, Radio and Input.
+- **T30** `chore` Share one popup style: every popup reads its surface and motion from `lib/popup-styles.ts`.
+- **T31** `chore` Remove ColorSelector: Studio's Colors tool uses its own card with `ColorPicker`.
+- **T3** `feat` Opaque hover for ListRow (from Duet): `ListRow` takes `hover="solid"`.
+- **T4** `feat` Spinner absent until delay passes (from Duet): a `delayed` `Spinner` is added to the page only after `--delay-loading`, and `useLoadingDelay` does the same for any mark.
+- **T5** `bug` Darker success and warning text in light Nova (from Baton): `--success` and `--warning` reach 4.5:1 on their own tint, and `--severity-low` and `--severity-medium`, the same two colours, follow.
+- **T6** `bug` Add micro size to cn merge: `cn` keeps `text-micro` beside a text colour.
+- **T7** `feat` Grouped font family picker (from Duet): `FontFamilyPicker` takes titled `groups` and `onOpenChange`, draws only the rows in view, opens on the current family, and its arrow keys stop at the ends.
+- **T12** `feat` Small meter with threshold mark (from Baton): `Progress` takes `threshold` and `tone="neutral"`.
+- **T8** dropped: only Duet needs an icon picker, and it keeps its own.
+- **T9** dropped: one use in Duet, and it overlaps the resizable handle.
+- **T10** dropped: a fill field is specific to a design editor, and Duet keeps its own.
+- **T11** dropped: shimmer text already exists as the `shimmer` class, and Baton keeps its other three effects.
+- **T14** dropped: only a canvas app needs a ruler, and Duet keeps its own.
+- **T15** dropped: only Duet needs a comment pin, and it keeps its own.
 
 ## 1.0 (2026-12-12)
 
