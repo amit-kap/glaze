@@ -1,5 +1,11 @@
 ## Inbox
 
+- **T185** `chore` `medium` **A linter for the guardrails**
+
+  Agents can overlook the written guardrails, and `check:tokens` catches only 10 of the 55. The 29 rules marked `linter` in `apps/showcase/src/guardrails/rules.ts` can be caught by reading the code, so a check in `Verify:` stops the commit and names the rule. Start with the clear-cut rules; one with fair exceptions, such as a small negative margin, needs a way to allow them.
+
+  Done when: each of the 29 rules has a test where its Don't fails and its Do passes, Glaze's own code passes, and those rules are marked `now`.
+
 ---
 
 ## Open items
