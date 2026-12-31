@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **T184** `feat` Guardrails page in the showcase: a page lists the 55 design rules an agent follows when it builds a screen, in ten groups, each with a Don't and a Do. Pills show one group at a time, `AGENTS.md` points agents to the rules, and the side panel's top pages are from A to Z.
+
 ## 1.2.1 (2026-12-29)
 
 - **T183** `chore` Release 0.10.0 to npm: `@amit-kap/glaze` 0.10.0 was published on 2026-12-29, with every item below this line down to the previous release.

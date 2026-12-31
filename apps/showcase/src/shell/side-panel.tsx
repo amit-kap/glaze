@@ -26,11 +26,12 @@ const SELECTED =
   "data-active:bg-glaze-ink/5 data-active:text-foreground data-active:hover:bg-glaze-ink/5 data-active:hover:text-foreground data-active:active:bg-glaze-ink/5 data-active:active:text-foreground dark:data-active:bg-glaze-ink/25 dark:data-active:hover:bg-glaze-ink/25 dark:data-active:active:bg-glaze-ink/25"
 
 // Two groups above the components: where to start (the introduction and the
-// grid), then the theme's foundations. No id is the grid.
+// grid), then the theme's foundations and the guardrails. Each is from A to Z,
+// like the tree below. No id is the grid.
 const page = (id: string) => FOUNDATIONS.find((entry) => entry.id === id)!
 const TOP = [
   [page("introduction"), { id: null, name: "Showcase" }],
-  [page("colors"), page("typography")],
+  [page("colors"), page("guardrails"), page("typography")],
 ]
 
 // The panel goes from A to Z, to look a name up; the grid keeps its own order,

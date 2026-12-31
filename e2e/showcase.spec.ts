@@ -231,6 +231,7 @@ test.describe("Showcase", () => {
       "Introduction",
       "Showcase",
       "Colors",
+      "Guardrails",
       "Typography",
     ])
     await expect(current).toHaveText("Showcase")
@@ -238,8 +239,8 @@ test.describe("Showcase", () => {
     const inputs = panel.getByRole("button", { name: "Inputs" })
     await inputs.click()
     const names = panel.locator("a[href]").filter({ visible: true })
-    await expect(names).toHaveCount(4 + 15)
-    const listed = (await names.allTextContents()).slice(4)
+    await expect(names).toHaveCount(5 + 15)
+    const listed = (await names.allTextContents()).slice(5)
     expect(listed).toEqual([...listed].sort())
     await inputs.click()
 
@@ -268,7 +269,7 @@ test.describe("Showcase", () => {
     const tracked = trackErrors(page)
     await page.goto(showcase)
     const panel = page.getByRole("navigation", { name: "Sections" })
-    for (const name of ["Introduction", "Colors", "Typography"]) {
+    for (const name of ["Introduction", "Colors", "Guardrails", "Typography"]) {
       await panel.getByRole("link", { name }).click()
       await expect(page).toHaveURL(`${showcase}#/${name.toLowerCase()}`)
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(name)
@@ -300,6 +301,21 @@ test.describe("Showcase", () => {
       ],
     ],
     ["typography", ["Families", "Scale", "Weights", "In use"]],
+    [
+      "guardrails",
+      [
+        "Type",
+        "Color",
+        "Accessibility",
+        "Navigation",
+        "Forms and dialogs",
+        "Spacing",
+        "Layout and surfaces",
+        "Motion",
+        "Loading and speed",
+        "Components",
+      ],
+    ],
   ] as const) {
     test(`the ${id} page has its sections, no playground and no sideways scroll`, async ({
       page,
@@ -321,6 +337,41 @@ test.describe("Showcase", () => {
       tracked.expectNone()
     })
   }
+
+  test("every guardrail has both sides of its example, and a pill shows one group", async ({
+    page,
+  }) => {
+    const tracked = trackErrors(page)
+    await page.goto(`${showcase}#/guardrails`)
+    const rules = page.locator("[data-rule]")
+    const total = await rules.count()
+    expect(total).toBeGreaterThan(50)
+    for (const side of ["Don't", "Do"]) {
+      const frames = rules.getByRole("group", { name: side, exact: true })
+      await expect(frames).toHaveCount(total)
+      // The bar, then the example: neither is empty.
+      const empty = await frames.evaluateAll(
+        (nodes) => nodes.filter((n) => !n.children[1]?.childNodes.length).length
+      )
+      expect(empty).toBe(0)
+    }
+
+    // A pill shows its group only, also when opened by address.
+    const pills = page.getByRole("group", { name: "Show rules for" })
+    const picked = pills.locator("[aria-pressed=true]")
+    const shown = page.locator("main section[aria-label]")
+    await expect(picked).toContainText("All")
+    await pills.getByRole("button", { name: "Motion" }).click()
+    await expect(page).toHaveURL(`${showcase}#/guardrails/motion`)
+    await expect(picked).toContainText("Motion")
+    await expect(shown).toHaveCount(1)
+    await expect(shown).toHaveAccessibleName("Motion")
+    await page.reload()
+    await expect(shown).toHaveAccessibleName("Motion")
+    await pills.getByRole("button", { name: "All" }).click()
+    await expect(rules).toHaveCount(total)
+    tracked.expectNone()
+  })
 
   test("a color tile shows light and dark in both modes, and copies its token", async ({
     page,

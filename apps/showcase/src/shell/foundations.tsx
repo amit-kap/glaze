@@ -1,4 +1,5 @@
 import { CodeBlock } from "@amit-kap/glaze/components/code-block"
+import { Guardrails } from "../guardrails/page"
 import { Colors } from "./colors"
 import { Block, Page } from "./foundation-page"
 import { STUDIO_URL } from "./links"
@@ -68,5 +69,6 @@ function Introduction() {
 export const FOUNDATIONS = [
   { id: "introduction", name: "Introduction", Content: Introduction },
   { id: "colors", name: "Colors", Content: Colors },
+  { id: "guardrails", name: "Guardrails", Content: Guardrails },
   { id: "typography", name: "Typography", Content: Typography },
 ]

@@ -7,7 +7,7 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 - The top bar is 80px high and purple (`#370277`) in light and dark. These are fixed brand colours, because Nova's `--brand` is black or near white.
 - Left: the logo at the home page's size (a 32px pink mark and "Glaze" in 16px bold white). Centre: the search field, 480px wide and 40px high. Right: the info button (ghost), the mode button and a pink (`#fe6ccb`) "Customize" button that opens Glaze Studio.
 - The info button opens a popover: "Glaze" with the package version, a "GitHub" link to the repo, the command `npx @amit-kap/glaze init` with a copy button, and "Prerequisites" with React 19 and Tailwind 4, each with its logo.
-- A side panel on the left of every page (on the right in right-to-left), always visible on wide screens, is a tree: "Introduction" and "Showcase" (the grid), a line, "Colors" and "Typography", a line, then the nine sections with their components under them, both from A to Z. The grid and the arrows keep the grid's own order. A component opens its page. Sections start closed, open and close by their names, and the one holding the open page opens by itself. On phones it is a sheet, opened from the top bar, and closes on a choice.
+- A side panel on the left of every page (on the right in right-to-left), always visible on wide screens, is a tree: "Introduction" and "Showcase" (the grid), a line, "Colors", "Guardrails" and "Typography", a line, then the nine sections with their components under them. Every group is from A to Z, also when a page is added. The grid and the arrows keep the grid's own order. A component opens its page. Sections start closed, open and close by their names, and the one holding the open page opens by itself. On phones it is a sheet, opened from the top bar, and closes on a choice.
 - There is no theme menu, view options or Tokens tab.
 
 ## Foundation pages
@@ -23,6 +23,10 @@ The spec for milestone M2. The drawings are in `Glaze.duet`, page "showcase v2":
 - Families has a panel each for Sans, Heading and Mono: a large "Aa", the font's name, its class and the alphabet.
 - Scale has the six sizes, largest first, each with a sample, its class, its size and line height in pixels read from the page (`24 / 32`) and what it is for.
 - Weights has a panel each for 400, 500 and 600, with the class. In use is a short report set in the real styles, with the class of each line beside it.
+- Guardrails is in the 896px column. It lists the rules an agent follows when it builds a screen, in ten groups. Each rule has a number, a title that starts with "Always" or "Never", one or two sentences on why, and a Don't and a Do side by side: pictures made of real components, or code.
+- Under its title, Guardrails says how to use the rules and how they are enforced.
+- Pills above the rules, All and one for each group, choose which group shows. The choice is in the address (`#/guardrails/color`), and a rule keeps its number.
+- An example has a fill and no outline, so the card in it has the only one.
 
 ## Grid page
 
