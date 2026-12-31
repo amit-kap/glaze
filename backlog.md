@@ -4,6 +4,12 @@
 
 ## Open items
 
+- **T184** `feat` `medium` **Guardrails page in the showcase**
+
+  The design rules an agent follows when it builds a screen are nowhere to be seen, so screens repeat the same mistakes. A page lists them, each with a Don't and a Do, and `AGENTS.md` points agents to them.
+
+  Done when: the showcase has a Guardrails page with every rule and its two examples, and its pills show one group at a time.
+
 - **T167** `ux` `low` **Escape in a NumberField closes its dialog**
 
   Escape after typing in a `NumberField` inside a dialog puts the old value back and also closes the dialog, so undoing a typed number loses the place (seen in the browser while building T153; it was so before).
