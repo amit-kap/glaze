@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.3.0 (2027-01-02)
+
 - **T184** `feat` Guardrails page in the showcase: a page lists the 55 design rules an agent follows when it builds a screen, in ten groups, each with a Don't and a Do. Pills show one group at a time, `AGENTS.md` points agents to the rules, and the side panel's top pages are from A to Z.
 
 ## 1.2.1 (2026-12-29)
