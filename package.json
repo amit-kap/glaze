@@ -1,6 +1,6 @@
 {
   "name": "@amit-kap/glaze",
-  "version": "0.10.0",
+  "version": "1.3.0",
   "description": "Glaze: shadcn/ui on Base UI, themed entirely through tokens.",
   "license": "MIT",
   "repository": {
